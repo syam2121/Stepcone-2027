@@ -1,0 +1,561 @@
+.about-main {
+    background: transparent;
+    min-height: 100vh;
+    flex-wrap: wrap !important;
+    overflow: hidden;
+}
+
+.about-page-shell {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background: #000;
+    overflow: hidden;
+}
+
+.about-main .container .dublicate-div {
+    height: 60px;
+}
+
+.about-main h1 {
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    color: var(--q-text);
+    text-shadow: 0 0 12px var(--q-glow);
+    position: relative;
+}
+
+.about-main h1::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -6px;
+    height: 3px;
+    width: 160px;
+    background: linear-gradient(90deg, transparent, var(--q-cyan), var(--q-gold), transparent);
+    border-radius: 2px;
+    filter: drop-shadow(0 0 6px var(--q-glow));
+}
+
+
+.faculty-heading,
+.student-heading {
+    border-bottom: 1px solid rgba(17, 230, 255, 0.35);
+}
+
+.student-coordinators h3,
+.faculty-coordinators h3 {
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 100;
+    font-style: normal;
+    text-align: center;
+    font-size: x-large;
+    color: var(--q-text);
+}
+
+.faculty-coordinators div h1,
+.student-coordinators div h1 {
+    color: var(--q-text);
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 100;
+    font-style: normal;
+}
+
+.dub-about-div {
+    height: 110px;
+}
+
+.about-developers {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 1rem;
+}
+
+.about-developers.row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.about-developers .person {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5rem;
+    flex: 0 0 auto;
+}
+
+/* Ensure cards are side by side on medium screens and up */
+@media screen and (min-width: 768px) {
+    .about-developers {
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+    }
+
+    .about-developers .person {
+        flex: 0 0 auto;
+        max-width: none;
+        width: auto;
+    }
+
+    .about-developers .person.col-md-6 {
+        flex: 0 0 auto !important;
+        max-width: none !important;
+        width: auto !important;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .tech-2nd {
+        justify-content: space-around !important;
+    }
+
+    .about-developers .person {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* Slightly larger title card for M. Syam Krishna Reddy */
+.m-syam-card .team-card {
+    width: 300px;
+    padding: 1.25rem;
+    min-height: 360px;
+    border-radius: 12px;
+}
+
+/* Ensure Syam's image uses its original size (do not force fixed width/height) */
+.m-syam-card .fa-stud-img img {
+    /* keep circular crop but limit displayed size so it's a bit smaller */
+    width: auto !important;
+    height: auto !important;
+    max-width: 120px;
+    max-height: 120px;
+    object-fit: cover !important;
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.06);
+}
+
+/* slightly smaller on narrow screens */
+@media (max-width: 480px) {
+    .m-syam-card .fa-stud-img img {
+        max-width: 92px;
+        max-height: 92px;
+    }
+}
+
+/* Slightly larger name for balance */
+.m-syam-card .syam-name {
+    font-size: 1.05rem;
+    letter-spacing: 0.2px;
+}
+
+/* Button row */
+.email-social-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Gmail button look */
+.gmail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #d44638;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 6px 14px rgba(212, 70, 56, 0.22);
+}
+
+/* Generic social button base */
+.social-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+}
+
+/* LinkedIn and Instagram backgrounds */
+.linkedin-btn {
+    background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+}
+
+.instagram-btn {
+    background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+/* hover */
+.gmail-btn:hover,
+.linkedin-btn:hover,
+.instagram-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+/* Modern Tech Card Styles */
+.modern-tech-card-wrapper {
+    margin: 20px;
+    perspective: 1000px;
+}
+
+.modern-tech-card {
+    position: relative;
+    width: 320px;
+    min-height: 420px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(125, 249, 255, 0.2);
+    border-radius: 24px;
+    padding: 30px 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        0 0 40px rgba(125, 249, 255, 0.1);
+    overflow: hidden;
+}
+
+.modern-tech-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #7df9ff, #3ddc84, #7df9ff, transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.modern-tech-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: rgba(125, 249, 255, 0.4);
+    box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.4),
+        0 0 60px rgba(125, 249, 255, 0.3);
+}
+
+.modern-tech-card:hover::before {
+    opacity: 1;
+}
+
+.modern-card-header {
+    text-align: center;
+    width: 100%;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(125, 249, 255, 0.2);
+}
+
+.modern-card-name {
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #7df9ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0;
+    letter-spacing: 0.5px;
+}
+
+.modern-card-avatar {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 10px 0;
+}
+
+.avatar-glow-effect {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(125, 249, 255, 0.4), rgba(61, 220, 132, 0.4));
+    filter: blur(15px);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 0;
+}
+
+.modern-tech-card:hover .avatar-glow-effect {
+    opacity: 1;
+}
+
+.modern-card-avatar img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(125, 249, 255, 0.3);
+    transition: all 0.4s ease;
+    z-index: 1;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.modern-tech-card:hover .modern-card-avatar img {
+    border-color: rgba(125, 249, 255, 0.6);
+    transform: scale(1.05);
+    box-shadow: 0 12px 35px rgba(125, 249, 255, 0.4);
+}
+
+.modern-card-info {
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+}
+
+.modern-card-branch {
+    font-size: 15px;
+    color: #7df9ff;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.5px;
+}
+
+.modern-card-role {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    margin: 0;
+}
+
+.modern-card-email {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    word-break: break-word;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modern-card-email:hover {
+    color: #7df9ff;
+    background: rgba(125, 249, 255, 0.1);
+    border-color: rgba(125, 249, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.modern-card-socials {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.modern-social-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modern-social-btn.gmail-btn {
+    background: linear-gradient(135deg, #d44638 0%, #b83a2e 100%);
+}
+
+.modern-social-btn.linkedin-btn {
+    background: linear-gradient(135deg, #0077b5 0%, #005885 100%);
+}
+
+.modern-social-btn.instagram-btn {
+    background: linear-gradient(135deg, #f09433 0%, #dc2743 50%, #bc1888 100%);
+    color: #fff;
+}
+
+.modern-social-btn:hover {
+    transform: translateY(-4px) scale(1.1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .modern-tech-card-wrapper {
+        margin: 15px;
+    }
+
+    .modern-tech-card {
+        width: 100%;
+        max-width: 320px;
+        min-height: 400px;
+        padding: 25px 20px;
+    }
+
+    .modern-card-avatar {
+        width: 120px;
+        height: 120px;
+    }
+
+    .modern-card-name {
+        font-size: 18px;
+    }
+
+    .modern-card-branch {
+        font-size: 14px;
+    }
+
+    .modern-card-role {
+        font-size: 15px;
+    }
+
+    .modern-card-email {
+        font-size: 12px;
+    }
+
+    .modern-social-btn {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+@media (max-width: 480px) {
+    .modern-tech-card-wrapper {
+        margin: 10px;
+    }
+
+    .modern-tech-card {
+        min-height: 380px;
+        padding: 20px 15px;
+    }
+
+    .modern-card-avatar {
+        width: 100px;
+        height: 100px;
+    }
+
+    .modern-card-name {
+        font-size: 16px;
+    }
+
+    .modern-card-branch {
+        font-size: 13px;
+    }
+
+    .modern-card-role {
+        font-size: 14px;
+    }
+
+    .modern-social-btn {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* Avatar Link Wrapper */
+.avatar-link-wrapper {
+    position: relative;
+    cursor: pointer;
+}
+
+/* Click Overlay */
+.click-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: rgba(0, 0, 0, 0.7);
+    color: #7df9ff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+    border: 1px solid rgba(125, 249, 255, 0.3);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    /* Allow clicks to pass through to the anchor */
+    white-space: nowrap;
+}
+
+.avatar-link-wrapper:hover .click-overlay {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 15px rgba(125, 249, 255, 0.4);
+}
+/* ---------- Event crew: calm backdrop and page header ---------- */
+.about-page-shell.crew-page { background: #060a12; overflow: hidden; }
+.crew-backdrop { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.crew-aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 720px;
+  background:
+    radial-gradient(ellipse 45% 60% at 22% 0%, rgba(37, 99, 235, .22), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 80% 6%, rgba(52, 211, 153, .14), transparent 70%),
+    radial-gradient(ellipse 30% 35% at 55% 0%, rgba(245, 192, 74, .07), transparent 70%);
+}
+.crew-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(226, 236, 255, .14) 1px, transparent 1.2px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), rgba(0, 0, 0, .25) 40%, transparent 75%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), rgba(0, 0, 0, .25) 40%, transparent 75%);
+}
+.crew-head { position: relative; z-index: 1; text-align: center; padding: 128px 20px 24px; }
+.crew-eyebrow { margin: 0 0 10px; color: #8b9ab3; font-size: .85rem; font-weight: 500; }
+.crew-title {
+  margin: 0 auto !important;
+  max-width: 18ch;
+  font-size: clamp(2rem, 4.4vw, 3.2rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.08;
+  letter-spacing: -.025em !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+.crew-title::after { display: none !important; }
+.crew-sub { margin: 14px auto 0; max-width: 52ch; color: #a9b6cc; font-size: 1.05rem; }
+@media (max-width: 720px) { .crew-head { padding-top: 104px; } }
+
+/* an empty convenor slot (no name or photo yet) */
+.faculty-photo-empty {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  color: #6b7b95;
+  background: rgba(255, 255, 255, .04);
+  border: 1px dashed rgba(226, 236, 255, .22);
+}
+.crew-page .faculty-tba { color: #8b9ab3; font-style: italic; }
+
+/* crew sections size to their cards instead of a full screen each */
+.crew-page .about-main { min-height: 0; overflow: visible; padding-bottom: 40px; }
+.crew-page .about-main.crew-tech { padding-bottom: 96px; }
+.crew-page .crew-tech .p-5 { padding-top: 56px !important; padding-bottom: 32px !important; }

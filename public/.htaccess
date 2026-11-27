@@ -1,0 +1,36 @@
+# Site on/off switch.
+# While  stepcone_backend/admin_api/state/site_off.flag  exists (created by the admin app),
+# every request except the admin API returns a real HTTP 500 "Internal Server Error".
+# Assumes the site is deployed at  <web root>/stepcone/  (as in config.php BASE_URL).
+RewriteEngine On
+RewriteCond "%{DOCUMENT_ROOT}/stepcone/stepcone_backend/admin_api/state/site_off.flag" -f
+RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/admin_api/ [NC]
+RewriteRule ^ stepcone_backend/admin_api/site_off_500.php [L]
+
+# ---------------------------------------------------------------------------
+# Speed and server load: compression and browser caching.
+# Every block is wrapped in <IfModule>, so a host without these modules simply ignores it.
+# ---------------------------------------------------------------------------
+
+# 1. Send text files compressed (about a third of the size). Images, PDFs and video are already compressed.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# 2. Browser caching, chosen by where the file lives:
+#    bundle/        built files; the name changes whenever the content changes -> cache for a year
+#    *.html, *.json the page itself and data files                              -> always check for a newer copy (cheap 304)
+#    images, PDFs   public/Assets files, same name when replaced                -> one day
+#    (PHP responses set their own headers and are not touched here)
+<IfModule mod_rewrite.c>
+  RewriteRule ^bundle/ - [E=SC_CACHE_LONG:1,L]
+  RewriteRule ^$ - [E=SC_CACHE_CHECK:1,L]
+  RewriteRule \.(html?|json)$ - [E=SC_CACHE_CHECK:1,L]
+  RewriteRule \.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|pdf|mp4|webm|mp3)$ - [E=SC_CACHE_DAY:1,L]
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable" env=SC_CACHE_LONG
+  Header set Cache-Control "no-cache" env=SC_CACHE_CHECK
+  Header set Cache-Control "public, max-age=86400" env=SC_CACHE_DAY
+</IfModule>

@@ -1,0 +1,91 @@
+/* STEPCONE 2027 site-wide motion and theme accents (Genesis blue -> Regenesis green -> gold). */
+:root {
+  --g-blue: #19c3ff;
+  --g-deep: #1a5cff;
+  --g-green: #7dff6b;
+  --g-gold: #ffc94a;
+  --g-gradient: linear-gradient(90deg, #1a5cff, #19c3ff 30%, #ffffff 50%, #7dff6b 70%, #ffc94a);
+}
+
+/* scroll progress */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--g-gradient);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 2000;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(25, 195, 255, .6);
+}
+
+/* reveal on scroll (only applied to elements that start below the fold) */
+.rv {
+  opacity: 0;
+  translate: 0 34px;
+  filter: blur(6px);
+  transition: opacity .8s cubic-bezier(.2, .8, .2, 1), translate .8s cubic-bezier(.2, .8, .2, 1), filter .8s ease;
+  transition-delay: var(--rv-delay, 0ms);
+}
+.rv.rv-in { opacity: 1; translate: 0 0; filter: none; }
+
+/* tap sparks */
+.tap-spark {
+  position: fixed;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3000;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* section headings: light sweeps from blue to green */
+.studbodies-heading,
+.media-partner-heading {
+  background: linear-gradient(90deg, #6fe3ff, #ffffff 35%, #8dff72 55%, #ffd25a 70%, #6fe3ff);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: gSweep 6s linear infinite;
+}
+
+/* event cards breathe between the two halves of the theme on hover */
+.event-card:hover { animation: gCardGlow 2.6s ease-in-out infinite; }
+
+/* events page: the root "Events" node pulses like the centre of the infinity loop */
+.flow-root-node { animation: gPulseRing 3s ease-out infinite; }
+.flow-node-button.central {
+  background:
+    radial-gradient(circle at top left, rgba(160, 230, 255, .35), transparent 55%),
+    linear-gradient(135deg, #1a5cff, #19c3ff 45%, #3ddc84) !important;
+  background-size: 100% 100%, 200% 200% !important;
+  animation: gShift 7s ease-in-out infinite;
+}
+.department-chip { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.department-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--g-green) !important;
+  box-shadow: 0 6px 22px rgba(125, 255, 107, .35);
+}
+
+/* social icons in the hero get a gradient ring on hover */
+.social-link { transition: transform .25s ease, box-shadow .25s ease; }
+.social-link:hover { transform: translateY(-3px) scale(1.06); box-shadow: 0 0 0 2px rgba(25, 195, 255, .7), 0 0 22px rgba(125, 255, 107, .45); }
+
+@keyframes gSweep { to { background-position: -250% 0; } }
+@keyframes gShift { 0%, 100% { background-position: 0 0, 0% 50%; } 50% { background-position: 0 0, 100% 50%; } }
+@keyframes gCardGlow {
+  0%, 100% { box-shadow: 0 12px 40px rgba(0, 0, 0, .5), 0 0 0 1px rgba(25, 195, 255, .55), 0 0 32px rgba(25, 195, 255, .35); }
+  50% { box-shadow: 0 12px 40px rgba(0, 0, 0, .5), 0 0 0 1px rgba(125, 255, 107, .55), 0 0 32px rgba(125, 255, 107, .35); }
+}
+@keyframes gPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(25, 195, 255, .55), 0 0 0 0 rgba(125, 255, 107, .35); }
+  70% { box-shadow: 0 0 0 16px rgba(25, 195, 255, 0), 0 0 0 30px rgba(125, 255, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(25, 195, 255, 0), 0 0 0 0 rgba(125, 255, 107, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studbodies-heading, .media-partner-heading, .flow-root-node, .flow-node-button.central, .event-card:hover { animation: none !important; }
+}

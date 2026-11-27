@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# admin API secrets/state
+stepcone_backend/admin_api/config.php
+
+# original backend files with secrets, kept locally only
+_backend_archive/
+asset_archive/
+
+# private local test copy (database files, test config, fake mailbox)
+local_test/
+
+# private notes (contain the admin login), android local files, release APK, live visit counter
+motham ela work avvutadhi ani.txt
+.claude/
+admin_app/android/local.properties
+admin_app/android/**/build/
+admin_app/*.apk
+admin_app/node_modules/
+stepcone_backend/hitcount.txt

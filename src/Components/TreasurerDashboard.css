@@ -1,0 +1,3 @@
+/* Treasurer dashboard shares the admin layout (see StepconeAdmin.css). */
+@import './StepconeAdmin.css';
+.adm-shell .adm-dark { background: #111a2e; border-radius: 14px; padding: 20px !important; margin-bottom: 16px; }

@@ -1,0 +1,63 @@
+
+
+
+
+section {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    flex-wrap: wrap;
+    z-index: 1003;
+}
+
+section div {
+    display: flex;
+    gap: 20px;
+    margin: 10px;
+}
+
+section div h1:nth-child(4) {
+    color: blueviolet;
+}
+
+.presents {
+    gap: 10px;
+    align-items: center;
+}
+
+.text1 {
+    color: rgb(255, 255, 255);
+    /* background-image: url('https://static.vecteezy.com/system/resources/previews/015/655/858/large_2x/brushed-silver-metal-texture-polished-metal-texture-background-with-light-reflection-abstract-texture-background-free-photo.jpg'); */
+    background-clip: text;
+    color: transparent;
+    font-size: 60px;
+    letter-spacing: 5px;
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+}
+
+.text2 {
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    font-size: 2.7rem;
+}
+
+/* .G-letter,.R-letter, .I-letter,.T-letter{
+    color: rgb(32, 165, 87) !important;
+}
+.M-letter{
+    color: rgb(255, 0, 0) !important;
+} */
+.G-letter,
+.I-letter,
+.T-letter {
+    color: rgb(45, 94, 191) !important;
+}
+
+.M-letter {
+    color: rgba(255, 174, 0, 0.775) !important;
+}

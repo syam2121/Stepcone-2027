@@ -1,0 +1,138 @@
+<?php
+declare(strict_types=1);
+
+// Website content editor: events, prices, about pages.
+// Edits are saved as "override" files in admin_api/content/. The public site reads them through
+// ../content_public.php and falls back to the data bundled in the build when no override exists.
+
+const CONTENT_DIR = __DIR__ . '/content';
+const CONTENT_NAMES = ['events', 'aboutTeam', 'aboutDev'];
+const CONTENT_MAX_BYTES = 3 * 1024 * 1024;
+
+function content_path(string $name): string
+{
+    if (!in_array($name, CONTENT_NAMES, true)) fail('Unknown content name', 404);
+    return CONTENT_DIR . '/' . $name . '.json';
+}
+
+function content_rev(string $file): string
+{
+    return is_file($file) ? sha1_file($file) : 'none';
+}
+
+/** Throws via fail() when the shape would break the website. */
+function content_validate(string $name, $data): void
+{
+    if (!is_array($data)) fail('Content must be a JSON object or list');
+    if ($name === 'events') {
+        if (!isset($data['events']) || !is_array($data['events']) || !$data['events']) fail('"events" list is missing');
+        $count = 0;
+        foreach ($data['events'] as $cat) {
+            if (!is_array($cat) || !is_string($cat['eventType'] ?? null) || !is_array($cat['departments'] ?? null)) fail('Every category needs eventType and departments');
+            foreach ($cat['departments'] as $dept) {
+                if (!is_array($dept) || !is_array($dept['events'] ?? null)) fail('Every department needs an events list');
+                foreach ($dept['events'] as $ev) {
+                    $count++;
+                    if (!is_array($ev) || !is_string($ev['name'] ?? null) || trim($ev['name']) === '') fail('Every event needs a name');
+                    if (array_key_exists('registrationFee', $ev)) {
+                        $fee = $ev['registrationFee'];
+                        // A number such as 200, or a short word such as "closed" (the site uses that to shut an event).
+                        $okFee = (is_int($fee) || is_float($fee)) ? $fee >= 0
+                            : (is_string($fee) && (preg_match('/^\d+(\.\d{1,2})?$/', $fee) || preg_match('/^[A-Za-z ]{1,20}$/', $fee)));
+                        if (!$okFee) fail('Invalid fee for "' . $ev['name'] . '": use a number such as 200, or the word closed');
+                    }
+                }
+            }
+        }
+        if ($count === 0) fail('There must be at least one event');
+    } elseif ($name === 'aboutTeam') {
+        if (!is_array($data['facultyConvenors'] ?? null)) fail('"facultyConvenors" list is missing');
+    } elseif ($name === 'aboutDev') {
+        if ($data !== [] && array_keys($data) !== range(0, count($data) - 1)) fail('Developers must be a list');
+    }
+}
+
+function content_backup(string $name): void
+{
+    $f = content_path($name);
+    if (!is_file($f)) return;
+    $dir = CONTENT_DIR . '/history';
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    @copy($f, $dir . '/' . $name . '-' . date('Ymd-His') . '.json');
+    $old = glob($dir . '/' . $name . '-*.json') ?: [];
+    rsort($old);
+    foreach (array_slice($old, 40) as $x) @unlink($x);
+}
+
+function content_write(string $name, string $json): void
+{
+    if (!is_dir(CONTENT_DIR)) @mkdir(CONTENT_DIR, 0750, true);
+    $f = content_path($name);
+    $tmp = $f . '.tmp' . bin2hex(random_bytes(4));
+    if (@file_put_contents($tmp, $json, LOCK_EX) === false) fail('Could not write content (check folder permissions)', 500);
+    if (!@rename($tmp, $f)) {
+        @unlink($tmp);
+        fail('Could not save content', 500);
+    }
+}
+
+function handle_content_actions(string $action, string $method): bool
+{
+    switch ($action) {
+        case 'content_get': {
+            $f = content_path((string) ($_GET['name'] ?? ''));
+            $data = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+            out(['ok' => true, 'data' => $data, 'rev' => content_rev($f), 'custom' => $data !== null]);
+        }
+        case 'content_save': {
+            if ($method !== 'POST') fail('POST required', 405);
+            $b = body();
+            $name = (string) ($b['name'] ?? '');
+            $f = content_path($name);
+            $data = $b['data'] ?? null;
+            content_validate($name, $data);
+            if (isset($b['rev']) && $b['rev'] !== content_rev($f)) {
+                fail('Someone else saved changes to this content. Reload to see the latest, then apply your edit again.', 409);
+            }
+            $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_PARTIAL_OUTPUT_ON_ERROR);
+            if ($json === false || strlen($json) > CONTENT_MAX_BYTES) fail('Content is too large or invalid');
+            content_backup($name);
+            content_write($name, $json);
+            audit('CONTENT_SAVE ' . $name . ' bytes=' . strlen($json));
+            out(['ok' => true, 'rev' => content_rev($f)]);
+        }
+        case 'content_reset': { // go back to the data bundled in the website build
+            if ($method !== 'POST') fail('POST required', 405);
+            $name = (string) (body()['name'] ?? '');
+            $f = content_path($name);
+            content_backup($name);
+            @unlink($f);
+            audit('CONTENT_RESET ' . $name);
+            out(['ok' => true, 'rev' => 'none']);
+        }
+        case 'content_history': {
+            $name = (string) ($_GET['name'] ?? '');
+            content_path($name);
+            $files = glob(CONTENT_DIR . '/history/' . $name . '-*.json') ?: [];
+            rsort($files);
+            out(['ok' => true, 'versions' => array_map('basename', array_slice($files, 0, 40))]);
+        }
+        case 'content_restore': {
+            if ($method !== 'POST') fail('POST required', 405);
+            $b = body();
+            $name = (string) ($b['name'] ?? '');
+            $file = basename((string) ($b['file'] ?? ''));
+            content_path($name);
+            if (!preg_match('/^' . preg_quote($name, '/') . '-\d{8}-\d{6}\.json$/', $file)) fail('Bad version');
+            $src = CONTENT_DIR . '/history/' . $file;
+            if (!is_file($src)) fail('Version not found', 404);
+            $data = json_decode((string) file_get_contents($src), true);
+            content_validate($name, $data);
+            content_backup($name);
+            content_write($name, (string) file_get_contents($src));
+            audit('CONTENT_RESTORE ' . $file);
+            out(['ok' => true, 'rev' => content_rev(content_path($name))]);
+        }
+    }
+    return false;
+}

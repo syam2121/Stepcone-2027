@@ -1,0 +1,1 @@
+@tailwind base;@tailwind components;@tailwind utilities;.souvnir-main{width:100vw;height:100vh;background:radial-gradient(#2942a5,#232323 80%)}.outline-text{-webkit-text-stroke:1px white}.play-btn{position:absolute;z-index:1000;pointer-events:auto;right:0}

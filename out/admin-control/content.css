@@ -1,0 +1,23 @@
+/* Extra styles for the content editor (builds on style.css). */
+.ed-field { margin: 8px 0; }
+.ed-field > label { margin: 0 0 2px; }
+.ed-field textarea { min-height: 110px; resize: vertical; }
+.ed-group { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px 10px; margin: 10px 0; background: #fafafa; }
+.ed-group > .ed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; font-weight: 600; color: #495057; }
+.ed-item { border-left: 3px solid #ced4da; padding-left: 10px; margin: 8px 0; position: relative; }
+.ed-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.ed-row input { flex: 1; }
+.ed-check { display: flex; align-items: center; gap: 8px; }
+.ed-check input { width: auto; }
+.price-in { width: 110px; text-align: right; }
+.price-table td { vertical-align: middle; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.tabs .btn.active { background: #000; }
+.dirty { color: var(--gold); font-size: 13px; }
+.savebar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; z-index: 5; }
+.main .sitem { color: #212529; }
+.main .sitem small { color: #6c757d; }
+.main .sitem:hover { background: #eef2ff; color: #000; }
+.main .sitem.active { background: #dbe4ff; color: #000; }
+.main { padding-bottom: 90px; }
+.rawbox { font: 13px/1.4 ui-monospace, Consolas, monospace; min-height: 55vh; white-space: pre; }

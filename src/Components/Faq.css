@@ -1,0 +1,91 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.faq-main {
+    height: 100vh;
+    width: 100%;
+    background: var(--q-bg-deep);
+}
+
+.faqmsgicon {
+    width: 50px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgb(137, 141, 255);
+    background: transparent;
+    backdrop-filter: blur(10px);
+    margin: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.faqmsgicon img {
+    width: 50px;
+    height: 40px;
+    border-radius: 10px;
+}
+
+.faqmsgicon:hover {
+    transition: 0.5s;
+    background: var(--q-bg-alt);
+    border: 2px aqua solid;
+
+}
+
+.faq-box {
+    background-color: rgb(48, 118, 179) !important;
+    width: min(90vw, 360px);
+    height: 300px;
+    overflow-y: scroll;
+    position: fixed;
+    right: clamp(16px, 4vw, 70px);
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 24px 40px, rgba(0, 0, 0, 0.15) 0px 10px 25px;
+    bottom: 80px;
+    border-radius: 10px 0px 0px 10px;
+    z-index: 9998;
+}
+
+.msg-box-screen {
+    transition: 0.9s;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    display: hidden;
+}
+
+.custom-scrollbar {
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
+.accordion-button{
+    background: #c4dcff !important;
+    backdrop-filter: blur(15px) !important;
+}
+.accordion{
+    background: #000 !important;
+}
+
+@media screen and (max-width: 576px) {
+    .faqmsgicon {
+        width: 48px;
+        height: 48px;
+        margin: 12px;
+    }
+
+    .faq-box {
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+        width: calc(100vw - 2.5rem);
+        border-radius: 16px;
+        bottom: 90px;
+    }
+}

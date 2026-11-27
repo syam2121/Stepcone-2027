@@ -1,0 +1,1 @@
+const e=[{id:1,name:"Dr. B.V.Suresh",dept:"MECH",image:"suresh",mail:"suresh.bv@gmrit.edu.in",designation:"Convenor",role:"Associate Professor- MECH"},{id:2,name:"",dept:"",image:"",mail:"",designation:"Co-Convenor",role:""}],o={facultyConvenors:e};export{o as default,e as facultyConvenors};

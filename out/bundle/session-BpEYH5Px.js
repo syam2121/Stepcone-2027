@@ -1,0 +1,1 @@
+const e="stepconeUser",n="stepconeVisits";function s(){try{return localStorage.getItem(e)!==null}catch{return!0}}function r(){try{localStorage.removeItem(e)}catch{}}function o(){try{const t=sessionStorage.getItem(n);return t===null?null:Number(t)}catch{return null}}function c(t){try{sessionStorage.setItem(n,String(t))}catch{}}export{r as c,o as g,s as m,c as s};

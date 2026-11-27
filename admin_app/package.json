@@ -1,0 +1,21 @@
+{
+  "name": "stepcone-admin-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stepcone admin: site on/off switch, data viewer/editor and CSV export (Android APK via Capacitor)",
+  "scripts": {
+    "sync": "cap sync android",
+    "apk": "cap sync android && cd android && gradlew.bat assembleDebug",
+    "serve": "node serve.js",
+    "sync-web": "node -e \"require(\\\"fs\\\").cpSync(\\\"www\\\",\\\"../public/admin-control\\\",{recursive:true})\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

@@ -1,0 +1,305 @@
+/* STEPCONE 2026 -> 2027 intro. All CSS timings start when .is-ready is set, together with the canvas.
+   0.0  a point of light            0.4  it bursts into particles that spell 2026 (violet, quantum)
+   1.9  glitch                      2.1  warp jump, colours turn blue and green
+   2.8  particles flow as the infinity loop; robot hand and vine reach for its centre
+   4.3  they touch: flash, shockwave, the flower opens
+   4.85 particles settle into 2027  5.35 Genesis to Regenesis   7.4 fade into the site */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100000; /* above the navbar, offer banner and chat button */
+  overflow: hidden;
+  color: #fff;
+  font-family: "Orbitron", system-ui, sans-serif;
+  background: #01040c;
+  transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+.intro-leave { opacity: 0; transform: scale(1.05); pointer-events: none; }
+
+/* ---------- background ---------- */
+.intro-bg, .intro-bg::before, .intro-bg::after { position: absolute; inset: 0; }
+.intro-bg { background: radial-gradient(ellipse at 50% 50%, #0b2350 0%, #04102a 50%, #01040c 100%); }
+.intro-bg::before {
+  content: "";
+  background: radial-gradient(ellipse at 50% 50%, #3a1170 0%, #150630 48%, #05010c 100%);
+}
+.intro-bg::after {
+  content: "";
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 70% 42% at 70% 100%, rgba(255, 190, 80, .18), transparent 70%),
+    radial-gradient(ellipse 60% 46% at 20% 100%, rgba(36, 104, 255, .22), transparent 70%);
+}
+.intro.is-ready .intro-bg::before { animation: isFadeOut .9s ease 2.2s forwards; }
+.intro.is-ready .intro-bg::after { animation: isFadeIn 1.4s ease 3s forwards; }
+
+.intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.intro-warpflash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .5), rgba(125, 176, 255, .14) 38%, transparent 70%);
+}
+.intro.is-ready .intro-warpflash { animation: isWarpFlash .8s ease-out 2.4s; }
+
+/* ---------- quantum orbits behind 2026 ---------- */
+.intro-atom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(80vw, 520px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(.6);
+  opacity: 0;
+  pointer-events: none;
+}
+.intro.is-ready .intro-atom {
+  animation: isAtomIn .9s cubic-bezier(.2, .8, .2, 1) .35s forwards, isCollapse .55s cubic-bezier(.6, 0, .9, .4) 2.05s forwards;
+}
+.ia-orbit {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(17, 230, 255, .4);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(154, 77, 255, .35);
+}
+.ia-orbit i {
+  position: absolute;
+  top: -5px; left: 50%;
+  width: 10px; height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px #11e6ff, 0 0 22px #9a4dff;
+}
+.ia-o1 { animation: isSpin1 2.2s linear infinite; }
+.ia-o2 { animation: isSpin2 2.8s linear infinite; }
+.ia-o3 { animation: isSpin3 3.4s linear infinite; }
+
+/* ---------- robot hand and vine ---------- */
+.intro-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1000px, 100vw);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.is-circuit path { stroke-dasharray: 100; stroke-dashoffset: 100; opacity: .7; }
+.is-circuit circle { opacity: 0; }
+.intro.is-ready .is-circuit path { animation: isDraw .8s ease 2.95s forwards, isFadeOut .5s ease 4.75s forwards; }
+.intro.is-ready .is-circuit circle { animation: isFadeIn .3s ease 3.6s forwards, isFadeOut .5s ease 4.75s forwards; }
+
+.is-robot { opacity: 0; transform: translateX(-480px); }
+.intro.is-ready .is-robot {
+  animation: isReach 1.05s cubic-bezier(.2, .9, .25, 1) 3.15s forwards, isRetract .55s ease-in 4.75s forwards;
+}
+.is-forearm { transform-box: view-box; transform-origin: 200px 0px; transform: rotate(16deg); }
+.intro.is-ready .is-forearm { animation: isStraighten .75s cubic-bezier(.3, .8, .3, 1) 3.5s forwards; }
+.is-hand { transform-box: view-box; transform-origin: 350px 0px; transform: rotate(20deg); }
+.intro.is-ready .is-hand { animation: isStraighten .45s cubic-bezier(.3, .8, .3, 1) 3.9s forwards; }
+.intro.is-ready .is-led { animation: isBlink 1s ease-in-out infinite; }
+.intro.is-ready .is-led-2 { animation-delay: .5s; }
+.is-tip { transform-box: fill-box; transform-origin: center; }
+.intro.is-ready .is-tip { animation: isTipGlow 1s ease 4.22s forwards; }
+
+.is-stem {
+  fill: none;
+  stroke: url(#isStem);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  filter: drop-shadow(0 0 5px rgba(125, 255, 107, .5));
+}
+.intro.is-ready .is-stem { animation: isDraw 1.1s cubic-bezier(.3, .6, .3, 1) 3.15s forwards; }
+.is-curl { fill: none; stroke: #6fe07a; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.intro.is-ready .is-curl { animation: isDraw .6s ease 3.75s forwards; }
+.intro.is-ready .is-curl-2 { animation-delay: 3.55s; }
+.is-leaf { transform: scale(0); transform-box: fill-box; transform-origin: 0% 50%; }
+.intro.is-ready .is-leaf { animation: isGrow .5s cubic-bezier(.3, 1.6, .5, 1) var(--d, 3.6s) forwards; }
+.is-bloom { transform: scale(0) rotate(-70deg); transform-box: fill-box; transform-origin: center; }
+.intro.is-ready .is-bloom { animation: isBloom .7s cubic-bezier(.3, 1.5, .5, 1) 4.25s forwards; }
+.intro.is-ready .is-vine { animation: isFadeOut .55s ease-in 4.75s forwards; }
+.is-seed { fill: #c8ff9e; opacity: 0; filter: drop-shadow(0 0 4px #7dff6b); }
+.intro.is-ready .is-seed { animation: isSeed 2.2s ease-out var(--d, 4.5s) infinite; }
+
+/* ---------- the touch ---------- */
+.intro-flash, .intro-shock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-flash { background: radial-gradient(circle, #fff 0%, rgba(215, 242, 255, .85) 30%, rgba(125, 255, 107, 0) 70%); }
+.intro-shock { border: 2px solid rgba(205, 235, 255, .9); }
+.intro-shock-2 { border-color: rgba(125, 255, 107, .8); }
+.intro.is-ready .intro-flash { animation: isFlash 1s ease-out 4.3s; }
+.intro.is-ready .intro-shock { animation: isShock 1.1s cubic-bezier(.2, .7, .3, 1) 4.3s; }
+.intro.is-ready .intro-shock-2 { animation-delay: 4.46s; }
+
+/* ---------- words ---------- */
+.it-top, .it-old, .it-new, .it-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;
+}
+.it-top {
+  top: calc(var(--yt, 40vh) - clamp(2.6rem, 7vh, 4.2rem));
+  font-weight: 700;
+  font-size: clamp(.95rem, 2.4vw, 1.45rem);
+  --ls: .42em;
+  letter-spacing: var(--ls);
+  text-indent: var(--ls);
+  color: #cdb8ff;
+  opacity: 0;
+}
+.intro.is-ready .it-top { animation: isTopIn 1.1s cubic-bezier(.2, .8, .2, 1) .45s forwards, isToWhite .8s ease 2.45s forwards; }
+
+.it-old {
+  top: calc(var(--yb, 60vh) + clamp(1.1rem, 3.4vh, 2rem));
+  font-size: clamp(.7rem, 2vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: #cdb8ff;
+  opacity: 0;
+}
+.it-old span { color: #11e6ff; margin: 0 .4em; }
+.intro.is-ready .it-old { animation: isFadeIn .5s ease 1.05s forwards, isGlitchOut .45s steps(5) 1.9s forwards; }
+
+.it-new {
+  top: calc(var(--yb, 60vh) + clamp(1.1rem, 3.4vh, 2rem));
+  font-size: clamp(1.1rem, 3.6vw, 2.3rem);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.it-new b { display: inline-block; font-weight: 700; opacity: 0; transform: translateY(18px); filter: blur(8px); }
+.it-gen { color: #7db0ff; }
+.it-to { color: #a9b6cc; font-weight: 500 !important; margin: 0 .3em; }
+.it-regen { color: #34d399; }
+.intro.is-ready .it-gen { animation: isRise .8s cubic-bezier(.2, .8, .2, 1) 5.35s forwards; }
+.intro.is-ready .it-to { animation: isRise .8s cubic-bezier(.2, .8, .2, 1) 5.5s forwards; }
+.intro.is-ready .it-regen { animation: isRise .8s cubic-bezier(.2, .8, .2, 1) 5.65s forwards; }
+
+.it-meta {
+  top: calc(var(--yb, 60vh) + clamp(1.1rem, 3.4vh, 2rem) + clamp(2.2rem, 6.4vw, 3.6rem));
+  font-size: clamp(.62rem, 1.7vw, .92rem);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: rgba(220, 235, 255, .82);
+  opacity: 0;
+}
+.it-meta sup { font-size: .62em; letter-spacing: .05em; }
+.it-meta .it-dot { color: #34d399; margin: 0 .55em; }
+.it-meta .it-nw { white-space: nowrap; }
+.intro.is-ready .it-meta { animation: isFadeIn .9s ease 6s forwards; }
+
+/* maker credit, bottom left (the skip button sits bottom right) */
+.intro .it-credit {
+  position: absolute;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  max-width: calc(100% - 150px);
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .4em;
+  font: 400 12.5px/1.4 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  color: rgba(226, 236, 255, .62);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+.intro .it-credit span { font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important; }
+.intro .it-credit-name { color: #fff; font-weight: 600; }
+.intro .it-credit-meta { flex-basis: 100%; color: rgba(226, 236, 255, .5); font-size: 11.5px; }
+.intro.is-ready .it-credit { animation: isRise .8s cubic-bezier(.2, .8, .2, 1) .9s forwards; }
+@media (min-width: 700px) {
+  .intro .it-credit { font-size: 13px; }
+  .intro .it-credit-meta { flex-basis: auto; font-size: 13px; }
+  .intro .it-credit-meta::before { content: "·"; margin-right: .4em; color: rgba(226, 236, 255, .4); }
+}
+
+.intro .intro-skip {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 10px;
+  padding: 9px 16px;
+  font: 600 13px/1 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.intro .intro-skip:hover, .intro .intro-skip:focus-visible { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .5); outline: none; }
+.intro .intro-skip:focus-visible { outline: 2px solid #7db0ff; outline-offset: 2px; }
+
+/* While the intro plays, the hero underneath waits, then plays its own entrance as the intro fades. */
+body.intro-active .starting-page-main *,
+body.intro-active .starting-page-main *::after,
+body.intro-active .inf-hero *,
+body.intro-active .st-theme span,
+body.intro-active .st-meta { animation-play-state: paused !important; }
+
+/* ---------- phones ---------- */
+@media (max-width: 600px) {
+  .intro-scene { width: 122vw; }
+  .it-top { --ls: .32em; }
+}
+
+/* ---------- keyframes ---------- */
+@keyframes isFadeIn { to { opacity: 1; } }
+@keyframes isFadeOut { to { opacity: 0; } }
+@keyframes isWarpFlash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes isAtomIn { to { opacity: .5; transform: translate(-50%, -50%) scale(1); } }
+@keyframes isCollapse {
+  from { opacity: .5; transform: translate(-50%, -50%) scale(1) rotate(0); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(.04) rotate(240deg); }
+}
+@keyframes isSpin1 { from { transform: rotateX(70deg) rotate(0); } to { transform: rotateX(70deg) rotate(360deg); } }
+@keyframes isSpin2 { from { transform: rotateY(70deg) rotate(0); } to { transform: rotateY(70deg) rotate(360deg); } }
+@keyframes isSpin3 { from { transform: rotateX(42deg) rotateY(42deg) rotate(0); } to { transform: rotateX(42deg) rotateY(42deg) rotate(360deg); } }
+@keyframes isDraw { to { stroke-dashoffset: 0; } }
+@keyframes isReach { from { opacity: 1; transform: translateX(-480px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes isRetract { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-130px); } }
+@keyframes isStraighten { to { transform: rotate(0deg); } }
+@keyframes isBlink { 50% { opacity: .35; } }
+@keyframes isTipGlow { 0% { transform: scale(1); } 30% { transform: scale(3); fill: #fff; } 100% { transform: scale(1.6); fill: #fff; } }
+@keyframes isGrow { to { transform: scale(1); } }
+@keyframes isBloom { to { transform: scale(1) rotate(0deg); } }
+@keyframes isSeed { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-150px); } }
+@keyframes isFlash { 0% { opacity: 0; transform: scale(.3); } 22% { opacity: 1; } 100% { opacity: 0; transform: scale(16); } }
+@keyframes isShock { 0% { opacity: .95; transform: scale(.2); } 100% { opacity: 0; transform: scale(20); } }
+@keyframes isTopIn { from { opacity: 0; letter-spacing: 1.1em; filter: blur(6px); } to { opacity: 1; letter-spacing: var(--ls, .42em); filter: none; } }
+@keyframes isToWhite { to { color: #fff; } }
+@keyframes isGlitchOut {
+  0% { opacity: 1; transform: none; }
+  20% { transform: translateX(-6px) skewX(12deg); color: #11e6ff; }
+  40% { transform: translateX(5px) skewX(-10deg); opacity: .6; }
+  60% { transform: translateX(-3px); opacity: .8; color: #fff; }
+  100% { opacity: 0; transform: translateX(0) scaleY(.1); }
+}
+@keyframes isRise { to { opacity: 1; transform: none; filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .intro * { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}

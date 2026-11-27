@@ -1,0 +1,586 @@
+h1 {
+    font-family: "Lato", sans-serif;
+    font-weight: 300;
+    letter-spacing: 2px;
+    font-size: 48px;
+}
+
+p {
+    font-size: 14px;
+    color: #333333;
+}
+
+.footer-wrapper {
+    background: #01040e;
+}
+
+.footer-quantum-shell {
+    position: relative;
+    min-height: 60vh;
+    overflow: hidden;
+    background: #01040e;
+}
+
+.footer-quantum-shell__nebula {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: #000;
+}
+
+.footer-quantum-shell__overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 35% 25%, rgba(17, 230, 255, 0.14), transparent 55%),
+        radial-gradient(circle at 70% 60%, rgba(125, 255, 107, 0.16), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0) 20%, rgba(0,0,0,0.75) 100%);
+}
+
+.footer-quantum-shell__content {
+    position: relative;
+    z-index: 1;
+    padding: 3rem 1rem;
+}
+
+.header {
+    position: relative;
+    text-align: center;
+    color: white;
+    overflow: hidden;
+    background: rgba(3, 8, 24, 0.7);
+    border: 1px solid rgba(17, 230, 255, 0.12);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(17, 230, 255, 0.08);
+    border-radius: 32px;
+}
+
+/* 4Quantum footer logo */
+.fq-orbit {
+    width: clamp(280px, 45vw, 720px);
+    height: clamp(280px, 45vw, 720px);
+    margin: 24px auto;
+    pointer-events: auto;
+}
+
+.fq-logo {
+    position: absolute;
+    width: clamp(220px, 40%, 380px);
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 8px rgba(0, 0, 0, .25));
+    pointer-events: none;
+}
+
+/* Orbits */
+.fq-orbit .orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+    --orbit-duration: 22s;
+    border-radius: 50%;
+    border: 1px solid rgba(17, 230, 255, 0.4);
+    /* Brighter border */
+    box-shadow: 0 0 20px rgba(17, 230, 255, 0.25);
+    /* Stronger glow */
+    transform: translate(-50%, -50%);
+    animation: fq-spin var(--orbit-duration, 22s) linear infinite;
+}
+
+.orbit-paused {
+    animation-play-state: paused !important;
+}
+
+.fq-orbit .orbit-1 {
+    width: 55%;
+    height: 55%;
+    --orbit-duration: 18s;
+}
+
+.fq-orbit .orbit-2 {
+    width: 75%;
+    height: 75%;
+    --orbit-duration: 24s;
+}
+
+.fq-orbit .orbit-3 {
+    width: 95%;
+    height: 95%;
+    --orbit-duration: 30s;
+}
+
+.fq-orbit .orbit-4 {
+    width: 115%;
+    height: 115%;
+    --orbit-duration: 36s;
+}
+
+.fq-orbit .satellite {
+    position: absolute;
+    top: -25px;
+    /* Adjusted spacing */
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(50px, 10vw, 70px);
+    /* Slightly larger */
+    height: clamp(50px, 10vw, 70px);
+    border-radius: 50%;
+    background: rgba(0, 10, 20, 0.6);
+    /* Darker background for contrast */
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(17, 230, 255, 0.8);
+    /* Neon border */
+    box-shadow: 0 0 15px rgba(17, 230, 255, 0.5), inset 0 0 10px rgba(17, 230, 255, 0.2);
+    /* Outer and inner glow */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Bouncy transition */
+    cursor: pointer;
+    z-index: 5;
+    pointer-events: auto;
+}
+
+.satellite-img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    filter: drop-shadow(0 0 5px rgba(17, 230, 255, 0.5));
+}
+
+.satellite-text {
+    position: absolute;
+    left: 50%;
+    bottom: -36px;
+    width: max-content;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: translate(-50%, 10px) scale(0.85);
+    pointer-events: none;
+}
+
+.satellite-text-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-align: center;
+    color: #00ffff;
+    font-weight: 700;
+    font-family: "Rajdhani", sans-serif;
+    font-size: clamp(10px, 2vw, 14px);
+    background: rgba(0, 10, 20, 0.85);
+    border: 1px solid rgba(0, 255, 255, 0.35);
+    backdrop-filter: blur(6px);
+    text-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
+    animation: fq-counter-spin var(--orbit-duration, 22s) linear infinite;
+    transform-origin: center;
+}
+
+.satellite:hover {
+    transform: translateX(-50%) scale(1.3);
+    /* Grow more */
+    background: rgba(0, 0, 0, 0.9);
+    /* Solid dark background to read text */
+    border-color: #fff;
+    box-shadow: 0 0 25px rgba(17, 230, 255, 0.8);
+    /* Intense glow */
+    z-index: 20;
+}
+
+.satellite:hover .satellite-img {
+    opacity: 0.35;
+    transform: scale(0.85);
+}
+
+.satellite:hover .satellite-text {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+.orbit-paused .satellite-text-content {
+    animation-play-state: paused;
+}
+
+.logo {
+    width: 50px;
+    fill: white;
+    padding-right: 15px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.inner-header {
+    height: 60vh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.waves {
+    position: relative;
+    width: 100%;
+    height: 15vh;
+    margin-bottom: -7px;
+    /* /Fix for safari gap/ */
+
+    min-height: 100px;
+    max-height: 150px;
+}
+
+.content {
+    padding: 20px 50px;
+    margin-bottom: 30px;
+    position: relative;
+    text-align: center;
+    background-color: white;
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    text-decoration: none;
+    color: black;
+    gap: 30px;
+}
+
+.content div {
+    display: flex;
+    gap: 5px;
+    flex-direction: column;
+    align-items: start;
+    flex-grow: 1;
+
+}
+
+.content div div a {
+    text-decoration: none;
+    color: black;
+}
+
+.content div div a:hover {
+    color: blue;
+}
+
+/* Animation */
+
+.parallax>use {
+    animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+}
+
+.parallax>use:nth-child(1) {
+    animation-delay: -2s;
+    animation-duration: 7s;
+}
+
+.parallax>use:nth-child(2) {
+    animation-delay: -3s;
+    animation-duration: 10s;
+}
+
+.parallax>use:nth-child(3) {
+    animation-delay: -4s;
+    animation-duration: 13s;
+}
+
+.parallax>use:nth-child(4) {
+    animation-delay: -5s;
+    animation-duration: 20s;
+}
+
+@keyframes move-forever {
+    0% {
+        transform: translate3d(-90px, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(85px, 0, 0);
+    }
+}
+
+
+.content h3 {
+    color: #000 !important;
+}
+
+/* /Shrinking for mobile/ */
+@media (max-width: 768px) {
+    .waves {
+        height: 40px;
+        min-height: 40px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .fq-logo {
+        width: clamp(180px, 70%, 320px);
+    }
+}
+
+.shark {
+    position: relative;
+}
+
+.box {
+    margin: auto;
+    animation: GFG 5s infinite linear;
+    position: absolute;
+    left: 500px;
+    top: 700px;
+
+}
+
+.box img {
+    height: 250px;
+    transform: rotate(-180deg);
+
+    filter: drop-shadow(0px 0px 5px var(--q-cyan));
+
+}
+
+/* legacy .rrr retained for safety but unused now */
+.rrr {
+    width: 25%;
+}
+
+@keyframes fq-spin {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+@keyframes fq-counter-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-360deg);
+    }
+}
+@keyframes GFG {
+    0% {
+        transform: rotate(0deg) translateY(500px);
+    }
+
+    100% {
+        transform: rotate(360deg) translateY(500px);
+    }
+}
+
+@media screen and (max-width: 1200px) {
+    .box img {
+        height: 200px;
+        transform: rotate(-180deg);
+    }
+}
+
+@media screen and (max-width: 1000px) {
+    .box img {
+        height: 170px;
+        transform: rotate(-180deg);
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .box img {
+        height: 150px;
+        transform: rotate(-180deg);
+    }
+
+    .box {
+        margin: auto;
+        animation: GFG 5s infinite linear;
+        position: absolute;
+        left: -100px;
+        top: 200px;
+    }
+
+    @keyframes GFG {
+        0% {
+            transform: rotate(0deg) translateY(300px);
+        }
+
+        100% {
+            transform: rotate(360deg) translateY(300px);
+        }
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .box img {
+        height: 120px;
+        transform: rotate(-180deg);
+    }
+
+    .box {
+        margin: auto;
+        animation: GFG 5s infinite linear;
+        position: absolute;
+        left: 120px;
+        top: 350px;
+    }
+
+    .rrr {
+        width: 40%;
+    }
+
+    @keyframes GFG {
+        0% {
+            transform: rotate(0deg) translateY(270px);
+        }
+
+        100% {
+            transform: rotate(360deg) translateY(270px);
+        }
+    }
+
+    .inner-header {
+        height: 45vh;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+
+
+@media screen and (max-width: 450px) {
+    .inner-header {
+        height: 35vh;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .box img {
+        height: 100px;
+        transform: rotate(-180deg);
+    }
+
+    .box {
+        margin: auto;
+        animation: GFG 5s infinite linear;
+        position: absolute;
+        left: 100px;
+        top: 350px;
+    }
+
+    .rrr {
+        width: 47%;
+
+    }
+
+    @keyframes GFG {
+        0% {
+            transform: rotate(0deg) translateY(200px);
+        }
+
+        100% {
+            transform: rotate(360deg) translateY(200px);
+        }
+    }
+
+    .content {
+        position: relative;
+        height: 60vh;
+        text-align: center;
+        background-color: white;
+    }
+}
+
+#map {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+}
+
+#googleMap {
+    height: 100px;
+    width: 200px;
+    background-image: url("https://cache.careers360.mobi/media/colleges/staticmap/2024/1/8/4390.png");
+    background-size: contain;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0px 0px 4px grey;
+}
+
+#googleMap a {
+    padding: 5px 10px;
+    color: aliceblue;
+    border-radius: 5px;
+    background-color: rgb(56, 110, 187);
+    text-decoration: none;
+    font-family: "Times New Roman", Times, serif;
+}
+
+#googleMap a:hover {
+    background-color: rgb(4, 70, 4);
+
+}
+
+.follow {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 20px;
+    /* Optional: Adds space between icons */
+    align-items: center;
+    /* Centers vertically */
+    justify-content: center;
+    /* Centers horizontally */
+}
+
+.follow a img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: block;
+    /* Ensures the images don’t have extra padding or space */
+}
+
+
+.hitcount {
+    background: linear-gradient(135deg,
+            rgba(15, 15, 35, 0.95),
+            rgba(17, 44, 28, 0.95)) !important;
+    padding: 1rem 0 !important;
+    margin: 0;
+    border-top: 1px solid rgba(61, 220, 132, 0.2);
+    position: relative;
+}
+
+.hitcount small {
+    color: rgba(255, 255, 255, 0.7) !important;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+@media (min-width: 601px) and (max-width:1199px) {
+    .box {
+        display: none;
+    }
+}
+
+@media screen and (min-width: 1570px) {
+    .box {
+        display: none;
+    }
+}
