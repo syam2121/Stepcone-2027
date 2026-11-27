@@ -11,7 +11,6 @@ const Footer = lazy(() => import('./Footer'));
 const Faq = lazy(() => import('./Faq.jsx'));
 import StartingPage from './StartingPage.jsx';
 import ThemeDivider from './ThemeDivider.jsx';
-import IntroSplash from './IntroSplash.jsx';
 import LivingCircuit from './LivingCircuit.jsx';
 import { isLite, probePerformance } from '../lite.js';
 
@@ -27,7 +26,6 @@ const MainPage = () => {
 
   return (
     <>
-      <IntroSplash />
       {!isLite() && <LivingCircuit fixed />}
 
       <Navbar />

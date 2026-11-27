@@ -1,213 +1,104 @@
-import React, { useEffect, useState } from "react";
-import "./Profile_sc.css";
-import axios from "axios";
-import { clearSignedInNote } from "../session.js";
-import Navbar from "./Navbar";
-// import profileImg from `upload/${userData.profilepic}`;
-import AOS from "aos";
-import LoadingAnimation from "./LoadingAnimation";
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { clearSignedInNote } from '../session.js';
+import Navbar from './Navbar';
+import './Profile_sc.css';
 
+const STATUS = { success: 'Confirmed', pending: 'Pending', failed: 'Failed' };
+
+// Your account details and the events you have registered for.
 const Profile = () => {
-    const [userData, setUserData] = useState(null); // Initialize as null
-    const [eventData, setEventData] = useState([]);
-    const [profileExist, setProfileExist] = useState(false);
-    const handleProfile = async () => {
-        try {
-            const response = await axios.get("/stepcone/stepcone_backend/userdata.php");
-            const data = response.data;
-            setUserData(data); // Update state with fetched data
-            console.log(data);
-
-
-            // console.log("accomodation", userData.session.accomodation);  // Correct spelling here
-            // const profileLogo = document.getElementById("profile-logo");
-
-            // if (profileLogo && userData.session.accomodation == "1") {
-            //     console.log("Checking gold");
-            //     profileLogo.style.border = "4px solid gold";
-            // }
-        } catch (error) {
-            console.error("Error fetching user data:", error);
-            alert("Failed to fetch user data. Please try again later.");
-        }
-    };
+    const [userData, setUserData] = useState(null);
+    const [events, setEvents] = useState([]);
+    const [loadError, setLoadError] = useState('');
+    const [busy, setBusy] = useState(false);
 
     useEffect(() => {
-        AOS.init({
-            duration: 1000, // Animation duration
-            // once: true, // Whether animation should happen only once - while scrolling down
-        });
-        AOS.refresh(); // Refresh AOS to apply animations on dynamic content
+        let cancelled = false;
+        axios.get('/stepcone/stepcone_backend/userdata.php')
+            .then((res) => { if (!cancelled) setUserData(res.data || {}); })
+            .catch(() => { if (!cancelled) setLoadError('Could not load your profile. Please refresh the page.'); });
+        return () => { cancelled = true; };
     }, []);
 
+    const email = userData?.user?.email;
     useEffect(() => {
-        handleProfile();
-    }, []);
+        if (!email) return undefined;
+        let cancelled = false;
+        axios.post('/stepcone/stepcone_backend/checkevents.php', { myemail: email })
+            .then((res) => { if (!cancelled) setEvents(Array.isArray(res.data?.events) ? res.data.events : []); })
+            .catch(() => { if (!cancelled) setEvents([]); });
+        return () => { cancelled = true; };
+    }, [email]);
 
-    const handleEventDetails = async () => {
-        const myEmail = {
-            "myemail": userData.user.email
-        }
+    const logout = async () => {
+        setBusy(true);
         try {
-            const response = await axios.post("/stepcone/stepcone_backend/checkevents.php",
-                myEmail
-            );
-            const data = response.data;
-            const dataOfEvents = data.events;
-            setEventData(dataOfEvents);
-            console.log(data);
-        } catch (error) {
-            console.error("Error fetching user data:", error);
-            alert("Failed to fetch user data. Please try again later.");
-        }
-    }
-
-    useEffect(() => {
-        handleEventDetails();
-    }, [userData]);
-
-    const handleLogoutBtn = async () => {
-        try {
-            const res = await axios.post("/stepcone/stepcone_backend/logout.php");
-            const logoutData = res.data;
-            alert(logoutData.message);
-            if (logoutData.status === "success") {
+            const res = await axios.post('/stepcone/stepcone_backend/logout.php');
+            if (res.data?.status === 'success') {
                 clearSignedInNote();
-                window.location.href = "/stepcone/";
+                window.location.href = '/stepcone/';
+                return;
             }
-        } catch (error) {
-            console.error("Error during logout:", error);
-            alert("Logout failed. Please try again.");
+            setLoadError(res.data?.message || 'Could not sign out.');
+        } catch {
+            setLoadError('Could not sign out. Please try again.');
         }
+        setBusy(false);
     };
 
-    // Show loading state until data is fetched
-    if (!userData) {
-        return <div>
-        </div>
-    }
-    // console.log(userData.session.profilepic)
-
+    const user = userData?.user;
+    const external = user && String(user.affiliated) === '0';
+    const initial = (user?.username || '?').trim().charAt(0).toUpperCase();
+    const paid = user && user.paid_amount && String(user.paid_amount) !== '0';
+    const shown = events.filter((e) => STATUS[e.TransStatus]);
 
     return (
         <>
             <Navbar />
-            <div className="profile-main container-fluid p-4">
-                <div className="row gy-1 mt-5 align-items-start profile-details-main ">
-                    {/* Profile Info Section */}
-                    <div id="" className="profile-info col-12 col-md-4 col-lg-3  py-3 d-flex flex-column align-items-center justify-content-center">
-                        <div className="profile-logo d-flex justify-content-center align-items-center">
-                            <img
-                                id="profile-logo"
-                                // src={userData.session ? `/stepcone/stepcone_backend/upload/${userData.session.profilepic}` : "https://img.pikbest.com/png-images/20240511/3d-graduate-male-student-with-hat-cartoon-character_10560477.png!sw800"}
+            <main className="pf-page">
+                {loadError && <p className="pf-error" role="alert">{loadError}</p>}
+                {!userData && !loadError && <p className="pf-muted">Loading your profile…</p>}
 
-                                src="https://img.pikbest.com/png-images/20240511/3d-graduate-male-student-with-hat-cartoon-character_10560477.png!sw800"
-
-
-
-                                // src={`/stepcone/stepcone_backend/upload/${userData.session.profilepic}`}
-                                alt="Profile"
-                                className="img-fluid"
-                            />
-                        </div>
-                        <div className="profile-details text-center mt-3">
-                            {
-                                userData.user && userData.user.affiliated == '0' && (
+                {user && (
+                    <div className="pf-grid">
+                        <section className="pf-card pf-who">
+                            <div className="pf-avatar" aria-hidden="true">{initial}</div>
+                            <h1>{user.username || 'Student'}</h1>
+                            <dl>
+                                <div><dt>Email</dt><dd>{user.email || '—'}</dd></div>
+                                <div><dt>Mobile</dt><dd>{user.mobile || '—'}</dd></div>
+                                {external && (
                                     <>
-                                        <div className="text-info my-2">
-                                            {
-                                                userData.user.stepcone_id ? (
-                                                    <div className="text-info my-2">
-                                                        <b className="text-warning">STEPCONE ID:</b> {userData.user.stepcone_id}
-                                                    </div>
-                                                ) : userData.user.paid_amount !== "0" ? (
-                                                    <div className="text-info my-2">
-                                                        <b className="text-warning">STEPCONE ID:</b> In Progress
-                                                    </div>
-                                                ) : (
-                                                    <div className="text-info my-2">
-                                                        <b className="text-warning">STEPCONE ID:</b> Not Registered
-                                                    </div>
-                                                )
-                                            }
-
-
-                                        </div>
-                                        <div className="text-info my-2"><b className="text-warning">PAID AMOUNT:</b> ₹{userData.user?.paid_amount || "Not Paid"}</div>
+                                        <div><dt>STEPCONE ID</dt><dd>{user.stepcone_id || (paid ? 'In progress' : 'Not registered')}</dd></div>
+                                        <div><dt>Paid</dt><dd>{paid ? `₹${user.paid_amount}` : 'Not paid'}</dd></div>
                                     </>
-                                )
-                            }
-
-                            <div className="text-info my-2">{userData.user?.username || "N/A"}</div>
-                            <div className="text-info my-2">{userData.user?.mobile || "N/A"}</div>
-                            <div className="text-info my-2">{userData.user?.email || "N/A"}</div>
-                            <button className="btn btn-warning px-4 py-2 mt-3" onClick={handleLogoutBtn}>
-                                Logout
+                                )}
+                            </dl>
+                            <button type="button" className="pf-btn" onClick={logout} disabled={busy}>
+                                {busy ? 'Signing out…' : 'Sign out'}
                             </button>
-                        </div>
-                    </div>
+                        </section>
 
-                    {/* Registered Events Section */}
-                    <div className="profile-register col-12 col-md-8 col-lg-9 text-info p-3">
-                        <h3>Registered Events</h3>
-                        <hr />
-                        <div className="row gy-3 gap-1 mb-5"
-                        >
-                            {eventData?.length > 0 ? (
-                                [...Array(eventData.length)].map((_, index) => (
-                                    eventData[index].TransStatus == "success" ? (
-                                        <div
-                                            data-aos='fade-up-down'
-                                            key={index}
-                                            className="profile-event col-12 d-flex justify-content-between align-items-center bg-secondary rounded p-3"
-                                        >
-                                            <div>{eventData[index]?.eventName || "NA"}</div>
-                                            <div className="bg-success px-3 py-2 rounded-2 text-light">
-                                                TeamID: {eventData[index]?.teamId || "NA"}
-                                            </div>
-                                        </div>
-
-
-                                    ) : eventData[index].TransStatus == "pending" ? (
-
-
-                                        // Add your code here to display when TransStatus is not "success"
-                                        <div
-                                            data-aos='fade-up-down'
-                                            key={index}
-                                            className="profile-event col-12 d-flex justify-content-between align-items-center bg-secondary rounded p-3"
-                                        >
-                                            <div>{eventData[index]?.eventName || "NA"}</div>
-                                            <div className="bg-warning px-3 text-dark py-2 rounded-2 ">
-                                                TeamID: {eventData[index]?.teamId || "NA"}
-                                            </div>
-                                        </div>
-                                    ) :
-                                        eventData[index].TransStatus == "failed" ?
-                                            (
-
-                                                // Add your code here to display when TransStatus is not "success"
-                                                <div
-                                                    data-aos='fade-up-down'
-                                                    key={index}
-                                                    className="profile-event col-12 d-flex justify-content-between align-items-center bg-secondary rounded p-3"
-                                                >
-                                                    <div>{eventData[index]?.eventName || "NA"}</div>
-                                                    <div className="bg-danger px-3 py-2 rounded-2 text-light">
-                                                        TeamID: {eventData[index]?.teamId || "NA"}
-                                                    </div>
-                                                </div>
-                                            ) : ''
-                                ))
+                        <section className="pf-card pf-events">
+                            <h2>Registered events</h2>
+                            {shown.length === 0 ? (
+                                <p className="pf-muted">You have not registered for any event yet.</p>
                             ) : (
-                                <div data-aos="fade-up-down" className="text-center text-danger">No events found for you {userData.user?.username || ""}</div>
+                                <ul>
+                                    {shown.map((ev, i) => (
+                                        <li key={`${ev.eventName}-${i}`}>
+                                            <span className="pf-ev-name">{ev.eventName || 'Event'}</span>
+                                            <span className="pf-ev-team">Team ID: {ev.teamId || '—'}</span>
+                                            <span className={`pf-tag pf-tag--${ev.TransStatus}`}>{STATUS[ev.TransStatus]}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             )}
-
-
-                        </div>
+                        </section>
                     </div>
-                </div>
-            </div >
+                )}
+            </main>
         </>
     );
 };

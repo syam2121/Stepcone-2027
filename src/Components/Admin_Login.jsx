@@ -1,17 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import './Admin_Login.css';
 import StepconeLogo from '/Assets/STEPCONE[1].webp';
 import { adminLogin, isAdmin } from '../adminAuth.js';
+import './Admin_Login.css';
 
-// Sign-in for the admin and treasurer dashboards. The password is checked on the server
-// (admin_api); nothing about the account is stored in this page.
-const DASH_PATH = "/B90sc86-2025-adm-g19M98R";
+// Sign-in for the admin and treasurer dashboards. The password is checked on the server.
+const DASH_PATH = '/B90sc86-2025-adm-g19M98R';
 
 const Admin = () => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -21,65 +20,35 @@ const Admin = () => {
     if (isAdmin()) navigate(next, { replace: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError("");
+    setError('');
     setBusy(true);
     try {
       await adminLogin(username.trim(), password);
       navigate(next, { replace: true });
     } catch (err) {
-      setError(err.message || "Sign-in failed");
+      setError(err.message || 'Sign-in failed');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className='admin-login-main'>
-      <div className='admin-login-container'>
-        <div className='admin-login-box'>
-          <img src={StepconeLogo} height='44' alt="Stepcone Logo" />
-          <h1>Admin sign-in</h1>
-          <p>Admin and treasurer dashboards</p>
-          <form onSubmit={handleSubmit}>
-            <input
-              type="text"
-              className='form-control admin-login-username mb-3'
-              id="adminUsername"
-              placeholder='Username'
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              required
-            />
-            <input
-              type="password"
-              name="password"
-              className="form-control mb-3"
-              id="adminPassword"
-              placeholder='Password'
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-            {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
-            <div>
-              <button
-                type="submit"
-                className='px-3 py-2 w-100 bg-primary text-light rounded border-0'
-                style={{ cursor: busy ? 'wait' : 'pointer' }}
-                disabled={busy}
-              >
-                {busy ? 'Signing in…' : 'Login'}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  )
-}
+    <main className="al-page">
+      <form className="al-card" onSubmit={submit}>
+        <img src={StepconeLogo} height="40" alt="STEPCONE" />
+        <h1>Admin sign-in</h1>
+        <p className="al-sub">Admin and treasurer dashboards</p>
+        <label htmlFor="al-user">Username</label>
+        <input id="al-user" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+        <label htmlFor="al-pass">Password</label>
+        <input id="al-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        {error && <p className="al-error" role="alert">{error}</p>}
+        <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      </form>
+    </main>
+  );
+};
 
-export default Admin
+export default Admin;
