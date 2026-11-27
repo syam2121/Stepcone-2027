@@ -1,9 +1,6 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "out",
-  "redirects": [
-    { "source": "/", "destination": "/stepcone/", "permanent": false }
-  ],
   "rewrites": [
     { "source": "/stepcone/:path*", "destination": "/:path*" }
   ]
