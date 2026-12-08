@@ -1,0 +1,106 @@
+/* Light mode: hand-tuned details. Loaded after the generated rules so these win. */
+html[data-theme="classic"][data-mode="light"] .nb-toggle i { background: #0b1f29; }
+html[data-theme="classic"][data-mode="light"] .nb-toggle { background: #ffffff; border-color: rgba(6, 21, 28, .2); }
+html[data-theme="classic"][data-mode="light"] .nb-link { color: #0b1f29; }
+html[data-theme="classic"][data-mode="light"] .nb-link.is-active, html[data-theme="classic"][data-mode="light"] .nb-sheet-link.is-active { background: #e4f4e8; color: #1f7a35; }
+
+/* ---- hand-tuned details (the generated rules below cover the rest) ---- */
+
+/* hero: the infinity loop keeps its blue-to-gold journey, with a teal middle instead of white */
+html[data-mode="light"] #infGrad stop:nth-child(2) { stop-color: #0ea5e9; }
+html[data-mode="light"] #infGrad stop:nth-child(3) { stop-color: #14b8a6; }
+html[data-mode="light"] #infGrad stop:nth-child(4) { stop-color: #22c55e; }
+html[data-mode="light"] #infGrad stop:nth-child(5) { stop-color: #eab308; }
+html[data-mode="light"] #infCore stop:nth-child(1) { stop-color: #ffffff; }
+html[data-mode="light"] #infCore stop:nth-child(2) { stop-color: #67e8f9; }
+html[data-mode="light"] #infCore stop:nth-child(3) { stop-color: #34d399; }
+html[data-mode="light"] .old-home .inf-glow { opacity: .3; }
+html[data-mode="light"] .old-home .inf-flow { stroke: #ffffff; opacity: .95; }
+html[data-mode="light"] .old-home .inf-dot-blue { fill: #2563eb; }
+html[data-mode="light"] .old-home .inf-dot-green { fill: #16a34a; }
+/* the city at dawn becomes a soft, pale skyline */
+html[data-mode="light"] #infCityGrad stop:nth-child(1) { stop-color: #d3e4e8; }
+html[data-mode="light"] #infCityGrad stop:nth-child(2) { stop-color: #b9d0d7; }
+html[data-mode="light"] .old-home .inf-city { opacity: .85; }
+html[data-mode="light"] .old-home .inf-win { fill: #f0b429; }
+html[data-mode="light"] .old-home .inf-turbine > rect { fill: #a3bac1; }
+html[data-mode="light"] .old-home .inf-blades path { fill: #7d98a1; }
+
+/* 5D flagship loop: white nodes with coloured rings, dark icons and labels */
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(2) { stop-color: #0ea5e9; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(3) { stop-color: #14b8a6; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(4) { stop-color: #22c55e; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(5) { stop-color: #eab308; }
+html[data-mode="light"] .old-home .fl-track { stroke: rgba(6, 21, 28, .08); }
+html[data-mode="light"] .old-home .fl-path-glow { opacity: .16; }
+html[data-mode="light"] .old-home .fl-ring { fill: #ffffff; filter: drop-shadow(0 4px 10px rgba(15, 40, 50, .14)); }
+html[data-mode="light"] .old-home .fl-g .fl-ring { stroke: #2563eb; }
+html[data-mode="light"] .old-home .fl-r .fl-ring { stroke: #059669; }
+html[data-mode="light"] .old-home .fl-c .fl-ring { stroke: #0b1f29; }
+html[data-mode="light"] .old-home .fl-node:hover .fl-ring,
+html[data-mode="light"] .old-home .fl-node:focus-visible .fl-ring { fill: #eef7f5; }
+html[data-mode="light"] .old-home .fl-icon { stroke: #0b1f29; }
+html[data-mode="light"] .old-home .fl-label { fill: #0b1f29; }
+html[data-mode="light"] .old-home .fl-g:hover .fl-label { fill: #1d4ed8; }
+html[data-mode="light"] .old-home .fl-r:hover .fl-label { fill: #047857; }
+html[data-mode="light"] .old-home .fl-g .fl-link { stroke: rgba(37, 99, 235, .55); }
+html[data-mode="light"] .old-home .fl-r .fl-link { stroke: rgba(5, 150, 105, .55); }
+html[data-mode="light"] .old-home .fl-core { fill: #ffffff; filter: drop-shadow(0 0 3px rgba(8, 145, 178, .95)) drop-shadow(0 0 12px rgba(16, 185, 129, .6)); }
+html[data-mode="light"] .old-home .fl-comet { fill: #ffffff; filter: drop-shadow(0 0 3px rgba(37, 99, 235, .95)) drop-shadow(0 0 10px rgba(8, 145, 178, .6)); }
+
+/* footer: its own pale band so the page has a clear end */
+html[data-theme="classic"][data-mode="light"] .sf { background: #e7f0ef; border-top: 1px solid rgba(6, 21, 28, .08); }
+html[data-theme="classic"][data-mode="light"] .sf-bar { background: #dbe8e6; }
+
+/* text selection and focus in the brand colour */
+html[data-mode="light"] ::selection { background: rgba(46, 158, 69, .22); color: #0b1f29; }
+
+/* icons inside filled buttons follow the button text */
+html[data-mode="light"] .hero2-btn--primary svg, html[data-mode="light"] .flagship-cta svg { color: inherit; stroke: currentColor; }
+
+/* counts on filled chips, and the footer's small print on its darker band */
+html[data-mode="light"] .pg-chip.is-on .pg-count { color: #ffffff; }
+html[data-theme="classic"][data-mode="light"] .sf-bar-inner, html[data-theme="classic"][data-mode="light"] .sf-bar-inner p,
+html[data-theme="classic"][data-mode="light"] .sf-copy, html[data-theme="classic"][data-mode="light"] .sf-devs { color: #44595e; }
+
+/* the selected event category is a filled green tile: white text on it */
+html[data-theme="classic"][data-mode="light"] .flow-node-button.central, html[data-theme="classic"][data-mode="light"] .flow-node-button.central * { color: #ffffff !important; }
+
+/* very thin type glows on dark but looks faint on white: one step heavier in light mode */
+html[data-mode="light"] .details-title { font-weight: 300; color: #0b1f29; }
+html[data-mode="light"] .details-text p { font-weight: 400; color: #2c454c; }
+
+/* ---- forms: clear fields on white cards ---- */
+html[data-mode="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
+  background-color: #ffffff;
+  border-color: rgba(6, 21, 28, .2);
+  color: #0b1f29;
+}
+html[data-mode="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):hover { border-color: rgba(6, 21, 28, .34); }
+html[data-mode="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus {
+  border-color: #1a7a34;
+  box-shadow: 0 0 0 3px rgba(26, 122, 52, .16);
+  outline: none;
+}
+html[data-mode="light"] :is(input, textarea)::placeholder { color: #6b8389; opacity: 1; }
+html[data-mode="light"] :is(input, select, textarea):disabled, html[data-mode="light"] input[readonly] { background-color: #eef4f3; color: #3d5961; }
+html[data-mode="light"] :is(input[type="checkbox"], input[type="radio"]) { accent-color: #1a7a34; }
+
+/* ---- cards without a shadow of their own: a soft lift so they stand off the pale page ---- */
+html[data-mode="light"] :is(.rg-row, .gr-card, .ae-search, .event-card, .co-card) {
+  box-shadow: 0 1px 2px rgba(15, 40, 50, .05), 0 6px 18px rgba(15, 40, 50, .06);
+}
+
+/* ---- keyboard focus in the brand green ---- */
+html[data-mode="light"] :is(a, button, [role="switch"], summary):focus-visible { outline: 2px solid #1a7a34; outline-offset: 2px; }
+
+/* ---- scrollbar and page details ---- */
+html[data-mode="light"] { scrollbar-color: #b7cbcf #eef4f3; }
+html[data-mode="light"] ::-webkit-scrollbar { width: 11px; height: 11px; }
+html[data-mode="light"] ::-webkit-scrollbar-track { background: #eef4f3; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb { background: #b7cbcf; border-radius: 999px; border: 3px solid #eef4f3; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb:hover { background: #93adb3; }
+
+/* 404 page: its top bar is a white strip in light mode */
+html[data-mode="light"] .bg-dark:has(.invalid-heading) { background-color: #ffffff !important; border-bottom: 1px solid rgba(6, 21, 28, .1); }
+html[data-mode="light"] .invalid-heading, html[data-mode="light"] .invalid-heading * { color: #0b1f29 !important; }

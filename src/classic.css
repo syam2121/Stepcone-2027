@@ -420,6 +420,9 @@ html[data-theme="classic"] .co-card h2 {
 html[data-theme="classic"] .co-sub {
   color: var(--m-muted, #7b979c);
 }
+html[data-theme="classic"] .co-phone {
+  color: var(--m-text-2, #a3bcbd);
+}
 html[data-theme="classic"] .co-total {
   border-top: 1px solid rgba(214, 238, 236, 0.12);
 }
@@ -891,6 +894,7 @@ html[data-theme="classic"] .rf-sub {
 }
 html[data-theme="classic"] .rf-card input[type=text],
 html[data-theme="classic"] .rf-card input[type=email],
+html[data-theme="classic"] .rf-card input[type=tel],
 html[data-theme="classic"] .rf-card input[type=password],
 html[data-theme="classic"] .rf-card input:not([type]),
 html[data-theme="classic"] .rf-card select {
@@ -903,6 +907,9 @@ html[data-theme="classic"] .rf-card select option {
 html[data-theme="classic"] .rf-card input:focus,
 html[data-theme="classic"] .rf-card select:focus {
   outline: 2px solid #6fdc7a;
+}
+html[data-theme="classic"] .rf-member {
+  border-top: 1px solid rgba(214, 238, 236, 0.1);
 }
 html[data-theme="classic"] .rf-note {
   color: var(--m-muted, #7b979c);

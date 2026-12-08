@@ -5,21 +5,21 @@ html[data-theme="classic"][data-mode="light"] {
   --t-white: #ffffff;
   --t-surface: #ffffff;
   --t-raised: #eaf3f2;
-  --t-olive: #2e9e45;
-  --t-olive-dark: #1f7a35;
+  --t-olive: #1a7a34;
+  --t-olive-dark: #176b2e;
   --t-olive-soft: #e4f4e8;
   --t-olive-pale: #f1faf3;
-  --t-olive-line: rgba(46, 158, 69, .4);
+  --t-olive-line: rgba(26, 122, 52, .35);
   --t-ink: #0b1f29;
   --t-text: #0b1f29;
   --t-text-2: #3d5961;
-  --t-text-3: #5f787e;
+  --t-text-3: #556e74;
   --t-line: rgba(6, 21, 28, .12);
   --t-line-strong: rgba(6, 21, 28, .22);
   --t-blue: #1d6fb8;
   --t-gold: #a8730a;
-  --t-green: #2e9e45;
-  --t-green-hover: #27863a;
+  --t-green: #1a7a34;
+  --t-green-hover: #146329;
   --t-on-green: #ffffff;
   --t-shadow: 0 1px 2px rgba(15, 40, 50, .06), 0 8px 24px rgba(15, 40, 50, .08);
   --m-bg: #f3f8f8;
@@ -29,21 +29,13 @@ html[data-theme="classic"][data-mode="light"] {
   --m-line-strong: rgba(6, 21, 28, .2);
   --m-text: #0b1f29;
   --m-text-2: #3d5961;
-  --m-text-3: #5f787e;
-  --m-accent: #2e9e45;
-  --m-accent-hover: #27863a;
-  --m-accent-text: #1f7a35;
+  --m-text-3: #556e74;
+  --m-accent: #1a7a34;
+  --m-accent-hover: #146329;
+  --m-accent-text: #176b2e;
   --m-on-accent: #ffffff;
-  --m-green: #2e9e45;
+  --m-green: #1a7a34;
   --m-gold: #a8730a;
   background: #f3f8f8;
 }
 html[data-theme="classic"][data-mode="light"] body { background: #f3f8f8; color: #0b1f29; }
-
-/* the animated background and the infinity drawing are painted by script in light colours-on-dark; keep them readable */
-html[data-mode="light"] canvas { filter: invert(1) hue-rotate(180deg); }
-
-html[data-theme="classic"][data-mode="light"] .nb-toggle i { background: #0b1f29; }
-html[data-theme="classic"][data-mode="light"] .nb-toggle { background: #ffffff; border-color: rgba(6, 21, 28, .2); }
-html[data-theme="classic"][data-mode="light"] .nb-link { color: #0b1f29; }
-html[data-theme="classic"][data-mode="light"] .nb-link.is-active, html[data-theme="classic"][data-mode="light"] .nb-sheet-link.is-active { background: #e4f4e8; color: #1f7a35; }

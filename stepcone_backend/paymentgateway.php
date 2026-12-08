@@ -18,6 +18,14 @@ function calculateTotal($x) {
     return $totalCeiled;
 }
 
+// Indian mobile number as typed on the form -> 10 digits, or '' when it is not a valid number
+function sc_clean_phone($v) {
+    $d = preg_replace('/\D+/', '', (string) $v);
+    if (strlen($d) === 12 && strpos($d, '91') === 0) $d = substr($d, 2);
+    if (strlen($d) === 11 && $d[0] === '0') $d = substr($d, 1);
+    return preg_match('/^[6-9]\d{9}$/', $d) ? $d : '';
+}
+
 function make_txnid() {
     return 'SC' . uniqid() . rand(100, 999);
 }
@@ -99,6 +107,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     $teamSize = count($emails);
     $amountStr = sc_money($fee);
 
+    // mobile numbers typed on the form, in the same order as $emails (team lead first).
+    // Older pages did not send them: then the number saved on each member's account is used.
+    $typedPhones = array_values((array) ($input['phones'] ?? []));
+    if ($typedPhones) {
+        if (count($typedPhones) !== count($emails)) {
+            sc_alert_exit('Please enter a mobile number for every team member.');
+        }
+        foreach ($typedPhones as $i => $p) {
+            $typedPhones[$i] = sc_clean_phone($p);
+            if ($typedPhones[$i] === '') {
+                sc_alert_exit('Please enter a valid 10-digit mobile number for ' . ($i === 0 ? 'the team lead' : 'member ' . $i) . '.');
+            }
+        }
+    }
+
     // every member must have a STEPCONE account; external students must have done general registration
     $teamDetails = [];
     foreach ($emails as $email) {
@@ -122,12 +145,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
         try {
             $row = sc_row('SELECT MAX(CAST(teamId AS UNSIGNED)) AS maxTeamId FROM events');
             $nextTeamId = ($row && $row['maxTeamId']) ? ((int) $row['maxTeamId'] + 1) : 1729;
-            foreach ($teamDetails as $member) {
+            foreach ($teamDetails as $i => $member) {
+                $mobile = $typedPhones[$i] ?? (string) $member['mobile'];
                 sc_exec(
                     "INSERT INTO events (Affiliated, Eventname, Teamname, Teamsize, email, name, mobile, teamId, amount, TransStatus, TransId)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
                     [(string) $member['affiliated'], $eventName, $teamName, (string) $teamSize, (string) $member['email'],
-                     (string) $member['username'], (string) $member['mobile'], (string) $nextTeamId, $amountStr, $txnid]
+                     (string) $member['username'], $mobile, (string) $nextTeamId, $amountStr, $txnid]
                 );
             }
         } finally {
@@ -140,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
 
     // Build required fields
     $firstname   = 'STEPCONE';
-    $phoneRaw    = $teamDetails[0]['mobile'] ?? '';
+    $phoneRaw    = $typedPhones[0] ?? ($teamDetails[0]['mobile'] ?? '');
     // Ensure 10-digit numeric phone (many accounts enforce this)
     $phone = preg_replace('/\D+/', '', $phoneRaw);
     if (strlen($phone) < 10) {

@@ -8,13 +8,15 @@
 .rf-card h1 { font-size: 1.45rem; font-weight: 700; margin: 0; line-height: 1.25; }
 .rf-sub { color: var(--m-muted, #64748b); margin: 0 0 12px; }
 .rf-card label { display: block; font-size: .85rem; font-weight: 600; margin: 10px 0 6px; }
-.rf-card input[type=text], .rf-card input[type=email], .rf-card input[type=password], .rf-card input:not([type]), .rf-card select {
+.rf-card input[type=text], .rf-card input[type=email], .rf-card input[type=tel], .rf-card input[type=password], .rf-card input:not([type]), .rf-card select {
   width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 1rem; color: inherit;
   background: #ffffff; border: 1px solid rgba(15, 23, 42, .18);
 }
 .rf-card select option { color: #000; }
 .rf-card input[readonly] { opacity: .75; }
 .rf-card input:focus, .rf-card select:focus { outline: 2px solid #636b2f; outline-offset: 1px; }
+/* each team member: email and mobile together, set apart by a hairline */
+.rf-member { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(15, 23, 42, .1); }
 .rf-note { font-size: .8rem; color: var(--m-muted, #64748b); margin: 6px 0 0; }
 .rf-card .rf-check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-top: 16px; }
 .rf-check input { margin-top: 4px; flex: none; }

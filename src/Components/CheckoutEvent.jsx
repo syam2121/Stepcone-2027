@@ -48,7 +48,12 @@ const CheckoutEvent = () => {
 
           <h2>Team members</h2>
           <ol className="co-team">
-            {team.map((m, i) => <li key={`${m}-${i}`}>{m}{i === 0 ? ' (you)' : ''}</li>)}
+            {team.map((m, i) => (
+              <li key={`${m}-${i}`}>
+                {m}{i === 0 ? ' (you)' : ''}
+                {Array.isArray(data.phones) && data.phones[i] ? <span className="co-phone"> · {data.phones[i]}</span> : null}
+              </li>
+            ))}
           </ol>
 
           <div className="co-total"><span>Total to pay</span><b>{total === null ? '—' : `₹${total}`}</b></div>

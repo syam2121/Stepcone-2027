@@ -8,7 +8,16 @@ import { isEventClosed } from '../eventStatus.js';
 
 const REG_PATH = PATHS.register;
 
-// Simple team registration: team name, your email (filled in for you) and the other members' emails.
+// Indian mobile number: 10 digits starting 6-9 (a leading +91 or 0 is dropped)
+const cleanPhone = (v) => {
+    let d = String(v || '').replace(/\D+/g, '');
+    if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+    if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+    return d;
+};
+const phoneOk = (v) => /^[6-9]\d{9}$/.test(cleanPhone(v));
+
+// Simple team registration: team name, your email and phone (filled in for you) and every other member's email and phone.
 const EventRegisterForm = () => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -22,6 +31,8 @@ const EventRegisterForm = () => {
     const [leadLocked, setLeadLocked] = useState(false);
     const [size, setSize] = useState(max);              // total people, including you
     const [members, setMembers] = useState(Array(Math.max(0, max - 1)).fill(''));
+    const [leadPhone, setLeadPhone] = useState('');
+    const [phones, setPhones] = useState(Array(Math.max(0, max - 1)).fill(''));
     const [agree, setAgree] = useState(false);
     const [error, setError] = useState('');
 
@@ -32,6 +43,8 @@ const EventRegisterForm = () => {
             .then((res) => {
                 const mail = res.data?.session?.myemail;
                 if (!cancelled && mail) { setLeadEmail(mail); setLeadLocked(true); }
+                const mob = cleanPhone(res.data?.user?.mobile || res.data?.session?.mobile);
+                if (!cancelled && phoneOk(mob)) setLeadPhone((p) => p || mob);
             })
             .catch(() => { /* the field stays editable */ });
         return () => { cancelled = true; };
@@ -53,18 +66,27 @@ const EventRegisterForm = () => {
     const fee = isEventClosed(event) ? null : event.registrationFee;
     const people = Math.min(max, Math.max(min, size));
     const shownMembers = members.slice(0, people - 1);
+    const shownPhones = phones.slice(0, people - 1);
 
     const setMember = (i, v) => setMembers((m) => m.map((x, k) => (k === i ? v : x)));
+    const setPhone = (i, v) => setPhones((m) => m.map((x, k) => (k === i ? v : x)));
 
     const submit = (e) => {
         e.preventDefault();
         setError('');
         const all = [leadEmail.trim().toLowerCase(), ...shownMembers.map((m) => m.trim().toLowerCase())];
         if (new Set(all).size !== all.length) { setError('Each person needs a different email address.'); return; }
+        const allPhones = [leadPhone, ...shownPhones];
+        const badAt = allPhones.findIndex((p) => !phoneOk(p));
+        if (badAt !== -1) {
+            setError(`Please enter a valid 10-digit mobile number for ${badAt === 0 ? 'yourself' : `member ${badAt}`}.`);
+            return;
+        }
         if (!agree) { setError('Please tick the box to continue.'); return; }
         const formDataValue = {
             email: leadEmail.trim(), teamName: teamName.trim(), teamLead: leadEmail.trim(),
             members: shownMembers.map((m) => m.trim()),
+            phones: allPhones.map(cleanPhone),                    // same order as [teamLead, ...members]
             eventName: event.name, teamSize: event.teamSize, amount: event.registrationFee,
         };
         // kept for this tab, so refreshing the checkout page does not lose the registration
@@ -91,6 +113,10 @@ const EventRegisterForm = () => {
                     <input id="rf-lead" type="email" required value={leadEmail} readOnly={leadLocked}
                         onChange={(e) => setLeadEmail(e.target.value)} />
 
+                    <label htmlFor="rf-lead-ph">Your mobile number</label>
+                    <input id="rf-lead-ph" type="tel" inputMode="numeric" autoComplete="tel" required maxLength={16}
+                        placeholder="10-digit mobile number" value={leadPhone} onChange={(e) => setLeadPhone(e.target.value)} />
+
                     {min < max && (
                         <>
                             <label htmlFor="rf-size">People in your team (including you)</label>
@@ -101,9 +127,12 @@ const EventRegisterForm = () => {
                     )}
 
                     {shownMembers.map((m, i) => (
-                        <div key={i} className="rf-field">
+                        <div key={i} className="rf-field rf-member">
                             <label htmlFor={`rf-m${i}`}>Member {i + 1} email</label>
                             <input id={`rf-m${i}`} type="email" required value={m} onChange={(e) => setMember(i, e.target.value)} />
+                            <label htmlFor={`rf-p${i}`}>Member {i + 1} mobile number</label>
+                            <input id={`rf-p${i}`} type="tel" inputMode="numeric" autoComplete="off" required maxLength={16}
+                                placeholder="10-digit mobile number" value={shownPhones[i] || ''} onChange={(e) => setPhone(i, e.target.value)} />
                         </div>
                     ))}
                     {max > 1 && <p className="rf-note">Every member must already have a STEPCONE account.</p>}

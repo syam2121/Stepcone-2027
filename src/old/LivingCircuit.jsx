@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../theme.js';
 import './LivingCircuit.css';
 
 // "Genesis to Regenesis" backdrop: faint circuit traces with small chips, light pulses running along
@@ -13,6 +14,13 @@ const RAMP = [
   [0.72, [52, 211, 153]],
   [1, [150, 255, 120]],
 ];
+// light mode: the same blue-to-green journey in deeper shades that read on a pale page
+const RAMP_LIGHT = [
+  [0, [37, 99, 235]],
+  [0.38, [8, 145, 178]],
+  [0.72, [5, 150, 105]],
+  [1, [77, 160, 30]],
+];
 const SHADES = 8;
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
@@ -20,7 +28,8 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const irand = (a, b) => Math.floor(rand(a, b + 1));
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-function rampColor(t) {
+function rampColor(t, ramp = RAMP) {
+  const RAMP = ramp;
   for (let i = 1; i < RAMP.length; i++) {
     if (t <= RAMP[i][0]) {
       const [t0, c0] = RAMP[i - 1];
@@ -33,12 +42,12 @@ function rampColor(t) {
 }
 
 // a soft round glow, drawn once per shade and stamped for every pulse head
-function makeGlow(rgb, r) {
+function makeGlow(rgb, r, light = false) {
   const c = document.createElement('canvas');
   c.width = c.height = r * 2;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(r, r, 0, r, r, r);
-  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0, light ? `rgba(${rgb},1)` : 'rgba(255,255,255,1)');
   grad.addColorStop(0.18, `rgba(${rgb},0.95)`);
   grad.addColorStop(0.45, `rgba(${rgb},0.28)`);
   grad.addColorStop(1, `rgba(${rgb},0)`);
@@ -170,7 +179,11 @@ function buildBoard(W, TH, step) {
   return { traces, chips };
 }
 
-function drawBoard(board, W, TH, dpr) {
+function drawBoard(board, W, TH, dpr, light = false) {
+  // dark mode: pale blue lines on the dark page; light mode: slate-teal lines on the pale page
+  const ink = light ? '45, 92, 110' : '150, 180, 230';
+  const chipFill = light ? '45, 92, 110' : '140, 170, 220';
+  const k = light ? 1.15 : 1;
   const tile = document.createElement('canvas');
   tile.width = Math.round(W * dpr);
   tile.height = Math.round(TH * dpr);
@@ -180,8 +193,8 @@ function drawBoard(board, W, TH, dpr) {
   g.lineJoin = 'round';
 
   for (const ch of board.chips) {
-    g.fillStyle = `rgba(140, 170, 220, ${0.035 * ch.alpha})`;
-    g.strokeStyle = `rgba(150, 180, 230, ${0.2 * ch.alpha})`;
+    g.fillStyle = `rgba(${chipFill}, ${0.035 * k * ch.alpha})`;
+    g.strokeStyle = `rgba(${ink}, ${0.2 * k * ch.alpha})`;
     g.lineWidth = 1;
     g.beginPath();
     g.roundRect ? g.roundRect(ch.x, ch.y, ch.w, ch.h, 4) : g.rect(ch.x, ch.y, ch.w, ch.h);
@@ -190,12 +203,12 @@ function drawBoard(board, W, TH, dpr) {
     // die mark in the corner
     g.beginPath();
     g.arc(ch.x + 6, ch.y + 6, 1.6, 0, Math.PI * 2);
-    g.fillStyle = `rgba(150, 180, 230, ${0.25 * ch.alpha})`;
+    g.fillStyle = `rgba(${ink}, ${0.25 * k * ch.alpha})`;
     g.fill();
   }
 
   for (const t of board.traces) {
-    g.strokeStyle = `rgba(150, 180, 230, ${0.15 * t.alpha})`;
+    g.strokeStyle = `rgba(${ink}, ${0.15 * k * t.alpha})`;
     g.lineWidth = 1.15;
     g.beginPath();
     g.moveTo(t.pts[0][0], t.pts[0][1]);
@@ -206,20 +219,20 @@ function drawBoard(board, W, TH, dpr) {
     if (t.leaf) {
       g.beginPath();
       leafPath(g, ex, ey, t.endAng - 0.5, 11, 4.6);
-      g.fillStyle = `rgba(52, 211, 153, ${0.2 * t.alpha})`;
+      g.fillStyle = `rgba(${light ? '5, 150, 105' : '52, 211, 153'}, ${0.2 * k * t.alpha})`;
       g.fill();
     } else {
       g.beginPath();
       g.arc(ex, ey, 2.6, 0, Math.PI * 2);
       g.lineWidth = 1.1;
-      g.strokeStyle = `rgba(150, 180, 230, ${0.22 * t.alpha})`;
+      g.strokeStyle = `rgba(${ink}, ${0.22 * k * t.alpha})`;
       g.stroke();
     }
     if (!t.fromChip) {
       const [sx, sy] = t.pts[0];
       g.beginPath();
       g.arc(sx, sy, 2.2, 0, Math.PI * 2);
-      g.fillStyle = `rgba(150, 180, 230, ${0.2 * t.alpha})`;
+      g.fillStyle = `rgba(${ink}, ${0.2 * k * t.alpha})`;
       g.fill();
     }
   }
@@ -237,6 +250,7 @@ function pointAt(t, s) {
 }
 
 const LivingCircuit = ({ fixed = false, className = '' }) => {
+  const light = useTheme() === 'light';
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -258,7 +272,7 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
     let mouse = null;
 
     const shadeFor = (t) => Math.max(0, Math.min(SHADES - 1, Math.round(t * (SHADES - 1))));
-    const shadeRgb = Array.from({ length: SHADES }, (_, i) => rampColor(i / (SHADES - 1)));
+    const shadeRgb = Array.from({ length: SHADES }, (_, i) => rampColor(i / (SHADES - 1), light ? RAMP_LIGHT : RAMP));
 
     const readScroll = () => {
       if (!fixed) return;
@@ -283,11 +297,11 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
         const step = W < 640 ? 24 : 28;
         TH = fixed ? Math.max(1000, Math.round((H * 1.5) / step) * step) : H + step * 2;
         board = buildBoard(W, TH, step);
-        tile = drawBoard(board, W, TH, dpr);
+        tile = drawBoard(board, W, TH, dpr, light);
         builtW = W;
         pulses = [];
       }
-      if (!glows.length) glows = shadeRgb.map((c) => makeGlow(c.join(','), 16));
+      if (!glows.length) glows = shadeRgb.map((c) => makeGlow(c.join(','), 16, light));
     };
 
     // pick a trace that is on screen now, near the pointer when there is one
@@ -330,7 +344,7 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
       if (TH - off < H) ctx.drawImage(tile, 0, TH - off, W, TH);
       if (!dt && reduce) return;
 
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
       ctx.lineCap = 'round';
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
@@ -378,7 +392,7 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
         const a = t.glow;
         if (t.leaf) {
           ctx.globalAlpha = a * 0.9;
-          ctx.fillStyle = 'rgb(125, 255, 150)';
+          ctx.fillStyle = light ? 'rgb(16, 160, 90)' : 'rgb(125, 255, 150)';
           ctx.beginPath();
           leafPath(ctx, ex, ey + shift, t.endAng - 0.5, 11, 4.6);
           ctx.fill();
@@ -457,7 +471,7 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
       if (ro) ro.disconnect();
       if (fixed) document.body.classList.remove('lc-on');
     };
-  }, [fixed]);
+  }, [fixed, light]);
 
   return (
     <div ref={rootRef} className={`lc ${fixed ? 'lc--fixed' : 'lc--fill'} ${className}`.trim()} aria-hidden="true">

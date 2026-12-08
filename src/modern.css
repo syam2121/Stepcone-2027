@@ -87,7 +87,7 @@ html body {
 /* secondary: quiet surface with a hairline */
 .event-details-btn, .rulebook-button, .event-back-button, .footer-map-btn, .event-header-btn,
 .btn-outline-light, .btn-outline-warning, .btn-secondary, .department-chip {
-  background: #ffffff !important;
+  background: var(--m-surface) !important;
   background-image: none !important;
   color: var(--m-text) !important;
   border: 1px solid var(--m-line-strong) !important;
@@ -97,9 +97,9 @@ html body {
 .event-details-btn:hover, .rulebook-button:hover, .event-back-button:hover, .footer-map-btn:hover, .event-header-btn:hover,
 .btn-outline-light:hover, .btn-outline-warning:hover, .btn-secondary:hover, .department-chip:hover,
 .department-chip:focus-visible {
-  background: #ffffff !important;
-  border-color: rgba(15, 23, 42, .34) !important;
-  color: #0f172a !important;
+  background: var(--m-surface) !important;
+  border-color: var(--m-line-strong) !important;
+  color: var(--m-text) !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -213,18 +213,18 @@ html body {
 .media-partner-heading h1 { font-size: clamp(1.5rem, 3.2vw, 2.1rem) !important; }
 .cultural-heading, .cp-name { background: none !important; }
 .cp-name { color: var(--m-text) !important; -webkit-text-fill-color: var(--m-text) !important; animation: none !important; opacity: 1 !important; transform: none !important; }
-.cp-follow { background: var(--m-text) !important; color: #0f172a !important; box-shadow: none !important; border: 0 !important; opacity: 1 !important; transform: none !important; }
-.cp-follow:hover { background: #fff !important; color: #0a1020 !important; }
+.cp-follow { background: var(--m-text) !important; color: var(--m-surface) !important; box-shadow: none !important; border: 0 !important; opacity: 1 !important; transform: none !important; }
+.cp-follow:hover { background: var(--m-surface) !important; color: var(--m-text) !important; }
 
 /* ---------- hero ---------- */
 .tap-spark { display: none !important; }
 .social-link {
-  background: #ffffff !important;
+  background: var(--m-surface) !important;
   border: 1px solid var(--m-line-strong) !important;
   box-shadow: none !important;
   transition: background-color .16s var(--m-ease), border-color .16s var(--m-ease) !important;
 }
-.social-link:hover { background: #ffffff !important; transform: none !important; box-shadow: none !important; border-color: rgba(15, 23, 42, .4) !important; }
+.social-link:hover { background: var(--m-surface) !important; transform: none !important; box-shadow: none !important; border-color: var(--m-line-strong) !important; }
 
 /* progress bar: one solid line */
 .scroll-progress { background: var(--m-accent-text) !important; box-shadow: none !important; height: 2px !important; }
