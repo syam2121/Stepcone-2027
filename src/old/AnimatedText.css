@@ -1,0 +1,47 @@
+/* the original (earlier) site design, scoped to .old-home; shown only in the classic theme */
+.old-home section {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    flex-wrap: wrap;
+    z-index: 1003;
+}
+.old-home section div {
+    display: flex;
+    gap: 20px;
+    margin: 10px;
+}
+.old-home section div h1:nth-child(4) {
+    color: blueviolet;
+}
+.old-home .presents {
+    gap: 10px;
+    align-items: center;
+}
+.old-home .text1 {
+    color: rgb(255, 255, 255);
+    
+    background-clip: text;
+    color: transparent;
+    font-size: 60px;
+    letter-spacing: 5px;
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+}
+.old-home .text2 {
+    font-family: "Mulish", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    font-size: 2.7rem;
+}
+.old-home .G-letter,
+.old-home .I-letter,
+.old-home .T-letter {
+    color: rgb(45, 94, 191) !important;
+}
+.old-home .M-letter {
+    color: rgba(255, 174, 0, 0.775) !important;
+}

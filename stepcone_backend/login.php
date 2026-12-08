@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+require_once __DIR__ . '/pw_common.php';
 session_start();
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST");
@@ -32,12 +33,19 @@ if ($method === "POST") {
     // Function to check user in both tables
     function checkUser($db_conn, $table, $email, $password)
     {
-        $query = "SELECT * FROM $table WHERE email = :email AND pass = :pass";
-        $stmt = $db_conn->prepare($query);
+        // find the account by email, then compare the password (bcrypt hash, or an old plain-text value)
+        $stmt = $db_conn->prepare("SELECT * FROM $table WHERE email = :email");
         $stmt->bindParam(':email', $email);
-        $stmt->bindParam(':pass', $password);
         $stmt->execute();
-        return $stmt->fetch(PDO::FETCH_ASSOC); // Returns user data or false
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row || !sc_pw_check((string) $password, (string) ($row['pass'] ?? ''))) {
+            return false;
+        }
+        // an old plain-text password is turned into a hash now that we know it is right
+        if (!sc_pw_is_hash((string) $row['pass'])) {
+            try { sc_pw_set($db_conn, $table, $row['email'], (string) $password); } catch (Throwable $e) { error_log('[password] upgrade failed: ' . $e->getMessage()); }
+        }
+        return $row;
     }
 
     // Check in gmrit table

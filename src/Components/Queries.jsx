@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import './Queries.css';
 import axios from "axios";
+import { APP_BASE } from '../paths.js';
+import { notify } from '../notify.js';
 
 const AdminPage = () => {
     const [storedQueries, setStoredQueries] = useState([]);
@@ -27,7 +29,7 @@ const AdminPage = () => {
 
     const handleReply = async (q) => {
         const text = (replies[q.id] || "").trim();
-        if (!text) { alert("Please enter a reply"); return; }
+        if (!text) { notify("Please enter a reply"); return; }
         setBusyId(q.id);
         await load({ raisedQuery: q.query, email: q.email, username: q.username, reply: text });
         setReplies((r) => ({ ...r, [q.id]: "" }));
@@ -38,7 +40,7 @@ const AdminPage = () => {
 
         <div className="queries-main bg-dark">
             <div className="container-fluid d-flex flex-column justify-content-start rounded-5 queries-container">
-                <a href="#/" onClick={(e) => { e.preventDefault(); window.history.back(); }} className="btn btn-outline-light btn-sm mb-3 align-self-start">← Back to dashboard</a>
+                <a href={APP_BASE} onClick={(e) => { e.preventDefault(); window.history.back(); }} className="btn btn-outline-light btn-sm mb-3 align-self-start">← Back to dashboard</a>
                 <h2 className="text-center queries-db-hdng mb-4 border-bottom border-warning">Queries Here</h2>
                 <div className="queries-table-wrapper">
                     <table className="table queries-table-list table-bordered table-striped">

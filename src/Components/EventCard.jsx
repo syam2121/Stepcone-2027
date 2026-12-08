@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";  // Import Link from react-router-dom
 import "./EventCard.css";
 import AOS from 'aos';
 import { useNavigate } from "react-router-dom";
+import { PATHS } from '../paths.js';
 
 
 // CENTRAL IMPORTS
@@ -24,7 +25,6 @@ import { useNavigate } from "react-router-dom";
 // CSE IMPORTS
 
 
-const encodePath = (path) => btoa(path); // Encode using Base64
 const decodePath = (encodedPath) => atob(encodedPath); // 
 
 const EventCard = ({ event, category = 'central', activeDepartment = null }) => { // Accept the event object as a prop
@@ -49,6 +49,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
         const img = imgRef.current;
         const headings = headingsRef.current;
         const button = buttonRef.current;
+        if (!cardContent || !imgDiv || !img || !headings || !button) return;   // the card is already gone (page changed)
 
         const rect = cardContent.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -74,6 +75,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
         const img = imgRef.current;
         const headings = headingsRef.current;
         const button = buttonRef.current;
+        if (!imgDiv || !img || !headings || !button) return;
 
         imgDiv.style.transform = `translateZ(0px)`;
         img.style.transform = `translateX(0) translateY(0) scale(1)`;
@@ -100,7 +102,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
 
     const handleDetailsClick = (event) => {
         navigate(
-            `/${encodePath("/stepcone_$_**23209@&***)(714)530$2-++ &&77886756event-details")}`,
+            PATHS.eventDetails,
             {
                 state: {
                     event,

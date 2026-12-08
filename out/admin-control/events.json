@@ -103,25 +103,25 @@
                             "description": "Aimed at testing the technical knowledge and practical skills of students in the field of computer-aided design (CAD) and computer numerical control (CNC) programming. The event creates a platform where participants can showcase their ability to think critically, solve engineering problems, and apply theoretical concepts to practical design challenges. By participating in this event, students gain valuable exposure to the kind of work that mechanical engineers are expected to perform in industry, where both accuracy and creativity are equally important.\n\nThis overnight competition is designed to simulate an industry-like environment where deadlines are tight and pressure is high, thereby encouraging students to work as a team, manage their time effectively, and deliver precise outputs. Design Forge: CAD to CNC not only strengthens technical expertise but also enhances participants' teamwork, decision-making, and innovation skills. The event highlights the importance of integrating knowledge across domains, bridging the gap between design and manufacturing, and preparing students to face real-world engineering challenges. It consists of three rounds.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Sharma",
-                                    "details": ""
+                                    "name": "Dr. GVSS Sharma",
+                                    "details": "ph: 9949617264"
                                 },
                                 {
-                                    "name": "Dr. Bappa",
-                                    "details": ""
+                                    "name": "Dr. Bappa Mondal",
+                                    "details": "ph: 9475019618"
                                 },
                                 {
-                                    "name": "Dr. Sasidhar",
-                                    "details": ""
+                                    "name": "Dr. G. Sasidhar",
+                                    "details": "ph: 8978998539"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "K V S K Varshini Devi",
+                                    "name": "K V Varisini Devi",
                                     "details": "Roll no. 24341A0360, ph: 8555870869"
                                 },
                                 {
-                                    "name": "Yaswanth",
+                                    "name": "P. Yaswanth",
                                     "details": "Roll no. 24341A0387, ph: 8885309281"
                                 }
                             ],
@@ -186,8 +186,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/Silicon_Innovatex_SOP.pdf",
                             "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge designed to test participants' knowledge of digital logic design, Verilog programming, and semiconductor design methodologies. The event consists of three challenging rounds, beginning with Verilog coding, followed by gate-level design and culminating in a complete RTL-to-GDS implementation challenge. Participants are required to demonstrate their problem-solving abilities, logical thinking, technical knowledge, and practical design skills within a limited time. The event aims to provide hands-on exposure to real-world VLSI design practices while encouraging teamwork, innovation, and technical excellence.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. PV Murali Krishna",
+                                    "details": "ph: 9014389158"
+                                },
+                                {
+                                    "name": "Dr. B Vasudeva",
+                                    "details": "ph: 8885684828"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Siddardha",
+                                    "details": "3rd year, ph: 8457880595"
+                                },
+                                {
+                                    "name": "Sobhan",
+                                    "details": "3rd year, ph: 6304169584"
+                                },
+                                {
+                                    "name": "Reshma",
+                                    "details": "3rd year, ph: 9392996525"
+                                },
+                                {
+                                    "name": "Greeshma",
+                                    "details": "2nd year, ph: 9989583232"
+                                },
+                                {
+                                    "name": "Jyotshna",
+                                    "details": "2nd year, ph: 9398330280"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -246,7 +276,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "closed",
+                            "registrationFee": "",
                             "teamSize": 5,
                             "firstPrize": "₹10,000",
                             "secondPrize": "₹8,000",
@@ -429,7 +459,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "closed",
+                            "registrationFee": "",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -538,7 +568,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "closed",
+                            "registrationFee": "",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -571,22 +601,22 @@
                             "description": "Hydro Thrust involves creating rockets using water as a propellant. These rockets typically consist of a plastic bottle partially filled with water, pressurized air, and a launch system. When the air pressure builds up inside the bottle, it forces the water out through a nozzle, generating thrust and launching the rocket into the air.\n\nIt consists of three rounds: an inspection round, a range test at a given pressure, and a duration challenge.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. U Sudhakar",
-                                    "details": ""
+                                    "name": "Dr. U. Sudhakar",
+                                    "details": "ph: 9494473969"
                                 },
                                 {
-                                    "name": "Dr. S Ravi Babu",
-                                    "details": ""
+                                    "name": "Dr. S. Ravibabu",
+                                    "details": "ph: 9179637829"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Ch. Sai kailash",
-                                    "details": ""
+                                    "name": "C. Sai Kailash",
+                                    "details": "Roll no. 24341A0321, ph: 9010942779"
                                 },
                                 {
-                                    "name": "B. monika",
-                                    "details": ""
+                                    "name": "B. Monika",
+                                    "details": "Roll no. 24341A0315, ph: 8688930986"
                                 }
                             ],
                             "teamTarget": 0,
@@ -649,22 +679,22 @@
                             "description": "Machine Craft is a technical event organized by the Department of Mechanical Engineering, designed to develop participants' practical skills in mechanical assembly, teamwork, and troubleshooting. The event emphasizes accuracy, safety, and teamwork in handling real-world mechanical components, tools, and assemblies, while encouraging hands-on learning in engineering and mechanical systems.\n\nThe event has three rounds: Assembly IQ (a knowledge quiz), Build It (a hands-on assembly round), and Test & Explain (a performance round).",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Y. Shireesha",
-                                    "details": ""
+                                    "name": "Dr. Ch. Vinod Babu",
+                                    "details": "ph: 9490202448"
                                 },
                                 {
-                                    "name": "Dr. Ch. Vinodh Babu",
-                                    "details": ""
+                                    "name": "Dr. Y. Shireesha",
+                                    "details": "ph: 7382072136"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Aditya",
+                                    "name": "B. Aditya",
                                     "details": "Roll no. 24341A0313, ph: 9505635197"
                                 },
                                 {
-                                    "name": "Varun",
-                                    "details": "ph: 9110326981"
+                                    "name": "R. Varun Kumar",
+                                    "details": "Roll no. 24341A03A0, ph: 9110326981"
                                 }
                             ],
                             "teamTarget": 0,
@@ -723,8 +753,30 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/Circuit_Debugging_SOP.pdf",
                             "description": "Circuit Debugging is a three-round technical event that connects digital logic theory with practical circuit debugging. The event challenges students to analyze logic circuits, identify faults in circuits and develop conceptual knowledge. The competition enhances technical knowledge, logical reasoning, and practical debugging skills while encouraging teamwork, accuracy, and problem-solving under time constraints.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. T. Anil Kumar",
+                                    "details": "ph: 9492298254"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Praveen",
+                                    "details": "3rd year, ph: 7680091022"
+                                },
+                                {
+                                    "name": "Pravalika",
+                                    "details": "3rd year, ph: 9110705452"
+                                },
+                                {
+                                    "name": "Pratap",
+                                    "details": "2nd year, ph: 9866512040"
+                                },
+                                {
+                                    "name": "Joshitha",
+                                    "details": "2nd year, ph: 8341601727"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -911,8 +963,22 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/MECH/Recent_trends_in_Additive_Manufacturing_SOP.pdf",
                             "description": "This workshop introduces students to Additive Manufacturing (AM), also known as 3D printing. Participants will learn how digital 3D models are converted into physical components by building parts layer by layer. The session highlights major AM processes, materials, design considerations, and applications in automotive, aerospace, medical, and product development. It also demonstrates how rapid prototyping and complex geometries can reduce material waste, shorten development time, and support innovative engineering design.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. A L Naidu",
+                                    "details": "ph: 9100488679"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "S. Raj Kumari",
+                                    "details": "Roll no. 24341A03A3"
+                                },
+                                {
+                                    "name": "Y. Moksha Pradha",
+                                    "details": "Roll no. 24341A03C8, ph: 7095997270"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -935,8 +1001,22 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/MECH/CFD_or_Digital_Twin_Workshop_SOP.pdf",
                             "description": "Provides a solid foundation in CFD fundamentals including fluid dynamics, numerical methods, turbulence, and Multiphysics while emphasizing their practical application. Participants will gain hands-on experience with industry standard tools, focusing on the selection of appropriate models, numerical methods, and the evaluation of result quality. Learning through lectures, case studies, and assignments with practical exercises.\n\nParticipants will develop the expertise required for designing, executing, and interpreting CFD simulations that address real world engineering challenges across a range of sectors.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. Pankaj Kumar",
+                                    "details": "ph: 6372737462"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "V. Karteek",
+                                    "details": "Roll no. 24341A03C5, ph: 7569872574"
+                                },
+                                {
+                                    "name": "K. Shalini",
+                                    "details": "Roll no. 24341A0350, ph: 9440615543"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -964,8 +1044,22 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/AVR_ATmega8_Microcontroller_Workshop_SOP.pdf",
                             "description": "The objective of this workshop is to provide students with practical knowledge and hands-on experience in embedded systems using the AVR ATmega8 Microcontroller. The workshop aims to introduce participants to the fundamentals of microcontrollers, their architecture, programming techniques, hardware interfacing, and simulation of real-time applications.\n\nThe workshop will provide practical guidance on programming the ATmega8 microcontroller using Embedded C. Participants will be introduced to the Microchip (Atmel) Studio software environment, where they will learn how to write, compile, debug, and generate programs for microcontroller-based applications. Basic programming concepts such as LED blinking, input/output operations, conditional statements, and simple control applications will be demonstrated. The next session will focus on hardware interfacing techniques. Participants will understand how to connect and control external electronic components such as LEDs, switches, buzzers, and other basic input/output devices with the ATmega8 microcontroller. They will learn the importance of pin configuration, circuit connections, and basic hardware operation while developing simple practical applications.\n\nThe workshop will also introduce participants to simulation using SimulIDE software. Students will learn how to design basic electronic circuits, connect microcontroller components, load program files, and observe the output through simulation before implementing the circuits in actual hardware. This will help participants understand the working of microcontroller-based systems.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. Y. Yogesh Mishra",
+                                    "details": "ph: 9950511025"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Jyothika",
+                                    "details": "3rd year, ph: 7075263357"
+                                },
+                                {
+                                    "name": "Hima Varshini",
+                                    "details": "2nd year, ph: 8919767668"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -997,8 +1091,30 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/Money_Heist_The_Great_Share_Market_Heist_SOP.pdf",
                             "description": "Ever wondered what it takes to pull off the perfect heist on Dalal Street?\n\nStep into the world of Money Heist, where every team becomes a crew of market masterminds. Bid for company shares, read the market through Bull and Bear clues, and outsmart rival teams to walk away with the biggest vault. It is a fast-paced, strategy-driven game of bidding, risk and prediction.\n\nNo prior knowledge of the stock market is required!",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. D. Suresh",
+                                    "details": "ph: 9494011543"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Ravi Kumar",
+                                    "details": "3rd year, ph: 9398470210"
+                                },
+                                {
+                                    "name": "Sudheer",
+                                    "details": "3rd year"
+                                },
+                                {
+                                    "name": "Jai Adhitya",
+                                    "details": "2nd year, ph: 9347913067"
+                                },
+                                {
+                                    "name": "Lahari",
+                                    "details": "2nd year, ph: 9573815551"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -1050,8 +1166,26 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/QNX_Embedded_Systems_Workshop_SOP.pdf",
                             "description": "A hands-on workshop on embedded systems: the basics and objectives, safety guidelines, the development boards with their pins and key peripherals, connecting components safely with the power off, uploading code with Arduino IDE / Python / PlatformIO and reading the outputs, then testing and fixing wiring and code.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. B.M.S. Sreeneevasa Rao",
+                                    "details": "ph: 9441353765"
+                                },
+                                {
+                                    "name": "Dr. N. Chandra Shekhar",
+                                    "details": "ph: 9494589236"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Jyothika",
+                                    "details": "3rd year, ph: 7075263357"
+                                },
+                                {
+                                    "name": "Hima Varshini",
+                                    "details": "2nd year, ph: 8919767668"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -1251,21 +1385,21 @@
                             "description": "Mech Sprint is a time-based technical challenge designed to test participants' mechanical skills, reflexes, and precision under pressure. The event comprises three engaging rounds focusing on different aspects of practical engineering -- from speed and control to balance and mechanical awareness. Each round emphasizes hands-on ability and quick decision-making, reflecting real-world engineering responsiveness.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. N. Govinda Rao",
-                                    "details": ""
+                                    "name": "Dr. G. Janardhan",
+                                    "details": "ph: 8725953524"
                                 },
                                 {
-                                    "name": "Dr. G. Janardhan",
-                                    "details": ""
+                                    "name": "Mr. N. Govind Rao",
+                                    "details": "ph: 8403978868"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Haresh",
+                                    "name": "L. Haresh",
                                     "details": "Roll no. 24341A0365, ph: 9347285978"
                                 },
                                 {
-                                    "name": "Mani",
+                                    "name": "N. Mani",
                                     "details": "Roll no. 24341A0382, ph: 7569535741"
                                 }
                             ],
@@ -1327,8 +1461,34 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/Panchatantra_SOP.pdf",
                             "description": "Panchatantra is a thrilling multi-sensory challenge designed to test participants' five senses through interactive and engaging rounds. From observing intricate visuals and interpreting gestures to identifying mixed flavours, performing random tasks like mystery touch box, colour confusion, this event combines teamwork, intuition, fun, and strategy.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. P. Ravi Kumar",
+                                    "details": "ph: 8522800544"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Mohansai",
+                                    "details": "3rd year, ph: 9052674984"
+                                },
+                                {
+                                    "name": "Namratha",
+                                    "details": "3rd year, ph: 8328505499"
+                                },
+                                {
+                                    "name": "Deepthi",
+                                    "details": "2nd year, ph: 8978770568"
+                                },
+                                {
+                                    "name": "Uday Kiran",
+                                    "details": "2nd year, ph: 9392417100"
+                                },
+                                {
+                                    "name": "Lalitha",
+                                    "details": "3rd year, ph: 9182762624"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -1372,8 +1532,34 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/ECE/Paradox_SOP.pdf",
                             "description": "This event is a fun and challenging code-and-decode competition designed to test logical thinking, teamwork, and technical skills. Participants will face multiple rounds where they must decode codes, scan QR clues, and decode electronic signals using software tools. Each round becomes harder, and only the best teams will move forward.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. T.V.S. Diwakar",
+                                    "details": "ph: 9440878379"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Sravani",
+                                    "details": "2nd year, ph: 9154955049"
+                                },
+                                {
+                                    "name": "Swathi",
+                                    "details": "3rd year, ph: 9581092919"
+                                },
+                                {
+                                    "name": "Laltha",
+                                    "details": "2nd year, ph: 9703529390"
+                                },
+                                {
+                                    "name": "M. Aditya",
+                                    "details": "2nd year, ph: 7702632317"
+                                },
+                                {
+                                    "name": "Vasanthi",
+                                    "details": "3rd year, ph: 9177944677"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -1449,7 +1635,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "closed",
+                            "registrationFee": "",
                             "teamSize": 1,
                             "firstPrize": "₹3,000",
                             "secondPrize": "₹1,500",

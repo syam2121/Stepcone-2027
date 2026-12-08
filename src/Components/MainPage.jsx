@@ -1,44 +1,71 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import './MainPage.css';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
 import Navbar from './Navbar';
-const PosterPage_pg3 = lazy(() => import('./PosterPage_pg3'));
 const MediaPartner = lazy(() => import('./MediaPartner'));
 const StudentBodies_pg4 = lazy(() => import('./StudentBodies_pg4'));
 const Footer = lazy(() => import('./Footer'));
 const Faq = lazy(() => import('./Faq.jsx'));
-import StartingPage from './StartingPage.jsx';
-import ThemeDivider from './ThemeDivider.jsx';
-import LivingCircuit from './LivingCircuit.jsx';
-import { isLite, probePerformance } from '../lite.js';
+const OldTop = lazy(() => import('../old/OldTop.jsx'));
+const OldDivider = lazy(() => import('../old/OldDivider.jsx'));
+const OldBottom = lazy(() => import('../old/OldBottom.jsx'));
+const OldBackground = lazy(() => import('../old/OldBackground.jsx'));
+import { isLite, looksWeak, probePerformance } from '../lite.js';
+import { isSlowConnection } from '../network.js';
+import { BASE } from '../paths.js';
+
+// On a slow connection a section is only fetched when the visitor scrolls close to it
+const NearScreen = ({ children, minHeight = '60vh' }) => {
+  const [show, setShow] = useState(!isSlowConnection());
+  const ref = useRef(null);
+  useEffect(() => {
+    if (show) return undefined;
+    if (!('IntersectionObserver' in window)) { setShow(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShow(true); io.disconnect(); } }, { rootMargin: '500px 0px' });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, [show]);
+  return show ? children : <div ref={ref} style={{ minHeight }} />;
+};
 
 const MainPage = () => {
+  // a slow-looking device on the normal site is only offered the Lite address, never switched without asking
+  const [offerLite, setOfferLite] = useState(() => {
+    try { return !isLite() && looksWeak() && sessionStorage.getItem('sc-lite-offer') !== 'no'; } catch { return false; }
+  });
+  const closeOffer = () => { try { sessionStorage.setItem('sc-lite-offer', 'no'); } catch { /* ignore */ } setOfferLite(false); };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   useEffect(() => {
-    AOS.init({ duration: 800 });
+    AOS.init({ duration: 800, disable: isLite() });
     probePerformance();
   }, []);
 
   return (
     <>
-      {!isLite() && <LivingCircuit fixed />}
-
+      {offerLite && (
+        <div role="status" style={{ position: 'fixed', left: 12, right: 12, bottom: 12, zIndex: 1500, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 14, background: '#0b1f29', border: '1px solid rgba(111,220,122,.35)', color: '#e9f3f1', fontSize: '.9rem' }}>
+          <span>Site running slowly? Try the Lite version.</span>
+          <span style={{ display: 'flex', gap: 8, flex: 'none' }}>
+            <a href={`${BASE}lite/`} style={{ padding: '6px 12px', borderRadius: 999, background: '#6fdc7a', color: '#04130c', textDecoration: 'none', fontWeight: 700 }}>Open Lite</a>
+            <button type="button" onClick={closeOffer} aria-label="Dismiss" style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', fontSize: '1.1rem' }}>×</button>
+          </span>
+        </div>
+      )}
+      {!isLite() && <Suspense fallback={null}><OldBackground /></Suspense>}
       <Navbar />
-      <StartingPage />
-      <ThemeDivider />
       <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
-        <PosterPage_pg3 />
-        <ThemeDivider />
-        <MediaPartner />
-        <ThemeDivider />
-        <StudentBodies_pg4 />
-        <Footer />
-        <Faq />
+        <OldTop />
+        <NearScreen><MediaPartner /></NearScreen>
+        <OldDivider />
+        <NearScreen><StudentBodies_pg4 /></NearScreen>
+        <OldBottom />
+        <NearScreen><Footer /></NearScreen>
+        <NearScreen><Faq /></NearScreen>
       </Suspense>
     </>
   );

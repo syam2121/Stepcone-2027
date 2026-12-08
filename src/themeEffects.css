@@ -1,10 +1,10 @@
 /* STEPCONE 2027 site-wide motion and theme accents (Genesis blue -> Regenesis green -> gold). */
 :root {
   --g-blue: #19c3ff;
-  --g-deep: #1a5cff;
-  --g-green: #7dff6b;
-  --g-gold: #ffc94a;
-  --g-gradient: linear-gradient(90deg, #1a5cff, #19c3ff 30%, #ffffff 50%, #7dff6b 70%, #ffc94a);
+  --g-deep: #6fdc7a;
+  --g-green: #6fdc7a;
+  --g-gold: #f2c14e;
+  --g-gradient: linear-gradient(90deg, #6fdc7a, #19c3ff 30%, #ffffff 50%, #6fdc7a 70%, #f2c14e);
 }
 
 /* scroll progress */
@@ -59,7 +59,7 @@
 .flow-node-button.central {
   background:
     radial-gradient(circle at top left, rgba(160, 230, 255, .35), transparent 55%),
-    linear-gradient(135deg, #1a5cff, #19c3ff 45%, #3ddc84) !important;
+    linear-gradient(135deg, #6fdc7a, #19c3ff 45%, #3ddc84) !important;
   background-size: 100% 100%, 200% 200% !important;
   animation: gShift 7s ease-in-out infinite;
 }

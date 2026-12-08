@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { isLite } from '../lite.js';
+import { isLiteChosen } from '../lite.js';
 import './StudentBodies.css';
 
 const ISTE = 'https://www.instagram.com/_iste_gmrit?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==';
@@ -40,7 +40,8 @@ const StudentBodies_pg4 = () => {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || isLite() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // only a transform moves here (cheap), so Lite mode and slow-device checks do not stop it; only "reduce motion" does
+    if (!root || isLiteChosen() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root && root.classList.add('sb-static');
       return undefined;
     }
@@ -49,9 +50,15 @@ const StudentBodies_pg4 = () => {
       dir: Number(row.dataset.dir),
       set: 0,
     }));
-    let visible = false, raf = 0, last = 0, t = 0;
+    let visible = false, raf = 0, last = 0, t = 0, drift = DRIFT, scroll = SCROLL;
 
-    const measure = () => rows.forEach((r) => { r.set = r.track.firstElementChild.getBoundingClientRect().width; });
+    const measure = () => {
+      // phones: the rows move much faster, and faster again as you scroll
+      const phone = window.matchMedia('(max-width: 576px)').matches;
+      drift = phone ? DRIFT * 2.5 : DRIFT;
+      scroll = phone ? SCROLL * 3.5 : SCROLL;
+      rows.forEach((r) => { r.set = r.track.firstElementChild.getBoundingClientRect().width; });
+    };
     const frame = (now) => {
       raf = 0;
       if (!visible) { last = 0; return; }
@@ -62,7 +69,7 @@ const StudentBodies_pg4 = () => {
       rows.forEach((r) => {
         if (!r.set) return;
         // one set is the loop length: wrap so the rows never run out
-        const raw = r.dir * (t * DRIFT + y * SCROLL);
+        const raw = r.dir * (t * drift + y * scroll);
         const x = ((raw % r.set) - r.set) % r.set;
         r.track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
       });
@@ -78,17 +85,17 @@ const StudentBodies_pg4 = () => {
   }, []);
 
   return (
-    <div className='bodies-main'>
-      <div className='bodies-main__content sub-main py-5'>
-        <div className='studbodies-heading m-2'>
-          <h1 className='text-center fs-1'>Our Professional Student Bodies</h1>
-        </div>
-        <div className="sb-marquee" ref={rootRef}>
-          <Row items={ROW_A} dir={-1} />
-          <Row items={ROW_B} dir={1} />
+    <section className='bodies-main' aria-labelledby='sb-title'>
+      <div className='sx-in'>
+        <div className='sx-head'>
+          <h2 id='sb-title'>Our Professional Student Bodies</h2>
         </div>
       </div>
-    </div>
+      <div className='sb-marquee' ref={rootRef}>
+        <Row items={ROW_A} dir={-1} />
+        <Row items={ROW_B} dir={1} />
+      </div>
+    </section>
   );
 };
 

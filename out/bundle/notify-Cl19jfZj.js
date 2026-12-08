@@ -1,0 +1,7 @@
+let t;function i(){if(t&&document.body.contains(t))return t;const e=document.createElement("style");return e.textContent=`
+    #sc-toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+    .sc-toast{pointer-events:auto;padding:12px 16px;border-radius:12px;font:500 .92rem/1.4 system-ui,sans-serif;color:#eef3fb;background:#0f1a30;border:1px solid rgba(143,176,255,.4);box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;animation:sc-toast-in .2s ease}
+    .sc-toast--error{border-color:rgba(248,113,113,.7);background:#2a1216}
+    .sc-toast--ok{border-color:rgba(52,211,153,.7);background:#0e2a22}
+    @keyframes sc-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){.sc-toast{animation:none}}`,document.head.appendChild(e),t=document.createElement("div"),t.id="sc-toasts",t.setAttribute("role","status"),t.setAttribute("aria-live","polite"),document.body.appendChild(t),t}function d(e,a){const n=String(e!=null?e:"");if(!n)return;const r=a||(/error|fail|could not|unable|invalid|incorrect/i.test(n)?"error":/success|updated|saved|done/i.test(n)?"ok":"info"),o=document.createElement("div");o.className=`sc-toast sc-toast--${r}`,o.textContent=n;const s=()=>o.remove();o.addEventListener("click",s),i().appendChild(o),setTimeout(s,r==="error"?7e3:4500)}export{d as n};

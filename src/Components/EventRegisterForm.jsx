@@ -3,9 +3,10 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from './Navbar.jsx';
 import './EventRegisterForm.css';
+import { PATHS } from '../paths.js';
+import { isEventClosed } from '../eventStatus.js';
 
-const encodePath = (path) => btoa(path);
-const REG_PATH = `/${encodePath("/stepcone_$_**23209@&***)(714)530$2-++ && --registrations")}`;
+const REG_PATH = PATHS.register;
 
 // Simple team registration: team name, your email (filled in for you) and the other members' emails.
 const EventRegisterForm = () => {
@@ -49,7 +50,7 @@ const EventRegisterForm = () => {
         );
     }
 
-    const fee = String(event.registrationFee).toLowerCase() === 'closed' ? null : event.registrationFee;
+    const fee = isEventClosed(event) ? null : event.registrationFee;
     const people = Math.min(max, Math.max(min, size));
     const shownMembers = members.slice(0, people - 1);
 
@@ -61,15 +62,14 @@ const EventRegisterForm = () => {
         const all = [leadEmail.trim().toLowerCase(), ...shownMembers.map((m) => m.trim().toLowerCase())];
         if (new Set(all).size !== all.length) { setError('Each person needs a different email address.'); return; }
         if (!agree) { setError('Please tick the box to continue.'); return; }
-        navigate('/checkout', {
-            state: {
-                formDataValue: {
-                    email: leadEmail.trim(), teamName: teamName.trim(), teamLead: leadEmail.trim(),
-                    members: shownMembers.map((m) => m.trim()),
-                    eventName: event.name, teamSize: event.teamSize, amount: event.registrationFee,
-                },
-            },
-        });
+        const formDataValue = {
+            email: leadEmail.trim(), teamName: teamName.trim(), teamLead: leadEmail.trim(),
+            members: shownMembers.map((m) => m.trim()),
+            eventName: event.name, teamSize: event.teamSize, amount: event.registrationFee,
+        };
+        // kept for this tab, so refreshing the checkout page does not lose the registration
+        try { sessionStorage.setItem('sc-checkout', JSON.stringify(formDataValue)); } catch { /* private mode: a refresh will just ask again */ }
+        navigate('/checkout', { state: { formDataValue } });
     };
 
     return (

@@ -2,6 +2,7 @@
 // and a small blue/green/gold "spark" when buttons are pressed. Everything is skipped when the
 // visitor has asked for reduced motion.
 import './themeEffects.css';
+import { isLite } from './lite.js';
 
 const REVEAL_SELECTORS = [
   '.poster-text-wrapper', '.poster-img-container',
@@ -192,7 +193,7 @@ export function startThemeEffects() {
   if (typeof window === 'undefined' || window.__stepconeFx) return;
   window.__stepconeFx = true;
   setupProgressBar();
-  const calm = reducedMotion();
+  const calm = reducedMotion() || isLite();   // Lite mode: no reveals, sparks, tilt or parallax
   setupScrollState(!calm);
   if (calm) return;
   setupReveal();

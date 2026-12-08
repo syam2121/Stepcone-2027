@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { clearSignedInNote } from '../session.js';
 import Navbar from './Navbar';
+import { APP_BASE } from '../paths.js';
+import { notify } from '../notify.js';
 import './Profile_sc.css';
 
 const STATUS = { success: 'Confirmed', pending: 'Pending', failed: 'Failed' };
@@ -31,13 +33,27 @@ const Profile = () => {
         return () => { cancelled = true; };
     }, [email]);
 
+    const [pw, setPw] = useState({ current: '', next: '' });
+    const [pwBusy, setPwBusy] = useState(false);
+    const changePassword = async (e) => {
+        e.preventDefault();
+        if (pw.next.length < 6) { notify('Choose a new password of at least 6 characters.', 'error'); return; }
+        setPwBusy(true);
+        try {
+            const res = await axios.post('/stepcone/stepcone_backend/change_password.php', { current: pw.current, password: pw.next });
+            if (res.data?.status === 'success') { notify('Password changed.', 'ok'); setPw({ current: '', next: '' }); }
+            else notify(res.data?.message || 'Could not change the password.', 'error');
+        } catch { notify('Could not change the password. Please try again.', 'error'); }
+        setPwBusy(false);
+    };
+
     const logout = async () => {
         setBusy(true);
         try {
             const res = await axios.post('/stepcone/stepcone_backend/logout.php');
             if (res.data?.status === 'success') {
                 clearSignedInNote();
-                window.location.href = '/stepcone/';
+                window.location.href = APP_BASE;
                 return;
             }
             setLoadError(res.data?.message || 'Could not sign out.');
@@ -75,6 +91,14 @@ const Profile = () => {
                                     </>
                                 )}
                             </dl>
+                            <details className="pf-pw">
+                                <summary>Change password</summary>
+                                <form onSubmit={changePassword}>
+                                    <input type="password" placeholder="Current password" autoComplete="current-password" required value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+                                    <input type="password" placeholder="New password (6+ characters)" autoComplete="new-password" required minLength={6} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+                                    <button type="submit" className="pf-btn" disabled={pwBusy}>{pwBusy ? 'Saving…' : 'Save new password'}</button>
+                                </form>
+                            </details>
                             <button type="button" className="pf-btn" onClick={logout} disabled={busy}>
                                 {busy ? 'Signing out…' : 'Sign out'}
                             </button>

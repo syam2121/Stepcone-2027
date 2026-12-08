@@ -7,7 +7,9 @@ import './CheckoutEvent.css';
 // Last step before payment: check the event, the team and the amount.
 const CheckoutEvent = () => {
   const location = useLocation();
-  const data = location.state?.formDataValue;
+  // a refresh drops the page state, so fall back to the copy saved when the form was submitted
+  const saved = () => { try { return JSON.parse(sessionStorage.getItem('sc-checkout') || 'null') || undefined; } catch { return undefined; } };
+  const data = location.state?.formDataValue || saved();
   const [loading, setLoading] = useState(false);
 
   if (!data) {

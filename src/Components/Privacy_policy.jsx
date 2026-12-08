@@ -86,7 +86,7 @@ const Privacy_policy = () => {
             <ul className='privacy-list'>
                 <li>Refunds are provided only in case of event cancellations or duplicate payments.</li>
                 <li>No refunds will be issued for no-shows or personal withdrawal from events.</li>
-                <li>To request a refund, email "stepcone2025@gmail.com" with your details and payment details within 1 day of the event date.</li>
+                <li>To request a refund, email "stepcone2027@gmail.com" with your details and payment details within 1 day of the event date.</li>
                 <li>Approved refunds will be processed within 1-2 business days.</li>
                 <li>Refund will be credited within 2 business days in your original payment method</li>
                 <li>Protect against legal liability</li>
@@ -109,7 +109,7 @@ const Privacy_policy = () => {
             <h2>Contact Us</h2>
             <p>If you have any questions about this Privacy Policy, You can contact us:</p>
             <ul className='privacy-list'>
-                <li>By email: stepcone2025@gmail.com</li>
+                <li>By email: stepcone2027@gmail.com</li>
                 <li>Mobile: +917075970951</li>
                 <li>By visiting this page on our website: <a href="https://gmrit.edu.in/stepcone" rel="external nofollow noopener" target="_blank">https://gmrit.edu.in/stepcone</a></li>
             </ul>

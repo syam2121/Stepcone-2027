@@ -110,7 +110,7 @@ const Terms_conditions = () => {
 
             <h2>18. Contact Us</h2>
             <p>For questions regarding these Terms, You may contact us:</p>
-            <p>Mobile: +91 9963151128</p>
+            <p>Mobile: +91 6300074335</p>
         </div>
     );
 };

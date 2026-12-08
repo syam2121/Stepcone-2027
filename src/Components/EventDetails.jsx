@@ -4,10 +4,11 @@ import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../session.js';
 import './EventPage.css';
 import { posterFor } from './eventPosters.js';
+import { PATHS } from '../paths.js';
+import { isEventClosed } from '../eventStatus.js';
 
-const encodePath = (path) => btoa(path);
-const REG_FORM_PATH = `/${encodePath("/stepcone_$_**23209@&***)(714)530$2-++ && --eventRegsitrationForm")}`;
-const LOGIN_PATH = `/${encodePath("/stepcone_$_@&&& 530$215 && --login")}`;
+const REG_FORM_PATH = PATHS.eventForm;
+const LOGIN_PATH = PATHS.login;
 const PDF_BASE = '/stepcone/Assets/events_info';
 
 const CATEGORY_LABELS = { central: 'Central', signature: 'Signature', frontline: 'Frontline', onsite: 'On-site', workshops: 'Workshops' };
@@ -134,7 +135,7 @@ const EventDetails = () => {
   const view = useMemo(() => {
     if (!event) return null;
     const fee = String(event.registrationFee ?? '').trim();
-    const closed = /closed/i.test(fee);
+    const closed = isEventClosed(event);
     const feeText = closed ? 'Registrations closed' : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
     const ts = Number(event.teamSize);
     const mn = Number(event.minTeamSize);

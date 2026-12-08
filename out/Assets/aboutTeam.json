@@ -1,22 +1,46 @@
 {
-    "facultyConvenors": [
-        {
-            "id": 1,
-            "name": "Dr. B.V.Suresh",
-            "dept": "MECH",
-            "image": "suresh",
-            "mail": "suresh.bv@gmrit.edu.in",
-            "designation": "Convenor",
-            "role": "Associate Professor- MECH"
-        },
-        {
-            "id": 2,
-            "name": "",
-            "dept": "",
-            "image": "",
-            "mail": "",
-            "designation": "Co-Convenor",
-            "role": ""
-        }
-    ]
+  "facultyConvenors": [
+    {
+      "id": 1,
+      "name": "Dr. B.V.Suresh",
+      "dept": "MECH",
+      "image": "suresh",
+      "mail": "suresh.bv@gmrit.edu.in",
+      "designation": "Convenor",
+      "role": "Associate Professor- MECH"
+    },
+    {
+      "id": 2,
+      "name": "Dr. A. Sudhakar",
+      "dept": "ECE",
+      "image": "/stepcone/Assets/about_info/sudhakar.webp",
+      "mail": "sudhakar.a@gmritdu.edu.in",
+      "designation": "Co-Convenor",
+      "role": "Associate Professor- ECE"
+    }
+  ],
+  "culturalCoordinators": [
+    {
+      "id": 1,
+      "name": "B. Krishna Chaitanya Naidu",
+      "designation": "Cultural Coordinator"
+    },
+    {
+      "id": 2,
+      "name": "M. Syam Krishna Reddy",
+      "designation": "Cultural Coordinator",
+      "image": "syam",
+      "role": "IT · 3rd year"
+    },
+    {
+      "id": 3,
+      "name": "K. Thanmai",
+      "designation": "Cultural Coordinator"
+    },
+    {
+      "id": 4,
+      "name": "K.S.Y. Pallavi",
+      "designation": "Cultural Coordinator"
+    }
+  ]
 }

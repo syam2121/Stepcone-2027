@@ -1,0 +1,74 @@
+/* Classic (dark teal) look: colour tokens and the parts written by hand (footer, switch). The rest is generated below. */
+html[data-theme="classic"] {
+  color-scheme: dark;
+  --t-bg: #06151c;
+  --t-white: #0b1f29;
+  --t-surface: #0b1f29;
+  --t-raised: #112a36;
+  --t-olive: #6fdc7a;
+  --t-olive-dark: #8fe3a0;
+  --t-olive-soft: #112a36;
+  --t-olive-pale: #0b1f29;
+  --t-olive-line: rgba(111, 220, 122, .35);
+  --t-ink: #e9f3f1;
+  --t-text: #e9f3f1;
+  --t-text-2: #a3bcbd;
+  --t-text-3: #7b979c;
+  --t-line: rgba(214, 238, 236, .14);
+  --t-line-strong: rgba(214, 238, 236, .28);
+  --t-blue: #5cc0ff;
+  --t-gold: #f2c14e;
+  --t-green: #6fdc7a;
+  --t-green-hover: #8de896;
+  --t-on-green: #04130c;
+  --t-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+  --m-bg: #06151c;
+  --m-surface: #0b1f29;
+  --m-raised: #112a36;
+  --m-line: rgba(214, 238, 236, .12);
+  --m-line-strong: rgba(214, 238, 236, .22);
+  --m-text: #e9f3f1;
+  --m-text-2: #a3bcbd;
+  --m-text-3: #7b979c;
+  --m-accent: #6fdc7a;
+  --m-accent-hover: #5ccb69;
+  --m-accent-text: #8fe3a0;
+  --m-on-accent: #04130c;
+  --m-green: #6fdc7a;
+  --m-gold: #f2c14e;
+  background: #06151c;
+}
+html[data-theme="classic"] body { background: #06151c; color: #e9f3f1; }
+html[data-theme="classic"] :where(h1, h2, h3):not(.cd-page *):not([class*="adm-"] *):not(.hx-title):not(.ps-title) { color: #e9f3f1; }
+
+/* footer: dark, no wave */
+html[data-theme="classic"] .sf { background: #04101a; color: #a3bcbd; margin-top: 0; border-top: 1px solid rgba(214, 238, 236, .12); }
+html[data-theme="classic"] .sf::before { display: none; }
+html[data-theme="classic"] .sf-logo, html[data-theme="classic"] .sf-theme, html[data-theme="classic"] .sf-col h2 { color: #e9f3f1 !important; }
+html[data-theme="classic"] .sf-logo b, html[data-theme="classic"] .sf .r, html[data-theme="classic"] .sf-theme .r { color: #6fdc7a; }
+html[data-theme="classic"] .sf .g, html[data-theme="classic"] .sf-theme .g { color: #5cc0ff; }
+html[data-theme="classic"] .sf-about, html[data-theme="classic"] .sf-address, html[data-theme="classic"] .sf-col a, html[data-theme="classic"] .sf .sf-counter-label, html[data-theme="classic"] .sf .sf-counter-note { color: #a3bcbd; }
+html[data-theme="classic"] .sf-col a:hover { color: #6fdc7a; }
+html[data-theme="classic"] .sf-social a { background: rgba(214, 238, 236, .08); color: #e9f3f1; }
+html[data-theme="classic"] .sf-social a:hover { background: #6fdc7a; color: #04130c; }
+html[data-theme="classic"] .sf-map { border-color: rgba(214, 238, 236, .3); color: #e9f3f1 !important; }
+html[data-theme="classic"] .sf-map:hover { background: #6fdc7a; color: #04130c !important; }
+html[data-theme="classic"] .sf-counter { border-top-color: rgba(214, 238, 236, .12); }
+html[data-theme="classic"] .sf-digit { background: #0d1f29; color: #e9f3f1; border: 1px solid rgba(111, 220, 122, .35); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .3); }
+html[data-theme="classic"] .sf-bar { background: #030b10; }
+html[data-theme="classic"] .sf-bar-inner, html[data-theme="classic"] .sf-bar-inner p { color: #7b979c; }
+html[data-theme="classic"] .sf-bar a { color: #a3bcbd; }
+
+/* green buttons carry dark text in the dark theme */
+html[data-theme="classic"] .chx-btn--primary, html[data-theme="classic"] .cfl-cta { color: #04130c !important; }
+html[data-theme="classic"] .flow-node-button.central, html[data-theme="classic"] .flow-node-button.central * { color: #04130c !important; }
+html[data-theme="classic"] .btn-pill--solid, html[data-theme="classic"] .nb-sheet-cta { color: #04130c !important; }
+html[data-theme="classic"] .nb-account-ico { background: #112a36; color: #8fe3a0; }
+html[data-theme="classic"] .nb-link.is-active { background: #112a36; color: #8fe3a0; }
+html[data-theme="classic"] .nb-toggle i { background: #e9f3f1; }
+html[data-theme="classic"] .nb-toggle { background: #0b1f29; border-color: rgba(214, 238, 236, .2); }
+html[data-theme="classic"] .nb-sheet-link { color: #e9f3f1; }
+html[data-theme="classic"] .nb-sheet-link:hover, html[data-theme="classic"] .nb-sheet-link.is-active { background: #112a36; color: #8fe3a0; }
+html[data-theme="classic"] .lg-btn { background: #6fdc7a !important; color: #04130c !important; }
+html[data-theme="classic"] .lg-btn:hover:not(:disabled) { background: #8de896 !important; }
+html[data-theme="classic"] .lg-btn:disabled { opacity: .65; }

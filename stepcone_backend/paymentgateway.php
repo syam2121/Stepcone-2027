@@ -237,7 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
   <div class="wrap">
     <div class="header">
       <div class="title">STEPCONE 2027 — Secure Payment</div>
-      <a class="btn" href="https://gmrit.edu.in/stepcone/#/L3N0ZXBjb25lXyRfKioyMzIwOUAmKioqKSg3MTQpNTMwJDItKysgJiYgLS1yZWdpc3RyYXRpb25z">Back</a>
+      <a class="btn" href="' . sc_h(sc_site_url()) . '/register">Back</a>
     </div>
     <div id="easebuzz-iframe" class="frame"></div>
     <div class="hint">Complete your payment in the embedded window. Do not refresh during payment. On completion, you will be redirected.</div>

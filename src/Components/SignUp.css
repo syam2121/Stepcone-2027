@@ -1,0 +1,56 @@
+/* Sign up: the same simple card as sign in (see Login.css), plus a progress bar, a two-way choice and plain inputs. */
+.su-card { max-width: 460px; }
+
+.su-steps { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.su-steps li { display: grid; gap: 6px; }
+.su-bar { height: 4px; border-radius: 4px; background: #ffffff; }
+.su-name { font-size: .75rem; color: #64748b; }
+.su-steps .is-done .su-bar, .su-steps .is-current .su-bar { background: #636b2f; }
+.su-steps .is-done .su-name { color: #0f172a; }
+.su-steps .is-current .su-name { color: #0f172a; font-weight: 700; }
+
+.su-label { display: block; margin-bottom: 7px; font-size: .84rem; font-weight: 600; color: #0f172a; }
+.lg-card .lg-field label { display: block; margin-bottom: 7px; font-size: .84rem; font-weight: 600; color: #0f172a; }
+
+.su-input {
+  width: 100%; height: 50px; padding: 0 14px; border-radius: 14px; font-size: 1rem; color: #0f172a;
+  background: #ffffff; border: 1px solid rgba(15, 23, 42, .16);
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+select.su-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #8fa0bb 50%), linear-gradient(135deg, #8fa0bb 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+select.su-input option { color: #000; }
+.su-input::placeholder { color: #6b7a93; }
+.su-input:hover { border-color: rgba(15, 23, 42, .3); }
+.su-input:focus { outline: none; border-color: #4f5625; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(99, 107, 47, .22); }
+.su-input:-webkit-autofill { -webkit-text-fill-color: #0f172a; box-shadow: 0 0 0 100px #f1f5f9 inset; }
+.su-input[type=number]::-webkit-outer-spin-button, .su-input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.su-input[type=number] { -moz-appearance: textfield; }
+
+.su-hint { margin: 7px 2px 0; font-size: .8rem; color: #8493ab; line-height: 1.4; }
+
+.su-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.su-seg label { position: relative; margin: 0 !important; }
+.su-seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+.su-seg span {
+  display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 14px; font-weight: 600; font-size: .95rem; color: #0f172a;
+  background: #ffffff; border: 1px solid rgba(15, 23, 42, .16); transition: background-color .15s, border-color .15s, color .15s;
+}
+.su-seg label:hover span { border-color: rgba(15, 23, 42, .32); }
+.su-seg input:checked + span { background: rgba(99, 107, 47, .18); border-color: #4f5625; color: #0f172a; }
+.su-seg input:focus-visible + span { box-shadow: 0 0 0 4px rgba(99, 107, 47, .3); }
+
+.su-otp { display: flex; gap: 8px; }
+.su-otp .su-input { flex: 1; min-width: 0; }
+.su-ghost { flex: none; height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, .2); background: transparent; color: #0f172a; font-weight: 600; cursor: pointer; }
+.su-ghost:hover { background: #ffffff; }
+
+.su-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.su-actions { display: flex; gap: 10px; margin-top: 6px; }
+.su-actions .su-back { width: auto; flex: none; padding: 0 22px; height: 52px; }
+.su-actions .su-next { flex: 1; margin-top: 0; }
+
+@media (max-width: 480px) {
+  .su-row { grid-template-columns: 1fr; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .su-input, .su-seg span { transition: none; } }

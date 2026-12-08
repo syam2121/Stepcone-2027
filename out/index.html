@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html data-theme="classic" lang="en">
 
 <head>
 
   <meta charset="UTF-8" />
+  <script>document.documentElement.setAttribute("data-theme","classic")</script>
   <meta name="robots" content="index, follow" />
   <meta name="description" content="STEPCONE 2027, 19th edition: Genesis to Regenesis. National level student technical project and paper contest exhibition at GMRIT, 29 and 30 January 2027." />
   <meta name="keywords"
@@ -33,16 +34,197 @@
 
   <!-- Viewport -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#05060f" />
-  <link rel="preload" href="/stepcone/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin />
+  <meta name="theme-color" content="#06151c" />
+  <link rel="preload" href="/stepcone/fonts/mulish.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/stepcone/fonts/orbitron-700.woff2" as="font" type="font/woff2" crossorigin />
   <title>Stepcone 2027</title>
-  <script type="module" crossorigin src="/stepcone/bundle/index-BhHq35c3.js"></script>
-  <link rel="modulepreload" crossorigin href="/stepcone/bundle/react-DMYylAZT.js">
-  <link rel="stylesheet" crossorigin href="/stepcone/bundle/index-BN7AWHTe.css">
+  <!-- Opening screen and loading screen. Plain HTML and CSS in this file, so it paints before any script arrives.
+       First home visit in a session: the full intro. Every other load: only the small loop until the page is ready. -->
+  <style>
+    @font-face { font-family: 'Mulish'; font-weight: 200 1000; font-display: swap; src: url('/stepcone/fonts/mulish.woff2') format('woff2'); }
+    @font-face { font-family: 'Orbitron'; font-weight: 700; font-display: swap; src: url('/stepcone/fonts/orbitron-700.woff2') format('woff2'); }
+    html, body { margin: 0; background: #f8fafc; }
+    html.boot-lock, html.boot-lock body { overflow: hidden !important; }
+    #boot { position: fixed; inset: 0; z-index: 2147483000; color: #0f172a; font-family: 'Mulish', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    #boot .bp { position: absolute; left: 0; right: 0; height: 50.5%; background: #f8fafc; transition: transform .8s cubic-bezier(.7, 0, .2, 1) .38s; }
+    #boot .bp1 { top: 0; } #boot .bp2 { bottom: 0; }
+    #boot .seam { position: absolute; z-index: 2; left: 50%; top: 50%; width: 0; height: 2px; transform: translate(-50%, -50%); background: linear-gradient(90deg, #2563eb 0 50%, #636b2f 50% 100%); transition: width .45s cubic-bezier(.6, 0, .3, 1), opacity .25s ease .75s; }
+    #boot .st { position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; transition: opacity .3s ease, transform .3s ease; }
+    #boot svg { width: min(260px, 60vw); height: auto; overflow: visible; margin-bottom: 6px; }
+    #boot .tk { fill: none; stroke: rgba(15, 23, 42, .1); stroke-width: 1.5; }
+    #boot .hf { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bDraw .9s cubic-bezier(.6, 0, .3, 1) forwards; }
+    #boot .hg { stroke: #2563eb; animation-delay: .15s; } #boot .hr { stroke: #636b2f; animation-delay: .9s; }
+    #boot .cm { fill: none; stroke: #0f172a; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: .05 .95; stroke-dashoffset: 0; opacity: 0; animation: bRun 1.6s linear 1.8s infinite, bFade .3s ease 1.8s forwards; }
+    #boot .cm2 { stroke-width: 4; stroke-dasharray: .12 .88; stroke-dashoffset: .07; filter: blur(.6px); }
+    #boot .cm2 { animation: bRun 1.6s linear 1.8s infinite, bFade2 .3s ease 1.8s forwards; }
+    #boot .up { opacity: 0; transform: translateY(10px); animation: bIn .7s cubic-bezier(.2, .7, .2, 1) forwards; }
+    #boot .ed { margin: 0; font-size: .9rem; color: #475569; animation-delay: .55s; }
+    #boot .wm { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .1em .38em; font-weight: 700; font-size: clamp(2rem, 7vw, 4.4rem); line-height: 1; letter-spacing: .04em; }
+    #boot .wm, #boot .wm * { font-family: 'Orbitron', 'Mulish', sans-serif !important; }
+    #boot .th, #boot .th * { font-family: 'Mulish', system-ui, sans-serif !important; }
+    #boot .ed, #boot .dt, #boot .pc, #boot .cr, #boot .cr *, #boot .sk { font-family: 'Mulish', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; }
+    #boot .ln, #boot .yr { display: inline-flex; overflow: hidden; padding: .06em 0; }
+    #boot .ln i { font-style: normal; display: inline-block; transform: translateY(110%); animation: bRise .75s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(.7s + var(--d) * 50ms); }
+    #boot .yr { color: #2563eb; letter-spacing: .1em; height: 1.1em; padding: 0; }
+    #boot .dg { display: block; height: 1.1em; overflow: hidden; }
+    #boot .col { display: flex; flex-direction: column; opacity: 0; animation: bRoll 1.25s cubic-bezier(.2, .8, .2, 1) forwards, bFade .2s ease forwards; animation-delay: calc(1s + var(--d) * 90ms); }
+    #boot .col span { display: block; height: 1.1em; line-height: 1.1em; }
+    #boot .th { margin: 6px 0 0; font: 800 clamp(1.2rem, 3.4vw, 1.7rem)/1.3 'Mulish', system-ui, sans-serif; animation-delay: 1.5s; }
+    #boot .th { color: #0f172a !important; } #boot .th .g { color: #2563eb !important; } #boot .th .r { color: #636b2f !important; }
+    #boot .ed { color: #475569 !important; } #boot .dt, #boot .pc, #boot .cr { color: #64748b !important; } #boot .cr b { color: #475569 !important; }
+    #boot .dt { margin: 0; font-size: .95rem; color: #64748b; animation-delay: 1.65s; }
+    #boot .pg { display: flex; align-items: center; gap: 12px; margin-top: 18px; animation-delay: 1.8s; }
+    #boot .pr { width: min(200px, 46vw); height: 2px; border-radius: 2px; background: rgba(15, 23, 42, .1); overflow: hidden; }
+    #boot .pr i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); transition: transform .12s linear; background: linear-gradient(90deg, #2563eb, #636b2f); }
+    #boot .pc { min-width: 3.2em; text-align: left; font-size: .8rem; color: #64748b; font-variant-numeric: tabular-nums; }
+    #boot .cr { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 3; margin: 0; padding: 0 24px; text-align: center; font-size: .85rem; color: #64748b; animation-delay: 1.95s; transition: opacity .3s ease; }
+    #boot .cr b { font-weight: 600; color: #475569; }
+    #boot .sk { position: absolute; z-index: 4; top: 18px; right: 18px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, .2); background: transparent; color: #475569; font-weight: 500; font-size: .85rem; line-height: 1; cursor: pointer; transition: background-color .16s ease, color .16s ease, opacity .3s ease; }
+    #boot .sk:hover { background: rgba(15, 23, 42, .06); color: #0f172a; }
+    #boot .sk:focus-visible { outline: 2px solid #636b2f; outline-offset: 2px; }
+    /* background: faint lines with streaks of light flowing left to right, blue turning green (Genesis to Regenesis) */
+    #boot .bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; animation: bFade 1.2s ease .2s forwards; }
+    #boot .bg i { position: absolute; left: 0; right: 0; top: var(--y); height: 1px; background: rgba(15, 23, 42, .06); }
+    #boot .bg i::after { content: ""; position: absolute; top: 0; left: 0; width: var(--l, 22vw); height: 1px; background: linear-gradient(90deg, rgba(37, 99, 235, 0), #2563eb 55%, #636b2f); opacity: .55; transform: translateX(-30vw); animation: bStreak var(--s) linear var(--w) infinite; will-change: transform; }
+    #boot.out .bg { animation: none; opacity: 0; }
+    #boot.quick .bg { display: none; }
+    /* classic (dark teal) theme: the same screen in the earlier colours */
+    html[data-theme="classic"], html[data-theme="classic"] body { background: #06151c; }
+    html[data-theme="classic"] #boot { color: #e9f3f1; }
+    html[data-theme="classic"] #boot .bp { background: #06151c; }
+    html[data-theme="classic"] #boot .tk { stroke: rgba(214, 238, 236, .1); }
+    html[data-theme="classic"] #boot .cm { stroke: #fff; }
+    html[data-theme="classic"] #boot .hg { stroke: #5cc0ff; }
+    html[data-theme="classic"] #boot .hr { stroke: #6fdc7a; }
+    html[data-theme="classic"] #boot .yr { color: #5cc0ff; }
+    html[data-theme="classic"] #boot .th { color: #e9f3f1 !important; }
+    html[data-theme="classic"] #boot .th .g { color: #5cc0ff !important; }
+    html[data-theme="classic"] #boot .th .r { color: #6fdc7a !important; }
+    html[data-theme="classic"] #boot .ed { color: #a3bcbd !important; }
+    html[data-theme="classic"] #boot .dt, html[data-theme="classic"] #boot .pc, html[data-theme="classic"] #boot .cr { color: #7b979c !important; }
+    html[data-theme="classic"] #boot .cr b { color: #a3bcbd !important; }
+    html[data-theme="classic"] #boot .pr { background: rgba(214, 238, 236, .12); }
+    html[data-theme="classic"] #boot .pr i { background: linear-gradient(90deg, #5cc0ff, #6fdc7a); }
+    html[data-theme="classic"] #boot .bg i { background: rgba(214, 238, 236, .045); }
+    html[data-theme="classic"] #boot .bg i::after { background: linear-gradient(90deg, rgba(92, 192, 255, 0), #5cc0ff 55%, #6fdc7a); }
+    html[data-theme="classic"] #boot .sk { border-color: rgba(214, 238, 236, .22); color: #a3bcbd; }
+    html[data-theme="classic"] #boot .sk:hover { background: rgba(214, 238, 236, .08); color: #e9f3f1; }
+    html[data-theme="classic"] #boot .seam { background: linear-gradient(90deg, #5cc0ff 0 50%, #6fdc7a 50% 100%); }
+    /* leaving: the content lifts away, a blue and green seam opens across, the two halves part */
+    #boot.out .st, #boot.out .sk { opacity: 0; transform: translateY(-8px); }
+    #boot.out .cr { animation: none; opacity: 0; }
+    #boot.out .seam { width: 100vw; opacity: 0; }
+    #boot.out .bp1 { transform: translateY(-101%); } #boot.out .bp2 { transform: translateY(101%); }
+    /* quick mode: just the loop with a light running round it, shown only if loading takes a moment */
+    #boot.quick .full, #boot.quick .seam { display: none; }
+    #boot.quick .st { opacity: 0; animation: bFade .3s ease .25s forwards; }
+    #boot.quick svg { width: 96px; }
+    #boot.quick .hf { display: none; }
+    #boot.quick .cm, #boot.quick .cm2 { animation-delay: 0s; }
+    #boot.quick .tk { stroke: rgba(15, 23, 42, .16); }
+    #boot.quick.out { opacity: 0; transition: opacity .3s ease; }
+    #boot.quick.out .bp1, #boot.quick.out .bp2 { transform: none; }
+    @keyframes bDraw { to { stroke-dashoffset: 0; } }
+    @keyframes bStreak { to { transform: translateX(130vw); } }
+    @keyframes bRun { to { stroke-dashoffset: -1; } }
+    @keyframes bFade { to { opacity: 1; } }
+    @keyframes bFade2 { to { opacity: .35; } }
+    @keyframes bIn { to { opacity: 1; transform: none; } }
+    @keyframes bRise { to { transform: none; } }
+    @keyframes bRoll { to { transform: translateY(calc(var(--t) * -1.1em)); } }
+    @media (max-width: 480px) { #boot .cr { bottom: 18px; font-size: .8rem; } #boot .sk { top: 12px; right: 12px; } }
+    @media (prefers-reduced-motion: reduce) { #boot *, #boot { animation: none !important; transition: none !important; } #boot.quick .st { opacity: 1; } }
+  </style>
+  <script type="module" crossorigin src="/stepcone/bundle/index-7qIXz8Ob.js"></script>
+  <link rel="modulepreload" crossorigin href="/stepcone/bundle/react-D6yoGWLN.js">
+  <link rel="stylesheet" crossorigin href="/stepcone/bundle/index-B2zA7FEA.css">
 </head>
 
 <body>
   <div id="root"></div>
+
+  <div id="boot" role="status" aria-live="polite">
+    <div class="bp bp1"></div><div class="bp bp2"></div><div class="seam"></div>
+    <div class="bg" aria-hidden="true">
+      <i style="--y:9%;--s:7.5s;--w:-1.2s"></i><i style="--y:19%;--s:10s;--w:-6s;--l:30vw"></i><i style="--y:28%;--s:8.5s;--w:-3.5s;--l:16vw"></i>
+      <i style="--y:79%;--s:9s;--w:-5s"></i><i style="--y:86%;--s:7s;--w:-2.2s;--l:28vw"></i><i style="--y:92.5%;--s:11s;--w:-8s;--l:18vw"></i>
+    </div>
+    <div class="st">
+      <svg viewBox="0 0 240 120" aria-hidden="true">
+        <path class="tk" d="M120 60 C 100 28, 52 28, 52 60 C 52 92, 100 92, 120 60 C 140 28, 188 28, 188 60 C 188 92, 140 92, 120 60" />
+        <path class="hf hg" pathLength="1" d="M120 60 C 100 28, 52 28, 52 60 C 52 92, 100 92, 120 60" />
+        <path class="hf hr" pathLength="1" d="M120 60 C 140 28, 188 28, 188 60 C 188 92, 140 92, 120 60" />
+        <path class="cm cm2" pathLength="1" d="M120 60 C 100 28, 52 28, 52 60 C 52 92, 100 92, 120 60 C 140 28, 188 28, 188 60 C 188 92, 140 92, 120 60" />
+        <path class="cm" pathLength="1" d="M120 60 C 100 28, 52 28, 52 60 C 52 92, 100 92, 120 60 C 140 28, 188 28, 188 60 C 188 92, 140 92, 120 60" />
+      </svg>
+      <p class="ed up full">National level · 19th edition</p>
+      <div class="wm full" role="heading" aria-level="1" aria-label="STEPCONE 2027">
+        <span class="ln" aria-hidden="true"><i style="--d:0">S</i><i style="--d:1">T</i><i style="--d:2">E</i><i style="--d:3">P</i><i style="--d:4">C</i><i style="--d:5">O</i><i style="--d:6">N</i><i style="--d:7">E</i></span>
+        <span class="yr" aria-hidden="true">
+          <span class="dg"><span class="col" style="--d:0;--t:12"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span></span></span>
+          <span class="dg"><span class="col" style="--d:1;--t:10"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span></span></span>
+          <span class="dg"><span class="col" style="--d:2;--t:12"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span></span></span>
+          <span class="dg"><span class="col" style="--d:3;--t:17"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></span></span>
+        </span>
+      </div>
+      <p class="th up full"><span class="g">Genesis</span> to <span class="r">Regenesis</span></p>
+      <p class="dt up full">29 &amp; 30 January 2027 · GMRIT, Rajam</p>
+      <div class="pg up full" aria-hidden="true"><span class="pr"><i></i></span><span class="pc">0%</span></div>
+    </div>
+    <p class="cr up full">Made by <b>M. Syam Krishna Reddy</b> · IT, 3rd year</p>
+    <button type="button" class="sk full">Skip</button>
+  </div>
+
+  <script>
+    // Decides full intro or quick loader, follows the real loading of the page, then opens the curtain.
+    (function () {
+      var b = document.getElementById('boot'); if (!b) return;
+      var d = document.documentElement, q = location.search, p = location.pathname;
+      var rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var lite = /\/lite(\/|$)/.test(p) || /[?&]lite=1/.test(q);
+      var home = /^\/(stepcone\/?)?$/.test(p);
+      var seen = false; try { seen = sessionStorage.getItem('sc-intro-seen') === '1'; } catch (e) {}
+      var full = /[?&]intro=1/.test(q) || (home && !lite && !rm && !seen);
+      if (full) { try { sessionStorage.setItem('sc-intro-seen', '1'); } catch (e) {} d.classList.add('boot-lock'); }
+      else b.className = 'quick';
+      var t0 = Date.now(), MIN = full ? 3200 : 0, CAP = 12000, skip = false, done = false, shown = 0;
+      // the intro ends after its last line has really played (a tab opened in the background pauses animations)
+      var played = rm, cr = b.querySelector('.cr');
+      if (full && cr) cr.addEventListener('animationend', function () { played = true; });
+      var bar = b.querySelector('.pr i'), pc = b.querySelector('.pc');
+      function ready() {
+        var r = document.getElementById('root');
+        if (!r || !r.firstElementChild || r.querySelector('.route-loading')) return false;
+        var img = home ? r.querySelector('.hx-poster img') : null;   // wait for the poster so the page opens complete
+        return !(img && !img.complete && Date.now() - t0 < 7000);
+      }
+      function finish() {
+        if (done) return; done = true;
+        b.classList.add('out'); d.classList.remove('boot-lock');
+        setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, full ? 1300 : 350);
+      }
+      function tick() {
+        if (done) return;
+        var el = Date.now() - t0, ok = ready() || el > CAP;
+        if (full) {
+          var tg = ok ? 1 : (document.getElementById('root').firstElementChild ? .78 : document.readyState !== 'loading' ? .5 : .25);
+          if (!skip) tg = Math.min(tg, el / MIN);
+          shown += (tg - shown) * .25; if (Math.abs(tg - shown) < .004) shown = tg;
+          bar.style.transform = 'scaleX(' + shown + ')'; pc.textContent = Math.round(shown * 100) + '%';
+          if (ok && (skip || (el >= MIN && (played || el > 15000))) && shown > .995) return finish();
+        } else if (ok) return finish();
+        setTimeout(tick, 50);
+      }
+      function doSkip() { skip = true; }
+      if (full) {
+        b.addEventListener('click', doSkip);
+        addEventListener('keydown', doSkip);
+        addEventListener('wheel', doSkip, { passive: true });
+        addEventListener('touchmove', doSkip, { passive: true });
+      }
+      tick();
+    })();
+  </script>
 
 </body>
 

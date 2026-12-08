@@ -6,6 +6,7 @@ import axios from "axios";
 
 import PastGallery from './PastGallery.jsx';
 import AboutSlider from './AboutSlider';
+import { notify } from '../notify.js';
 
 
 const Details = () => {
@@ -33,7 +34,7 @@ const Details = () => {
         e.preventDefault();
         const currentTime = new Date().getTime();
         if (lastQueryTime && (currentTime - lastQueryTime) / 60000 < 10) {
-            alert("You can send only one query in 10 minutes.");
+            notify("You can send only one query in 10 minutes.");
             return;
         }
         const email = currentStudData?.email || "";
@@ -46,17 +47,17 @@ const Details = () => {
         };
         try {
             if (!queryRaisedUserData.email) {
-                alert("Your Login is required to proceed");
+                notify("Your Login is required to proceed");
                 return;
             }
             const response = await axios.post("/stepcone/stepcone_backend/queries.php", queryRaisedUserData)
-            console.log(response.data);
             // start the 10-minute wait only once a question has actually been sent
-            setLastQueryTime(currentTime);
-            alert(response.data.message);
+            if (response.data?.status === 'success') setLastQueryTime(currentTime);
+            notify(response.data?.message || 'Done.');
         }
-        catch {
-            console.log("error");
+        catch (err) {
+            // the server explains itself (sign in first, wait 10 minutes ...) even when it answers 429
+            notify(err?.response?.data?.message || 'Could not send your question. Please try again.', 'error');
         }
     }
 
@@ -103,29 +104,6 @@ const Details = () => {
                     </center>
 
                     <div className="dx-row">
-                        <div className="dx-card" role="region" aria-labelledby="dx-packages">
-                            <p className="dx-eyebrow">General registration</p>
-                            <h2 className="dx-title" id="dx-packages">What each package includes</h2>
-
-                            <h3 className="dx-pack"><span className="dx-price">₹700</span> Event + stay package</h3>
-                            <ul className="dx-list">
-                                <li>Two days of on-campus accommodation with food.</li>
-                                <li>Access to all STEPCONE events under General Registration. Each event still needs its own registration to take part.</li>
-                                <li>A STEPCONE kit with event material, goodies and a souvenir.</li>
-                                <li>Entry to all cultural programmes, general events and overnight events.</li>
-                                <li>Free registration for the Paper Presentation event and one workshop of your choice.</li>
-                                <li>Updates and resources are sent to your registered email.</li>
-                            </ul>
-
-                            <h3 className="dx-pack"><span className="dx-price">₹500</span> Event-only package</h3>
-                            <ul className="dx-list">
-                                <li>Campus access on both days until night, including all overnight events. No accommodation.</li>
-                                <li>Food is not included in this package.</li>
-                                <li>Free registration for the Paper Presentation event or one workshop of your choice. Each competition still needs its own registration.</li>
-                                <li>Updates and resources are sent to your registered email.</li>
-                            </ul>
-                        </div>
-
                         <div className="dx-card" role="region" aria-labelledby="dx-questions">
                             <p className="dx-eyebrow">Help desk</p>
                             <h2 className="dx-title" id="dx-questions">Have a question?</h2>

@@ -7,6 +7,28 @@ RewriteCond "%{DOCUMENT_ROOT}/stepcone/stepcone_backend/admin_api/state/site_off
 RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/admin_api/ [NC]
 RewriteRule ^ stepcone_backend/admin_api/site_off_500.php [L]
 
+# Clean addresses (/stepcone/login, /stepcone/events ...): any address that is not a real file or folder
+# opens the website, which then shows the right page. The PHP backend and real files are left alone.
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ /stepcone/index.html [L]
+</IfModule>
+
+# Browser safety headers (the browser enforces them; nothing changes for visitors).
+#  - nosniff / referrer / permissions: stop odd content-type guessing, limit what is sent to other sites, switch off camera, mic and location
+#  - X-Frame-Options: other websites cannot show STEPCONE pages inside their own frame (clickjacking). The backend folder is left out on purpose:
+#    the payment result pages are shown inside the payment gateway's own frame.
+#  - Strict-Transport-Security: only sent over HTTPS; tells browsers to always use HTTPS for 6 months.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set X-Frame-Options "SAMEORIGIN" "expr=%{REQUEST_URI} !~ m#^/stepcone/stepcone_backend/#"
+  Header always set Strict-Transport-Security "max-age=15552000" "expr=%{HTTPS} == 'on'"
+</IfModule>
+
 # ---------------------------------------------------------------------------
 # Speed and server load: compression and browser caching.
 # Every block is wrapped in <IfModule>, so a host without these modules simply ignores it.
@@ -16,6 +38,12 @@ RewriteRule ^ stepcone_backend/admin_api/site_off_500.php [L]
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript
   AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# 1b. Brotli, about 15-20% smaller than gzip for text; browsers that support it get it, others still get gzip above.
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml text/javascript
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/x-javascript application/json application/xml image/svg+xml
 </IfModule>
 
 # 2. Browser caching, chosen by where the file lives:

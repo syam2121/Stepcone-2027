@@ -17,7 +17,7 @@ set_exception_handler(function (Throwable $e) {
         . '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:24px;border:1px solid #ddd;border-radius:12px">'
         . '<h2 style="margin-top:0">Something went wrong</h2>'
         . '<p>We could not finish this step. If money was taken from your account, it is safe: contact the STEPCONE help desk '
-        . '(stepcone@gmrit.edu.in, +91 99631 51128) with the transaction ID from your bank or payment app. Please do not pay again.</p></div>';
+        . '(stepcone2027@gmail.com, +91 63000 74335) with the transaction ID from your bank or payment app. Please do not pay again.</p></div>';
 });
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -190,6 +190,8 @@ function sc_find_event(string $name): ?array
 /** Fee for one team, or null when registration is closed or the fee is not a number. */
 function sc_event_fee(array $event): ?float
 {
+    // the admin's "registrations closed" switch (the fee itself is kept): no new payment can start
+    if (($event['registrationClosed'] ?? false) === true) return null;
     $fee = $event['registrationFee'] ?? null;
     if (is_string($fee)) $fee = trim($fee);
     if (!is_numeric($fee) || (float) $fee <= 0) return null;

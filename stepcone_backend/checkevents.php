@@ -1,45 +1,40 @@
 <?php
+// The signed-in student's own event registrations (for the Profile page).
+// The email comes from the login session, never from the request, so nobody can look up another student.
 require_once __DIR__ . '/db_conn.php';
-// Include necessary headers
+session_start();
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: *");
-header("Access-Control-Allow-Headers: *");
-
+header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Headers: Content-Type");
+header('Content-Type: application/json');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
-// Database connection
-$db_conn = sc_mysqli();
-if (!$db_conn) {
-    die(json_encode(["status" => "error", "message" => "Database connection failed"]));
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== "POST") {
+    echo json_encode(["status" => "error", "message" => "Invalid request method"]);
+    exit;
+}
+$email = (string) ($_SESSION['myemail'] ?? '');
+if ($email === '') {
+    echo json_encode(["status" => "error", "message" => "Please sign in first."]);
+    exit;
 }
 
-// Retrieve and sanitize input
-if ($_SERVER['REQUEST_METHOD'] === "POST") {
-    $input = json_decode(file_get_contents("php://input"), true);
-    $email = mysqli_real_escape_string($db_conn, $input['myemail']);
-
-    // Query to fetch events for the given email
-    $query = "SELECT Eventname, teamId, TransStatus FROM events WHERE email = '$email' AND TransId != '0' AND TransId != ''";
-    $result = mysqli_query($db_conn, $query);
-
-    if ($result && mysqli_num_rows($result) > 0) {
-        $events = [];
-        while ($row = mysqli_fetch_assoc($result)) {
-            $events[] = [
-                "eventName" => $row['Eventname'],
-                "teamId" => $row['teamId'],
-                "TransStatus" => $row['TransStatus']
-            ];
-        }
-
-        // Return the events data as JSON
+try {
+    $db = sc_pdo();
+    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $st = $db->prepare("SELECT Eventname, teamId, TransStatus FROM events WHERE email = :e AND TransId != '0' AND TransId != ''");
+    $st->execute([':e' => $email]);
+    $events = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $events[] = ["eventName" => $row['Eventname'], "teamId" => $row['teamId'], "TransStatus" => $row['TransStatus']];
+    }
+    if ($events) {
         echo json_encode(["status" => "success", "events" => $events]);
     } else {
         echo json_encode(["status" => "error", "message" => "No events found for this email"]);
     }
-} else {
-    echo json_encode(["status" => "error", "message" => "Invalid request method"]);
+} catch (Throwable $e) {
+    error_log('checkevents: ' . $e->getMessage());
+    echo json_encode(["status" => "error", "message" => "Could not load your registrations."]);
 }
-
-mysqli_close($db_conn);

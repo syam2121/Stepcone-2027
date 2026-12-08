@@ -128,9 +128,9 @@ $notes = [
                     <?php if ($amount_db !== ''): ?><p><strong>Amount:</strong> ₹<?php echo sc_h($amount_db); ?></p><?php endif; ?>
                     <?php if ($txnid !== ''): ?><p><strong>Transaction ID (txnid):</strong> <?php echo sc_h($txnid); ?></p><?php endif; ?>
                     <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
-                    <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone@gmrit.edu.in · +91 99631 51128</p><?php endif; ?>
+                    <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 63000 74335</p><?php endif; ?>
                 </div>
-                <a href="<?php echo sc_h(sc_site_url()); ?>/#/L3N0ZXBjb25lXyRfQCo1MDImNTAyIyMkIC0rKz09MDAyKSAmJiAtLXByb2ZpbGU=" class="btn btn-go">Go to Profile</a>
+                <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-go">Go to Profile</a>
             </div>
             <div>
                 <img src="./server_assets/<?php echo $ok ? 'pay_success.png' : 'pay_failure.jpg'; ?>" alt="" class="result-img" />

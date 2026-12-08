@@ -41,3 +41,9 @@ admin_app/android/**/build/
 admin_app/*.apk
 admin_app/node_modules/
 stepcone_backend/hitcount.txt
+
+# deployment package, config and student passwords (private)
+deployment/
+
+# student logins loaded on first run (names and hashed passwords)
+stepcone_backend/ops/data/
