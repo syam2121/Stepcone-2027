@@ -48,10 +48,10 @@ const MainPage = () => {
   return (
     <>
       {offerLite && (
-        <div role="status" style={{ position: 'fixed', left: 12, right: 12, bottom: 12, zIndex: 1500, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 14, background: '#0b1f29', border: '1px solid rgba(111,220,122,.35)', color: '#e9f3f1', fontSize: '.9rem' }}>
+        <div role="status" style={{ position: 'fixed', left: 12, right: 12, bottom: 12, zIndex: 1500, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 14, background: 'var(--t-surface)', border: '1px solid var(--t-olive-line)', color: 'var(--t-text)', fontSize: '.9rem' }}>
           <span>Site running slowly? Try the Lite version.</span>
           <span style={{ display: 'flex', gap: 8, flex: 'none' }}>
-            <a href={`${BASE}lite/`} style={{ padding: '6px 12px', borderRadius: 999, background: '#6fdc7a', color: '#04130c', textDecoration: 'none', fontWeight: 700 }}>Open Lite</a>
+            <a href={`${BASE}lite/`} style={{ padding: '6px 12px', borderRadius: 999, background: 'var(--t-olive)', color: 'var(--t-on-green)', textDecoration: 'none', fontWeight: 700 }}>Open Lite</a>
             <button type="button" onClick={closeOffer} aria-label="Dismiss" style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', fontSize: '1.1rem' }}>×</button>
           </span>
         </div>

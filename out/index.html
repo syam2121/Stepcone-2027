@@ -1,10 +1,10 @@
 <!doctype html>
-<html data-theme="classic" lang="en">
+<html lang="en">
 
 <head>
 
   <meta charset="UTF-8" />
-  <script>document.documentElement.setAttribute("data-theme","classic")</script>
+  <script>document.documentElement.setAttribute("data-theme","classic");try{var t=localStorage.getItem("sc-theme");if(t!=="classic"&&t!=="light")t=Math.random()<.5?"classic":"light";if(t==="light")document.documentElement.setAttribute("data-mode","light")}catch(e){if(Math.random()<.5)document.documentElement.setAttribute("data-mode","light")}</script>
   <meta name="robots" content="index, follow" />
   <meta name="description" content="STEPCONE 2027, 19th edition: Genesis to Regenesis. National level student technical project and paper contest exhibition at GMRIT, 29 and 30 January 2027." />
   <meta name="keywords"
@@ -89,27 +89,27 @@
     #boot.out .bg { animation: none; opacity: 0; }
     #boot.quick .bg { display: none; }
     /* classic (dark teal) theme: the same screen in the earlier colours */
-    html[data-theme="classic"], html[data-theme="classic"] body { background: #06151c; }
-    html[data-theme="classic"] #boot { color: #e9f3f1; }
-    html[data-theme="classic"] #boot .bp { background: #06151c; }
-    html[data-theme="classic"] #boot .tk { stroke: rgba(214, 238, 236, .1); }
-    html[data-theme="classic"] #boot .cm { stroke: #fff; }
-    html[data-theme="classic"] #boot .hg { stroke: #5cc0ff; }
-    html[data-theme="classic"] #boot .hr { stroke: #6fdc7a; }
-    html[data-theme="classic"] #boot .yr { color: #5cc0ff; }
-    html[data-theme="classic"] #boot .th { color: #e9f3f1 !important; }
-    html[data-theme="classic"] #boot .th .g { color: #5cc0ff !important; }
-    html[data-theme="classic"] #boot .th .r { color: #6fdc7a !important; }
-    html[data-theme="classic"] #boot .ed { color: #a3bcbd !important; }
-    html[data-theme="classic"] #boot .dt, html[data-theme="classic"] #boot .pc, html[data-theme="classic"] #boot .cr { color: #7b979c !important; }
-    html[data-theme="classic"] #boot .cr b { color: #a3bcbd !important; }
-    html[data-theme="classic"] #boot .pr { background: rgba(214, 238, 236, .12); }
-    html[data-theme="classic"] #boot .pr i { background: linear-gradient(90deg, #5cc0ff, #6fdc7a); }
-    html[data-theme="classic"] #boot .bg i { background: rgba(214, 238, 236, .045); }
-    html[data-theme="classic"] #boot .bg i::after { background: linear-gradient(90deg, rgba(92, 192, 255, 0), #5cc0ff 55%, #6fdc7a); }
-    html[data-theme="classic"] #boot .sk { border-color: rgba(214, 238, 236, .22); color: #a3bcbd; }
-    html[data-theme="classic"] #boot .sk:hover { background: rgba(214, 238, 236, .08); color: #e9f3f1; }
-    html[data-theme="classic"] #boot .seam { background: linear-gradient(90deg, #5cc0ff 0 50%, #6fdc7a 50% 100%); }
+    html[data-theme="classic"]:not([data-mode="light"]), html[data-theme="classic"]:not([data-mode="light"]) body { background: #06151c; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot { color: #e9f3f1; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .bp { background: #06151c; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .tk { stroke: rgba(214, 238, 236, .1); }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .cm { stroke: #fff; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .hg { stroke: #5cc0ff; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .hr { stroke: #6fdc7a; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .yr { color: #5cc0ff; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .th { color: #e9f3f1 !important; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .th .g { color: #5cc0ff !important; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .th .r { color: #6fdc7a !important; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .ed { color: #a3bcbd !important; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .dt, html[data-theme="classic"]:not([data-mode="light"]) #boot .pc, html[data-theme="classic"]:not([data-mode="light"]) #boot .cr { color: #7b979c !important; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .cr b { color: #a3bcbd !important; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .pr { background: rgba(214, 238, 236, .12); }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .pr i { background: linear-gradient(90deg, #5cc0ff, #6fdc7a); }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .bg i { background: rgba(214, 238, 236, .045); }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .bg i::after { background: linear-gradient(90deg, rgba(92, 192, 255, 0), #5cc0ff 55%, #6fdc7a); }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .sk { border-color: rgba(214, 238, 236, .22); color: #a3bcbd; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .sk:hover { background: rgba(214, 238, 236, .08); color: #e9f3f1; }
+    html[data-theme="classic"]:not([data-mode="light"]) #boot .seam { background: linear-gradient(90deg, #5cc0ff 0 50%, #6fdc7a 50% 100%); }
     /* leaving: the content lifts away, a blue and green seam opens across, the two halves part */
     #boot.out .st, #boot.out .sk { opacity: 0; transform: translateY(-8px); }
     #boot.out .cr { animation: none; opacity: 0; }
@@ -135,9 +135,9 @@
     @media (max-width: 480px) { #boot .cr { bottom: 18px; font-size: .8rem; } #boot .sk { top: 12px; right: 12px; } }
     @media (prefers-reduced-motion: reduce) { #boot *, #boot { animation: none !important; transition: none !important; } #boot.quick .st { opacity: 1; } }
   </style>
-  <script type="module" crossorigin src="/stepcone/bundle/index-7qIXz8Ob.js"></script>
+  <script type="module" crossorigin src="/stepcone/bundle/index-fQ8KWE3P.js"></script>
   <link rel="modulepreload" crossorigin href="/stepcone/bundle/react-D6yoGWLN.js">
-  <link rel="stylesheet" crossorigin href="/stepcone/bundle/index-B2zA7FEA.css">
+  <link rel="stylesheet" crossorigin href="/stepcone/bundle/index-B-SLjuPm.css">
 </head>
 
 <body>
@@ -224,7 +224,7 @@
       }
       tick();
     })();
-  </script>
+  </script>
 
 </body>
 

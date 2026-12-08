@@ -59,6 +59,10 @@ html[data-theme="classic"] .sf-bar { background: #030b10; }
 html[data-theme="classic"] .sf-bar-inner, html[data-theme="classic"] .sf-bar-inner p { color: #7b979c; }
 html[data-theme="classic"] .sf-bar a { color: #a3bcbd; }
 
+/* the toggle button */
+html[data-theme="classic"] .ts { background: #0b1f29; border-color: rgba(214, 238, 236, .28); }
+html[data-theme="classic"] .ts-thumb { background: #112a36; border-color: rgba(111, 220, 122, .45); }
+
 /* green buttons carry dark text in the dark theme */
 html[data-theme="classic"] .chx-btn--primary, html[data-theme="classic"] .cfl-cta { color: #04130c !important; }
 html[data-theme="classic"] .flow-node-button.central, html[data-theme="classic"] .flow-node-button.central * { color: #04130c !important; }

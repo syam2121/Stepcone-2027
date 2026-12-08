@@ -19,6 +19,7 @@ import { isLite } from './lite.js';
 import './modern.css';
 import './theme2027.css';
 import './classic.css';
+import './light.css';
 
 startThemeEffects();
 if (isLite()) document.body.classList.add('lite');

@@ -61,6 +61,10 @@ html[data-theme="classic"] .sf-bar { background: #030b10; }
 html[data-theme="classic"] .sf-bar-inner, html[data-theme="classic"] .sf-bar-inner p { color: #7b979c; }
 html[data-theme="classic"] .sf-bar a { color: #a3bcbd; }
 
+/* the toggle button */
+html[data-theme="classic"] .ts { background: #0b1f29; border-color: rgba(214, 238, 236, .28); }
+html[data-theme="classic"] .ts-thumb { background: #112a36; border-color: rgba(111, 220, 122, .45); }
+
 /* green buttons carry dark text in the dark theme */
 html[data-theme="classic"] .chx-btn--primary, html[data-theme="classic"] .cfl-cta { color: #04130c !important; }
 html[data-theme="classic"] .flow-node-button.central, html[data-theme="classic"] .flow-node-button.central * { color: #04130c !important; }
@@ -1730,6 +1734,22 @@ html[data-theme="classic"] .terms-container h1 {
 }
 html[data-theme="classic"] .terms-container h2 {
   color: #a3bcbd;
+}
+
+/* Components/ThemeSwitch.css */
+html[data-theme="classic"] .ts {
+  background: var(--t-surface, #0b1f29);
+  border: 1px solid var(--t-line-strong, rgba(214, 238, 236, .28));
+}
+html[data-theme="classic"] .ts-thumb {
+  background: var(--t-olive-soft, #112a36);
+  border: 1px solid var(--t-olive-line, rgba(111, 220, 122, .35));
+}
+html[data-theme="classic"] .ts:hover {
+  border-color: var(--t-olive, #6fdc7a);
+}
+html[data-theme="classic"] .ts:focus-visible {
+  outline: 2px solid var(--t-olive, #6fdc7a);
 }
 
 /* Components/TreasurerDashboard.css */

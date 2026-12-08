@@ -3,6 +3,7 @@ import { Outlet, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import StepconeLogoImg from "/Assets/STEPCONE[1].webp";
 import "./Navbar.css";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 import { mayBeSignedIn, clearSignedInNote } from "../session.js";
 import { PATHS } from '../paths.js';
 
@@ -89,6 +90,7 @@ const Navbar = () => {
           </nav>
 
           <div className="nb-right">
+            <ThemeSwitch className="nb-ts" />
             <Link to={account.to} className={`nb-account${account.active ? " is-active" : ""}`}>
               {account.label}<span className="nb-account-ico"><Arrow /></span>
             </Link>
