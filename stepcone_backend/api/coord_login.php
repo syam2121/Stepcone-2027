@@ -1,5 +1,5 @@
 <?php
-// Event coordinator sign-in: POST { username, password } -> { token, name, event }
+// Department SPOC sign-in: POST { username, password } -> { token, username, name, dept, sub_dept, event }
 require_once dirname(__DIR__) . '/utils/bootstrap.php';
 require_once dirname(__DIR__) . '/utils/coordinators.php';
 sc_json_headers('POST');
@@ -24,7 +24,7 @@ if (count($recent) >= 10) {
 try {
     $db = sc_db();
     sc_coord_ensure_table($db);
-    $st = $db->prepare('SELECT username, password_hash, name, event_name, status FROM coordinators WHERE username = :u LIMIT 1');
+    $st = $db->prepare('SELECT username, password_hash, name, email, mobile, event_name, dept, sub_dept, status FROM coordinators WHERE username = :u LIMIT 1');
     $st->execute([':u' => $username]);
     $row = $st->fetch(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
@@ -39,16 +39,33 @@ if (!$row || !password_verify($password, $row['password_hash'])) {
     usleep(400000);
     Response::error('Wrong username or password.');
 }
-// the password is right, so it is safe to say where the account stands
+
 if (($row['status'] ?? 'approved') === 'pending') {
     Response::error('Your request is waiting for an admin to approve it. You can sign in once it is approved.', ['pending' => true]);
 }
 if (($row['status'] ?? 'approved') === 'rejected') {
     Response::error('This SPOC request was not approved. Please contact the STEPCONE team.');
 }
-sc_pw_audit('COORDINATOR_LOGIN ' . $row['username']);
+
+$dept = sc_coord_norm_dept((string) ($row['dept'] ?? ''));
+$event = trim((string) ($row['event_name'] ?? ''));
+// Backwards compatibility if an older SPOC row had only event_name
+if ($dept === '' && $event !== '') {
+    $dept = sc_coord_norm_dept($event);
+    if (!in_array($dept, sc_coord_departments(), true)) {
+        $dept = '';
+    }
+}
+$subDept = trim((string) ($row['sub_dept'] ?? ''));
+
+sc_pw_audit('SPOC_LOGIN ' . $row['username'] . ' dept=' . ($dept ?: $event));
 Response::success('Signed in.', [
-    'token' => sc_coord_make_token($row['username'], $row['event_name']),
+    'token' => sc_coord_make_token($row['username'], $dept, $subDept, $event),
+    'username' => $row['username'],
     'name' => $row['name'],
-    'event' => $row['event_name'],
+    'email' => $row['email'] ?? '',
+    'mobile' => $row['mobile'] ?? '',
+    'dept' => $dept,
+    'sub_dept' => $subDept,
+    'event' => $event,
 ]);

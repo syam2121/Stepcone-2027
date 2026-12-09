@@ -277,6 +277,49 @@ function sc_h($v): string
 
 // ---- Mail ----------------------------------------------------------------
 
+/** Sends a prepared PHPMailer message, falling back to secondary SMTP if configured and primary fails. */
+function sc_send_with_fallback(PHPMailer $mail): bool
+{
+    try {
+        return $mail->send();
+    } catch (Throwable $e) {
+        error_log('pay_common primary SMTP failed: ' . $e->getMessage());
+        $c = sc_cfg();
+        if (empty($c['smtp2_host']) || empty($c['smtp2_user']) || empty($c['smtp2_pass'])) {
+            throw $e;
+        }
+        $mail->Host = $c['smtp2_host'];
+        $mail->Port = (int) ($c['smtp2_port'] ?? 587);
+        $mail->SMTPAuth = true;
+        $mail->SMTPSecure = ($c['smtp2_secure'] ?? 'tls') === 'ssl' ? 'ssl' : 'tls';
+        $mail->Username = $c['smtp2_user'];
+        $mail->Password = $c['smtp2_pass'];
+        $mail->setFrom($c['smtp2_from'] ?? $c['smtp2_user'], 'StepCone Team');
+        if (!empty($c['smtp2_plain'])) {
+            $mail->SMTPAuth = false;
+            $mail->SMTPSecure = '';
+            $mail->SMTPAutoTLS = false;
+        }
+        return $mail->send();
+    }
+}
+
+/** Private per-event WhatsApp invite URL configured in admin_api/content/whatsapp_links.json (or event fallback). */
+function sc_wa_event_link(string $eventName): string
+{
+    $f = __DIR__ . '/admin_api/content/whatsapp_links.json';
+    if (is_file($f)) {
+        $map = json_decode((string) file_get_contents($f), true);
+        if (is_array($map)) {
+            $url = trim((string) ($map[trim($eventName)] ?? ''));
+            if ($url !== '' && preg_match('#^https://#i', $url)) return $url;
+        }
+    }
+    $ev = sc_find_event($eventName);
+    $fallback = is_array($ev) ? trim((string) ($ev['whatsappLink'] ?? '')) : '';
+    return ($fallback !== '' && preg_match('#^https://#i', $fallback)) ? $fallback : '';
+}
+
 /** A PHPMailer object set up with the STEPCONE sender account from the config. */
 function sc_mailer(): PHPMailer
 {

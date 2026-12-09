@@ -7,7 +7,7 @@ import { APP_BASE } from './paths.js';
 
 const KEY = 'adminToken';
 const LOGIN_URL = '/stepcone/stepcone_backend/admin_api/index.php?action=login';
-const ADMIN_API = /stepcone_backend\/sc_[A-Za-z_]+\.php/;
+const ADMIN_API = /stepcone_backend\/(sc_[A-Za-z0-9_]+\.php|admin_api\/index\.php)/;
 
 function readPayload(token) {
   try {
@@ -65,7 +65,8 @@ axios.interceptors.request.use((config) => {
 axios.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err?.response?.status === 401 && ADMIN_API.test(err?.config?.url || '')) {
+    const url = err?.config?.url || '';
+    if (err?.response?.status === 401 && ADMIN_API.test(url) && !url.includes('action=login')) {
       adminLogout();
       if (!window.location.pathname.endsWith('/admin')) window.location.href = APP_BASE + 'admin';
     }

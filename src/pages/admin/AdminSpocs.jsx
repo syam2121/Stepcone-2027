@@ -1,92 +1,220 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
-import { BASE, APP_BASE } from '../../utils/paths.js';
+import { APP_BASE } from '../../utils/paths.js';
+import { exportExcelSheet } from '../../utils/exportTools.js';
 import './Spoc.css';
 
 const API = '/stepcone/stepcone_backend/sc_coordinators.php';
-const EMPTY = { id: 0, username: '', name: '', event_name: '', email: '', mobile: '', password: '' };
+const DEPTS = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE/IT/AI&ML/AI&DS', 'CENTRAL'];
+const CSE_SLOTS = ['CSE', 'IT', 'AI&ML', 'AI&DS'];
+const COVERAGE_SLOTS = [
+    { key: 'CIVIL', dept: 'CIVIL', sub_dept: '', label: 'CIVIL SPOC' },
+    { key: 'MECH', dept: 'MECH', sub_dept: '', label: 'MECH SPOC' },
+    { key: 'ECE', dept: 'ECE', sub_dept: '', label: 'ECE SPOC' },
+    { key: 'EEE', dept: 'EEE', sub_dept: '', label: 'EEE SPOC' },
+    { key: 'CSE-CSE', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'CSE', label: 'CSE Allied · CSE' },
+    { key: 'CSE-IT', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'IT', label: 'CSE Allied · IT' },
+    { key: 'CSE-AIML', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'AI&ML', label: 'CSE Allied · AI&ML' },
+    { key: 'CSE-AIDS', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'AI&DS', label: 'CSE Allied · AI&DS' },
+];
+const EMPTY = { id: 0, dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'CSE', username: '', name: '', email: '', mobile: '', password: '' };
 
-// Admin page: create one SPOC login per event, so each SPOC sees only their own event's registrations.
+const genPass = () => Array.from(
+    crypto.getRandomValues(new Uint8Array(10)),
+    (n) => 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 56]
+).join('');
+
+// Admin SPOCs manager: department-level SPOCs (with 4 SPOCs managing all CSE/IT/AI&ML/AI&DS allied events).
 const AdminSpocs = () => {
     const [list, setList] = useState(null);
-    const [events, setEvents] = useState([]);
     const [form, setForm] = useState(EMPTY);
     const [busy, setBusy] = useState(false);
+    const [search, setSearch] = useState('');
+    const [deptFilter, setDeptFilter] = useState('ALL');
+    const [credModal, setCredModal] = useState(null);   // { title, username, password, dept, sub_dept }
+    const [confirmModal, setConfirmModal] = useState(null); // { title, message, onConfirm, danger? }
+    const [pwModal, setPwModal] = useState(null);       // { row, password }
 
     const load = useCallback(async () => {
         try {
             const res = await axios.post(API, { action: 'list' });
             setList(res.data?.status === 'success' ? res.data.coordinators : []);
             if (res.data?.status !== 'success') notify(res.data?.message || 'Could not load SPOCs.', 'error');
-        } catch { setList([]); notify('Could not load SPOCs.', 'error'); }
+        } catch {
+            setList([]);
+            notify('Could not load SPOCs.', 'error');
+        }
     }, []);
 
     useEffect(() => { load(); }, [load]);
-
-    // event names for the drop-down suggestions
-    useEffect(() => {
-        let cancelled = false;
-        fetch(`${BASE}Assets/events.json`).then((r) => r.json()).then((d) => {
-            const names = new Set();
-            (function walk(o) {
-                if (!o || typeof o !== 'object') return;
-                if (Array.isArray(o)) { o.forEach(walk); return; }
-                if (o.name && ('registrationFee' in o || 'teamSize' in o)) names.add(o.name);
-                Object.values(o).forEach(walk);
-            })(d);
-            if (!cancelled) setEvents([...names].sort());
-        }).catch(() => { /* free typing still works */ });
-        return () => { cancelled = true; };
-    }, []);
 
     const save = async (e) => {
         e.preventDefault();
         setBusy(true);
         try {
-            const res = await axios.post(API, { action: 'save', ...form });
+            const payload = {
+                action: 'save',
+                ...form,
+                sub_dept: form.dept === 'CSE/IT/AI&ML/AI&DS' ? (form.sub_dept || '') : '',
+                event_name: form.dept === 'CSE/IT/AI&ML/AI&DS' && form.sub_dept
+                    ? `${form.dept} (${form.sub_dept})`
+                    : form.dept,
+            };
+            const res = await axios.post(API, payload);
             if (res.data?.status === 'success') {
-                if (res.data.password) window.prompt(`Saved. Sign-in details for ${res.data.username}:\n\nUsername: ${res.data.username}\nPassword (copy it now, it cannot be shown again):`, res.data.password);
-                else notify('Saved.', 'ok');
+                if (res.data.password) {
+                    setCredModal({
+                        title: form.id ? 'Updated SPOC Password' : 'SPOC Account Ready',
+                        username: res.data.username,
+                        password: res.data.password,
+                        dept: form.dept,
+                        sub_dept: payload.sub_dept,
+                    });
+                } else {
+                    notify('SPOC saved.', 'ok');
+                }
                 setForm(EMPTY);
                 load();
-            } else notify(res.data?.message || 'Could not save.', 'error');
-        } catch (err) { notify(err?.response?.data?.message || 'Could not save.', 'error'); }
+            } else {
+                notify(res.data?.message || 'Could not save.', 'error');
+            }
+        } catch (err) {
+            notify(err?.response?.data?.message || 'Could not save.', 'error');
+        }
         setBusy(false);
     };
 
-    // a student asked for a SPOC account: the admin decides
-    const decide = async (c, action) => {
-        const ok = action === 'approve'
-            ? window.confirm(`Approve ${c.name} (${c.username}) as SPOC of "${c.event_name}"? They will be able to see that event's registrations.`)
-            : window.confirm(`Reject the request from ${c.name} (${c.username})?`);
-        if (!ok) return;
+    const decide = (c, action) => {
+        const approve = action === 'approve';
+        setConfirmModal({
+            title: approve ? 'Approve SPOC request' : 'Reject SPOC request',
+            message: approve
+                ? `Approve ${c.name} (${c.username}) as SPOC for ${c.dept || c.event_name}?`
+                : `Reject the SPOC access request from ${c.name} (${c.username})?`,
+            danger: !approve,
+            onConfirm: async () => {
+                setConfirmModal(null);
+                try {
+                    const res = await axios.post(API, { action, id: c.id });
+                    notify(res.data?.message || 'Done.', res.data?.status === 'success' ? 'ok' : 'error');
+                    load();
+                } catch { notify('Could not save decision.', 'error'); }
+            },
+        });
+    };
+
+    const remove = (c) => {
+        setConfirmModal({
+            title: 'Remove SPOC account',
+            message: `Remove ${c.username} (${c.dept || c.event_name})? They will no longer be able to sign into the SPOC Dashboard.`,
+            danger: true,
+            onConfirm: async () => {
+                setConfirmModal(null);
+                try {
+                    await axios.post(API, { action: 'delete', id: c.id });
+                    notify('Removed.', 'ok');
+                    load();
+                } catch { notify('Could not remove SPOC.', 'error'); }
+            },
+        });
+    };
+
+    const submitPwReset = async (e) => {
+        e.preventDefault();
+        if (!pwModal) return;
+        const c = pwModal.row;
+        const nextPw = pwModal.password.trim() || genPass();
+        if (nextPw.length < 6) {
+            notify('Password must be at least 6 characters.', 'error');
+            return;
+        }
         try {
-            const res = await axios.post(API, { action, id: c.id });
-            notify(res.data?.message || 'Done.', res.data?.status === 'success' ? 'ok' : 'error');
-            load();
-        } catch { notify('Could not save the decision.', 'error'); }
+            const res = await axios.post(API, {
+                action: 'save',
+                id: c.id,
+                username: c.username,
+                name: c.name,
+                dept: c.dept || 'CSE/IT/AI&ML/AI&DS',
+                sub_dept: c.sub_dept || '',
+                event_name: c.event_name || c.dept,
+                email: c.email || '',
+                mobile: c.mobile || '',
+                password: nextPw,
+            });
+            setPwModal(null);
+            if (res.data?.status === 'success') {
+                setCredModal({
+                    title: 'Password Reset',
+                    username: c.username,
+                    password: nextPw,
+                    dept: c.dept || c.event_name,
+                    sub_dept: c.sub_dept || '',
+                });
+            } else {
+                notify(res.data?.message || 'Could not change password.', 'error');
+            }
+        } catch {
+            notify('Could not change password.', 'error');
+        }
     };
 
-    const remove = async (c) => {
-        if (!window.confirm(`Remove the SPOC ${c.username} (${c.event_name})? They will no longer be able to sign in.`)) return;
-        try { await axios.post(API, { action: 'delete', id: c.id }); notify('Removed.', 'ok'); load(); }
-        catch { notify('Could not remove.', 'error'); }
+    const pending = useMemo(() => (list || []).filter((c) => c.status === 'pending'), [list]);
+    const others = useMemo(() => {
+        const needle = search.trim().toLowerCase();
+        return (list || []).filter((c) => {
+            if (c.status === 'pending') return false;
+            const d = c.dept || c.event_name || '';
+            if (deptFilter !== 'ALL' && d !== deptFilter) return false;
+            if (!needle) return true;
+            return [c.name, c.username, c.email, c.mobile, c.dept, c.sub_dept, c.event_name]
+                .some((v) => String(v || '').toLowerCase().includes(needle));
+        });
+    }, [list, search, deptFilter]);
+
+    const approvedList = useMemo(() => (list || []).filter((c) => (c.status || 'approved') === 'approved'), [list]);
+    const slotCount = (slot) => approvedList.filter((c) => {
+        const d = c.dept || '';
+        if (slot.sub_dept) return d === slot.dept && (c.sub_dept || '').toUpperCase() === slot.sub_dept.toUpperCase();
+        return d === slot.dept;
+    }).length;
+
+    const prefillSlot = (slot) => {
+        const slug = (slot.sub_dept || slot.dept).toLowerCase().replace(/[^a-z0-9]+/g, '');
+        setForm({
+            id: 0,
+            dept: slot.dept,
+            sub_dept: slot.sub_dept || '',
+            username: `spoc_${slug}`,
+            name: `${slot.sub_dept || slot.dept} SPOC`,
+            email: '',
+            mobile: '',
+            password: '',
+        });
+        document.getElementById('spoc-form-name')?.focus();
     };
 
-    const newPassword = (c) => {
-        const typed = window.prompt(`New password for ${c.username}. Leave empty to generate one (at least 6 characters if you type it).`, '');
-        if (typed === null) return;
-        const password = typed.trim() || Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 56]).join('');
-        axios.post(API, { action: 'save', ...c, password }).then((res) => {
-            if (res.data?.status === 'success') window.prompt(`New password for ${c.username} (copy it now):`, password);
-            else notify(res.data?.message || 'Could not change the password.', 'error');
-        }).catch(() => notify('Could not change the password.', 'error'));
+    const exportSpocs = () => {
+        exportExcelSheet({
+            title: 'Department SPOCs Directory',
+            columns: ['Department', 'Sub-Role', 'Name', 'Username', 'Email', 'Mobile', 'Status'],
+            rows: others.map((c) => [c.dept || c.event_name, c.sub_dept || '—', c.name, c.username, c.email || '', c.mobile || '', c.status || 'approved']),
+            sheetName: 'SPOCs',
+            filename: 'STEPCONE_SPOCs_Directory.xlsx',
+        });
     };
 
-    const pending = (list || []).filter((c) => c.status === 'pending');
-    const others = (list || []).filter((c) => c.status !== 'pending');
+    const copyCreds = async () => {
+        if (!credModal) return;
+        const txt = `STEPCONE 2027 SPOC Login\nURL: ${window.location.origin}${APP_BASE}spocs\nDepartment: ${credModal.dept}${credModal.sub_dept ? ` (${credModal.sub_dept})` : ''}\nUsername: ${credModal.username}\nPassword: ${credModal.password}`;
+        try {
+            await navigator.clipboard.writeText(txt);
+            notify('Credentials copied to clipboard.', 'ok');
+        } catch {
+            notify('Copy failed — please copy manually.', 'error');
+        }
+    };
 
     return (
         <main className="cd-page">
@@ -94,23 +222,47 @@ const AdminSpocs = () => {
                 <header className="cd-head">
                     <div>
                         <p className="cd-eyebrow">Admin</p>
-                        <h1>Event SPOCs</h1>
-                        <p className="cd-sub">One login per event. A SPOC sees only their own event&apos;s registrations, at <code>{APP_BASE}spocs</code>.</p>
+                        <h1>Department SPOCs</h1>
+                        <p className="cd-sub">
+                            One portal at <code>{APP_BASE}spocs</code>. Each SPOC manages all events of their department;
+                            <strong> CSE Allied</strong> has 4 SPOCs (<code>CSE</code>, <code>IT</code>, <code>AI&amp;ML</code>, <code>AI&amp;DS</code>) managing all 13 allied events.
+                        </p>
                     </div>
-                    <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R">← Back to dashboard</Link>
+                    <div className="cd-actions">
+                        <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R/settings">Settings &amp; Gates</Link>
+                        <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R">← Back to dashboard</Link>
+                    </div>
                 </header>
+
+                <section className="cd-card" aria-label="Department SPOC coverage">
+                    <h2>Department SPOC Coverage (click any card to add)</h2>
+                    <div className="cd-cov-grid">
+                        {COVERAGE_SLOTS.map((slot) => {
+                            const count = slotCount(slot);
+                            return (
+                                <button key={slot.key} type="button" onClick={() => prefillSlot(slot)}
+                                    className={`cd-cov-item ${count > 0 ? 'is-covered' : 'is-missing'}`}>
+                                    <strong style={{ fontSize: '.92rem', color: '#0f172a' }}>{slot.label}</strong>
+                                    <span style={{ fontSize: '.8rem', color: count > 0 ? '#0c6b49' : '#b45309', fontWeight: 700 }}>
+                                        {count > 0 ? `${count} active login${count === 1 ? '' : 's'}` : 'Not assigned yet'}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
 
                 {pending.length > 0 && (
                     <section className="cd-card cd-pending" aria-label="Requests waiting for approval">
                         <h2>Waiting for your approval ({pending.length})</h2>
-                        <p className="cd-sub">Students asked for these SPOC accounts. Nothing is active until you approve it.</p>
+                        <p className="cd-sub">Access requests are inactive until approved.</p>
                         <div className="cd-table-wrap">
                             <table className="cd-table">
-                                <thead><tr><th>Event</th><th>Name</th><th>Username</th><th>Mobile</th><th>Email</th><th>Asked on</th><th></th></tr></thead>
+                                <thead><tr><th>Department</th><th>Sub-Role</th><th>Name</th><th>Username</th><th>Mobile</th><th>Email</th><th>Asked on</th><th>Actions</th></tr></thead>
                                 <tbody>
                                     {pending.map((c) => (
                                         <tr key={c.id}>
-                                            <td>{c.event_name}</td><td>{c.name}</td><td>{c.username}</td><td>{c.mobile}</td><td>{c.email}</td>
+                                            <td>{c.dept || c.event_name}</td><td>{c.sub_dept || '—'}</td><td>{c.name}</td><td>{c.username}</td><td>{c.mobile}</td><td>{c.email}</td>
                                             <td>{c.requested_at ? String(c.requested_at).slice(0, 16) : ''}</td>
                                             <td className="cd-row-actions">
                                                 <button type="button" className="cd-yes" onClick={() => decide(c, 'approve')}>Approve</button>
@@ -124,37 +276,101 @@ const AdminSpocs = () => {
                     </section>
                 )}
 
-                <form className="cd-card cd-form" onSubmit={save}>
-                    <h2>{form.id ? `Edit ${form.username}` : 'Add a SPOC'}</h2>
+                <form className="cd-card" onSubmit={save}>
+                    <h2>{form.id ? `Edit SPOC · ${form.username}` : 'Create or Update Department SPOC'}</h2>
                     <div className="cd-grid">
-                        <label>Event<input list="cd-events" required value={form.event_name} onChange={(e) => setForm({ ...form, event_name: e.target.value })} placeholder="Choose or type the exact event name" /></label>
-                        <label>Name<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-                        <label>Username<input required value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="off" /></label>
-                        <label>Password<input value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={form.id ? 'Leave empty to keep it' : 'Leave empty to generate one'} autoComplete="new-password" /></label>
-                        <label>Email (optional)<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-                        <label>Mobile (optional)<input value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></label>
+                        <label htmlFor="spoc-form-dept">
+                            Department
+                            <select id="spoc-form-dept" name="dept" value={form.dept}
+                                onChange={(e) => setForm({ ...form, dept: e.target.value, sub_dept: e.target.value === 'CSE/IT/AI&ML/AI&DS' ? (form.sub_dept || 'CSE') : '' })}>
+                                {DEPTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                            </select>
+                        </label>
+
+                        {form.dept === 'CSE/IT/AI&ML/AI&DS' && (
+                            <label htmlFor="spoc-form-subdept">
+                                CSE Allied SPOC Role (1 of 4)
+                                <select id="spoc-form-subdept" name="sub_dept" value={form.sub_dept}
+                                    onChange={(e) => setForm({ ...form, sub_dept: e.target.value })}>
+                                    {CSE_SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                                    <option value="">All Allied (General)</option>
+                                </select>
+                            </label>
+                        )}
+
+                        <label htmlFor="spoc-form-name">
+                            SPOC Full Name
+                            <input id="spoc-form-name" name="name" required value={form.name}
+                                onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Dr. K. Rao / R. Sharma" />
+                        </label>
+                        <label htmlFor="spoc-form-user">
+                            Login Username
+                            <input id="spoc-form-user" name="username" required value={form.username}
+                                onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="off" placeholder="e.g. spoc_cse" />
+                        </label>
+                        <label htmlFor="spoc-form-pass">
+                            Password
+                            <input id="spoc-form-pass" name="password" value={form.password}
+                                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                                placeholder={form.id ? 'Leave empty to keep current' : 'Leave empty to auto-generate'} autoComplete="new-password" />
+                        </label>
+                        <label htmlFor="spoc-form-email">
+                            Email (optional)
+                            <input id="spoc-form-email" name="email" type="email" value={form.email}
+                                onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                        </label>
+                        <label htmlFor="spoc-form-mobile">
+                            Mobile (optional)
+                            <input id="spoc-form-mobile" name="mobile" value={form.mobile}
+                                onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+                        </label>
                     </div>
-                    <datalist id="cd-events">{events.map((n) => <option key={n} value={n} />)}</datalist>
-                    <div className="cd-actions">
-                        <button type="submit" className="cd-btn" disabled={busy}>{busy ? 'Saving…' : form.id ? 'Save changes' : 'Add SPOC'}</button>
+                    <div className="cd-actions" style={{ marginTop: 14 }}>
+                        <button type="submit" className="cd-btn" disabled={busy}>{busy ? 'Saving…' : form.id ? 'Save changes' : 'Save SPOC'}</button>
                         {form.id ? <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setForm(EMPTY)}>Cancel</button> : null}
                     </div>
                 </form>
 
+                <div className="cd-toolbar">
+                    <input id="spoc-search" name="search" type="search" placeholder="Search name, username, dept…"
+                        value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search SPOCs" />
+                    <select id="spoc-dept-filter" name="deptFilter" value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label="Filter by department">
+                        <option value="ALL">All departments</option>
+                        {DEPTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                    <button type="button" className="cd-btn cd-btn--green cd-toolbar-btn" onClick={exportSpocs} disabled={!others.length}>
+                        Download Excel
+                    </button>
+                </div>
+
                 <div className="cd-table-wrap">
                     <table className="cd-table">
-                        <thead><tr><th>Event</th><th>Name</th><th>Username</th><th>Email</th><th>Mobile</th><th>Status</th><th></th></tr></thead>
+                        <thead><tr><th>Department</th><th>Sub-Role</th><th>Name</th><th>Username</th><th>Email</th><th>Mobile</th><th>Status</th><th>Actions</th></tr></thead>
                         <tbody>
-                            {list === null ? <tr><td colSpan="7" className="cd-empty">Loading…</td></tr>
-                                : others.length === 0 ? <tr><td colSpan="7" className="cd-empty">No SPOCs yet.</td></tr>
+                            {list === null ? <tr><td colSpan="8" className="cd-empty">Loading…</td></tr>
+                                : others.length === 0 ? <tr><td colSpan="8" className="cd-empty">No matching SPOCs.</td></tr>
                                 : others.map((c) => (
                                     <tr key={c.id}>
-                                        <td>{c.event_name}</td><td>{c.name}</td><td>{c.username}</td><td>{c.email}</td><td>{c.mobile}</td>
+                                        <td><strong>{c.dept || c.event_name || '—'}</strong></td>
+                                        <td>{c.sub_dept ? <span className="cd-badge">{c.sub_dept}</span> : '—'}</td>
+                                        <td>{c.name}</td>
+                                        <td><code>{c.username}</code></td>
+                                        <td>{c.email || '—'}</td>
+                                        <td>{c.mobile || '—'}</td>
                                         <td><span className={`cd-badge cd-badge--${c.status || 'approved'}`}>{c.status === 'rejected' ? 'Rejected' : 'Approved'}</span></td>
                                         <td className="cd-row-actions">
-                                            <button type="button" onClick={() => setForm({ ...EMPTY, ...c, email: c.email || '', mobile: c.mobile || '' })}>Edit</button>
-                                            <button type="button" onClick={() => newPassword(c)}>Password</button>
-                                            <button type="button" onClick={() => remove(c)}>Remove</button>
+                                            <button type="button" onClick={() => setForm({
+                                                id: c.id,
+                                                dept: c.dept || 'CSE/IT/AI&ML/AI&DS',
+                                                sub_dept: c.sub_dept || '',
+                                                username: c.username,
+                                                name: c.name,
+                                                email: c.email || '',
+                                                mobile: c.mobile || '',
+                                                password: '',
+                                            })}>Edit</button>
+                                            <button type="button" onClick={() => setPwModal({ row: c, password: '' })}>Password</button>
+                                            <button type="button" className="cd-no" onClick={() => remove(c)}>Remove</button>
                                         </td>
                                     </tr>
                                 ))}
@@ -162,6 +378,57 @@ const AdminSpocs = () => {
                     </table>
                 </div>
             </div>
+
+            {credModal && (
+                <div className="sc-modal-bg" role="dialog" aria-modal="true" aria-labelledby="cred-title">
+                    <div className="sc-modal">
+                        <p className="cd-eyebrow">Direct SPOC Credentials</p>
+                        <h2 id="cred-title">{credModal.title}</h2>
+                        <p className="cd-sub">Share these details with the department SPOC so they can sign in directly at <code>{APP_BASE}spocs</code>.</p>
+                        <div className="cd-sublist-box" style={{ fontSize: '.9rem', lineHeight: 1.7 }}>
+                            <div><strong>Department:</strong> {credModal.dept}{credModal.sub_dept ? ` (${credModal.sub_dept})` : ''}</div>
+                            <div><strong>Username:</strong> <code>{credModal.username}</code></div>
+                            <div><strong>Password:</strong> <code>{credModal.password}</code></div>
+                        </div>
+                        <div className="cd-actions" style={{ marginTop: 16 }}>
+                            <button type="button" className="cd-btn" onClick={copyCreds}>Copy login details</button>
+                            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setCredModal(null)}>Close</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {pwModal && (
+                <div className="sc-modal-bg" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+                    <form className="sc-modal" onSubmit={submitPwReset}>
+                        <h2 id="pw-title">Reset password for {pwModal.row.username}</h2>
+                        <p className="cd-sub">Enter a new password (at least 6 characters) or leave blank to auto-generate one.</p>
+                        <label htmlFor="modal-new-pw">
+                            New Password
+                            <input id="modal-new-pw" name="new_password" type="text" value={pwModal.password}
+                                onChange={(e) => setPwModal({ ...pwModal, password: e.target.value })}
+                                placeholder="Leave empty to auto-generate" autoFocus />
+                        </label>
+                        <div className="cd-actions" style={{ marginTop: 16 }}>
+                            <button type="submit" className="cd-btn">Update Password</button>
+                            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setPwModal(null)}>Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {confirmModal && (
+                <div className="sc-modal-bg" role="dialog" aria-modal="true" aria-labelledby="cfm-title">
+                    <div className="sc-modal">
+                        <h2 id="cfm-title">{confirmModal.title}</h2>
+                        <p className="cd-sub">{confirmModal.message}</p>
+                        <div className="cd-actions" style={{ marginTop: 16 }}>
+                            <button type="button" className={`cd-btn ${confirmModal.danger ? 'cd-btn--danger' : ''}`} onClick={confirmModal.onConfirm}>Confirm</button>
+                            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setConfirmModal(null)}>Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 };

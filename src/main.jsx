@@ -36,6 +36,7 @@ const Profile = lazy(() => import('./pages/Profile.jsx'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'));
 const SpocDashboard = lazy(() => import('./pages/admin/SpocDashboard.jsx'));
 const AdminSpocs = lazy(() => import('./pages/admin/AdminSpocs.jsx'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings.jsx'));
 const EventRegisterForm = lazy(() => import('./pages/EventRegisterForm.jsx'));
 const InvalidPage = lazy(() => import('./pages/InvalidPage.jsx'));
 const GeneralRegistration = lazy(() => import('./pages/GeneralRegistration.jsx'));
@@ -93,6 +94,7 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
           <Route path="/spoc" element={<Navigate to="/spocs" replace />} />
           <Route path="/coordinator" element={<Navigate to="/spocs" replace />} />
           <Route path="/B90sc86-2025-adm-g19M98R/spocs" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/spocs"><AdminSpocs /></RequireAdmin>} />
+          <Route path="/B90sc86-2025-adm-g19M98R/settings" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/settings"><AdminSettings /></RequireAdmin>} />
           <Route path="/B90sc86-2025-adm-g19M98R/coordinators" element={<Navigate to="/B90sc86-2025-adm-g19M98R/spocs" replace />} />
           <Route path="/aboutTeam" element={<AboutPage />} />
           <Route path="/privacypolicy" element={<Privacy_policy />} />

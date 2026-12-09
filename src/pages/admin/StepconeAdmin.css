@@ -17,10 +17,39 @@
 .adm-top strong { font-size: .95rem; font-weight: 800; letter-spacing: .02em; }
 .adm-top-gap { flex: 1; }
 .adm-top-link {
-  color: var(--a-ink); text-decoration: none; font-size: .85rem; font-weight: 600; padding: 8px 14px; border-radius: 10px;
+  color: var(--a-ink); text-decoration: none; font-size: .83rem; font-weight: 600; padding: 7px 12px; border-radius: 10px;
   border: 1px solid var(--a-line); background: #fff; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
 }
 .adm-top-link:hover { background: var(--a-accent-soft); border-color: #cbd4a8; color: var(--a-accent-ink); }
+.adm-badge-pill {
+  background: #fff1cf; color: #8a5a00; font-size: .72rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+}
+.adm-filter-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+  background: #fff; border: 1px solid var(--a-line); border-radius: 14px; padding: 10px 14px;
+}
+.adm-filter-bar input, .adm-filter-bar select {
+  padding: 8px 12px; border-radius: 10px; border: 1px solid #d3dbe8; background: #f8fafc;
+  color: var(--a-ink); font-size: .86rem; min-width: 170px; flex: 1 1 180px;
+}
+.adm-filter-bar input:focus, .adm-filter-bar select:focus {
+  outline: none; background: #fff; border-color: var(--a-accent); box-shadow: 0 0 0 3px rgba(99, 107, 47, .16);
+}
+.sc-pdf-loader-bg {
+  position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px);
+  display: grid; place-items: center;
+}
+.sc-pdf-loader-card {
+  background: #fff; color: #0f172a; padding: 24px 30px; border-radius: 18px; border: 1px solid #e3e8f1;
+  display: grid; justify-items: center; gap: 12px; box-shadow: 0 24px 60px rgba(15, 23, 42, .24);
+}
+.sc-ring-3d {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 4px solid #e2e8f0; border-top-color: #636b2f; border-right-color: #2563eb;
+  animation: scSpin .85s linear infinite;
+}
+@keyframes scSpin { to { transform: rotate(360deg); } }
 .adm-burger { display: none; background: #fff; border: 1px solid var(--a-line); border-radius: 10px; width: 40px; height: 40px; padding: 10px; flex-direction: column; justify-content: space-between; cursor: pointer; }
 .adm-burger span { display: block; height: 2px; background: var(--a-ink); border-radius: 2px; }
 

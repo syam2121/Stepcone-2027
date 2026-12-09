@@ -16,7 +16,8 @@
   var SETS = {
     events: { label: 'Events', file: 'events' },
     aboutTeam: { label: 'Faculty team', file: 'aboutTeam' },
-    aboutDev: { label: 'Developers', file: 'aboutDev' }
+    aboutDev: { label: 'Developers', file: 'aboutDev' },
+    siteConfig: { label: 'Site config', file: 'siteConfig' }
   };
   var S = { token: load('token'), tab: 'events', set: 'events', data: null, rev: 'none', custom: false, dirty: false, sel: null, q: '' };
 

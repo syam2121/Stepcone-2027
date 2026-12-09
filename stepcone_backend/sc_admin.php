@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+require_once __DIR__ . '/utils/features.php';
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
 
@@ -13,6 +14,7 @@ session_start();
 try {
     $db_conn = sc_pdo();
     $db_conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    sc_attendance_ensure_cols($db_conn);
 } catch (PDOException $e) {
     error_log("Database connection failed: " . $e->getMessage());
     die(json_encode(["status" => "error", "message" => "Could not connect to the database."]));

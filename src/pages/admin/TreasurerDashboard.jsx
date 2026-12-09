@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './TreasurerDashboard.css';
-import { Outlet, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from 'axios';
 
 
@@ -8,11 +8,12 @@ import axios from 'axios';
 import StepconeLogo from '/Assets/STEPCONE[1].webp';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import eventsData from '../../../public/Assets/events.json';
 import { FontAwesomeIcon, faListCheck } from '../../components/FaIcon.jsx';
 import * as XLSX from 'xlsx'; // Ensure xlsx is imported if not already, or use existing logic if present but hidden in imports
 import { notify } from '../../utils/notify.js';
 import { resetStudentPassword } from '../../utils/adminTools.js';
+import { adminLogout } from '../../utils/adminAuth.js';
+import { BASE } from '../../utils/paths.js';
 
 // Chart.js from the CDN, pinned, loaded once when the dashboard first draws a chart.
 let chartJsPromise = null;
@@ -32,6 +33,17 @@ const loadChartJs = () => {
 };
 
 const TreasurerDashboard = () => {
+    const navigate = useNavigate();
+    const [eventsData, setEventsData] = useState({ events: [] });
+    useEffect(() => {
+        let alive = true;
+        fetch('/stepcone/stepcone_backend/content_public.php?name=events')
+            .then((r) => (r.status === 200 ? r.json() : Promise.reject()))
+            .catch(() => fetch(`${BASE}Assets/events.json`).then((r) => r.json()))
+            .then((d) => { if (alive && d?.events) setEventsData(d); })
+            .catch(() => {});
+        return () => { alive = false; };
+    }, []);
 
     const centralEvents = (eventsData?.events || [])
         .filter(eventCategory => eventCategory?.eventType === "central") // Match eventType
@@ -1110,7 +1122,11 @@ const TreasurerDashboard = () => {
                 <img src={StepconeLogo} height='32' alt="Stepcone Logo" />
                 <strong>STEPCONE TREASURER</strong>
                 <span className="adm-top-gap" />
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R'>Admin</Link>
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/settings'>Settings</Link>
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/spocs'>SPOCs</Link>
                 <Link className="adm-top-link" to='/treasurer-dashboard/stepcone-queries'>Queries</Link>
+                <button type="button" className="adm-top-link" onClick={() => { adminLogout(); navigate('/admin', { replace: true }); }}>Sign out</button>
             </header>
 
             <div className="adm-body">

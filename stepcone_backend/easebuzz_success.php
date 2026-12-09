@@ -19,6 +19,7 @@ $amount_db = $lead['amount'] ?? '';
 // mismatch: genuine payment, but not for the amount of this order
 // failed: Easebuzz says the payment did not go through
 $outcome = 'unverified';
+$waLink = $event_name !== '' ? sc_wa_event_link($event_name) : '';
 
 if ($resp && $lead) {
     if (!sc_is_success($resp)) {
@@ -31,27 +32,46 @@ if ($resp && $lead) {
         $changed = sc_exec("UPDATE events SET TransStatus = 'success' WHERE TransId = ? AND TransStatus <> 'success'", [$txnid]);
         $outcome = $changed > 0 ? 'paid' : 'already';
 
-        // email the team lead once, the first time this payment is recorded
+        // Email every member in the team once, the first time this payment is recorded
         if ($changed > 0) {
             try {
-                $mail = sc_mailer();
-                $mail->addAddress($lead['email']);
                 $table = '';
+                $recipients = [];
                 foreach ($rows as $m) {
-                    $table .= '<tr><td>' . sc_h($m['name']) . '</td><td>' . sc_h($m['email']) . '</td><td>' . sc_h($m['mobile']) . '</td></tr>';
+                    $table .= '<tr><td style="border:1px solid #ddd;padding:8px;">' . sc_h($m['name']) . '</td><td style="border:1px solid #ddd;padding:8px;">' . sc_h($m['email']) . '</td><td style="border:1px solid #ddd;padding:8px;">' . sc_h($m['mobile']) . '</td></tr>';
+                    $em = strtolower(trim((string) ($m['email'] ?? '')));
+                    if ($em !== '' && filter_var($em, FILTER_VALIDATE_EMAIL)) {
+                        $recipients[$em] = $m['name'] ?: $lead['name'];
+                    }
                 }
-                $mail->isHTML(true);
-                $mail->Subject = 'StepCone Event Registration Successful';
-                $mail->Body = "
-        <div style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>
-            <h2 style='color: #4CAF50; text-align: center;'>StepCone Event Registration</h2>
-            <p>Dear <strong>" . sc_h($lead['name']) . "</strong>,</p>
-            <p>Congratulations! Your team <b style='color: #007BFF;'>" . sc_h($lead['Teamname']) . "</b> has successfully registered for the event <strong>" . sc_h($event_name) . "</strong>.</p>
-            <p><strong style='font-size: 1.2em; color: #007BFF;'>Your Team ID: " . sc_h($team_id) . "</strong></p>
-            <p>Below are the details of your team:</p>
-            <table style='border-collapse: collapse; width: 100%; margin: 20px 0;'>
+                $waSection = '';
+                if ($waLink !== '') {
+                    $waEsc = sc_h($waLink);
+                    $waSection = "
+                        <div style='margin: 22px 0; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; text-align: center;'>
+                            <p style='margin: 0 0 10px; font-weight: bold; color: #166534;'>Join the Official Event WhatsApp Group for updates &amp; schedules</p>
+                            <a href='$waEsc' style='display:inline-block;padding:10px 22px;background:#16a34a;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;'>Join WhatsApp Group</a>
+                            <p style='margin: 8px 0 0; font-size: 12px; color: #475569; word-break: break-all;'>$waEsc</p>
+                        </div>";
+                }
+                $profileUrl = sc_h(sc_site_url() . '/profile');
+
+                foreach ($recipients as $toEmail => $toName) {
+                    $mail = sc_mailer();
+                    $mail->addAddress($toEmail, (string) $toName);
+                    $mail->isHTML(true);
+                    $mail->Subject = 'STEPCONE 2027 Registration Confirmed: ' . $event_name;
+                    $mail->Body = "
+        <div style='font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 640px; margin: 0 auto;'>
+            <h2 style='color: #4f5625; text-align: center; margin-bottom: 6px;'>STEPCONE 2027 · Event Registration Confirmed</h2>
+            <p>Dear <strong>" . sc_h($toName) . "</strong>,</p>
+            <p>Your registration for <strong>" . sc_h($event_name) . "</strong> is confirmed (Team: <b style='color: #2563eb;'>" . sc_h($lead['Teamname']) . "</b>).</p>
+            <p style='font-size: 1.05em;'><strong>Team ID:</strong> <span style='color: #2563eb;'>" . sc_h($team_id) . "</span></p>
+            $waSection
+            <p>Team members registered:</p>
+            <table style='border-collapse: collapse; width: 100%; margin: 14px 0;'>
                 <thead>
-                    <tr style='background-color: #f2f2f2;'>
+                    <tr style='background-color: #f1f5f9;'>
                         <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Name</th>
                         <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Email</th>
                         <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Mobile</th>
@@ -59,16 +79,15 @@ if ($resp && $lead) {
                 </thead>
                 <tbody>$table</tbody>
             </table>
-            <p style='margin-top: 20px;'>We thank you for your participation and wish you all the best for the event!</p>
-            <p>For any further assistance, feel free to reach out to us.</p>
-            <hr style='border: none; height: 1px; background-color: #ddd; margin: 20px 0;'>
-            <p style='text-align: center; font-size: 0.9em; color: #555;'>
-                <strong>StepCone Team</strong><br>
-                Email: <a href='mailto:stepcone@gmrit.edu.in' style='color: #007BFF;'>stepcone@gmrit.edu.in</a><br>
-                Contact: +919494589359
+            <p>You can also view your registration status and WhatsApp group link anytime in your <a href='$profileUrl' style='color: #2563eb; font-weight: bold;'>Student Profile</a>.</p>
+            <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
+            <p style='text-align: center; font-size: 0.9em; color: #64748b;'>
+                <strong>STEPCONE 2027 Team · GMRIT</strong><br>
+                Email: <a href='mailto:stepcone@gmrit.edu.in' style='color: #2563eb;'>stepcone@gmrit.edu.in</a> · Help desk: +91 63000 74335
             </p>
         </div>";
-                $mail->send();
+                    sc_send_with_fallback($mail);
+                }
             } catch (Throwable $e) {
                 error_log('easebuzz_success: mail failed: ' . $e->getMessage());
             }
@@ -87,7 +106,7 @@ $titles = [
     'unverified' => 'We Could Not Confirm This Payment',
 ];
 $notes = [
-    'paid' => 'Your team is registered. A confirmation email is on its way to the team lead.',
+    'paid' => 'Your team is registered. Confirmation emails have been sent to the team.',
     'already' => 'This payment was already recorded. Your team is registered.',
     'failed' => 'The payment did not go through, so nothing was charged for this attempt. You can try again from the events page.',
     'mismatch' => 'The amount received does not match this registration. Please contact the help desk with your transaction ID; do not pay again.',
@@ -130,7 +149,12 @@ $notes = [
                     <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
                     <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 63000 74335</p><?php endif; ?>
                 </div>
-                <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-go">Go to Profile</a>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-go">Go to Profile</a>
+                    <?php if ($ok && $waLink !== ''): ?>
+                        <a href="<?php echo sc_h($waLink); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success text-white">Join Event WhatsApp Group</a>
+                    <?php endif; ?>
+                </div>
             </div>
             <div>
                 <img src="./server_assets/<?php echo $ok ? 'pay_success.png' : 'pay_failure.jpg'; ?>" alt="" class="result-img" />

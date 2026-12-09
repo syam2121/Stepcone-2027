@@ -1,22 +1,50 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './StepconeAdmin.css';
-import { Outlet, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from 'axios';
-
-
 
 import StepconeLogo from '/Assets/STEPCONE[1].webp';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-import eventsData from '../../../public/Assets/events.json';
-import { FontAwesomeIcon, faListCheck } from '../../components/FaIcon.jsx';
 import * as XLSX from 'xlsx';
 import { notify } from '../../utils/notify.js';
 import { resetStudentPassword } from '../../utils/adminTools.js';
+import { adminLogout } from '../../utils/adminAuth.js';
+import { BASE, APP_BASE } from '../../utils/paths.js';
 const TITLES = { allevents: 'All events', six: '₹700 general package', four: '₹500 general package', bulk_students: 'Bulk student list', External: 'External students', Internal: 'Internal students' };
+const BRANCH_OPTIONS = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
 // A bulk (college group) registration: saved with discount = 'Yes'; older ones were stored as the discounted 375 / 525.
 const isBulk = (stud) => stud && (stud.discount === 'Yes' || stud.paid_amount == 375 || stud.paid_amount == 525);
 const StepconeAdmin = () => {
+    const navigate = useNavigate();
+    const [eventsData, setEventsData] = useState({ events: [] });
+    const [pendingSpocs, setPendingSpocs] = useState(0);
+    const [pendingQueries, setPendingQueries] = useState(0);
+    const [pdfBusy, setPdfBusy] = useState(false);
+    const [tableSearch, setTableSearch] = useState('');
+    const [branchFilter, setBranchFilter] = useState('ALL');
+    const [typeFilter, setTypeFilter] = useState('ALL');
+
+    useEffect(() => {
+        let alive = true;
+        fetch('/stepcone/stepcone_backend/content_public.php?name=events')
+            .then((r) => (r.status === 200 ? r.json() : Promise.reject()))
+            .catch(() => fetch(`${BASE}Assets/events.json`).then((r) => r.json()))
+            .then((d) => { if (alive && d?.events) setEventsData(d); })
+            .catch(() => {});
+
+        axios.post('/stepcone/stepcone_backend/sc_coordinators.php', { action: 'list' })
+            .then((r) => {
+                const list = r.data?.coordinators;
+                if (alive && Array.isArray(list)) setPendingSpocs(list.filter((c) => c.status === 'pending').length);
+            }).catch(() => {});
+        axios.post('/stepcone/stepcone_backend/sc_queries_admin.php', {})
+            .then((r) => {
+                const list = r.data?.allQueriesData;
+                if (alive && Array.isArray(list)) setPendingQueries(list.filter((q) => String(q.status) === '0').length);
+            }).catch(() => {});
+        return () => { alive = false; };
+    }, []);
 
     const centralEvents = (eventsData?.events || [])
         .filter(eventCategory => eventCategory?.eventType === "central") // Match eventType
@@ -131,8 +159,10 @@ const StepconeAdmin = () => {
     const handleEventClick = async (item) => {
         setShowBulk(false);
         setShowDeptCount(false);
-        // Reset pagination and department view when switching events
         setCurrentPage(1);
+        setTableSearch('');
+        setBranchFilter('ALL');
+        setTypeFilter('ALL');
         setSelectedDept(null);
         setSelectedCategory(null);
         if (item == 'allevents') {
@@ -295,68 +325,59 @@ const StepconeAdmin = () => {
 
     const handlePdfDownload = () => {
         const pdfContainer = document.getElementById("adm-table-div");
-
         if (!pdfContainer) {
             notify("No data available to print");
             return;
         }
-
-        const printWindow = window.open("", "", "height=600,width=800");
-
-        printWindow.document.write(`
-            <html>
-                <head>
-                    <title>Print Data</title>
-                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-                    <style>
-                        body {
-                            font-family: "Mulish", sans-serif;
-                            padding: 20px;
-                        }
-                        .header {
-                            text-align: center;
-                            margin-bottom: 20px;
-                        }
-                        table {
-                            width: 100%;
-                            border-collapse: collapse;
-                        }
-                        th, td {
-                            border: 1px solid #ddd;
-                            padding: 8px;
-                            text-align: left;
-                        }
-                        th {
-                            background-color: #4CAF50 !important;
-                            color: white !important;
-                            -webkit-print-color-adjust: exact;
-                        }
-                        tr:nth-child(even) {
-                            background-color: #f2f2f2 !important;
-                            -webkit-print-color-adjust: exact;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <h1>GMR INSTITUTE OF TECHNOLOGY</h1>
-                        <h2>STEPCONE 2027</h2>
-                    </div>
-                    ${pdfContainer.innerHTML}
-                    <footer style="text-align: center; margin-top: 20px; font-size: 12px; color: #666;">
-                        Generated on ${new Date().toLocaleString()}
-                    </footer>
-                </body>
-            </html>
-        `);
-
-        printWindow.document.close();
-        printWindow.focus();
-
-        // Wait for resources to load before printing
+        setPdfBusy(true);
         setTimeout(() => {
-            printWindow.print();
-        }, 1000);
+            try {
+                const clone = pdfContainer.cloneNode(true);
+                clone.querySelectorAll('.no-print, .sc-adm-print, .adm-filter-bar').forEach((el) => el.remove());
+                // Remove "Password" / "Reset" action column if present
+                clone.querySelectorAll('table').forEach((tbl) => {
+                    const ths = [...tbl.querySelectorAll('thead th')];
+                    const pwIdx = ths.findIndex((th) => th.textContent.trim().toLowerCase() === 'password');
+                    if (pwIdx >= 0) {
+                        tbl.querySelectorAll('tr').forEach((tr) => {
+                            const cells = tr.children;
+                            if (cells[pwIdx]) cells[pwIdx].remove();
+                        });
+                    }
+                });
+                const iframe = document.createElement('iframe');
+                iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+                document.body.appendChild(iframe);
+                const doc = iframe.contentWindow?.document;
+                if (!doc) { iframe.remove(); setPdfBusy(false); return; }
+                doc.open();
+                doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>STEPCONE 2027 Report</title>
+                    <style>
+                      body { font-family: "Plus Jakarta Sans", "Mulish", system-ui, sans-serif; color: #0f172a; margin: 18px; font-size: 11px; }
+                      .header { text-align: center; border-bottom: 2px solid #636b2f; padding-bottom: 10px; margin-bottom: 14px; }
+                      .header h1 { margin: 0; font-size: 17px; } .header h2 { margin: 2px 0 0; font-size: 13px; color: #4f5625; }
+                      h1.sc-adm-curr-event, h3.sc-adm-curr-event { font-size: 15px; margin: 0 0 6px; color: #0f172a; }
+                      .adm-event-hdng h4 { display: inline-block; margin: 2px 8px 8px 0; font-size: 11px; color: #475569; }
+                      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                      th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+                      th { background: #f1f5f9; font-weight: 700; text-transform: uppercase; font-size: 10px; }
+                      tr:nth-child(even) td { background: #f8fafc; }
+                      @page { size: landscape; margin: 10mm; }
+                    </style></head><body>
+                    <div class="header"><h1>GMR INSTITUTE OF TECHNOLOGY</h1><h2>STEPCONE 2027 · ${TITLES[currEvent] || currEvent}</h2></div>
+                    ${clone.innerHTML}
+                    <footer style="text-align:center;margin-top:16px;font-size:10px;color:#64748b;">Generated on ${new Date().toLocaleString()}</footer>
+                    </body></html>`);
+                doc.close();
+                setTimeout(() => {
+                    try { iframe.contentWindow?.focus(); iframe.contentWindow?.print(); }
+                    finally { setPdfBusy(false); setTimeout(() => iframe.remove(), 1200); }
+                }, 320);
+            } catch {
+                setPdfBusy(false);
+                notify('Could not generate PDF.');
+            }
+        }, 180);
     };
 
     const handleExcelDownload = () => {
@@ -664,14 +685,43 @@ const StepconeAdmin = () => {
         link.click();
     };
 
-    console.log(studCount);
-
-
     const [navOpen, setNavOpen] = useState(false);
     const [navFilter, setNavFilter] = useState("");
     const q = navFilter.trim().toLowerCase();
     const pick = (fn) => () => { fn(); setNavOpen(false); };
     const matches = (name) => !q || String(name).toLowerCase().includes(q);
+    const filteredTableData = useMemo(() => {
+        const list = Array.isArray(eventFetchedData) ? eventFetchedData : [];
+        const needle = tableSearch.trim().toLowerCase();
+        const bNorm = branchFilter.toUpperCase();
+        return list.filter((row) => {
+            if (!row) return false;
+            if (typeFilter !== 'ALL' && String(row.Affiliated ?? '1') !== typeFilter) return false;
+            if (bNorm !== 'ALL') {
+                const br = String(row.Branch || row.branch || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if (!br.includes(bNorm)) return false;
+            }
+            if (!needle) return true;
+            return Object.values(row).some((v) => String(v ?? '').toLowerCase().includes(needle));
+        });
+    }, [eventFetchedData, tableSearch, branchFilter, typeFilter]);
+    const handleAdminSignOut = () => {
+        adminLogout();
+        navigate('/admin', { replace: true });
+    };
+    const toggleAdminAttendance = async (rowId, nextPresent) => {
+        try {
+            const res = await axios.post('/stepcone/stepcone_backend/sc_attendance.php', { ids: [rowId], attended: nextPresent });
+            if (res.data?.status === 'success') {
+                setEventFetchedData((prev) => (prev || []).map((r) => (Number(r.id) === Number(rowId) ? { ...r, attended: nextPresent ? 1 : 0 } : r)));
+                notify(nextPresent ? 'Marked Present.' : 'Marked Pending.', 'ok');
+            } else {
+                notify(res.data?.message || 'Could not update attendance.');
+            }
+        } catch (err) {
+            notify(err?.response?.data?.message || 'Could not update attendance.');
+        }
+    };
     const eventGroup = (title, items) => {
         const shown = items.filter((e) => matches(e.name));
         if (!shown.length) return null;
@@ -690,6 +740,14 @@ const StepconeAdmin = () => {
 
     return (
         <div className='sc-adm-main adm-shell'>
+            {pdfBusy && (
+                <div className="sc-pdf-loader-bg" role="status" aria-live="polite">
+                    <div className="sc-pdf-loader-card">
+                        <div className="sc-ring-3d" />
+                        <strong>Generating PDF report…</strong>
+                    </div>
+                </div>
+            )}
             <header className='adm-top'>
                 <button type="button" className="adm-burger" aria-label="Open menu" onClick={() => setNavOpen((o) => !o)}>
                     <span /><span /><span />
@@ -697,10 +755,17 @@ const StepconeAdmin = () => {
                 <img src={StepconeLogo} height='32' alt="Stepcone Logo" />
                 <strong>STEPCONE ADMIN</strong>
                 <span className="adm-top-gap" />
-                <a className="adm-top-link" href='/stepcone/admin-control/' target='_blank' rel='noopener noreferrer'>Control Centre</a>
-                <a className="adm-top-link" href='/stepcone/admin-control/content.html' target='_blank' rel='noopener noreferrer'>Content Editor</a>
-                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/stepcone-queries'>Queries</Link>
-                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/spocs'>SPOCs</Link>
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/settings'>Settings &amp; Gates</Link>
+                <Link className="adm-top-link" to='/treasurer'>Treasurer</Link>
+                <a className="adm-top-link" href={`${APP_BASE}admin-control/`} target='_blank' rel='noopener noreferrer'>Control Centre</a>
+                <a className="adm-top-link" href={`${APP_BASE}admin-control/content.html`} target='_blank' rel='noopener noreferrer'>Content Editor</a>
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/stepcone-queries'>
+                    Queries{pendingQueries > 0 ? <span className="adm-badge-pill">{pendingQueries}</span> : null}
+                </Link>
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/spocs'>
+                    SPOCs{pendingSpocs > 0 ? <span className="adm-badge-pill">{pendingSpocs}</span> : null}
+                </Link>
+                <button type="button" className="adm-top-link" onClick={handleAdminSignOut}>Sign out</button>
             </header>
 
             <div className="adm-body">
@@ -864,16 +929,16 @@ const StepconeAdmin = () => {
                                             )
                                         }
                                         {
-                                            !eventFetchedData && (
-                                                <div className='d-flex justify-content-center' >
-                                                    <h3 className='text-center text-danger m-auto'>No data found</h3>
-                                                </div>
+                                            filteredTableData.length === 0 && (
+                                                <tr>
+                                                    <td colSpan="16" className="text-center text-danger">No data found</td>
+                                                </tr>
                                             )
                                         }
 
                                     </tbody>
                                 </table>
-                                <PaginationControls totalItems={eventFetchedData ? eventFetchedData.length : 0} />
+                                <PaginationControls totalItems={filteredTableData.length} />
                                 <div className='d-flex justify-content-center gap-2 m-3 no-print'>
                                     <button className='btn btn-primary' onClick={handlePdfDownload}>Download PDF</button>
                                     <button className='btn btn-success' onClick={handleExcelDownload}>Download Excel</button>
@@ -955,16 +1020,16 @@ const StepconeAdmin = () => {
                                             )
                                         }
                                         {
-                                            !eventFetchedData && (
-                                                <div className='d-flex justify-content-center' >
-                                                    <h3 className='text-center text-danger m-auto'>No data found</h3>
-                                                </div>
+                                            filteredTableData.length === 0 && (
+                                                <tr>
+                                                    <td colSpan="16" className="text-center text-danger">No data found</td>
+                                                </tr>
                                             )
                                         }
 
                                     </tbody>
                                 </table>
-                                <PaginationControls totalItems={eventFetchedData ? eventFetchedData.length : 0} />
+                                <PaginationControls totalItems={filteredTableData.length} />
                                 <div className='d-flex justify-content-center gap-2 m-3 no-print'>
                                     <button className='btn btn-primary' onClick={handlePdfDownload}>Download PDF</button>
                                     <button className='btn btn-success' onClick={handleExcelDownload}>Download Excel</button>
@@ -1418,10 +1483,23 @@ const StepconeAdmin = () => {
                     {
                         !loading && currEvent && (!showBulk && !showDeptCount && currEvent !== "Internal" && currEvent !== "External" && currEvent !== "six" && currEvent !== "four" && currEvent !== "bulk_students" && currEvent !== 'Departmental Event Count') && (!selectedDept) && (
                             <div className='adm-panel' id='adm-table-div' >
-                                <div className="adm-event-hdng text-center d-flex  flex-column justify-content-center ">
-                                    <h1 className='text-secondary sc-adm-curr-event  fs-2 py-4 border-bottom' >{TITLES[currEvent] || currEvent}</h1>
-                                    <h4 className='text-dark'>Total Number of Teams: {eventFetchedData ? eventFetchedData[0] ? teamsCount : "N/A" : 'N/A'}</h4>
-                                    <h4 className='text-dark'>Total Number of Participants: {eventFetchedData ? eventFetchedData.length : 'N/A'}</h4>
+                                <div className="adm-event-hdng text-center d-flex flex-column justify-content-center">
+                                    <h1 className='sc-adm-curr-event fs-2 py-4 border-bottom'>{TITLES[currEvent] || currEvent}</h1>
+                                    <h4 className='text-dark'>Total Number of Teams: {filteredTableData.length ? new Set(filteredTableData.map((r) => r.teamId).filter(Boolean)).size : 0}</h4>
+                                    <h4 className='text-dark'>Total Number of Participants: {filteredTableData.length}</h4>
+                                </div>
+                                <div className="adm-filter-bar no-print">
+                                    <input id="adm-tbl-search" name="tableSearch" type="search" placeholder="Search name, email, team ID, mobile, txn…"
+                                        value={tableSearch} onChange={(e) => { setTableSearch(e.target.value); setCurrentPage(1); }} />
+                                    <select id="adm-tbl-branch" name="branchFilter" value={branchFilter} onChange={(e) => { setBranchFilter(e.target.value); setCurrentPage(1); }} aria-label="Filter by department">
+                                        <option value="ALL">All Departments</option>
+                                        {BRANCH_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
+                                    </select>
+                                    <select id="adm-tbl-type" name="typeFilter" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setCurrentPage(1); }} aria-label="Filter by participant type">
+                                        <option value="ALL">Internal &amp; External</option>
+                                        <option value="1">Internal (GMRIT)</option>
+                                        <option value="0">External</option>
+                                    </select>
                                 </div>
                                 <table className="adm-data-table table table-striped">
                                     <thead>
@@ -1439,17 +1517,18 @@ const StepconeAdmin = () => {
                                             <th scope="col">payment Status</th>
                                             <th scope="col">trans Id</th>
                                             <th scope="col">Participant</th>
+                                            <th scope="col">Attendance</th>
                                             <th scope="col">Time Stamp</th>
 <th scope="col">Password</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {
-                                            eventFetchedData && (
-                                                eventFetchedData
+                                            filteredTableData.length > 0 && (
+                                                filteredTableData
                                                     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
                                                     .map((stud, index) => (
-                                                        <tr>
+                                                        <tr key={`${stud.teamId || ''}-${stud.email || ''}-${index}`}>
                                                             <th scope="row">{(currentPage - 1) * itemsPerPage + index + 1}</th>
                                                             <td>{stud.teamId}</td>
                                                             <td>{stud.Teamname}</td>
@@ -1474,6 +1553,12 @@ const StepconeAdmin = () => {
                                                                     )
                                                                 }
                                                             </td>
+                                                            <td>
+                                                                <button type="button" className={`btn btn-sm ${Number(stud.attended) === 1 ? 'btn-success' : 'btn-outline-secondary'}`}
+                                                                    onClick={() => toggleAdminAttendance(stud.id, Number(stud.attended) !== 1)}>
+                                                                    {Number(stud.attended) === 1 ? 'Present ✓' : 'Mark Present'}
+                                                                </button>
+                                                            </td>
                                                             <td>{new Date(new Date(stud.live_timestamp).setHours(
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
@@ -1484,16 +1569,16 @@ const StepconeAdmin = () => {
                                             )
                                         }
                                         {
-                                            !eventFetchedData && (
-                                                <div className='d-flex justify-content-center' >
-                                                    <h3 className='text-center text-danger m-auto'>No data found</h3>
-                                                </div>
+                                            filteredTableData.length === 0 && (
+                                                <tr>
+                                                    <td colSpan="16" className="text-center text-danger">No data found</td>
+                                                </tr>
                                             )
                                         }
 
                                     </tbody>
                                 </table>
-                                <PaginationControls totalItems={eventFetchedData ? eventFetchedData.length : 0} />
+                                <PaginationControls totalItems={filteredTableData.length} />
 
 
 

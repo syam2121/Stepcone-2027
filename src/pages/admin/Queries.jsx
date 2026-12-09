@@ -1,129 +1,198 @@
-import React, { useState, useEffect } from "react";
-import './Queries.css';
-import axios from "axios";
-import { APP_BASE } from '../../utils/paths.js';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { notify } from '../../utils/notify.js';
+import { exportExcelSheet, exportPrintablePdf } from '../../utils/exportTools.js';
+import './Spoc.css';
 
-const AdminPage = () => {
+// Help-desk queries manager for Admin and Treasurer (unified light UI matching StepconeAdmin & SPOC portals).
+const Queries = () => {
     const [storedQueries, setStoredQueries] = useState([]);
-    const [replies, setReplies] = useState({});   // reply text per query row
+    const [replies, setReplies] = useState({});
     const [busyId, setBusyId] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [showDone, setShowDone] = useState(false); // answered questions are kept; hidden unless asked for
+    const [error, setError] = useState('');
+    const [statusTab, setStatusTab] = useState('pending'); // 'pending' | 'done' | 'all'
+    const [qSearch, setQSearch] = useState('');
+    const [pdfBusy, setPdfBusy] = useState(false);
 
-    // payload is empty to just list the queries, or holds a reply to email
-    const load = async (payload = {}) => {
-        setError("");
+    const load = useCallback(async (payload = {}) => {
+        setError('');
         try {
-            const response = await axios.post("/stepcone/stepcone_backend/sc_queries_admin.php", payload);
+            const response = await axios.post('/stepcone/stepcone_backend/sc_queries_admin.php', payload);
             const list = response.data?.allQueriesData;
             setStoredQueries(Array.isArray(list) ? list : []);
             if (typeof response.data?.replySent === 'boolean') {
-                notify(response.data.replySent ? 'Reply sent and the question is marked done.' : 'The email could not be sent. The question is still pending.');
+                notify(response.data.replySent
+                    ? 'Reply emailed and query marked done.'
+                    : 'Reply recorded, but email could not be sent (check mail settings).',
+                response.data.replySent ? 'ok' : 'error');
             }
         } catch (e) {
-            setError(e?.response?.status === 401 ? "Please sign in again." : "Could not load the queries. Try again in a moment.");
+            setError(e?.response?.status === 401 ? 'Please sign in again.' : 'Could not load queries.');
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    useEffect(() => { load(); }, []);
+    useEffect(() => { load(); }, [load]);
 
-    const handleReply = async (q) => {
-        const text = (replies[q.id] || "").trim();
-        if (!text) { notify("Please enter a reply"); return; }
-        setBusyId(q.id);
-        await load({ id: q.id, raisedQuery: q.query, email: q.email, username: q.username, reply: text });
-        setReplies((r) => ({ ...r, [q.id]: "" }));
+    const handleReply = async (queryRow) => {
+        const text = (replies[queryRow.id] || '').trim();
+        if (!text) { notify('Please enter a reply first.', 'error'); return; }
+        setBusyId(queryRow.id);
+        await load({
+            id: queryRow.id,
+            raisedQuery: queryRow.query,
+            email: queryRow.email,
+            username: queryRow.username,
+            reply: text,
+        });
+        setReplies((r) => ({ ...r, [queryRow.id]: '' }));
         setBusyId(null);
     };
 
-    return (
+    const pendingCount = useMemo(() => storedQueries.filter((q) => String(q.status) === '0').length, [storedQueries]);
+    const doneCount = useMemo(() => storedQueries.filter((q) => String(q.status) !== '0').length, [storedQueries]);
 
-        <div className="queries-main bg-dark">
-            <div className="container-fluid d-flex flex-column justify-content-start rounded-5 queries-container">
-                <a href={APP_BASE} onClick={(e) => { e.preventDefault(); window.history.back(); }} className="btn btn-outline-light btn-sm mb-3 align-self-start">← Back to dashboard</a>
-                <h2 className="text-center queries-db-hdng mb-4 border-bottom border-warning">Queries Here</h2>
-                <label className="d-flex align-items-center gap-2 mb-3 text-light align-self-end">
-                    <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
-                    Show answered questions ({storedQueries.filter((q) => q.status != "0").length})
-                </label>
-                <div className="queries-table-wrapper">
-                    <table className="table queries-table-list table-bordered table-striped">
-                        <thead className="table-dark">
-                            <tr>
-                                <th>S.No</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Mobile</th>
-                                <th>Query</th>
-                                <th>Reply</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
+    const filtered = useMemo(() => {
+        const needle = qSearch.trim().toLowerCase();
+        return storedQueries.filter((item) => {
+            const isPending = String(item.status) === '0';
+            if (statusTab === 'pending' && !isPending) return false;
+            if (statusTab === 'done' && isPending) return false;
+            if (!needle) return true;
+            return [item.username, item.email, item.mobile, item.query, item.reply]
+                .some((v) => String(v || '').toLowerCase().includes(needle));
+        });
+    }, [storedQueries, statusTab, qSearch]);
+
+    const exportExcel = () => {
+        exportExcelSheet({
+            title: 'STEPCONE Help Desk Queries',
+            columns: ['S.No', 'Name', 'Email', 'Mobile', 'Query', 'Reply', 'Status'],
+            rows: filtered.map((q, i) => [
+                i + 1, q.username, q.email, q.mobile, q.query, q.reply || '', String(q.status) === '0' ? 'Pending' : 'Done',
+            ]),
+            sheetName: 'Help Desk Queries',
+            filename: 'STEPCONE_HelpDesk_Queries.xlsx',
+        });
+    };
+
+    const exportPdf = () => {
+        exportPrintablePdf({
+            title: 'Help Desk Queries',
+            metaLines: [`Showing ${filtered.length} query row(s)`],
+            columns: ['S.No', 'Name', 'Email', 'Mobile', 'Query', 'Reply', 'Status'],
+            rows: filtered.map((q, i) => [
+                i + 1, q.username, q.email, q.mobile, q.query, q.reply || '', String(q.status) === '0' ? 'Pending' : 'Done',
+            ]),
+            onBusy: setPdfBusy,
+        });
+    };
+
+    return (
+        <main className="cd-page">
+            {pdfBusy && (
+                <div className="sc-pdf-loader-bg" role="status" aria-live="polite">
+                    <div className="sc-pdf-loader-card">
+                        <div className="sc-ring-3d" />
+                        <strong>Generating PDF report…</strong>
+                    </div>
+                </div>
+            )}
+
+            <div className="cd-wide">
+                <header className="cd-head">
+                    <div>
+                        <p className="cd-eyebrow">Admin Help Desk</p>
+                        <h1>Student &amp; Visitor Queries</h1>
+                        <p className="cd-sub">
+                            {pendingCount} pending · {doneCount} answered · Replies are emailed to the participant automatically.
+                        </p>
+                    </div>
+                    <div className="cd-actions">
+                        <button type="button" className="cd-btn cd-btn--ghost" onClick={() => load()}>Refresh</button>
+                        <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R">← Back to dashboard</Link>
+                    </div>
+                </header>
+
+                <nav className="cd-tabs" aria-label="Filter queries by status">
+                    <button type="button" className={`cd-tab ${statusTab === 'pending' ? 'is-active' : ''}`} onClick={() => setStatusTab('pending')}>
+                        Pending ({pendingCount})
+                    </button>
+                    <button type="button" className={`cd-tab ${statusTab === 'done' ? 'is-active' : ''}`} onClick={() => setStatusTab('done')}>
+                        Answered ({doneCount})
+                    </button>
+                    <button type="button" className={`cd-tab ${statusTab === 'all' ? 'is-active' : ''}`} onClick={() => setStatusTab('all')}>
+                        All ({storedQueries.length})
+                    </button>
+                </nav>
+
+                <div className="cd-toolbar">
+                    <input id="queries-search" name="querySearch" type="search" placeholder="Search name, email, mobile, question…"
+                        value={qSearch} onChange={(e) => setQSearch(e.target.value)} aria-label="Search queries" />
+                    <button type="button" className="cd-btn cd-btn--green cd-toolbar-btn" onClick={exportExcel} disabled={!filtered.length}>Download Excel</button>
+                    <button type="button" className="cd-btn cd-toolbar-btn" onClick={exportPdf} disabled={!filtered.length}>Download PDF</button>
+                </div>
+
+                {error && <p className="cd-error" role="alert">{error}</p>}
+
+                <div className="cd-table-wrap">
+                    <table className="cd-table">
+                        <thead>
+                            <tr><th>S.No</th><th>Name</th><th>Contact</th><th>Question</th><th>Reply</th><th>Status</th><th>Action</th></tr>
                         </thead>
-                        {
-                            storedQueries.filter((q) => showDone || q.status == "0").length > 0 && (
-                                <tbody className="table-dark">
-                                    {storedQueries.filter((q) => showDone || q.status == "0").map((query, index) => (
-                                        <tr key={query.id}>
-                                            <td>{index + 1}</td>
-                                            <td>{query.username}</td>
-                                            <td>{query.email}</td>
-                                            <td>{query.mobile}</td>
-                                            <td className="overflow-auto w-25">{query.query}</td>
-                                            <td>
-                                                {query.status != "0" && query.reply && (
-                                                    <div className="small text-success mb-2">Answered: {query.reply}</div>
-                                                )}
-                                                <textarea
-                                                    className="form-control q-reply-txtarea bg-secondary text-light"
-                                                    required
-                                                    value={replies[query.id] || ""}
-                                                    onChange={(e) => setReplies((r) => ({ ...r, [query.id]: e.target.value }))}
-                                                    rows="3"
-                                                    placeholder="Type your reply..."
-                                                />
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className={`badge ${query.status == "0"
-                                                        ? "bg-warning text-dark"
-                                                        : "bg-success"
-                                                        }`}
-                                                >
-                                                    {query.status == "0" ? "Pending" : "Done"}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div className="d-flex gap-2">
-                                                    <button
-                                                        className="btn btn-primary btn-sm send-query-reply-btn p-1"
-                                                        onClick={() => handleReply(query)}
-                                                        disabled={busyId === query.id}
-                                                    >
-                                                        Send Reply
-                                                    </button>
+                        <tbody>
+                            {loading ? (
+                                <tr><td colSpan="7" className="cd-empty">Loading queries…</td></tr>
+                            ) : filtered.length === 0 ? (
+                                <tr><td colSpan="7" className="cd-empty">No queries in this view.</td></tr>
+                            ) : filtered.map((q, idx) => {
+                                const isPending = String(q.status) === '0';
+                                return (
+                                    <tr key={q.id}>
+                                        <td>{idx + 1}</td>
+                                        <td><strong>{q.username}</strong></td>
+                                        <td>
+                                            <div>{q.email}</div>
+                                            <div style={{ fontSize: '.78rem', color: '#637089' }}>{q.mobile}</div>
+                                        </td>
+                                        <td className="cd-wrap">{q.query}</td>
+                                        <td className="cd-wrap" style={{ minWidth: 240 }}>
+                                            {!isPending && q.reply && (
+                                                <div style={{ fontSize: '.8rem', color: '#0c6b49', marginBottom: 6 }}>
+                                                    <strong>Answered:</strong> {q.reply}
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            )
-                        }
+                                            )}
+                                            <textarea
+                                                id={`q-reply-${q.id}`}
+                                                rows="2"
+                                                placeholder="Type your reply…"
+                                                value={replies[q.id] || ''}
+                                                onChange={(e) => setReplies((r) => ({ ...r, [q.id]: e.target.value }))}
+                                            />
+                                        </td>
+                                        <td>
+                                            <span className={`cd-badge ${isPending ? 'cd-badge--pending' : 'cd-badge--approved'}`}>
+                                                {isPending ? 'Pending' : 'Done'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button type="button" className="cd-btn" style={{ padding: '7px 14px' }}
+                                                onClick={() => handleReply(q)} disabled={busyId === q.id}>
+                                                {busyId === q.id ? 'Sending…' : 'Send Reply'}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
                     </table>
                 </div>
-                {
-                    (loading || error || storedQueries.filter((q) => showDone || q.status == "0").length === 0) && (
-                        <div className="text-center mt-5">{loading ? "Loading…" : error || (showDone ? "No queries to display" : "No open questions")}</div>
-                    )
-                }
             </div>
-        </div>
-
+        </main>
     );
 };
 
-export default AdminPage;
+export default Queries;
