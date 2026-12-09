@@ -12,12 +12,16 @@
     "lead": true
   },
   {
-    "id": 2,
-    "name": "Yusaf",
-    "tech": "Junior Developer",
-    "image": "/stepcone/Assets/about_info/yusaf.webp",
+    "id": 4,
+    "name": "A. Venkata Trinadh",
+    "tech": "Senior Developer",
+    "image": "/stepcone/Assets/about_info/thrinadh.webp",
     "Branch": "CSE",
-    "year": "2nd year"
+    "year": "3rd year",
+    "linkedin": "https://www.linkedin.com/in/venkatathrinadh/",
+    "instagram": "https://www.instagram.com/thrinadh_adabala",
+    "website": "https://bannu.xyz",
+    "lead": true
   },
   {
     "id": 3,
@@ -30,14 +34,12 @@
     "instagram": "https://www.instagram.com/kopparthi_thanmaisri123/"
   },
   {
-    "id": 4,
-    "name": "A. Venkata Trinadh",
+    "id": 2,
+    "name": "Yusuf",
     "tech": "Developer",
-    "image": "/stepcone/Assets/about_info/thrinadh.webp",
-    "Branch": "Cyber Security",
-    "year": "3rd year",
-    "linkedin": "https://www.linkedin.com/in/venkatathrinadh/",
-    "instagram": "https://www.instagram.com/thrinadh_adabala",
-    "website": "https://bannu.xyz"
+    "image": "/stepcone/Assets/about_info/yusaf.webp",
+    "Branch": "CSE",
+    "year": "2nd year",
+    "linkedin": "https://www.linkedin.com/in/yusuf-abdul-457a063ab"
   }
 ]

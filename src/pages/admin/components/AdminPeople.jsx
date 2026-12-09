@@ -6,6 +6,7 @@ import { refreshContentOverrides } from '../../../utils/contentOverride';
 
 const TEAM_GROUPS = [
   { key: 'facultyConvenors', label: 'Faculty Convenors' },
+  { key: 'facultyCoordinators', label: 'Faculty Coordinators' },
   { key: 'facultyRepresentatives', label: 'Faculty Representatives' },
   { key: 'studentRepresentatives', label: 'Student Representatives' },
   { key: 'culturalCoordinators', label: 'Cultural Coordinators' },
@@ -16,6 +17,7 @@ export default function AdminPeople() {
   const [groupKey, setGroupKey] = useState('facultyConvenors');
   const [teamDoc, setTeamDoc] = useState({
     facultyConvenors: [],
+    facultyCoordinators: [],
     facultyRepresentatives: [],
     studentRepresentatives: [],
     culturalCoordinators: [],
@@ -44,6 +46,7 @@ export default function AdminPeople() {
         }
         setTeamDoc({
           facultyConvenors: Array.isArray(tData?.facultyConvenors) ? tData.facultyConvenors : [],
+          facultyCoordinators: Array.isArray(tData?.facultyCoordinators) ? tData.facultyCoordinators : [],
           facultyRepresentatives: Array.isArray(tData?.facultyRepresentatives) ? tData.facultyRepresentatives : [],
           studentRepresentatives: Array.isArray(tData?.studentRepresentatives) ? tData.studentRepresentatives : [],
           culturalCoordinators: Array.isArray(tData?.culturalCoordinators) ? tData.culturalCoordinators : [],

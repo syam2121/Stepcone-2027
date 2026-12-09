@@ -19,5 +19,25 @@
       "role": "Associate Professor- ECE"
     }
   ],
+  "facultyCoordinators": [
+    {
+      "id": 101,
+      "name": "Dr. G. Stalin Babu",
+      "dept": "IT",
+      "image": "/stepcone/Assets/about_info/stalin.webp",
+      "mail": "stalin1227@gmail.com",
+      "designation": "Faculty Coordinator",
+      "role": "Associate Professor- IT"
+    },
+    {
+      "id": 102,
+      "name": "Mr. G. Dharma Raju",
+      "dept": "CSE",
+      "image": "/stepcone/Assets/about_info/dharmaraju.webp",
+      "mail": "dharmaraju.g@gmrit.edu.in",
+      "designation": "Faculty Coordinator",
+      "role": "Assistant Professor- CSE"
+    }
+  ],
   "culturalCoordinators": []
 }
