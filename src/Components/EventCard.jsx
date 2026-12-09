@@ -34,9 +34,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
     ? { label: 'Slots Full', tone: 'full' }
     : slotInfo.closed
       ? { label: 'Closed', tone: 'closed' }
-      : slotInfo.target > 0
-        ? { label: `${slotInfo.remaining}/${slotInfo.target} open`, tone: 'open' }
-        : null;
+      : null;
 
   return (
     <div className="event-card-parent">

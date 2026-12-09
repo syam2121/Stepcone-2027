@@ -109,7 +109,6 @@
 }
 .ec-status--full { background: rgba(254, 226, 226, .95); color: #991b1b; }
 .ec-status--closed { background: rgba(254, 243, 199, .95); color: #92400e; }
-.ec-status--open { background: rgba(220, 252, 231, .95); color: #166534; }
 
 /* Title */
 .event-card .headings {
