@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import stepconePoster from '/Assets/stepcone_poster_2027.webp'
 import AnimatedText from './AnimatedText'
 import './OldPoster.css'
@@ -54,10 +55,11 @@ const PosterPage_pg3 = () => {
 
                 {/* Image */}
                 <div className='poster-img pt-3 px-2'>
-                  <a href="https://www.instagram.com/p/DRyWTPFkWsv/" target="_blank" rel="noopener noreferrer">
+                  <Link to="/events?view=all" className="poster-link-wrap" aria-label="Explore all STEPCONE 2027 events">
                     <img src={stepconePoster} alt="STEPCONE 2027 Poster" className='poster-image w-100 mb-3 mx-3' />
                     <div className='poster-image-overlay'></div>
-                  </a>
+                    <span className="poster-cta-pill">Click poster to explore events →</span>
+                  </Link>
                 </div>
 
               </div>

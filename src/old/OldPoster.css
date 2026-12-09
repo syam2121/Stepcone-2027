@@ -289,6 +289,43 @@
     z-index: 2;
     pointer-events: none;
 }
+.old-home .poster-link-wrap {
+    position: relative;
+    display: block;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.28s cubic-bezier(.2, .8, .2, 1);
+}
+.old-home .poster-link-wrap:hover {
+    transform: translateY(-4px);
+}
+.old-home .poster-link-wrap:active {
+    transform: scale(0.985);
+}
+.old-home .poster-cta-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    z-index: 4;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, .86);
+    color: #ffffff !important;
+    font-size: .82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.old-home .poster-img-container:hover .poster-cta-pill,
+.old-home .poster-link-wrap:focus-visible .poster-cta-pill {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+}
 .old-home .poster-img-container:hover .poster-image-overlay {
     opacity: 1;
 }

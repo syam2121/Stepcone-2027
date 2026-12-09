@@ -105,12 +105,16 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
 
     const navigate = useNavigate();
 
-    const handleDetailsClick = (event) => {
+    const handleDetailsClick = (ev) => {
+        window.scrollTo({
+            top: 0,
+            behavior: "instant",
+        });
         navigate(
             PATHS.eventDetails,
             {
                 state: {
-                    event,
+                    event: ev,
                     fromCategory: category,
                     fromDepartment: activeDepartment
                 }
@@ -118,15 +122,28 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
         );
     };
 
-
+    const handleCardKeyDown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleDetailsClick(event);
+        }
+    };
 
     return (
-        <div className="event-card-parent" >
+        <div className="event-card-parent">
             <div
                 id="card"
+                role="button"
+                tabIndex={0}
+                aria-label={`Open ${event.name} details`}
                 className="event-card p-3"
                 data-aos="fade-up"
-                style={event?.posterColor ? { borderTop: `3px solid ${event.posterColor}` } : undefined}
+                onClick={() => handleDetailsClick(event)}
+                onKeyDown={handleCardKeyDown}
+                style={{
+                    cursor: 'pointer',
+                    ...(event?.posterColor ? { borderTop: `3px solid ${event.posterColor}` } : {}),
+                }}
             >
                 <div
                     id="card-content"
@@ -146,7 +163,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
                     </div>
                     <div
                         ref={imgDivRef}
-                        className=" img-div d-flex justify-content-center "
+                        className="img-div d-flex justify-content-center"
                     >
                         <img
                             ref={imgRef}
@@ -174,8 +191,10 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
                             </span>
                         ) : null}
                         {/* Use Link for navigation */}
-                        <button className=" event-details-btn text-white"
-                            onClick={() => handleDetailsClick(event)}
+                        <button
+                            type="button"
+                            className="event-details-btn text-white"
+                            onClick={(e) => { e.stopPropagation(); handleDetailsClick(event); }}
                         >
                             Event Details
                         </button>
@@ -183,7 +202,6 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
                 </div>
             </div>
         </div>
-        // </div>
     );
 };
 
