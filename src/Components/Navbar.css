@@ -47,3 +47,12 @@
 .skip-link:focus { top: 12px; }
 .nb-link:focus-visible, .nb-logo:focus-visible, .nb-toggle:focus-visible, .nb-account:focus-visible { outline: 2px solid #636b2f; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .nb, .nb-link, .nb-toggle i, .nb-sheet { transition: none; } }
+
+/* main menu pill sits in the exact centre of the header, whatever the widths of the logo and the right-hand buttons */
+@media (min-width: 901px) {
+  .nb-in { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .nb-in > .nb-logo { justify-self: start; }
+  .nb-in > .nb-pill { justify-self: center; }
+  .nb-in > .nb-right { justify-self: end; }
+  .nb-in > .nb-toggle { display: none; }
+}
