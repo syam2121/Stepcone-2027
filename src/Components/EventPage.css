@@ -313,3 +313,6 @@
   .ed-fact dd { font-size: .95rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ed-poster, .ed-main { animation: none; } }
+
+/* "About the event" text: justified on every event page */
+.ed-about { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
