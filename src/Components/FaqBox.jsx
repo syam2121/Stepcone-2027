@@ -30,7 +30,7 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 2 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Go to the login page via the menu bar, click "Don't have an account?" and fill out the registration form to sign up.
+              Press "Sign in" at the top of the page, then "Create an account". Choose GMRIT or another college, fill in your details and verify your email with the code we send.
             </div>
           </div>
         </div>
@@ -93,7 +93,7 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 5 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Visit the "Details" page via the menu bar and click on the play button inside the circle.
+              Sign in and press "Register now" on the home page. Students from other colleges pick the general registration package there: ₹700 with stay or ₹500 without.
             </div>
           </div>
         </div>
@@ -114,7 +114,7 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 6 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Submit a query through the "Details" page (see next question to raise query), and we will contact you shortly to assist with resetting your password.
+              On the Sign in page press "Forgot password?" and enter your email. We will email you a link to set a new password.
             </div>
           </div>
         </div>
@@ -135,7 +135,7 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 7 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Navigate to the "Details" page via the menu bar, after that click the play button 4 times inside circle and complete the query form. Our team will contact you shortly.
+              Open the "About" page from the menu, scroll to the Help desk, type your question and press "Send question". Our team will reply to your email. You can also call the help desk on +91 63000 74335.
             </div>
           </div>
         </div>

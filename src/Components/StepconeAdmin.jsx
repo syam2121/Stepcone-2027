@@ -14,6 +14,8 @@ import * as XLSX from 'xlsx';
 import { notify } from '../notify.js';
 import { resetStudentPassword } from '../adminTools.js';
 const TITLES = { allevents: 'All events', six: '₹700 general package', four: '₹500 general package', bulk_students: 'Bulk student list', External: 'External students', Internal: 'Internal students' };
+// A bulk (college group) registration: saved with discount = 'Yes'; older ones were stored as the discounted 375 / 525.
+const isBulk = (stud) => stud && (stud.discount === 'Yes' || stud.paid_amount == 375 || stud.paid_amount == 525);
 const StepconeAdmin = () => {
 
     const centralEvents = (eventsData?.events || [])
@@ -133,7 +135,7 @@ const StepconeAdmin = () => {
         setCurrentPage(1);
         setSelectedDept(null);
         setSelectedCategory(null);
-        if (item == 'allevents' || item == 'bulk_students') {
+        if (item == 'allevents') {
             setLoading(true);
             try {
                 const eventNameData = {
@@ -163,7 +165,7 @@ const StepconeAdmin = () => {
                 const eventName = item.name || item;
                 setCurrEvent(eventName);
 
-                if (eventName !== "Internal" && eventName !== "External" && eventName !== "six" && eventName !== "four") {
+                if (eventName !== "Internal" && eventName !== "External" && eventName !== "six" && eventName !== "four" && eventName !== "bulk_students") {
                     // setEventCount(0);
                     const eventNameData = {
                         "event": item.name
@@ -500,7 +502,7 @@ const StepconeAdmin = () => {
             return;
         } else if (currEvent === "bulk_students") {
             // Bulk Students
-            const filteredData = eventFetchedData.filter(stud => stud.discount === 'Yes' || stud.paid_amount == 375 || stud.paid_amount == 525); // bulk payments store 700/500 with discount = 'Yes'
+            const filteredData = eventFetchedData.filter(isBulk);
             dataToExport = filteredData.map((stud, index) => [
                 index + 1,
                 stud.username || 'N/A',
@@ -544,7 +546,7 @@ const StepconeAdmin = () => {
                 index + 1,
                 dept.department || 'N/A',
                 dept.eventName || 'N/A',
-                dept.teamCount || 0
+                dept.totalTeams || 0
             ]);
             const headers = ["S.No", "Department", "Event Name", "Team Count"];
             fileName = `Departmental_Event_Count_${new Date().toISOString().split('T')[0]}.csv`;
@@ -1144,8 +1146,8 @@ const StepconeAdmin = () => {
                                 {selectedCategory && (
                                     <div className="row p-3">
                                         <div className="col-12 text-end mb-3">
-                                            <button className="btn btn-success" onClick={() => {
-                                                // Logic to download entire category for this department
+                                            <button className="btn btn-success" onClick={async () => {
+                                                // Download every event of this category in this department as one file
                                                 // Filter events for this dept & category
                                                 const eventsInCat = (eventsData?.events.find(e => e.eventType === selectedCategory)?.departments || [])
                                                     .filter(d => {
@@ -1162,10 +1164,22 @@ const StepconeAdmin = () => {
                                                     notify("No events found for this category in this department.");
                                                     return;
                                                 }
-                                                notify("Logic to download all " + eventsInCat.length + " events in one excel coming soon (requires chaining backend calls or handling bulk data).");
-                                                // For now, implementing individual download is priority as requested per event row below.
+                                                // one request for every paid registration, then keep the rows of these events
+                                                const names = new Set(eventsInCat.map(ev => String(ev.name).trim()));
+                                                try {
+                                                    const response = await axios.post('/stepcone/stepcone_backend/sc_admin.php', { event: 'allevents' });
+                                                    const rows = (response.data?.EventData || []).filter(r => r && names.has(String(r.Eventname).trim()));
+                                                    if (rows.length === 0) {
+                                                        notify(`No participants yet in ${selectedDept} ${selectedCategory} events.`);
+                                                        return;
+                                                    }
+                                                    downloadEventExcel(`${selectedDept} ${selectedCategory} (all events)`, rows);
+                                                } catch (err) {
+                                                    console.error('Download all failed:', err);
+                                                    notify('Could not download the list. Please try again.');
+                                                }
                                             }}>
-                                                Download All {selectedCategory} (Bulk logic placeholder)
+                                                Download all {selectedCategory} events
                                             </button>
                                         </div>
                                         {
@@ -1337,7 +1351,7 @@ const StepconeAdmin = () => {
                             <div className='adm-panel' id='adm-table-div'>
                                 <div className="adm-event-hdng text-center d-flex flex-column justify-content-center">
                                     <h1 className='text-secondary sc-adm-curr-event fs-2 py-4 border-bottom'>Bulk Discount Students</h1>
-                                    <h4 className='text-dark'>Total Students: {eventFetchedData ? eventFetchedData.filter(stud => stud.paid_amount == 375 || stud.paid_amount == 525).length : "N/A"}</h4>
+                                    <h4 className='text-dark'>Total Students: {eventFetchedData ? eventFetchedData.filter(isBulk).length : "N/A"}</h4>
                                 </div>
                                 <table className="adm-data-table table table-striped">
                                     <thead>
@@ -1360,7 +1374,7 @@ const StepconeAdmin = () => {
                                         {
                                             eventFetchedData && (
                                                 eventFetchedData
-                                                    .filter(stud => stud.paid_amount == 375 || stud.paid_amount == 525)
+                                                    .filter(isBulk)
                                                     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
                                                     .map((stud, index) => (
                                                         <tr key={index}>
@@ -1374,7 +1388,7 @@ const StepconeAdmin = () => {
                                                             <td>
                                                                 {stud.accomodation == 1 ? "Registered" : "not Registered"}
                                                             </td>
-                                                            <td>{stud.paid_amount} ({stud.paid_amount == 525 ? '700' : '500'})</td>
+                                                            <td>{stud.paid_amount}{stud.paid_amount == 525 ? ' (700 pkg)' : stud.paid_amount == 375 ? ' (500 pkg)' : ''}</td>
                                                             <td>{stud.TransId}</td>
                                                             <td>{new Date(new Date(stud.live_timestamp).setHours(
                                                                 new Date(stud.live_timestamp).getHours() + 5,

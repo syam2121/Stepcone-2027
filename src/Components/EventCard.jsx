@@ -117,7 +117,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
 
     return (
         <div className="event-card-parent" >
-            <div id="card" className="event-card p-3" data-aos="fade-up-down">
+            <div id="card" className="event-card p-3" data-aos="fade-up">
                 <div
                     id="card-content"
                     ref={cardContentRef}
