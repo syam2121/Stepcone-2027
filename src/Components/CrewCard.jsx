@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './CrewCard.css';
 
 // One profile card for everyone on the Event Crew page (faculty, staff and developers).
@@ -44,8 +46,10 @@ const ICONS = {
 const gmail = (address) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(address)}`;
 
 const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, lead = false }) => {
+  const [photoOpen, setPhotoOpen] = useState(false);
   const pending = !name || !String(name).trim();
   const who = pending ? 'this person' : name;
+  const visibleLines = lines.filter(Boolean);
   const links = [
     email && { key: 'mail', href: gmail(email), label: `Email ${who}`, icon: ICONS.mail },
     linkedin && { key: 'linkedin', href: linkedin, label: `${who} on LinkedIn`, icon: ICONS.linkedin },
@@ -53,16 +57,40 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
     website && { key: 'website', href: website, label: `${who}'s portfolio website`, icon: ICONS.website },
   ].filter(Boolean);
 
+  useEffect(() => {
+    if (!photoOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setPhotoOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [photoOpen]);
+
   return (
     <article className={`cc-card${lead ? ' cc-card--lead' : ''}${pending ? ' cc-card--pending' : ''}`}>
-      <div className="cc-photo">
-        {photo
-          ? <img src={photo} alt={pending ? '' : name} loading="lazy" />
-          : <span className="cc-photo-empty">{ICONS.person}</span>}
-      </div>
+      {photo ? (
+        <button
+          type="button"
+          className="cc-photo cc-photo--btn"
+          onClick={() => setPhotoOpen(true)}
+          aria-label={`View ${who} photo`}
+          title={`View ${who} photo`}
+        >
+          <img src={photo} alt={pending ? '' : name} loading="lazy" />
+        </button>
+      ) : (
+        <div className="cc-photo">
+          <span className="cc-photo-empty">{ICONS.person}</span>
+        </div>
+      )}
       <h3 className="cc-name">{pending ? 'To be announced' : name}</h3>
       {badge && <p className="cc-badge">{badge}</p>}
-      {lines.filter(Boolean).map((line) => <p className="cc-line" key={line}>{line}</p>)}
+      {visibleLines.map((line) => <p className="cc-line" key={line}>{line}</p>)}
       {showEmail && email && <a className="cc-mail" href={`mailto:${email}`}>{email}</a>}
       {!showEmail && links.length > 0 && (
         <div className="cc-links">
@@ -72,6 +100,48 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
             </a>
           ))}
         </div>
+      )}
+
+      {photoOpen && photo && createPortal(
+        <div
+          className="cc-modal-bg"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${who} portrait preview`}
+          onClick={(e) => { if (e.target === e.currentTarget) setPhotoOpen(false); }}
+        >
+          <div className={`cc-modal${lead ? ' cc-modal--lead' : ''}`}>
+            <button
+              type="button"
+              className="cc-modal-close"
+              onClick={() => setPhotoOpen(false)}
+              aria-label="Close photo preview"
+            >
+              ✕
+            </button>
+            <div className="cc-modal-imgwrap">
+              <img src={photo} alt={pending ? '' : name} />
+            </div>
+            <div className="cc-modal-info">
+              <h3 className="cc-modal-name">{pending ? 'To be announced' : name}</h3>
+              {badge && <p className="cc-modal-badge">{badge}</p>}
+              {visibleLines.map((line) => <p className="cc-modal-line" key={line}>{line}</p>)}
+              {showEmail && email && (
+                <a className="cc-modal-mail" href={`mailto:${email}`}>{email}</a>
+              )}
+              {!showEmail && links.length > 0 && (
+                <div className="cc-modal-links">
+                  {links.map((l) => (
+                    <a key={l.key} className={`cc-link cc-link--${l.key}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}>
+                      {l.icon}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </article>
   );
