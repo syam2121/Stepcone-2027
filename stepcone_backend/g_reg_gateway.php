@@ -46,11 +46,7 @@ function easebuzz_hash($key, $txnid, $amount, $productinfo, $firstname, $email, 
     return strtolower(hash('sha512', implode('|', $parts)));
 }
 
-// 1) Check admin General Registration switch + package price
-$controls = sc_site_config()['registrationControls'] ?? [];
-if (array_key_exists('generalRegistrationOpen', $controls) && !$controls['generalRegistrationOpen']) {
-    sc_alert_exit('General registration is currently closed by the STEPCONE administrators.');
-}
+// 1) Package: only the two published prices
 $baseAmount = isset($_GET['amount']) ? trim((string) $_GET['amount']) : '';
 if (!in_array($baseAmount, ['500', '700', '500.00', '700.00'], true)) {
     sc_alert_exit('Please choose the ₹700 or the ₹500 package.');

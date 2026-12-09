@@ -15,13 +15,9 @@
 
   var SETS = {
     events: { label: 'Events', file: 'events' },
-    siteConfig: { label: 'Theme & Controls', file: 'siteConfig' },
-    aboutTeam: { label: 'Crew & Reps', file: 'aboutTeam' },
+    aboutTeam: { label: 'Faculty team', file: 'aboutTeam' },
     aboutDev: { label: 'Developers', file: 'aboutDev' }
   };
-  var DEPT_OPTIONS = [
-    'CSE/IT/AI&ML/AI&DS', 'CSE', 'IT', 'AIML', 'ECE', 'EEE', 'MECH', 'CIVIL', 'Central', 'General'
-  ];
   var S = { token: load('token'), tab: 'events', set: 'events', data: null, rev: 'none', custom: false, dirty: false, sel: null, q: '' };
 
   function h(tag, attrs, kids) {
@@ -136,30 +132,6 @@
     }
     var id = 'f' + Math.random().toString(36).slice(2, 8);
     wrap.appendChild(h('label', { for: id }, label));
-    if (key === 'dept') {
-      var curDept = v == null ? '' : String(v);
-      var opts = DEPT_OPTIONS.slice();
-      if (curDept && opts.indexOf(curDept) < 0) opts.unshift(curDept);
-      var selDept = h('select', { id: id }, opts.map(function (d) { return h('option', { value: d }, d); }));
-      selDept.value = curDept || opts[0];
-      selDept.addEventListener('change', function () { box[key] = selDept.value; touch(); });
-      wrap.appendChild(selDept);
-      return wrap;
-    }
-    if (/^(posterColor|accentColor|primary|secondary|accent)$/i.test(key)) {
-      var colorWrap = h('div', { style: 'display:flex;gap:8px;align-items:center' });
-      var picker = h('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : '#2563eb', style: 'width:52px;height:38px;padding:2px' });
-      var txt = h('input', { id: id, type: 'text', placeholder: '#2563eb (optional)', value: v == null ? '' : String(v), style: 'flex:1' });
-      picker.addEventListener('input', function () { txt.value = picker.value; box[key] = picker.value; touch(); });
-      txt.addEventListener('input', function () {
-        box[key] = txt.value.trim();
-        if (/^#[0-9a-f]{6}$/i.test(txt.value.trim())) picker.value = txt.value.trim();
-        touch();
-      });
-      colorWrap.appendChild(picker); colorWrap.appendChild(txt);
-      wrap.appendChild(colorWrap);
-      return wrap;
-    }
     var long = typeof v === 'string' && (v.length > 90 || v.indexOf('\n') >= 0);
     var num = typeof v === 'number';
     var el = long ? h('textarea', { id: id }) : h('input', { id: id, type: num ? 'number' : 'text', step: num ? 'any' : null });
@@ -187,13 +159,11 @@
     facultyCoordinators: { name: '', details: '' },
     studentCoordinators: { name: '', details: '' },
     externalJudges: { name: '', details: '' },
-    rounds: { name: '', details: '' },
-    facultyRepresentatives: { id: 1, name: '', dept: 'CSE', designation: 'Faculty Representative', role: '', mail: '', image: '', lead: false },
-    studentRepresentatives: { id: 1, name: '', dept: 'CSE', year: '3rd Year', phone: '', designation: 'Student Representative', image: '', lead: false }
+    rounds: { name: '', details: '' }
   };
   // a brand new event, used when the list has no event to copy from
   var NEW_EVENT = {
-    id: 0, dept: '', name: 'New event', poster: '', posterColor: '', ruleBook: '', description: '',
+    id: 0, dept: '', name: 'New event', poster: '', ruleBook: '', description: '',
     teamSize: 1, registrationFee: '0', firstPrize: '', secondPrize: '', date: '', duration: '', venue: '',
     facultyCoordinators: [], studentCoordinators: [], rounds: [], eventGuidelines: [], requirements: [], judgingCriteria: []
   };
@@ -235,7 +205,7 @@
   // ---------- views ----------
   function render() {
     var tabs = h('div', { class: 'tabs' }, [
-      ['events', 'Events'], ['prices', 'Prices'], ['siteConfig', 'Theme & Controls'], ['aboutTeam', 'Crew & Reps'], ['aboutDev', 'Developers'], ['raw', 'Raw JSON']
+      ['events', 'Events'], ['prices', 'Prices'], ['aboutTeam', 'Faculty team'], ['aboutDev', 'Developers'], ['raw', 'Raw JSON']
     ].map(function (t) {
       return h('button', { class: 'btn light' + (S.tab === t[0] ? ' active' : ''), style: S.tab === t[0] ? 'background:#000;color:#fff' : '', onclick: function () {
         if (S.dirty && !confirm('You have unsaved changes. Leave without saving?')) return;
@@ -390,43 +360,20 @@
     var setAll = h('button', { class: 'btn gold sm', onclick: function () {
       if (all.value === '') return; inputs.forEach(function (o) { if (o.closed.checked) return; o.inp.value = all.value; o.inp.dispatchEvent(new Event('input')); });
     } }, 'Apply to shown');
-    var openAllShown = h('button', { class: 'btn green sm', onclick: function () {
-      inputs.forEach(function (o) { if (o.closed.checked) o.closed.click(); });
-    } }, 'Open shown');
-    var closeAllShown = h('button', { class: 'btn red sm', onclick: function () {
-      inputs.forEach(function (o) { if (!o.closed.checked) o.closed.click(); });
-    } }, 'Close shown');
     return h('div', {}, [
-      h('div', { class: 'toolbar' }, [search, all, setAll, openAllShown, closeAllShown]),
+      h('div', { class: 'toolbar' }, [search, all, setAll]),
       h('div', { class: 'note' }, 'Fees are in rupees. The registration form and the payment gateway use the fee saved here. Tick Closed to shut registration for an event (the website then shows it as closed and the payment is refused); untick to reopen it with its old fee.'),
       h('div', { class: 'tablewrap' }, h('table', { class: 'price-table' }, [h('thead', {}, h('tr', {}, ['Event', 'Category', 'Department', 'Fee (₹)', 'Closed'].map(function (t) { return h('th', {}, t); }))), tbody]))
     ]);
   }
 
-  function simpleView() {
+  function simpleView() { // faculty team / developers: list of people
     var wrap = h('div', {});
     var d = S.data;
+    var holder = S.set === 'aboutTeam' ? d : { list: d };
+    var key = S.set === 'aboutTeam' ? 'facultyConvenors' : 'list';
     var again = function () { render(); };
-    if (S.set === 'siteConfig') {
-      if (!d.theme) d.theme = { primary: '#2563eb', secondary: '#10b981', accent: '#f5c04a' };
-      if (!d.registrationControls) d.registrationControls = { generalRegistrationOpen: true, centralOpen: true, closedCategories: [], closedDepartments: [] };
-      if (!d.registrationPopup) d.registrationPopup = { enabled: true, title: 'Registrations Open', subtitle: '', showGeneralRegistration: true, featuredEvents: [] };
-      wrap.appendChild(objEditor(d, 'theme', 'Central Colour Palette (#3)', again));
-      wrap.appendChild(objEditor(d, 'registrationControls', 'Registration Controls — Central / Category / Department (#24)', again));
-      wrap.appendChild(objEditor(d, 'registrationPopup', 'Available Registrations Auto-Popup (#25)', again));
-      return wrap;
-    }
-    if (S.set === 'aboutTeam') {
-      if (!Array.isArray(d.facultyConvenors)) d.facultyConvenors = [];
-      if (!Array.isArray(d.facultyRepresentatives)) d.facultyRepresentatives = [];
-      if (!Array.isArray(d.studentRepresentatives)) d.studentRepresentatives = [];
-      wrap.appendChild(listEditor(d, 'facultyConvenors', 'Faculty Convenors', again));
-      wrap.appendChild(listEditor(d, 'facultyRepresentatives', 'Faculty Representatives (#21)', again));
-      wrap.appendChild(listEditor(d, 'studentRepresentatives', 'Student Representatives (#21)', again));
-      return wrap;
-    }
-    var holder = { list: d };
-    wrap.appendChild(listEditor(holder, 'list', 'Developers', again));
+    wrap.appendChild(listEditor(holder, key, S.set === 'aboutTeam' ? 'Faculty convenors' : 'Developers', again));
     return wrap;
   }
 

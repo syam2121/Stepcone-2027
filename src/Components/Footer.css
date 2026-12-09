@@ -1,5 +1,5 @@
 h1 {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Lato", sans-serif;
     font-weight: 300;
     letter-spacing: 2px;
     font-size: 48px;
@@ -174,7 +174,7 @@ p {
     text-align: center;
     color: #00ffff;
     font-weight: 700;
-    font-family: 'Poppins', sans-serif;
+    font-family: "Rajdhani", sans-serif;
     font-size: clamp(10px, 2vw, 14px);
     background: rgba(0, 10, 20, 0.85);
     border: 1px solid rgba(0, 255, 255, 0.35);
@@ -528,7 +528,7 @@ p {
     border-radius: 5px;
     background-color: rgb(56, 110, 187);
     text-decoration: none;
-    font-family: 'Poppins', Times, serif;
+    font-family: "Times New Roman", Times, serif;
 }
 
 #googleMap a:hover {
@@ -568,7 +568,7 @@ p {
 
 .hitcount small {
     color: rgba(255, 255, 255, 0.7) !important;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Rajdhani', sans-serif;
     font-size: 0.85rem;
     letter-spacing: 1px;
 }

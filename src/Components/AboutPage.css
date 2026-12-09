@@ -18,7 +18,7 @@
 }
 
 .about-main h1 {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Mulish", sans-serif;
     font-optical-sizing: auto;
     font-weight: 300;
     font-style: normal;
@@ -48,7 +48,7 @@
 
 .student-coordinators h3,
 .faculty-coordinators h3 {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Mulish", sans-serif;
     font-optical-sizing: auto;
     font-weight: 100;
     font-style: normal;
@@ -60,7 +60,7 @@
 .faculty-coordinators div h1,
 .student-coordinators div h1 {
     color: var(--q-text);
-    font-family: 'Poppins', sans-serif;
+    font-family: "Mulish", sans-serif;
     font-optical-sizing: auto;
     font-weight: 100;
     font-style: normal;

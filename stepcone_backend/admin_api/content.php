@@ -6,7 +6,7 @@ declare(strict_types=1);
 // ../content_public.php and falls back to the data bundled in the build when no override exists.
 
 const CONTENT_DIR = __DIR__ . '/content';
-const CONTENT_NAMES = ['events', 'aboutTeam', 'aboutDev', 'siteConfig'];
+const CONTENT_NAMES = ['events', 'aboutTeam', 'aboutDev'];
 const CONTENT_MAX_BYTES = 3 * 1024 * 1024;
 
 function content_path(string $name): string
@@ -49,10 +49,6 @@ function content_validate(string $name, $data): void
         if (!is_array($data['facultyConvenors'] ?? null)) fail('"facultyConvenors" list is missing');
     } elseif ($name === 'aboutDev') {
         if ($data !== [] && array_keys($data) !== range(0, count($data) - 1)) fail('Developers must be a list');
-    } elseif ($name === 'siteConfig') {
-        if (isset($data['theme']) && !is_array($data['theme'])) fail('"theme" must be an object');
-        if (isset($data['registrationControls']) && !is_array($data['registrationControls'])) fail('"registrationControls" must be an object');
-        if (isset($data['registrationPopup']) && !is_array($data['registrationPopup'])) fail('"registrationPopup" must be an object');
     }
 }
 

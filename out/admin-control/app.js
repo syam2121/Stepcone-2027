@@ -217,20 +217,9 @@
     s.appendChild(r1);
     var all = nav('All Events Data', 'sitem', function () { viewParticipants('allevents'); });
     all.setAttribute('data-first', '1');
-    s.appendChild(h('div', { style: 'margin-top:10px' }, [
-      all,
-      nav('Central Wise Summary', 'sitem', viewCentralSummary),
-      nav('Departmental Event Count', 'sitem', viewDeptCounts),
-      nav('Help Desk Queries', 'sitem', function () { viewTable('queries'); })
-    ]));
+    s.appendChild(h('div', { style: 'margin-top:10px' }, [all, nav('Departmental Event Count', 'sitem', viewDeptCounts)]));
 
-    var liveEventsUrl = state.site.replace(/\/+$/, '') + '/stepcone_backend/content_public.php?name=events';
-    fetch(liveEventsUrl).then(function (r) {
-      if (r.ok) return r.json();
-      return fetch('events.json').then(function (r2) { return r2.json(); });
-    }).catch(function () {
-      return fetch('events.json').then(function (r2) { return r2.json(); });
-    }).then(function (j) {
+    fetch('events.json').then(function (r) { return r.json(); }).then(function (j) {
       state.eventsJson = j;
       var evs = (j && j.events) || [];
       function eventsOf(type) { return evs.filter(function (c) { return c.eventType === type; }); }
@@ -458,39 +447,6 @@
         ];
       }
     });
-  }
-
-  function viewCentralSummary() {
-    var title = 'Central Wise Summary';
-    var holder = h('div', {}, h('p', { class: 'muted', style: 'text-align:center' }, 'Loading Central summary…'));
-    var totals = h('div', { class: 'totals' });
-    setMain(h('div', {}, [h('h1', {}, title), totals, holder]));
-    Promise.all([
-      api('events_summary'),
-      api('rows', { query: 'table=non_gmrit&page=1&limit=100' }).catch(function () { return { total: 0, rows: [] }; })
-    ]).then(function (res) {
-      var evBy = {};
-      (res[0].events || []).forEach(function (e) { evBy[e.name] = e; });
-      var centralRows = [];
-      ((state.eventsJson && state.eventsJson.events) || []).filter(function (c) { return c.eventType === 'central'; })
-        .forEach(function (c) {
-          (c.departments || []).forEach(function (d) {
-            (d.events || []).forEach(function (e) {
-              var s = evBy[e.name] || {};
-              centralRows.push({ item: e.name, type: 'Central Event', participants: +s.paid || 0, teams: +s.paid_teams || 0, fee: e.registrationFee || '0' });
-            });
-          });
-        });
-      centralRows.unshift({ item: 'External Students (General Reg Pool)', type: 'Central Pass', participants: res[1].total || 0, teams: '—', fee: '₹500 / ₹700' });
-      totals.replaceChildren(h('h4', {}, 'Central Track Items: ' + centralRows.length));
-      holder.replaceChildren(dataTable([
-        { label: 'Item', wrap: true, get: function (r) { return r.item; } },
-        { label: 'Type', get: function (r) { return r.type; } },
-        { label: 'Fee', get: function (r) { return r.fee; } },
-        { label: 'Paid Participants', get: function (r) { return r.participants; } },
-        { label: 'Paid Teams', get: function (r) { return r.teams; } }
-      ], centralRows, 0, null));
-    }).catch(function (e) { holder.replaceChildren(h('div', { class: 'err' }, e.message)); });
   }
 
   function viewDeptCounts() {

@@ -3,7 +3,7 @@
   --a-bg: #f4f6fb; --a-card: #fff; --a-ink: #162033; --a-mute: #5b667a; --a-line: #e2e7f0;
   --a-side: #0e1626; --a-side-ink: #c9d3e6; --a-accent: #2f6bff; --a-accent-soft: rgba(47, 107, 255, .14);
   height: 100vh; display: flex; flex-direction: column; background: var(--a-bg); color: var(--a-ink);
-  font-family: 'Poppins', system-ui, sans-serif; overflow: hidden;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif; overflow: hidden;
 }
 .adm-shell * { box-sizing: border-box; }
 

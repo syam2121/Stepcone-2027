@@ -11,9 +11,6 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import eventsData from '../../public/Assets/events.json';
 import { FontAwesomeIcon, faListCheck } from './FaIcon.jsx';
 import * as XLSX from 'xlsx';
-import { PdfLoader } from './PopupUI.jsx';
-import { showToast } from '../toast.js';
-import { generateTablePdf } from '../pdfHelper.js';
 const TITLES = { allevents: 'All events', six: '₹700 general package', four: '₹500 general package', bulk_students: 'Bulk student list', External: 'External students', Internal: 'Internal students' };
 const StepconeAdmin = () => {
 
@@ -54,7 +51,6 @@ const StepconeAdmin = () => {
     const [deptEventData, setDeptEventData] = useState([]);
     const [showDeptCount, setShowDeptCount] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [pdfBusy, setPdfBusy] = useState(false);
 
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
@@ -135,36 +131,23 @@ const StepconeAdmin = () => {
         setCurrentPage(1);
         setSelectedDept(null);
         setSelectedCategory(null);
-        if (item == 'allevents') {
+        if (item == 'allevents' || item == 'bulk_students') {
             setLoading(true);
             try {
-                const eventNameData = { "event": "allevents" };
+                const eventNameData = {
+                    "event": "allevents"
+                }
                 setCurrEvent(item.name || item);
                 const response = await axios.post(
                     '/stepcone/stepcone_backend/sc_admin.php',
                     eventNameData
                 );
+
                 setEventFetchedData(response.data?.EventData || []);
             } catch (error) {
                 console.error("Error fetching all events:", error);
                 setEventFetchedData([]);
-                showToast("Error loading data. Please try again.", "error");
-            } finally {
-                setLoading(false);
-            }
-        } else if (item == 'bulk_students') {
-            setLoading(true);
-            try {
-                setCurrEvent('bulk_students');
-                const response = await axios.post(
-                    '/stepcone/stepcone_backend/sc_admin_students.php',
-                    { participant: 'non_gmrit' }
-                );
-                setEventFetchedData(response.data?.EventData || []);
-            } catch (error) {
-                console.error("Error fetching bulk students:", error);
-                setEventFetchedData([]);
-                showToast("Error loading bulk student list.", "error");
+                alert("Error loading data. Please try again.");
             } finally {
                 setLoading(false);
             }
@@ -306,37 +289,70 @@ const StepconeAdmin = () => {
         }
     };
 
-    const handlePdfDownload = async () => {
+    const handlePdfDownload = () => {
         const pdfContainer = document.getElementById("adm-table-div");
-        const table = pdfContainer?.querySelector("table");
 
-        if (!table) {
-            showToast("No table data available to export as PDF.", "warning");
+        if (!pdfContainer) {
+            alert("No data available to print");
             return;
         }
 
-        const columns = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim());
-        const rows = Array.from(table.querySelectorAll("tbody tr")).map((tr) =>
-            Array.from(tr.querySelectorAll("th, td")).map((cell) => cell.textContent.trim())
-        );
+        const printWindow = window.open("", "", "height=600,width=800");
 
-        if (rows.length === 0) {
-            showToast("No rows available to export.", "warning");
-            return;
-        }
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Print Data</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <style>
+                        body {
+                            font-family: "Mulish", sans-serif;
+                            padding: 20px;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 20px;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+                        th, td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
+                        }
+                        th {
+                            background-color: #4CAF50 !important;
+                            color: white !important;
+                            -webkit-print-color-adjust: exact;
+                        }
+                        tr:nth-child(even) {
+                            background-color: #f2f2f2 !important;
+                            -webkit-print-color-adjust: exact;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>GMR INSTITUTE OF TECHNOLOGY</h1>
+                        <h2>STEPCONE 2027</h2>
+                    </div>
+                    ${pdfContainer.innerHTML}
+                    <footer style="text-align: center; margin-top: 20px; font-size: 12px; color: #666;">
+                        Generated on ${new Date().toLocaleString()}
+                    </footer>
+                </body>
+            </html>
+        `);
 
-        try {
-            setPdfBusy(true);
-            const title = `STEPCONE 2027 — ${TITLES[currEvent] || currEvent || 'Admin Report'}`;
-            const fileName = `${String(currEvent || 'stepcone_admin').replace(/[^a-z0-9]+/gi, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
-            await generateTablePdf({ title, columns, rows, fileName });
-            showToast("PDF downloaded.", "success");
-        } catch (err) {
-            console.error("Admin PDF error:", err);
-            showToast("Failed to generate PDF.", "error");
-        } finally {
-            setPdfBusy(false);
-        }
+        printWindow.document.close();
+        printWindow.focus();
+
+        // Wait for resources to load before printing
+        setTimeout(() => {
+            printWindow.print();
+        }, 1000);
     };
 
     const handleExcelDownload = () => {
@@ -521,16 +537,14 @@ const StepconeAdmin = () => {
             link.click();
             return;
         } else if (currEvent === "Departmental Event Count") {
+            // Departmental event count
             dataToExport = deptEventData.map((dept, index) => [
                 index + 1,
                 dept.department || 'N/A',
                 dept.eventName || 'N/A',
-                dept.totalParticipants || 0,
-                dept.totalTeams || 0,
-                dept.internalCount || 0,
-                dept.externalCount || 0
+                dept.teamCount || 0
             ]);
-            const headers = ["S.No", "Department", "Event Name", "Total Participants", "Total Teams", "Internal", "External"];
+            const headers = ["S.No", "Department", "Event Name", "Team Count"];
             fileName = `Departmental_Event_Count_${new Date().toISOString().split('T')[0]}.csv`;
 
             let csvContent = "GMR INSTITUTE OF TECHNOLOGY\n";
@@ -672,7 +686,6 @@ const StepconeAdmin = () => {
 
     return (
         <div className='sc-adm-main adm-shell'>
-            <PdfLoader active={pdfBusy} label="Generating PDF..." />
             <header className='adm-top'>
                 <button type="button" className="adm-burger" aria-label="Open menu" onClick={() => setNavOpen((o) => !o)}>
                     <span /><span /><span />
@@ -1122,52 +1135,28 @@ const StepconeAdmin = () => {
                                 {selectedCategory && (
                                     <div className="row p-3">
                                         <div className="col-12 text-end mb-3">
-                                            <button className="btn btn-success" onClick={async () => {
+                                            <button className="btn btn-success" onClick={() => {
+                                                // Logic to download entire category for this department
+                                                // Filter events for this dept & category
                                                 const eventsInCat = (eventsData?.events.find(e => e.eventType === selectedCategory)?.departments || [])
                                                     .filter(d => {
+                                                        // Loose matching for department names as they might vary (e.g., CSE/IT... vs CSE)
+                                                        // Or just checking if the selectedDept string contains the json dept string or vice versa
+                                                        // normalizing for safety
                                                         const d1 = d.dept.replace(/&/g, '').replace(/\s/g, '').toLowerCase();
                                                         const d2 = selectedDept.replace(/&/g, '').replace(/\s/g, '').toLowerCase();
                                                         return d2.includes(d1) || d1.includes(d2);
                                                     })
-                                                    .flatMap(d => d.events || []);
+                                                    .flatMap(d => d.events);
 
                                                 if (eventsInCat.length === 0) {
-                                                    showToast("No events found for this category in this department.", "warning");
+                                                    alert("No events found for this category in this department.");
                                                     return;
                                                 }
-                                                try {
-                                                    setLoading(true);
-                                                    const res = await axios.post('/stepcone/stepcone_backend/sc_admin.php', { event: 'allevents' });
-                                                    const names = new Set(eventsInCat.map(ev => String(ev.name || '').trim().toLowerCase()));
-                                                    const rows = (res.data?.EventData || []).filter(r => names.has(String(r.Eventname || '').trim().toLowerCase()));
-                                                    if (rows.length === 0) {
-                                                        showToast("No registrations found for these events yet.", "info");
-                                                        return;
-                                                    }
-                                                    const wb = XLSX.utils.book_new();
-                                                    const ws = XLSX.utils.json_to_sheet(rows.map((stud, idx) => ({
-                                                        "S.No": idx + 1,
-                                                        "Event Name": stud.Eventname || 'N/A',
-                                                        "Team Id": stud.teamId || 'N/A',
-                                                        "Team Name": stud.Teamname || 'N/A',
-                                                        "Name": stud.name || 'N/A',
-                                                        "Email": stud.email || 'N/A',
-                                                        "Mobile": stud.mobile || 'N/A',
-                                                        "Department": stud.branch || stud.Branch || 'N/A',
-                                                        "Amount": stud.amount || 'N/A',
-                                                        "Payment Status": stud.TransStatus || 'N/A'
-                                                    })));
-                                                    XLSX.utils.book_append_sheet(wb, ws, `${selectedCategory}`.slice(0, 31));
-                                                    XLSX.writeFile(wb, `${selectedDept.replace(/[^a-z0-9]/gi, '_')}_${selectedCategory}_Events.xlsx`);
-                                                    showToast(`Exported ${rows.length} registrations.`, "success");
-                                                } catch (err) {
-                                                    console.error("Category bulk export failed:", err);
-                                                    showToast("Failed to export category registrations.", "error");
-                                                } finally {
-                                                    setLoading(false);
-                                                }
+                                                alert("Logic to download all " + eventsInCat.length + " events in one excel coming soon (requires chaining backend calls or handling bulk data).");
+                                                // For now, implementing individual download is priority as requested per event row below.
                                             }}>
-                                                Download All {selectedCategory.toUpperCase()} Excel
+                                                Download All {selectedCategory} (Bulk logic placeholder)
                                             </button>
                                         </div>
                                         {

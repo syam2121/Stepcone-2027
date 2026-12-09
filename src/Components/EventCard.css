@@ -103,20 +103,16 @@
     transform: scale(1.02);
 }
 
-.event-card--tinted {
-    border-color: var(--poster-color, rgba(255, 255, 255, 0.25)) !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 24px color-mix(in srgb, var(--poster-color, #2563eb) 22%, transparent) !important;
-}
-
-/* Image Div — standardized 16:9 poster frame */
+/* Image Div */
 .img-div {
     position: relative;
-    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    height: auto;
+    max-height: 250px;
     width: 100%;
-    overflow: hidden;
-    border-radius: 14px;
     transition: transform 0.2s;
     flex-shrink: 0;
+    /* border: 1px solid white; */
 }
 
 .img-div img {
@@ -156,7 +152,7 @@
 }
 
 .headings h2 {
-    font-family: 'Poppins', sans-serif;
+    font-family: "Mulish", sans-serif;
     font-optical-sizing: auto;
     font-weight: 500;
     font-size: 16px;
@@ -292,7 +288,8 @@
     }
 
     .img-div {
-        aspect-ratio: 16 / 9;
+        min-height: 180px;
+        max-height: 200px;
     }
 
     .img-div img {

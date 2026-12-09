@@ -7,13 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test tests/frontend.test.mjs && php tests/backend.test.php",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d out"
   },
   "dependencies": {
-    "@fontsource/orbitron": "^5.3.1",
-    "@fontsource/poppins": "^5.3.1",
     "@react-three/drei": "^9.108.1",
     "@react-three/fiber": "^8.16.8",
     "@types/three": "0.152.1",
@@ -21,14 +18,12 @@
     "axios": "^1.7.8",
     "bootstrap": "^5.3.3",
     "jotai": "^2.8.4",
-    "jspdf": "^4.2.1",
-    "jspdf-autotable": "^5.0.9",
     "maath": "^0.10.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
     "three": "^0.166.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",

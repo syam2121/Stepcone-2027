@@ -7,30 +7,31 @@ html, body {
     overflow-x: hidden;
 }
 
-/* STEPCONE 2027 Central Palette & Base Typography */
-:root {
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --secondary: #10b981;
-    --accent: #f5c04a;
-    --q-bg-deep: #060a12;
-    --q-bg-alt: #0b1221;
-    --q-violet: #34d399;
-    --q-cyan: #19c3ff;
-    --q-glow: rgba(37, 99, 235, 0.35);
-    --q-gold: #f5c04a;
-    --q-text: #eef3fb;
-}
-
 body {
     margin: 0;
-    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: var(--q-bg-deep);
+    background: #000;
     color: var(--q-text);
 }
 
+/* STEPCONE 2027 "Genesis to Regenesis" palette.
+   Variable names are kept from the 2026 theme so every component picks the new colours up:
+   --q-cyan is the technology blue, --q-violet is now the regenesis green. */
+:root{
+    --q-bg-deep: #050d1f; /* night-sky navy */
+    --q-bg-alt: #0b1d3a; /* deep blue */
+    --q-violet: #7dff6b; /* regenesis green */
+    --q-cyan: #19c3ff; /* genesis blue */
+    --q-glow: rgba(47, 139, 255, 0.35);
+    --q-gold: #f4c542; /* accent gold */
+    --q-text: #e8f0ff; /* light text */
+}
+
 code {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+        monospace;
 }

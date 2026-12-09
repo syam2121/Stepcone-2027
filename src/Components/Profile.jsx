@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./Profile_sc.css";
 import axios from "axios";
 import { clearSignedInNote } from "../session.js";
 import Navbar from "./Navbar";
+// import profileImg from `upload/${userData.profilepic}`;
 import AOS from "aos";
-import { showToast } from "../toast.js";
-import StepconeLogoImg from "/Assets/STEPCONE[1].webp";
+import LoadingAnimation from "./LoadingAnimation";
 
 const Profile = () => {
     const [userData, setUserData] = useState(null); // Initialize as null
@@ -17,9 +17,18 @@ const Profile = () => {
             const data = response.data;
             setUserData(data); // Update state with fetched data
             console.log(data);
+
+
+            // console.log("accomodation", userData.session.accomodation);  // Correct spelling here
+            // const profileLogo = document.getElementById("profile-logo");
+
+            // if (profileLogo && userData.session.accomodation == "1") {
+            //     console.log("Checking gold");
+            //     profileLogo.style.border = "4px solid gold";
+            // }
         } catch (error) {
             console.error("Error fetching user data:", error);
-            showToast("Failed to fetch user data. Please try again later.", "error");
+            alert("Failed to fetch user data. Please try again later.");
         }
     };
 
@@ -49,7 +58,7 @@ const Profile = () => {
             console.log(data);
         } catch (error) {
             console.error("Error fetching user data:", error);
-            showToast("Failed to fetch event details. Please try again later.", "error");
+            alert("Failed to fetch user data. Please try again later.");
         }
     }
 
@@ -61,14 +70,14 @@ const Profile = () => {
         try {
             const res = await axios.post("/stepcone/stepcone_backend/logout.php");
             const logoutData = res.data;
-            showToast(logoutData.message, logoutData.status === "success" ? "success" : "info");
+            alert(logoutData.message);
             if (logoutData.status === "success") {
                 clearSignedInNote();
                 window.location.href = "/stepcone/";
             }
         } catch (error) {
             console.error("Error during logout:", error);
-            showToast("Logout failed. Please try again.", "error");
+            alert("Logout failed. Please try again.");
         }
     };
 
@@ -90,7 +99,13 @@ const Profile = () => {
                         <div className="profile-logo d-flex justify-content-center align-items-center">
                             <img
                                 id="profile-logo"
-                                src={StepconeLogoImg}
+                                // src={userData.session ? `/stepcone/stepcone_backend/upload/${userData.session.profilepic}` : "https://img.pikbest.com/png-images/20240511/3d-graduate-male-student-with-hat-cartoon-character_10560477.png!sw800"}
+
+                                src="https://img.pikbest.com/png-images/20240511/3d-graduate-male-student-with-hat-cartoon-character_10560477.png!sw800"
+
+
+
+                                // src={`/stepcone/stepcone_backend/upload/${userData.session.profilepic}`}
                                 alt="Profile"
                                 className="img-fluid"
                             />
@@ -142,7 +157,7 @@ const Profile = () => {
                                 [...Array(eventData.length)].map((_, index) => (
                                     eventData[index].TransStatus == "success" ? (
                                         <div
-                                            data-aos="fade-up"
+                                            data-aos='fade-up-down'
                                             key={index}
                                             className="profile-event col-12 d-flex justify-content-between align-items-center bg-secondary rounded p-3"
                                         >
@@ -158,7 +173,7 @@ const Profile = () => {
 
                                         // Add your code here to display when TransStatus is not "success"
                                         <div
-                                            data-aos="fade-up"
+                                            data-aos='fade-up-down'
                                             key={index}
                                             className="profile-event col-12 d-flex justify-content-between align-items-center bg-secondary rounded p-3"
                                         >
@@ -173,7 +188,7 @@ const Profile = () => {
 
                                                 // Add your code here to display when TransStatus is not "success"
                                                 <div
-                                                    data-aos="fade-up"
+                                                    data-aos='fade-up-down'
                                                     key={index}
                                                     className="profile-event col-12 d-flex justify-content-between align-items-center bg-secondary rounded p-3"
                                                 >
@@ -185,7 +200,7 @@ const Profile = () => {
                                             ) : ''
                                 ))
                             ) : (
-                                <div data-aos="fade-up" className="text-center text-danger">No events found for you {userData.user?.username || ""}</div>
+                                <div data-aos="fade-up-down" className="text-center text-danger">No events found for you {userData.user?.username || ""}</div>
                             )}
 
 

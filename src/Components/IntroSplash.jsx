@@ -69,7 +69,7 @@ function sampleText(text, W, H, fontPx, cy) {
   g.fillStyle = '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `800 ${fontPx}px Orbitron, Poppins, system-ui, sans-serif`;
+  g.font = `800 ${fontPx}px Orbitron, "Plus Jakarta Sans", system-ui, sans-serif`;
   if ('letterSpacing' in g) g.letterSpacing = `${Math.round(fontPx * 0.05)}px`;
   g.fillText(text, W / 2, cy);
   const data = g.getImageData(0, 0, W, H).data;

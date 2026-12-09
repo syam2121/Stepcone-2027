@@ -58,9 +58,53 @@
     padding-bottom: 100px;
 }
 
-/* Subtle fallback height while lazy home sections stream in */
-.sc-section-fallback {
-    min-height: 240px;
+/* This is the Css for the 2nd page */
+
+.page-2-main {
+    overflow: hidden;
+    min-height: 100vh;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 1) 15%, rgba(3, 60, 92, 1) 48%, rgba(0, 0, 0, 1) 100%);
+}
+
+.page-2-main .sub-main {
+    flex-wrap: wrap;
+}
+
+.page-2-main .gmrit-img {
+    width: 100%;
+    max-width: 120vh;
+    /* You can set a max width for larger screens */
+    overflow: hidden;
+    text-align: center;
+    /* Centers the image within the div */
+}
+
+.page-2-main .gmrit-img img {
+    border-radius: 10px;
+}
+
+.ilovegmrit-text {
+    width: 50%;
+    max-width: 430px;
+    height: 65px;
+    /* Adjust as needed */
+    text-align: center;
+    /* Centers the image within the div */
+}
+
+.ilovegmrit-text img {
+    width: 100%;
+    height: 200%;
+    filter: brightness(1.5);
+}
+
+.gmrit-img img {
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    /* Sets a maximum height for larger screens */
+    border-radius: 20px;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px, rgba(10, 37, 64, 0.35) 0px -2px 6px 0px inset;
 }
 
 
@@ -110,7 +154,7 @@
     text-align: justify;
     line-height: 25px;
     display: flex;
-    font-family: 'Poppins', sans-serif;
+    font-family: "Mulish", sans-serif;
     font-optical-sizing: auto;
     font-weight: 400;
     font-size: medium;
@@ -172,7 +216,7 @@
     z-index: 1;
 }
 .studbodies-heading {
-    font-family: 'Poppins', sans-serif !important;
+    font-family: "Mulish", sans-serif !important;
     font-optical-sizing: auto;
     font-weight: 300 !important;
     font-style: normal;
@@ -180,7 +224,7 @@
 }
 
 .studbodies-heading h1 {
-    font-family: 'Poppins', sans-serif !important;
+    font-family: "Mulish", sans-serif !important;
     font-optical-sizing: auto;
     font-weight: 300 !important;
     font-style: normal;

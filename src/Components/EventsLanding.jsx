@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from './Navbar';
 import './EventsPage.css';
 import FooterDetails from './FooterDetails';
 import eventsData from '../../public/Assets/events.json';
 import AllEvents from './AllEvents.jsx';
-import EventCard from './EventCard.jsx';
-import { Modal } from './PopupUI.jsx';
-import { EVENT_DEPARTMENT_OPTIONS, matchesDepartmentFilter } from '../departments.js';
 import './AllEvents.css';
 
 const normalizeDept = (value = '') => value.replace(/\s+/g, '').toLowerCase();
@@ -17,10 +14,22 @@ const departmentClusters = [
         label: 'CSE / IT / AI&ML / AI&DS',
         keys: ['CSE/IT/AI&ML/AI&DS', 'CSE/IT/AIML/AIDS', 'CSE/IT/AIML&DS']
     },
-    { label: 'ECE', keys: ['ECE'] },
-    { label: 'EEE', keys: ['EEE', '(EEE)'] },
-    { label: 'MECH', keys: ['MECH', 'mech'] },
-    { label: 'CIVIL', keys: ['CIVIL', 'Civil', 'civil'] }
+    {
+        label: 'ECE',
+        keys: ['ECE']
+    },
+    {
+        label: 'EEE',
+        keys: ['EEE', '(EEE)']
+    },
+    {
+        label: 'MECH',
+        keys: ['MECH', 'mech']
+    },
+    {
+        label: 'CIVIL',
+        keys: ['CIVIL', 'Civil', 'civil']
+    }
 ].map(cluster => ({
     ...cluster,
     normalizedKeys: cluster.keys.map(normalizeDept)
@@ -36,46 +45,86 @@ const categoryMeta = {
     workshops: { label: 'Workshops', helper: 'Hands-on' }
 };
 
+const categoryDescriptions = {
+    signature: 'Signature events are the flagship attractions of STEPCONE, showcasing the fest’s most prestigious and high-impact competitions.',
+    frontline: 'Frontline events are core technical competitions designed to test participants’ engineering skills, problem-solving abilities, and technical knowledge.',
+    onsite: 'On-site events are non-technical activities that bring fun, creativity, and engagement to the fest.',
+    workshops: 'Workshops consist of explainer sessions and hands-on learning tools guided by experts.'
+};
+
 const EventsLanding = () => {
     const navigate = useNavigate();
+    // ?view=all shows every event at once instead of the category flow
     const [searchParams, setSearchParams] = useSearchParams();
     const view = searchParams.get('view') === 'all' ? 'all' : 'flow';
     const setView = (v) => setSearchParams(v === 'all' ? { view: 'all' } : {}, { replace: true });
 
-    const [quickSearch, setQuickSearch] = useState('');
-    const [quickDept, setQuickDept] = useState('all');
-    const [modalCategory, setModalCategory] = useState(null);
-
-    const eventsByType = useMemo(() => {
-        const map = { central: [], signature: [], frontline: [], onsite: [], workshops: [] };
-        (eventsData?.events || []).forEach((ec) => {
-            if (map[ec.eventType]) {
-                map[ec.eventType] = (ec.departments || []).flatMap((d) =>
-                    (d.events || []).map((ev) => ({ ...ev, dept: ev.dept || d.dept || '' }))
-                );
-            }
-        });
-        return map;
-    }, []);
-
-    const allEventsFlat = useMemo(
-        () => Object.entries(eventsByType).flatMap(([cat, list]) => list.map((ev) => ({ ev, cat }))),
-        [eventsByType]
-    );
-
-    const isFiltering = quickSearch.trim() !== '' || quickDept !== 'all';
-    const filteredEvents = useMemo(() => {
-        if (!isFiltering) return [];
-        const q = quickSearch.trim().toLowerCase();
-        return allEventsFlat.filter(({ ev, cat }) =>
-            (!q || `${ev.name} ${ev.dept}`.toLowerCase().includes(q)) &&
-            matchesDepartmentFilter(ev.dept, quickDept, cat)
+    const centralEvents = eventsData.events
+        .filter(eventCategory => eventCategory.eventType === "central")
+        .flatMap(eventCategory =>
+            eventCategory.departments.flatMap(department => department.events)
         );
-    }, [allEventsFlat, isFiltering, quickSearch, quickDept]);
+    const signatureEvents = eventsData.events
+        .filter(eventCategory => eventCategory.eventType === "signature")
+        .flatMap(eventCategory =>
+            eventCategory.departments.flatMap(department => department.events)
+        );
+    const frontlineEvents = eventsData.events
+        .filter(eventCategory => eventCategory.eventType === "frontline")
+        .flatMap(eventCategory =>
+            eventCategory.departments.flatMap(department => department.events)
+        );
+    const workshops = eventsData.events
+        .filter(eventCategory => eventCategory.eventType === "workshops")
+        .flatMap(eventCategory =>
+            eventCategory.departments.flatMap(department => department.events)
+        );
+    const onsiteEvents = eventsData.events
+        .filter(eventCategory => eventCategory.eventType === "onsite")
+        .flatMap(eventCategory =>
+            eventCategory.departments.flatMap(department => department.events)
+        );
+
+    const eventsByType = useMemo(() => ({
+        central: centralEvents,
+        signature: signatureEvents,
+        frontline: frontlineEvents,
+        onsite: onsiteEvents,
+        workshops
+    }), [centralEvents, signatureEvents, frontlineEvents, onsiteEvents, workshops]);
+
+    const [selectedCategory, setSelectedCategory] = useState('central');
+    const [hoveredCategory, setHoveredCategory] = useState(null);
+    const [isMobile, setIsMobile] = useState(false);
+    const hoverTimeoutRef = useRef(null);
 
     useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.scrollTo({
+            top: 0,
+            behavior: 'instant'
+        });
     }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const mq = window.matchMedia('(max-width: 768px)');
+        const handleChange = event => setIsMobile(event.matches);
+        setIsMobile(mq.matches);
+        mq.addEventListener('change', handleChange);
+        return () => mq.removeEventListener('change', handleChange);
+    }, []);
+
+    useEffect(() => {
+        if (!isMobile && departmentalCategories.includes(selectedCategory)) {
+            setHoveredCategory(selectedCategory);
+        } else if (!isMobile) {
+            setHoveredCategory(null);
+        }
+    }, [selectedCategory, isMobile]);
+
+    const currentDeptCategory = isMobile
+        ? (departmentalCategories.includes(selectedCategory) ? selectedCategory : null)
+        : (hoveredCategory || (departmentalCategories.includes(selectedCategory) ? selectedCategory : null));
 
     const getDepartmentOptions = (category) => {
         if (!category) return [];
@@ -87,16 +136,45 @@ const EventsLanding = () => {
         );
     };
 
+    const departmentOptions = getDepartmentOptions(currentDeptCategory);
+
     const handleCentralSelect = () => {
+        // Central has no departmental split – go directly to list page
         navigate('/events/central');
     };
 
+    const handleCategoryClick = (category) => {
+        // On both desktop and mobile: select category first,
+        // actual navigation happens when a department is chosen
+        setSelectedCategory(category);
+        if (!isMobile) {
+            setHoveredCategory(category);
+        }
+    };
+
     const handleDepartmentSelect = (departmentLabel, category) => {
-        setModalCategory(null);
         navigate(`/events/${category}?dept=${encodeURIComponent(departmentLabel)}`);
     };
 
-    const modalDeptOptions = getDepartmentOptions(modalCategory);
+    const handleCategoryHover = (category) => {
+        if (isMobile) return;
+        if (hoverTimeoutRef.current) {
+            clearTimeout(hoverTimeoutRef.current);
+            hoverTimeoutRef.current = null;
+        }
+        setHoveredCategory(category);
+    };
+
+    const resetHover = () => {
+        if (isMobile) return;
+        if (hoverTimeoutRef.current) {
+            clearTimeout(hoverTimeoutRef.current);
+        }
+        hoverTimeoutRef.current = setTimeout(() => {
+            setHoveredCategory(null);
+            hoverTimeoutRef.current = null;
+        }, 200); // slight delay so cards don't vanish instantly
+    };
 
     return (
         <>
@@ -116,139 +194,120 @@ const EventsLanding = () => {
                         </div>
                     </div>
 
-                    {view === 'all' ? (
-                        <AllEvents initialQuery={quickSearch} initialDept={quickDept} />
-                    ) : (
-                        <>
-                            <div className="ev-quick-bar" role="search" aria-label="Quick event search and department filter">
-                                <label className="ae-search">
-                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                                        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-                                    </svg>
-                                    <input
-                                        type="search"
-                                        value={quickSearch}
-                                        onChange={(e) => setQuickSearch(e.target.value)}
-                                        placeholder="Search events by name or topic..."
-                                        aria-label="Search events"
-                                    />
-                                    {quickSearch && (
-                                        <button type="button" className="ae-search-clear" onClick={() => setQuickSearch('')} aria-label="Clear search">
-                                            ×
-                                        </button>
-                                    )}
-                                </label>
-                                <select
-                                    className="ae-dept-select"
-                                    value={quickDept}
-                                    onChange={(e) => setQuickDept(e.target.value)}
-                                    aria-label="Select department"
+                    {view === 'all' ? <AllEvents /> : (<>                    <div className="events-help text-center text-light mb-4 px-3">
+                        <p className="events-help__title mb-1 fw-semibold" style={{ color: 'white' }}>How to register using these cards</p>
+                        <small className="events-help__subtitle text-secondary" style={{ color: 'white' }}>
+                            Pick a category, then a department to view its events. Open an event card to see details, hit “Register Now”, log in if prompted, and you’ll be taken to the event registration form.
+                        </small>
+                    </div>
+                    <div className="events-flow-wrapper">
+                        <div className="flow-root-node">Events</div>
+                        <div className="flow-branches">
+                            <div className="central-branch">
+                                <button
+                                    className={`flow-node-button central ${selectedCategory === 'central' ? 'active' : ''}`}
+                                    onClick={handleCentralSelect}
                                 >
-                                    {EVENT_DEPARTMENT_OPTIONS.map((opt) => (
-                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                    ))}
-                                </select>
-                            </div>
+                                    <span>{categoryMeta.central.label}</span>
+                                    <small>{categoryMeta.central.helper}</small>
+                                </button>
 
-                            {isFiltering ? (
-                                <div className="all-events">
-                                    <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                                        <p className="ae-count m-0" role="status">
-                                            {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'} found
+                                {isMobile && currentDeptCategory && departmentOptions.length > 0 && (
+                                    <div className="department-panel mobile">
+                                        <p className="panel-title">
+                                            {categoryMeta[currentDeptCategory].label} Events
                                         </p>
-                                        <button
-                                            type="button"
-                                            className="ae-chip"
-                                            onClick={() => { setQuickSearch(''); setQuickDept('all'); }}
-                                        >
-                                            Reset filters
-                                        </button>
-                                    </div>
-                                    {filteredEvents.length === 0 ? (
-                                        <div className="ae-empty">
-                                            <p>No events match your current search or department selection.</p>
-                                        </div>
-                                    ) : (
-                                        <div className="event-cards-grid">
-                                            {filteredEvents.map(({ ev, cat }, i) => (
-                                                <div className="event-card-item" key={`${cat}-${ev.id}-${i}`}>
-                                                    <EventCard event={ev} category={cat} />
-                                                </div>
+                                        <p className="mobile-dept-desc">
+                                            {categoryDescriptions[currentDeptCategory]}
+                                        </p>
+                                        <div className="department-chip-grid">
+                                            {departmentOptions.map(cluster => (
+                                                <button
+                                                    key={cluster.label}
+                                                    className="department-chip"
+                                                    onClick={() => handleDepartmentSelect(cluster.label, currentDeptCategory)}
+                                                >
+                                                    {cluster.label}
+                                                </button>
                                             ))}
                                         </div>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="events-flow-wrapper">
-                                    <div className="flow-root-node">Events</div>
-                                    <div className="flow-branches">
-                                        <div className="central-branch">
-                                            <button
-                                                className="flow-node-button central"
-                                                onClick={handleCentralSelect}
-                                            >
-                                                <span>{categoryMeta.central.label}</span>
-                                                <small>{categoryMeta.central.helper}</small>
-                                            </button>
-                                        </div>
-
-                                        <div className="departmental-branch">
-                                            <div className="departmental-label flow-node-button muted">
-                                                Departmental
-                                            </div>
-                                            <div className="departmental-chain">
-                                                {departmentalCategories.map(category => {
-                                                    const count = (eventsByType[category] || []).length;
-                                                    return (
-                                                        <div key={category} className="department-row d-flex align-items-center gap-2">
-                                                            <button
-                                                                className={`flow-node-button ${modalCategory === category ? 'active' : ''}`}
-                                                                onClick={() => setModalCategory(category)}
-                                                            >
-                                                                <span>{categoryMeta[category].label}</span>
-                                                                <small>{categoryMeta[category].helper} · {count} events</small>
-                                                            </button>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
                                     </div>
+                                )}
+                            </div>
+
+                            <div className="departmental-branch">
+                                <div className="departmental-label flow-node-button muted">
+                                    Departmental
                                 </div>
-                            )}
-                        </>
-                    )}
+                                <div className="departmental-chain">
+                                    {departmentalCategories.map(category => {
+                                        const inlineDeptOptions = !isMobile ? getDepartmentOptions(category) : [];
+                                        const isHovered = hoveredCategory === category;
+                                        return (
+                                            <div
+                                                key={category}
+                                                className="department-row d-flex align-items-center gap-2"
+                                                onMouseLeave={resetHover}
+                                            >
+                                                <button
+                                                    className={`flow-node-button ${selectedCategory === category ? 'active' : ''} ${isHovered ? 'hovered' : ''}`}
+                                                    onMouseEnter={() => handleCategoryHover(category)}
+                                                    onFocus={() => handleCategoryHover(category)}
+                                                    onClick={() => handleCategoryClick(category)}
+                                                >
+                                                    <span>{categoryMeta[category].label}</span>
+                                                    <small>{categoryMeta[category].helper}</small>
+                                                </button>
+                                                {!isMobile && isHovered && inlineDeptOptions.length > 0 && (
+                                                    <>
+                                                        <div
+                                                            className="hover-dept-box hover-dept-box-left"
+                                                            onMouseEnter={() => handleCategoryHover(category)}
+                                                        >
+                                                            <p className="hover-dept-title">Departments</p>
+                                                            <div className="hover-dept-chip-grid">
+                                                                {inlineDeptOptions.map(cluster => (
+                                                                    <button
+                                                                        key={cluster.label}
+                                                                        className="department-chip"
+                                                                        onClick={() => handleDepartmentSelect(cluster.label, category)}
+                                                                    >
+                                                                        {cluster.label}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                        <div
+                                                            className="hover-dept-box hover-dept-box-right"
+                                                            onMouseEnter={() => handleCategoryHover(category)}
+                                                        >
+                                                            <p className="hover-dept-desc">
+                                                                {categoryDescriptions[category]}
+                                                            </p>
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                   
+
+                    </>)}
+
+                    <div className="pt-5 event-footer-div"></div>
                 </div>
             </div>
-
-            <Modal
-                open={Boolean(modalCategory)}
-                onClose={() => setModalCategory(null)}
-                title={modalCategory ? `${categoryMeta[modalCategory].label} — Select Department` : ''}
-                subtitle="Choose a department to view its events"
-                size="sm"
-            >
-                {modalDeptOptions.length === 0 ? (
-                    <p className="m-0 text-secondary">Events in this category will be announced soon.</p>
-                ) : (
-                    <div className="department-chip-grid">
-                        {modalDeptOptions.map(cluster => (
-                            <button
-                                key={cluster.label}
-                                type="button"
-                                className="department-chip"
-                                onClick={() => handleDepartmentSelect(cluster.label, modalCategory)}
-                            >
-                                {cluster.label}
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </Modal>
-
             <FooterDetails />
         </>
     );
 };
 
 export default EventsLanding;
+
+

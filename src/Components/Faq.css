@@ -1,259 +1,91 @@
-/* Redesigned Help Desk floating trigger + drawer */
-.faqmsgicon {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 9999;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 48px;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(125, 176, 255, 0.45);
-  background: rgba(17, 27, 48, 0.94);
-  color: #eef3fb;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(37, 99, 235, 0.22);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-.faqmsgicon.is-open {
-  width: 48px;
-  padding: 0;
+.faq-main {
+    height: 100vh;
+    width: 100%;
+    background: var(--q-bg-deep);
+}
+
+.faqmsgicon {
+    width: 50px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgb(137, 141, 255);
+    background: transparent;
+    backdrop-filter: blur(10px);
+    margin: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.faqmsgicon img {
+    width: 50px;
+    height: 40px;
+    border-radius: 10px;
 }
 
 .faqmsgicon:hover {
-  transform: translateY(-2px);
-  background: #2563eb;
-  border-color: #93c5fd;
-  color: #fff;
-}
+    transition: 0.5s;
+    background: var(--q-bg-alt);
+    border: 2px aqua solid;
 
-.faq-fab-label {
-  line-height: 1;
 }
 
 .faq-box {
-  position: fixed;
-  right: 20px;
-  bottom: 80px;
-  z-index: 9998;
-  width: min(390px, calc(100vw - 24px));
-  max-height: min(520px, calc(100vh - 110px));
-  display: flex;
-  flex-direction: column;
-  border-radius: 18px;
-  border: 1px solid rgba(125, 176, 255, 0.28);
-  background: rgba(11, 18, 33, 0.98);
-  color: #eef3fb;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-  overflow: hidden;
-  animation: hdSlideUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    background-color: rgb(48, 118, 179) !important;
+    width: min(90vw, 360px);
+    height: 300px;
+    overflow-y: scroll;
+    position: fixed;
+    right: clamp(16px, 4vw, 70px);
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 24px 40px, rgba(0, 0, 0, 0.15) 0px 10px 25px;
+    bottom: 80px;
+    border-radius: 10px 0px 0px 10px;
+    z-index: 9998;
 }
 
-.hd-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px 10px;
-  border-bottom: 1px solid rgba(226, 236, 255, 0.1);
+.msg-box-screen {
+    transition: 0.9s;
 }
 
-.hd-eyebrow {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #7db0ff;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.custom-scrollbar::-webkit-scrollbar {
+    display: hidden;
 }
 
-.hd-title {
-  margin: 2px 0 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #fff;
+.custom-scrollbar {
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
+.accordion-button{
+    background: #c4dcff !important;
+    backdrop-filter: blur(15px) !important;
+}
+.accordion{
+    background: #000 !important;
 }
 
-.hd-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid rgba(226, 236, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: #eef3fb;
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.hd-close:hover { background: rgba(255, 255, 255, 0.14); }
+@media screen and (max-width: 576px) {
+    .faqmsgicon {
+        width: 48px;
+        height: 48px;
+        margin: 12px;
+    }
 
-.hd-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(226, 236, 255, 0.08);
-}
-
-.hd-tabs button {
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid rgba(226, 236, 255, 0.14);
-  background: transparent;
-  color: #a9b6cc;
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.hd-tabs button.is-on {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #fff;
-}
-
-.hd-body {
-  padding: 12px 14px 14px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hd-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.hd-faq-item {
-  border-radius: 12px;
-  border: 1px solid rgba(226, 236, 255, 0.12);
-  background: rgba(17, 27, 48, 0.72);
-  overflow: hidden;
-}
-
-.hd-faq-item.is-open {
-  border-color: rgba(125, 176, 255, 0.36);
-}
-
-.hd-faq-q {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 12px;
-  border: 0;
-  background: transparent;
-  color: #eef3fb;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.hd-faq-chevron {
-  color: #7db0ff;
-  font-size: 1rem;
-  flex: none;
-}
-
-.hd-faq-a {
-  margin: 0;
-  padding: 0 12px 12px;
-  color: #a9b6cc;
-  font-size: 0.84rem;
-  line-height: 1.5;
-}
-
-.hd-contact-strip {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  padding-top: 4px;
-  font-size: 0.8rem;
-  color: #8b9ab3;
-}
-.hd-contact-strip a { color: #93c5fd; text-decoration: none; }
-.hd-contact-strip a:hover { text-decoration: underline; }
-
-.hd-full-link {
-  display: block;
-  text-align: center;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(125, 176, 255, 0.25);
-  background: rgba(37, 99, 235, 0.12);
-  color: #dbeafe;
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.hd-full-link:hover { background: rgba(37, 99, 235, 0.24); color: #fff; }
-
-.hd-ticket-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.hd-ticket-form label span {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #c9d5ea;
-}
-.hd-ticket-form input,
-.hd-ticket-form textarea {
-  width: 100%;
-  padding: 9px 11px;
-  border-radius: 9px;
-  border: 1px solid rgba(226, 236, 255, 0.16);
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff;
-  font-size: 0.88rem;
-}
-
-.hd-submit {
-  height: 38px;
-  border: 0;
-  border-radius: 10px;
-  background: #2563eb;
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.hd-submit:hover { background: #1d4ed8; }
-.hd-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-
-.custom-scrollbar::-webkit-scrollbar { width: 6px; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(125, 176, 255, 0.25); border-radius: 99px; }
-
-@keyframes hdSlideUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (max-width: 576px) {
-  .faqmsgicon {
-    right: 14px;
-    bottom: 14px;
-    height: 44px;
-    padding: 0 14px;
-  }
-  .faq-box {
-    left: 12px;
-    right: 12px;
-    width: auto;
-    bottom: 68px;
-  }
+    .faq-box {
+        left: 50%;
+        transform: translateX(-50%);
+        right: auto;
+        width: calc(100vw - 2.5rem);
+        border-radius: 16px;
+        bottom: 90px;
+    }
 }

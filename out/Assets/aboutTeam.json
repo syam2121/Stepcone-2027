@@ -7,29 +7,16 @@
             "image": "suresh",
             "mail": "suresh.bv@gmrit.edu.in",
             "designation": "Convenor",
-            "role": "Associate Professor - MECH",
-            "lead": true
-        }
-    ],
-    "facultyRepresentatives": [],
-    "studentRepresentatives": [
-        {
-            "id": 1,
-            "name": "R. Jyotish",
-            "dept": "AI&DS",
-            "year": "3rd Year",
-            "phone": "9963151128",
-            "designation": "Student Representative",
-            "lead": true
+            "role": "Associate Professor- MECH"
         },
         {
             "id": 2,
-            "name": "D. Aditya",
-            "dept": "IT",
-            "year": "3rd Year",
-            "phone": "9390885866",
-            "designation": "Student Representative",
-            "lead": true
+            "name": "",
+            "dept": "",
+            "image": "",
+            "mail": "",
+            "designation": "Co-Convenor",
+            "role": ""
         }
     ]
 }

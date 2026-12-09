@@ -1,11 +1,8 @@
 
-/* Poster Section Base — supports per-poster accent overrides */
+/* Poster Section Base */
 .poster-section {
-    --poster-accent: #3b82f6;
-    --poster-accent-2: #34d399;
-    --poster-accent-glow: rgba(59, 130, 246, 0.35);
     height: 100%;
-    min-height: 86vh;
+    min-height: 100vh;
     position: relative;
     background: #000;
     overflow: hidden;
@@ -173,7 +170,7 @@
     text-align: justify;
     line-height: 1.8;
     display: flex;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Rajdhani', sans-serif;
     font-weight: 400;
     font-size: 1rem;
     color: rgba(255, 255, 255, 0.85);
@@ -189,35 +186,17 @@
 }
 
 .poster-text-underline {
-    width: 72px;
+    width: 0;
     height: 2px;
-    background: linear-gradient(90deg, transparent, var(--poster-accent), var(--poster-accent-2), transparent);
-    margin: 1.25rem auto 0;
-    box-shadow: 0 0 10px var(--poster-accent-glow);
-}
-
-.poster-summary {
-    text-align: center !important;
-    font-size: 1rem !important;
-    color: #dbeafe !important;
-    font-weight: 500 !important;
-}
-
-.poster-highlights {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-}
-
-.poster-highlights span {
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #c9d5ea;
-    background: rgba(59, 130, 246, 0.14);
-    border: 1px solid rgba(125, 176, 255, 0.28);
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(100, 200, 255, 1),
+            rgba(125, 255, 107, 1),
+            rgba(100, 200, 255, 1),
+            transparent);
+    margin: 1.5rem auto 0;
+    box-shadow: 0 0 10px rgba(100, 200, 255, 0.6);
+    /* animation: posterUnderlineGrow 3s ease-in-out infinite; */
 }
 
 /* Poster Image Container */
@@ -244,14 +223,15 @@
     inset: -8px;
     border-radius: 15px;
     background: linear-gradient(135deg,
-            var(--poster-accent),
-            var(--poster-accent-2),
-            #f5c04a,
-            var(--poster-accent));
+            rgba(100, 200, 255, 0.2),
+            rgba(125, 255, 107, 0.2),
+            rgba(255, 201, 74, 0.2),
+            rgba(100, 200, 255, 0.2));
     background-size: 200% 200%;
-    opacity: 0.55;
+    /* animation: posterBorderRotate 4s linear infinite; */
+    opacity: 0.6;
     z-index: 0;
-    filter: blur(10px);
+    filter: blur(8px);
 }
 
 .poster-img-border-glow {
@@ -335,17 +315,13 @@
 }
 
 .poster-image {
-    border-radius: 12px;
+    border-radius: 7px;
     position: relative;
     z-index: 1;
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     filter: brightness(1) contrast(1);
     will-change: transform, filter;
-    border: 1px solid rgba(125, 176, 255, 0.25);
+    padding-right: 30px;
 }
 
 .poster-img-container:hover .poster-image {

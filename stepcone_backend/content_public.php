@@ -9,7 +9,7 @@ header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-const SETS = ['events', 'aboutTeam', 'aboutDev', 'siteConfig'];
+const SETS = ['events', 'aboutTeam', 'aboutDev'];
 const FRESH_FOR = 60; // seconds a browser may reuse the answer without asking again
 
 $name = $_GET['name'] ?? '';
