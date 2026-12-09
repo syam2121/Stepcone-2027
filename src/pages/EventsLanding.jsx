@@ -6,6 +6,7 @@ import FooterDetails from '../components/FooterDetails';
 import eventsData from '../../public/Assets/events.json';
 import AllEvents from './AllEvents.jsx';
 import './AllEvents.css';
+import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 
 const normalizeDept = (value = '') => value.replace(/\s+/g, '').toLowerCase();
 
@@ -54,6 +55,8 @@ const categoryDescriptions = {
 
 const EventsLanding = () => {
     const navigate = useNavigate();
+    const contentVer = useContentVersion();
+    useEffect(() => { refreshContentOverrides(false); }, []);
     // ?view=all shows every event at once instead of the category flow
     const [searchParams, setSearchParams] = useSearchParams();
     const view = searchParams.get('view') === 'all' ? 'all' : 'flow';
@@ -91,7 +94,7 @@ const EventsLanding = () => {
         frontline: frontlineEvents,
         onsite: onsiteEvents,
         workshops
-    }), [centralEvents, signatureEvents, frontlineEvents, onsiteEvents, workshops]);
+    }), [centralEvents, signatureEvents, frontlineEvents, onsiteEvents, workshops, contentVer]);
 
     const [selectedCategory, setSelectedCategory] = useState('central');
     // "Departmental" is a dropdown: Signature, Frontline, On-site and Workshops appear when it is opened

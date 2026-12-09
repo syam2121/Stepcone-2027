@@ -10,6 +10,7 @@ import syam from '/Assets/about_info/scam.jpeg';
 
 import Navbar from '../components/Navbar.jsx';
 import AOS from 'aos';
+import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 
 // "image" in aboutTeam.json / aboutDev.json is one of these keys, or a path/URL to a photo
 // (so someone new can be added from the content editor).
@@ -20,6 +21,10 @@ const PHOTOS = {
 const photoFor = (key) => PHOTOS[key] || (/[/.]/.test(key || '') ? key : null);
 
 const AboutPage = () => {
+    useContentVersion();
+    useEffect(() => {
+        refreshContentOverrides(false);
+    }, []);
 
     useEffect(() => {
         AOS.init({
@@ -80,6 +85,50 @@ const AboutPage = () => {
                                     badge={person.designation}
                                     lines={[person.role]}
                                     email={person.mail}
+                                    showEmail
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {Array.isArray(aboutTeam.facultyRepresentatives) && aboutTeam.facultyRepresentatives.length > 0 && (
+                    <div className='about-main' style={{ position: 'relative', zIndex: 1 }}>
+                        <div className='w-100 px-4 px-md-5 pb-4 pt-5'>
+                            <h1 className="about-title text-center fs-2 border-bottom pb-3">Faculty Representatives</h1>
+                        </div>
+                        <div className="cc-grid" data-aos="fade-up" style={{ position: 'relative', zIndex: 1 }}>
+                            {aboutTeam.facultyRepresentatives.map((person, index) => (
+                                <CrewCard
+                                    key={person.id ?? index}
+                                    name={person.name}
+                                    photo={photoFor(person.image)}
+                                    badge={person.designation || person.dept}
+                                    lines={[person.role, person.dept].filter(Boolean)}
+                                    email={person.mail}
+                                    lead={Boolean(person.featured)}
+                                    showEmail
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {Array.isArray(aboutTeam.studentRepresentatives) && aboutTeam.studentRepresentatives.length > 0 && (
+                    <div className='about-main' style={{ position: 'relative', zIndex: 1 }}>
+                        <div className='w-100 px-4 px-md-5 pb-4 pt-5'>
+                            <h1 className="about-title text-center fs-2 border-bottom pb-3">Student Representatives</h1>
+                        </div>
+                        <div className="cc-grid" data-aos="fade-up" style={{ position: 'relative', zIndex: 1 }}>
+                            {aboutTeam.studentRepresentatives.map((person, index) => (
+                                <CrewCard
+                                    key={person.id ?? index}
+                                    name={person.name}
+                                    photo={photoFor(person.image)}
+                                    badge={person.designation || person.dept}
+                                    lines={[person.role, person.dept].filter(Boolean)}
+                                    email={person.mail}
+                                    lead={Boolean(person.featured)}
                                     showEmail
                                 />
                             ))}

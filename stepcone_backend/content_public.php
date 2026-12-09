@@ -25,7 +25,7 @@ foreach (($name === 'all' ? SETS : [$name]) as $set) {
     if (is_file($f)) $files[$set] = $f;
 }
 
-header('Cache-Control: public, max-age=' . FRESH_FOR);
+header('Cache-Control: no-cache, must-revalidate');
 
 if (!$files) {
     http_response_code($name === 'all' ? 204 : 404);

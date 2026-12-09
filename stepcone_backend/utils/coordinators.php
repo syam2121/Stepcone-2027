@@ -286,8 +286,10 @@ function sc_coord_store_sop_pdf(string $eventName, array $file, string $auditPre
         ? "/EVENT_SOP/UPDATED/$filename"
         : "/stepcone/stepcone_backend/upload/sops/$deptSlug/$filename";
     foreach ($data['events'] as &$cat) {
-        foreach (($cat['departments'] ?? []) as &$dp) {
-            foreach (($dp['events'] ?? []) as &$ev) {
+        if (!isset($cat['departments']) || !is_array($cat['departments'])) continue;
+        foreach ($cat['departments'] as &$dp) {
+            if (!isset($dp['events']) || !is_array($dp['events'])) continue;
+            foreach ($dp['events'] as &$ev) {
                 if (trim((string) ($ev['name'] ?? '')) === $eventName) {
                     $ev['ruleBook'] = $publicUrl;
                     break 3;

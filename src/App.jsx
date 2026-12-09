@@ -1,6 +1,7 @@
 import './styles/App.css';
 import { useEffect } from 'react';
 import { Outlet } from "react-router-dom";
+import RegistrationPopup from './components/RegistrationPopup.jsx';
 
 function App() {
   // Scroll to the top on page load
@@ -14,6 +15,7 @@ function App() {
     <>
       {/* This will render child components based on the current route */}
       <Outlet />
+      <RegistrationPopup />
     </>
   );
 }

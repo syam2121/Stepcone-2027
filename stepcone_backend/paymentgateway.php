@@ -94,6 +94,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     if (!sc_is_registration_open($event)) {
         sc_alert_exit('Registrations for this event or department are currently closed.');
     }
+    $targetCap = (int) ($event['teamTarget'] ?? 0);
+    if ($targetCap <= 0) {
+        $targetCap = (int) ($event['internalTeamsTarget'] ?? 0) + (int) ($event['externalTeamsTarget'] ?? 0);
+    }
+    if ($targetCap > 0) {
+        $cntRow = sc_row(
+            "SELECT COUNT(DISTINCT CASE WHEN teamId IS NOT NULL AND TRIM(teamId) != '' AND TRIM(teamId) != '0' THEN TRIM(teamId) ELSE CONCAT('row-', id) END) AS teams
+             FROM events WHERE TRIM(Eventname) = ? AND LOWER(TRIM(COALESCE(TransStatus, ''))) = 'success'",
+            [$eventName]
+        );
+        $filledTeams = (int) ($cntRow['teams'] ?? 0);
+        if ($filledTeams >= $targetCap) {
+            sc_alert_exit("All slots for \"$eventName\" ($filledTeams/$targetCap teams) are filled. Please choose another open event with lower registration count in this department.");
+        }
+    }
     $fee = sc_event_fee($event);
     if ($fee === null || $fee <= 0) {
         sc_alert_exit('Registrations for this event are closed.');

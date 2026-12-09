@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import EventCard from '../components/EventCard';
 import eventsData from '../../public/Assets/events.json';
+import { useContentVersion } from '../utils/contentOverride.js';
 import './AllEvents.css';
 
 // Every event on one page: search by name or department, filter by category.
@@ -15,6 +16,7 @@ const CATEGORIES = [
 const AllEvents = () => {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('all');
+  const contentVer = useContentVersion();
 
   const groups = useMemo(() => CATEGORIES.map((c) => ({
     ...c,
@@ -22,7 +24,7 @@ const AllEvents = () => {
       .filter((ec) => ec.eventType === c.key)
       // keep each event's department group too: some events only have the department on their group
       .flatMap((ec) => (ec.departments || []).flatMap((d) => (d.events || []).map((ev) => ({ ev, dept: ev.dept || d.dept || '' })))),
-  })), []);
+  })), [contentVer]);
 
   const q = query.trim().toLowerCase();
   const matches = (item) => !q || `${item.ev.name} ${item.dept}`.toLowerCase().includes(q);

@@ -5,6 +5,8 @@ import "./EventCard.css";
 import AOS from 'aos';
 import { useNavigate } from "react-router-dom";
 import { PATHS } from '../utils/paths.js';
+import { useContentVersion } from '../utils/contentOverride.js';
+import { getEventSlotInfo } from '../utils/eventStatus.js';
 
 
 // CENTRAL IMPORTS
@@ -33,6 +35,9 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
     const imgRef = useRef(null);
     const headingsRef = useRef(null);
     const buttonRef = useRef(null);
+
+    useContentVersion();
+    const slotInfo = getEventSlotInfo(event, category);
 
     useEffect(() => {
         AOS.init({
@@ -117,7 +122,12 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
 
     return (
         <div className="event-card-parent" >
-            <div id="card" className="event-card p-3" data-aos="fade-up">
+            <div
+                id="card"
+                className="event-card p-3"
+                data-aos="fade-up"
+                style={event?.posterColor ? { borderTop: `3px solid ${event.posterColor}` } : undefined}
+            >
                 <div
                     id="card-content"
                     ref={cardContentRef}
@@ -148,8 +158,21 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
                     </div>
                     <div
                         ref={buttonRef}
-                        className="navigate-register d-flex justify-content-center"
+                        className="navigate-register d-flex flex-column align-items-center gap-1"
                     >
+                        {slotInfo.full ? (
+                            <span style={{ fontSize: '.74rem', fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: '#fee2e2', color: '#991b1b' }}>
+                                Slots Full · View Alternatives
+                            </span>
+                        ) : slotInfo.closed ? (
+                            <span style={{ fontSize: '.74rem', fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: '#fef3c7', color: '#92400e' }}>
+                                Registrations Closed
+                            </span>
+                        ) : slotInfo.target > 0 ? (
+                            <span style={{ fontSize: '.74rem', fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: '#dcfce7', color: '#166534' }}>
+                                {slotInfo.remaining} / {slotInfo.target} slots open
+                            </span>
+                        ) : null}
                         {/* Use Link for navigation */}
                         <button className=" event-details-btn text-white"
                             onClick={() => handleDetailsClick(event)}

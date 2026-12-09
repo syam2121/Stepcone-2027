@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import PaymentLoadingAnimation from '../components/PaymentLoadingAnimation.jsx';
 import Navbar from '../components/Navbar.jsx';
 import './GeneralRegistration.css';
+import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
+import { isGeneralRegistrationOpen } from '../utils/eventStatus.js';
 
 const PACKAGES = [
   {
@@ -37,10 +39,16 @@ const CONTACTS = [
 // Package choice for students from other colleges.
 const GeneralRegistration = () => {
   const [loading, setLoading] = useState(false);
+  useContentVersion();
+  const generalOpen = isGeneralRegistrationOpen();
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    refreshContentOverrides(false);
+  }, []);
 
   const pay = (amount) => {
+    if (!generalOpen) return;
     setLoading(true);
     window.location.href = `/stepcone/stepcone_backend/g_reg_gateway.php?amount=${amount}`;
   };
@@ -52,8 +60,12 @@ const GeneralRegistration = () => {
         <PaymentLoadingAnimation loading={loading} />
         <header className="gr-head">
           <p className="gr-eyebrow">General registration</p>
-          <h1>Choose your package</h1>
-          <p className="gr-sub">For students from other colleges. Pick one package to confirm your STEPCONE entry.</p>
+          <h1>{generalOpen ? 'Choose your package' : 'General registration is closed'}</h1>
+          <p className="gr-sub">
+            {generalOpen
+              ? 'For students from other colleges. Pick one package to confirm your STEPCONE entry.'
+              : 'General passes are currently closed by the STEPCONE organizing committee.'}
+          </p>
         </header>
 
         <div className="gr-grid">
@@ -63,8 +75,8 @@ const GeneralRegistration = () => {
               <p className="gr-price">₹{p.amount}</p>
               <ul>{p.points.map((t) => <li key={t}>{t}</li>)}</ul>
               <p className="gr-note">{p.note}</p>
-              <button type="button" className="gr-btn" onClick={() => pay(p.amount)} disabled={loading}>
-                {loading ? 'Opening payment…' : `Pay ₹${p.amount}`}
+              <button type="button" className="gr-btn" onClick={() => pay(p.amount)} disabled={loading || !generalOpen}>
+                {!generalOpen ? 'Closed' : loading ? 'Opening payment…' : `Pay ₹${p.amount}`}
               </button>
             </section>
           ))}

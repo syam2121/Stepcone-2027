@@ -7,6 +7,7 @@ import eventsData from '../../public/Assets/events.json';
 import SpecificEventPage from './SpecificEventPage';
 import { useLocation, useParams } from 'react-router-dom';
 import { APP_BASE } from '../utils/paths.js';
+import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 
 const normalizeDept = (value = '') => value.replace(/\s+/g, '').toLowerCase();
 
@@ -49,6 +50,8 @@ const categoryMeta = {
 const EventsPage = () => {
     const location = useLocation();
     const { category: categoryParam } = useParams();
+    const contentVer = useContentVersion();
+    useEffect(() => { refreshContentOverrides(false); }, []);
     const centralEvents = eventsData.events
         .filter(eventCategory => eventCategory.eventType === "central")
         .flatMap(eventCategory =>
@@ -81,7 +84,7 @@ const EventsPage = () => {
         frontline: frontlineEvents,
         onsite: onsiteEvents,
         workshops
-    }), [centralEvents, signatureEvents, frontlineEvents, onsiteEvents, workshops]);
+    }), [centralEvents, signatureEvents, frontlineEvents, onsiteEvents, workshops, contentVer]);
 
     const availableCategories = ['central', ...departmentalCategories];
     const [selectedCategory, setSelectedCategory] = useState('central');

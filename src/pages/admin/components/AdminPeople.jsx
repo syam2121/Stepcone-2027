@@ -20,6 +20,8 @@ export default function AdminPeople() {
     culturalCoordinators: [],
   });
   const [devList, setDevList] = useState([]);
+  const [teamRev, setTeamRev] = useState('none');
+  const [devRev, setDevRev] = useState('none');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -30,19 +32,29 @@ export default function AdminPeople() {
     setLoading(true);
     try {
       const [tRes, dRes] = await Promise.all([
-        axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=aboutTeam`),
-        axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=aboutDev`),
+        axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=aboutTeam`),
+        axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=aboutDev`),
       ]);
-      if (tRes.data?.ok && tRes.data.content) {
+      if (tRes.data?.ok) {
+        setTeamRev(tRes.data.rev || 'none');
+        let tData = tRes.data.data;
+        if (!tData) {
+          tData = await axios.get(`${BASE}Assets/aboutTeam.json`).then((r) => r.data).catch(() => ({}));
+        }
         setTeamDoc({
-          facultyConvenors: Array.isArray(tRes.data.content.facultyConvenors) ? tRes.data.content.facultyConvenors : [],
-          facultyRepresentatives: Array.isArray(tRes.data.content.facultyRepresentatives) ? tRes.data.content.facultyRepresentatives : [],
-          studentRepresentatives: Array.isArray(tRes.data.content.studentRepresentatives) ? tRes.data.content.studentRepresentatives : [],
-          culturalCoordinators: Array.isArray(tRes.data.content.culturalCoordinators) ? tRes.data.content.culturalCoordinators : [],
+          facultyConvenors: Array.isArray(tData?.facultyConvenors) ? tData.facultyConvenors : [],
+          facultyRepresentatives: Array.isArray(tData?.facultyRepresentatives) ? tData.facultyRepresentatives : [],
+          studentRepresentatives: Array.isArray(tData?.studentRepresentatives) ? tData.studentRepresentatives : [],
+          culturalCoordinators: Array.isArray(tData?.culturalCoordinators) ? tData.culturalCoordinators : [],
         });
       }
-      if (dRes.data?.ok && Array.isArray(dRes.data.content)) {
-        setDevList(dRes.data.content);
+      if (dRes.data?.ok) {
+        setDevRev(dRes.data.rev || 'none');
+        let dData = dRes.data.data;
+        if (!Array.isArray(dData)) {
+          dData = await axios.get(`${BASE}Assets/aboutDev.json`).then((r) => r.data).catch(() => []);
+        }
+        setDevList(Array.isArray(dData) ? dData : []);
       }
     } catch {
       notify('Could not load Team/Crew JSON content.', 'error');
@@ -53,20 +65,24 @@ export default function AdminPeople() {
 
   useEffect(() => { loadContent(); }, [loadContent]);
 
-  const saveContent = async (name, content) => {
+  const saveContent = async (name, dataObj) => {
     setSaving(true);
     try {
+      const rev = name === 'aboutTeam' ? teamRev : devRev;
       const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_save`, {
         name,
-        content,
+        data: dataObj,
+        rev,
       });
       if (res.data?.ok) {
+        if (name === 'aboutTeam') setTeamRev(res.data.rev || 'none');
+        else setDevRev(res.data.rev || 'none');
         notify(`Saved ${name} override cleanly.`, 'ok');
       } else {
         notify(res.data?.error || 'Could not save changes.', 'error');
       }
-    } catch {
-      notify('Save failed.', 'error');
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Save failed.', 'error');
     } finally {
       setSaving(false);
     }

@@ -3,7 +3,10 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar.jsx';
 import './EventRegisterForm.css';
-import { isEventClosed } from '../utils/eventStatus.js';
+import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
+import eventsData from '../../public/Assets/events.json';
+import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
+import { PATHS } from '../utils/paths.js';
 
 const REG_PATH = '/events?view=all';
 
@@ -20,7 +23,13 @@ const phoneOk = (v) => /^[6-9]\d{9}$/.test(cleanPhone(v));
 const EventRegisterForm = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const event = location.state?.event;
+    const contentVer = useContentVersion();
+    const stateEvent = location.state?.event;
+    const liveMatch = findLiveEvent(eventsData, stateEvent?.name);
+    const event = liveMatch?.event || stateEvent;
+    const category = liveMatch?.category || '';
+
+    useEffect(() => { refreshContentOverrides(false); }, []);
 
     const max = Math.max(1, Number(event?.teamSize) || 1);
     const min = Math.min(max, Math.max(1, Number(event?.minTeamSize) || max));
@@ -62,7 +71,46 @@ const EventRegisterForm = () => {
         );
     }
 
-    const fee = isEventClosed(event) ? null : event.registrationFee;
+    const slotInfo = getEventSlotInfo(event, category);
+    if (slotInfo.closed || slotInfo.full) {
+        const recs = getRecommendedDeptEvents(eventsData, event, 4);
+        return (
+            <>
+                <Navbar />
+                <main className="rf-page"><div className="rf-card">
+                    <h1>{slotInfo.full ? 'Event slots are full' : 'Registrations closed'}</h1>
+                    <p className="rf-sub">
+                        {slotInfo.full
+                            ? `All ${slotInfo.target} team slots for ${event.name} have been filled.`
+                            : `Registrations for ${event.name} are currently closed.`}
+                        {recs.length > 0 ? ` Consider these open events in ${event.dept || 'the same department'} with fewer registrations:` : ''}
+                    </p>
+                    {recs.length > 0 && (
+                        <div style={{ display: 'grid', gap: 10, margin: '14px 0' }}>
+                            {recs.map((rec) => (
+                                <div key={rec.event.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(15,23,42,.12)' }}>
+                                    <div>
+                                        <strong>{rec.event.name}</strong>
+                                        <div style={{ fontSize: '.84rem', opacity: .8 }}>
+                                            ₹{rec.event.registrationFee ?? 0} · {rec.slots.filled} team{rec.slots.filled === 1 ? '' : 's'} registered
+                                            {rec.slots.target > 0 ? ` (${rec.slots.remaining} left)` : ''}
+                                        </div>
+                                    </div>
+                                    <button type="button" className="rf-btn" style={{ width: 'auto', padding: '7px 14px', margin: 0 }}
+                                        onClick={() => navigate(PATHS.eventDetails, { state: { event: rec.event, fromCategory: rec.category, fromDepartment: rec.dept } })}>
+                                        View Event
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <Link className="rf-btn" to={REG_PATH}>Browse all events</Link>
+                </div></main>
+            </>
+        );
+    }
+
+    const fee = isEventClosed(event, category) ? null : event.registrationFee;
     const people = Math.min(max, Math.max(min, size));
     const shownMembers = members.slice(0, people - 1);
     const shownPhones = phones.slice(0, people - 1);

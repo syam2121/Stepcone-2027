@@ -64,8 +64,10 @@ try {
     [, $data] = sc_coord_load_events();
     $found = false;
     foreach ($data['events'] as &$cat) {
-        foreach (($cat['departments'] ?? []) as &$dp) {
-            foreach (($dp['events'] ?? []) as &$ev) {
+        if (!isset($cat['departments']) || !is_array($cat['departments'])) continue;
+        foreach ($cat['departments'] as &$dp) {
+            if (!isset($dp['events']) || !is_array($dp['events'])) continue;
+            foreach ($dp['events'] as &$ev) {
                 if (trim((string) ($ev['name'] ?? '')) !== $eventName) continue;
                 if (array_key_exists('description', $fields)) {
                     $ev['description'] = trim((string) $fields['description']);

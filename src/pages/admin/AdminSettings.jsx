@@ -409,7 +409,7 @@ const AdminSettings = () => {
           <div className="cd-table-wrap">
             <table className="cd-table">
               <thead>
-                <tr><th>Dept</th><th>Category</th><th>Event Name</th><th>Status</th><th>Fee (₹)</th><th>Poster Color</th><th>WhatsApp Invite Link</th><th>SOP PDF</th></tr>
+                <tr><th>Dept</th><th>Category</th><th>Event Name</th><th>Status</th><th>Fee (₹)</th><th>Slot Cap</th><th>Poster Color</th><th>WhatsApp Invite Link</th><th>SOP PDF</th></tr>
               </thead>
               <tbody>
                 {shownEvents.map(({ catIndex, deptIndex, evIndex, category, dept, ev }) => {
@@ -430,6 +430,11 @@ const AdminSettings = () => {
                       <td style={{ minWidth: 82 }}>
                         <input id={`adm-fee-${fieldKey}`} name={`fee_${fieldKey}`} type="text" aria-label={`Fee for ${ev.name}`} value={ev.registrationFee ?? ''}
                           onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { registrationFee: e.target.value })}
+                          style={{ width: 68, padding: '5px 8px' }} />
+                      </td>
+                      <td style={{ minWidth: 78 }}>
+                        <input id={`adm-cap-${fieldKey}`} name={`cap_${fieldKey}`} type="number" min={0} aria-label={`Slot cap teams for ${ev.name}`} value={ev.teamTarget ?? 0}
+                          onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { teamTarget: Math.max(0, Number(e.target.value) || 0) })}
                           style={{ width: 68, padding: '5px 8px' }} />
                       </td>
                       <td>

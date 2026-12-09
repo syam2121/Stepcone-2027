@@ -1,15 +1,29 @@
-// Applies content saved from the admin editor (events, prices, about pages) on top of the data bundled in the build.
-// If the server has no edits, is unreachable, or answers with anything unexpected, the bundled data is used unchanged.
-//
-// One request fetches everything (content_public.php?name=all) instead of one request per set. The server marks
-// the answer as fresh for a minute, so reloading or moving around the site costs it nothing in between.
-const ENDPOINT = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}stepcone_backend/content_public.php`;
+// Applies content saved from the Admin/SPOC editors (events, aboutTeam, aboutDev, siteConfig)
+// on top of the data bundled in the build and keeps components reactive via useContentVersion().
+import { useSyncExternalStore } from 'react';
+import defaultSiteConfig from '../../public/Assets/siteConfig.json';
+
+const BASE_PREFIX = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ENDPOINT = `${BASE_PREFIX}stepcone_backend/content_public.php`;
+const AVAILABILITY_ENDPOINT = `${BASE_PREFIX}stepcone_backend/event_availability.php`;
 
 const SOURCES = {
   events: { load: () => import('../../public/Assets/events.json'), valid: (v) => Array.isArray(v?.events) },
   aboutTeam: { load: () => import('../../public/Assets/aboutTeam.json'), valid: (v) => Array.isArray(v?.facultyConvenors) },
   aboutDev: { load: () => import('../../public/Assets/aboutDev.json'), valid: (v) => Array.isArray(v) },
+  siteConfig: { load: async () => ({ default: defaultSiteConfig }), valid: (v) => Boolean(v && typeof v === 'object') },
 };
+
+let version = 0;
+let lastFetchedAt = 0;
+let inflight = null;
+let availabilityMap = {};
+const listeners = new Set();
+
+function emitChange() {
+  version += 1;
+  listeners.forEach((fn) => fn());
+}
 
 function replaceInPlace(target, next) {
   if (Array.isArray(target) && Array.isArray(next)) {
@@ -21,22 +35,93 @@ function replaceInPlace(target, next) {
   }
 }
 
+function applySiteThemeVars(cfg) {
+  try {
+    const theme = cfg?.theme;
+    if (!theme || typeof theme !== 'object') return;
+    const root = document.documentElement;
+    if (theme.primary) root.style.setProperty('--primary', theme.primary);
+    if (theme.secondary) root.style.setProperty('--secondary', theme.secondary);
+    if (theme.accent) root.style.setProperty('--accent', theme.accent);
+    if (theme.centralBg) root.style.setProperty('--sc-central-bg', theme.centralBg);
+    if (theme.centralAccent) root.style.setProperty('--sc-central-accent', theme.centralAccent);
+  } catch { /* ignore */ }
+}
+
 async function fetchAndApply() {
-  const res = await fetch(`${ENDPOINT}?name=all`);
-  if (res.status !== 200) return; // 204 = nothing saved yet, 404 = old server without this feature
-  const saved = await res.json();
-  if (!saved || typeof saved !== 'object') return;
-  await Promise.all(Object.keys(SOURCES).map(async (name) => {
-    const { load, valid } = SOURCES[name];
-    if (!valid(saved[name])) return;
-    const mod = await load();
-    replaceInPlace(mod.default, saved[name]);
-  }));
+  lastFetchedAt = Date.now();
+  const [res, avRes] = await Promise.allSettled([
+    fetch(`${ENDPOINT}?name=all`, { cache: 'no-store' }),
+    fetch(AVAILABILITY_ENDPOINT, { cache: 'no-store' }),
+  ]);
+
+  let updatedAny = false;
+  if (res.status === 'fulfilled') {
+    const r = res.value;
+    if (r.status === 204) {
+      applySiteThemeVars(defaultSiteConfig);
+    } else if (r.status === 200) {
+      const saved = await r.json();
+      if (saved && typeof saved === 'object') {
+        await Promise.all(Object.keys(SOURCES).map(async (name) => {
+          const { load, valid } = SOURCES[name];
+          if (!valid(saved[name])) return;
+          const mod = await load();
+          replaceInPlace(mod.default, saved[name]);
+          updatedAny = true;
+        }));
+        applySiteThemeVars(defaultSiteConfig);
+      }
+    }
+  }
+  if (avRes.status === 'fulfilled' && avRes.value.status === 200) {
+    const avJson = await avRes.value.json().catch(() => null);
+    if (avJson?.status === 'success' && avJson.availability && typeof avJson.availability === 'object') {
+      availabilityMap = avJson.availability;
+      updatedAny = true;
+    }
+  }
+  if (updatedAny) emitChange();
+}
+
+export function refreshContentOverrides(force = false) {
+  if (inflight) return inflight;
+  if (!force && Date.now() - lastFetchedAt < 1500) return Promise.resolve();
+  inflight = fetchAndApply()
+    .catch(() => {})
+    .finally(() => { inflight = null; });
+  return inflight;
 }
 
 export async function applyContentOverrides(timeoutMs = 2500) {
+  applySiteThemeVars(defaultSiteConfig);
   await Promise.race([
-    fetchAndApply().catch(() => {}),
+    refreshContentOverrides(true),
     new Promise((r) => setTimeout(r, timeoutMs)),
   ]);
+}
+
+export function getSiteConfig() {
+  return defaultSiteConfig;
+}
+
+export function getAvailabilityMap() {
+  return availabilityMap;
+}
+
+export function useContentVersion() {
+  return useSyncExternalStore(
+    (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+    () => version,
+    () => 0,
+  );
+}
+
+// Sync automatically when user returns from another browser tab (e.g. after Admin or SPOC saves)
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      refreshContentOverrides(false);
+    }
+  });
 }

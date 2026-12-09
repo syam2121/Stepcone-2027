@@ -91,7 +91,7 @@ export default function AdminSystem() {
     try {
       const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_restore`, {
         name: snapName,
-        version: versionId,
+        file: versionId,
       });
       if (res.data?.ok) {
         notify(`Restored ${snapName} from snapshot ${versionId}.`, 'ok');

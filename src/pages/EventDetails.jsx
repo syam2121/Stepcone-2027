@@ -5,7 +5,9 @@ import { mayBeSignedIn, clearSignedInNote } from '../utils/session.js';
 import './EventPage.css';
 import { posterFor } from '../utils/eventPosters.js';
 import { PATHS } from '../utils/paths.js';
-import { isEventClosed } from '../utils/eventStatus.js';
+import { isEventClosed, findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
+import eventsData from '../../public/Assets/events.json';
+import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 
 const REG_FORM_PATH = PATHS.eventForm;
 const LOGIN_PATH = PATHS.login;
@@ -116,10 +118,22 @@ const People = ({ people, kind }) => (
 const EventDetails = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { event, fromCategory, fromDepartment } = location.state || {};
+  const contentVer = useContentVersion();
+  const { event: stateEvent, fromCategory: stateCat, fromDepartment: stateDept } = location.state || {};
+  const queryEvent = new URLSearchParams(location.search).get('event');
+  const liveMatch = useMemo(
+    () => findLiveEvent(eventsData, stateEvent?.name || queryEvent),
+    [stateEvent?.name, queryEvent, contentVer]
+  );
+  const event = liveMatch?.event || stateEvent;
+  const fromCategory = stateCat || liveMatch?.category;
+  const fromDepartment = stateDept || liveMatch?.dept;
   const [loggedIn, setLoggedIn] = useState(false);
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    refreshContentOverrides(false);
+  }, []);
 
   useEffect(() => {
     if (!mayBeSignedIn()) return; // never signed in on this browser: no need to ask the server
@@ -132,7 +146,7 @@ const EventDetails = () => {
       .catch(() => { /* stay on the local value */ });
   }, []);
 
-  const ruleBookUrl = event && event.ruleBook ? `${PDF_BASE}${event.ruleBook}` : '';
+  const ruleBookUrl = resolvePublicRuleBookUrl(event?.ruleBook);
   const psUrl = event && event.problemStatements ? `${PDF_BASE}${event.problemStatements}` : '';
   const ruleBookOk = usePdf(ruleBookUrl);
   const psOk = usePdf(psUrl);
@@ -140,8 +154,15 @@ const EventDetails = () => {
   const view = useMemo(() => {
     if (!event) return null;
     const fee = String(event.registrationFee ?? '').trim();
-    const closed = isEventClosed(event);
-    const feeText = closed ? 'Registrations closed' : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
+    const slotInfo = getEventSlotInfo(event, fromCategory);
+    const closed = slotInfo.closed;
+    const blocked = closed || slotInfo.full;
+    const feeText = slotInfo.full
+      ? `All ${slotInfo.target} team slots filled`
+      : closed ? 'Registrations closed' : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
+    const recommendations = (slotInfo.full || closed)
+      ? getRecommendedDeptEvents(eventsData, event, 4)
+      : [];
     const ts = Number(event.teamSize);
     const mn = Number(event.minTeamSize);
     const teamText = !ts ? '' : ts === 1 ? 'Individual' : mn > 1 && mn < ts ? `${mn}–${ts} members` : mn === ts ? `${ts} members` : `Up to ${ts} members`;
@@ -176,8 +197,9 @@ const EventDetails = () => {
       .map(([k, v]) => ({ title: humanize(k), items: asList(v) }));
 
     return {
-      fee, closed, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
+      fee, closed, blocked, slotInfo, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
       requirements: asList(event.requirements),
+      guidelines: asList(event.eventGuidelines),
       highlights: asList(event.highlights),
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
@@ -186,7 +208,7 @@ const EventDetails = () => {
       students: (event.studentCoordinators || []).filter((p) => p && p.name),
       judges: (event.externalJudges || []).filter((p) => p && p.name),
     };
-  }, [event]);
+  }, [event, fromCategory, contentVer]);
 
   if (!event || !view) {
     return (
@@ -208,7 +230,7 @@ const EventDetails = () => {
   };
 
   const register = () => {
-    if (view.closed) return;
+    if (view.blocked) return;
     if (loggedIn) {
       navigate(REG_FORM_PATH, { state: { event } });
     } else {
@@ -217,9 +239,9 @@ const EventDetails = () => {
   };
 
   const RegisterButton = ({ className = '' }) => (
-    <button type="button" className={`ed-btn ed-btn--primary ${className}`} onClick={register} disabled={view.closed}>
-      {view.closed ? 'Registrations closed' : loggedIn ? 'Register now' : 'Sign in to register'}
-      {!view.closed && <Icon d={I.arrow} />}
+    <button type="button" className={`ed-btn ed-btn--primary ${className}`} onClick={register} disabled={view.blocked}>
+      {view.slotInfo.full ? 'All slots filled' : view.closed ? 'Registrations closed' : loggedIn ? 'Register now' : 'Sign in to register'}
+      {!view.blocked && <Icon d={I.arrow} />}
     </button>
   );
 
@@ -235,7 +257,10 @@ const EventDetails = () => {
         <div className="ed-layout">
           {/* poster stays in view on wide screens */}
           <aside className="ed-poster-col">
-            <div className="ed-poster">
+            <div
+              className="ed-poster"
+              style={event.posterColor ? { borderColor: event.posterColor, boxShadow: `0 12px 32px ${event.posterColor}33` } : undefined}
+            >
               <img decoding="async" src={poster} alt={`${event.name} poster`} />
             </div>
           </aside>
@@ -249,10 +274,20 @@ const EventDetails = () => {
             <h1 className="ed-title">{event.name.trim()}</h1>
 
             <dl className="ed-facts">
-              <div className={`ed-fact ${view.closed ? 'is-closed' : ''}`}>
+              <div className={`ed-fact ${view.blocked ? 'is-closed' : ''}`}>
                 <dt><Icon d={I.ticket} /> Registration fee</dt>
                 <dd>{view.feeText}</dd>
               </div>
+              {view.slotInfo.target > 0 && (
+                <div className={`ed-fact ${view.slotInfo.full ? 'is-closed' : ''}`}>
+                  <dt><Icon d={I.users} /> Team slots</dt>
+                  <dd>
+                    {view.slotInfo.full
+                      ? `Full (${view.slotInfo.filled}/${view.slotInfo.target} teams)`
+                      : `${view.slotInfo.remaining} of ${view.slotInfo.target} slots open`}
+                  </dd>
+                </div>
+              )}
               {view.teamText && (
                 <div className="ed-fact">
                   <dt><Icon d={I.users} /> Team size</dt>
@@ -299,6 +334,40 @@ const EventDetails = () => {
             </div>
             {view.registrationNote && <p className="ed-note"><Icon d={I.info} size={16} /> {view.registrationNote}</p>}
 
+            {(view.slotInfo.full || view.closed) && view.recommendations.length > 0 && (
+              <Section
+                title={`Slots filled? Recommended open events in ${event.dept || 'this department'}`}
+                id="ed-recommend"
+              >
+                <p className="ed-note" style={{ marginTop: 0 }}>
+                  These open events in {event.dept || 'the same department'} currently have fewer registrations and available slots:
+                </p>
+                <ul className="ed-list">
+                  {view.recommendations.map((rec) => (
+                    <li key={rec.event.name} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                      <div>
+                        <strong>{rec.event.name}</strong>
+                        <div style={{ fontSize: '.86rem', opacity: .82 }}>
+                          Fee: ₹{rec.event.registrationFee ?? 0} · {rec.slots.filled} team{rec.slots.filled === 1 ? '' : 's'} registered
+                          {rec.slots.target > 0 ? ` (${rec.slots.remaining} slots left)` : ''}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="ed-btn ed-btn--primary"
+                        style={{ padding: '7px 14px', fontSize: '.85rem' }}
+                        onClick={() => navigate(PATHS.eventDetails, {
+                          state: { event: rec.event, fromCategory: rec.category, fromDepartment: rec.dept },
+                        })}
+                      >
+                        View &amp; Register <Icon d={I.arrow} size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+
             {event.description && (
               <Section title="About the event" id="ed-about">
                 <p className="ed-about">{event.description.replace(/\.(?=[A-Z])/g, '. ')}</p>
@@ -323,6 +392,7 @@ const EventDetails = () => {
 
             {view.plan.length > 0 && <Section title="Plan of the day" id="ed-plan"><List items={view.plan} /></Section>}
             {view.requirements.length > 0 && <Section title="What you need" id="ed-req"><List items={view.requirements} tick /></Section>}
+            {view.guidelines.length > 0 && <Section title="Event guidelines" id="ed-guide"><List items={view.guidelines} /></Section>}
             {view.highlights.length > 0 && <Section title="Highlights" id="ed-high"><List items={view.highlights} /></Section>}
             {view.rewards.length > 0 && <Section title="Certificates and rewards" id="ed-rew"><List items={view.rewards} /></Section>}
             {view.extra.map((x, i) => (
@@ -345,7 +415,7 @@ const EventDetails = () => {
       <div className="ed-mobilebar">
         <div className="ed-mobilebar-fee">
           <span>Fee</span>
-          <b>{view.closed ? 'Closed' : view.fee ? `₹${view.fee}` : 'TBA'}</b>
+          <b>{view.slotInfo.full ? 'Full' : view.closed ? 'Closed' : view.fee ? `₹${view.fee}` : 'TBA'}</b>
         </div>
         <RegisterButton className="ed-mobilebar-btn" />
       </div>
