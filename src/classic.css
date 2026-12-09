@@ -1537,50 +1537,6 @@ html[data-theme="classic"] .send-query-reply-btn {
   background: #6fdc7a !important;
 }
 
-/* Components/Registrations.css */
-html[data-theme="classic"] .rg-page {
-  color: var(--m-text, #e9f3f1);
-}
-html[data-theme="classic"] .rg-hint {
-  color: var(--m-muted, #7b979c);
-}
-html[data-theme="classic"] .rg-tools input {
-  background: #0b1f29;
-  border: 1px solid rgba(214, 238, 236, 0.16);
-}
-html[data-theme="classic"] .rg-tabs button {
-  border: 1px solid rgba(214, 238, 236, 0.18);
-}
-html[data-theme="classic"] .rg-tabs button.is-on {
-  background: #6fdc7a;
-  border-color: #6fdc7a;
-  color: #04130c;
-}
-html[data-theme="classic"] .rg-row {
-  background: #0b1f29;
-  border: 1px solid rgba(214, 238, 236, 0.1);
-}
-html[data-theme="classic"] .rg-info span {
-  color: var(--m-muted, #7b979c);
-}
-html[data-theme="classic"] .rg-fee small {
-  color: var(--m-muted, #7b979c);
-}
-html[data-theme="classic"] .rg-fee em {
-  color: #e9f3f1;
-}
-html[data-theme="classic"] .rg-btn {
-  background: #6fdc7a;
-  color: #04130c;
-}
-html[data-theme="classic"] .rg-btn:disabled {
-  background: #0b1f29;
-  color: #7b979c;
-}
-html[data-theme="classic"] .rg-empty {
-  color: var(--m-muted, #7b979c);
-}
-
 /* Components/SignUp.css */
 html[data-theme="classic"] .su-bar {
   background: #0b1f29;
