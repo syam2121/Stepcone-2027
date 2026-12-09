@@ -30,11 +30,9 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
   };
 
   const feeRaw = String(event?.registrationFee ?? '').trim();
-  const statusTag = slotInfo.full
-    ? { label: 'Slots Full', tone: 'full' }
-    : slotInfo.closed
-      ? { label: 'Closed', tone: 'closed' }
-      : null;
+  const statusTag = (slotInfo.full || slotInfo.closed)
+    ? { label: 'Closed', tone: 'closed' }
+    : null;
 
   return (
     <div className="event-card-parent">

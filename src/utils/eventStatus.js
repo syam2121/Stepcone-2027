@@ -72,7 +72,7 @@ export const getEventSlotInfo = (ev, category = '') => {
   }
   const filled = Number(av?.teams ?? 0);
   const participants = Number(av?.participants ?? 0);
-  const full = target > 0 && filled >= target;
+  const full = Boolean(av?.slotsFull) || (target > 0 && filled >= target);
   const remaining = target > 0 ? Math.max(0, target - filled) : null;
   const closed = isEventClosed(ev, category);
   return { target, filled, participants, remaining, full, closed };

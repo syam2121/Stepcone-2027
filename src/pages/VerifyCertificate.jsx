@@ -149,24 +149,42 @@ export default function VerifyCertificate() {
                 <div>
                   <div style={{ fontWeight: 800, fontSize: '1.06rem', color: '#15803d' }}>✓ Authentic STEPCONE 2027 Certificate</div>
                   <div style={{ fontSize: '.9rem', marginTop: 3 }}>
-                    <strong>{cert.recipient_name}</strong> · {cert.Eventname} · Verified Attended
+                    <strong>{cert.recipient_name}</strong> · {cert.Eventname} · {cert.award_label || 'PARTICIPATION'} · Verified Attended
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => downloadCanvasPng(canvasRef.current, `STEPCONE2027_${cert.cert_id}.png`)}
-                  style={{
-                    padding: '9px 16px',
-                    borderRadius: 10,
-                    border: 0,
-                    background: '#15803d',
-                    color: '#fff',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Download Verified Certificate PNG
-                </button>
+                {cert.image_path ? (
+                  <a
+                    href={cert.image_path}
+                    download={`STEPCONE2027_${cert.cert_id}.png`}
+                    style={{
+                      padding: '9px 16px',
+                      borderRadius: 10,
+                      border: 0,
+                      background: '#15803d',
+                      color: '#fff',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                    }}
+                  >
+                    Download Verified Certificate PNG
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => downloadCanvasPng(canvasRef.current, `STEPCONE2027_${cert.cert_id}.png`)}
+                    style={{
+                      padding: '9px 16px',
+                      borderRadius: 10,
+                      border: 0,
+                      background: '#15803d',
+                      color: '#fff',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Download Verified Certificate PNG
+                  </button>
+                )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, marginBottom: 18 }}>
@@ -174,9 +192,10 @@ export default function VerifyCertificate() {
                   ['Certificate ID', cert.cert_id],
                   ['Recipient', cert.recipient_name],
                   ['Event', cert.Eventname],
+                  ['Category / Award', cert.award_label || 'PARTICIPATION'],
                   ['College', cert.college || 'GMRIT'],
                   ['Branch / Dept', cert.branch || '—'],
-                  ['Team ID', cert.teamId || '—'],
+                  ['Team', cert.team_name || cert.teamId || '—'],
                   ['Attendance', Number(cert.attended) === 1 ? 'Present ✓' : '—'],
                   ['Issued Date', String(cert.issued_at || '').slice(0, 10)],
                 ].map(([k, v]) => (
@@ -187,10 +206,18 @@ export default function VerifyCertificate() {
                 ))}
               </div>
 
-              <canvas
-                ref={canvasRef}
-                style={{ width: '100%', height: 'auto', borderRadius: 14, border: '1px solid var(--t-line, rgba(15,23,42,.15))', display: 'block', background: '#fff' }}
-              />
+              {cert.image_path ? (
+                <img
+                  src={cert.image_path}
+                  alt={`Verified certificate ${cert.cert_id}`}
+                  style={{ width: '100%', height: 'auto', borderRadius: 14, border: '1px solid var(--t-line, rgba(15,23,42,.15))', display: 'block', background: '#fff' }}
+                />
+              ) : (
+                <canvas
+                  ref={canvasRef}
+                  style={{ width: '100%', height: 'auto', borderRadius: 14, border: '1px solid var(--t-line, rgba(15,23,42,.15))', display: 'block', background: '#fff' }}
+                />
+              )}
             </div>
           )}
 

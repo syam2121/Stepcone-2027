@@ -29,9 +29,10 @@ $db = sc_db();
 sc_cert_ensure_tables($db);
 
 $st = $db->prepare("
-    SELECT c.cert_id, c.Eventname, c.teamId, c.recipient_name, c.recipient_email,
-           c.branch, c.college, c.status, c.issued_at, c.revoked_at,
-           COALESCE(e.attended, 0) AS attended
+    SELECT c.cert_id, c.Eventname, c.teamId, c.team_name, c.award_label, c.recipient_name, c.recipient_email,
+           c.branch, c.college, c.status, c.image_path, c.issued_at, c.revoked_at,
+           COALESCE(e.attended, 0) AS attended,
+           COALESCE(NULLIF(c.team_name, ''), e.Teamname, '') AS resolved_team_name
     FROM `certificates` c
     LEFT JOIN `events` e ON e.id = c.event_row_id
     WHERE c.cert_id = :cid
@@ -69,11 +70,14 @@ echo json_encode([
         'cert_id' => $row['cert_id'],
         'Eventname' => $row['Eventname'],
         'teamId' => $row['teamId'],
+        'team_name' => $row['resolved_team_name'],
+        'award_label' => $row['award_label'] ?: 'PARTICIPATION',
         'recipient_name' => $row['recipient_name'],
         'masked_email' => $maskedEmail,
         'branch' => $row['branch'],
         'college' => $row['college'],
         'attended' => (int) $row['attended'],
+        'image_path' => $isIssued ? (string) ($row['image_path'] ?? '') : '',
         'issued_at' => $row['issued_at'],
         'revoked_at' => $row['revoked_at'],
         'status' => $row['status'],

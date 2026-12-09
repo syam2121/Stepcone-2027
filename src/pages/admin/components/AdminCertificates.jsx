@@ -4,9 +4,28 @@ import { BASE } from '../../../utils/paths';
 import { notify } from '../../../utils/notify';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { loadEventsCatalog } from './eventsCatalog';
-import { renderCertificateToCanvas, downloadCanvasPng } from '../../../utils/certificateCanvas';
+import { DEFAULT_CERT_FIELDS, renderCertificateToCanvas, downloadCanvasPng } from '../../../utils/certificateCanvas';
 
 const CERT_API = `${BASE}stepcone_backend/sc_certificates.php`;
+
+const FIELD_META = [
+  { key: 'recipient_name', label: 'Participant Name' },
+  { key: 'event_name', label: 'Event Name' },
+  { key: 'role_label', label: 'Award / Role' },
+  { key: 'college', label: 'College' },
+  { key: 'branch', label: 'Branch / Dept' },
+  { key: 'team_name', label: 'Team Name' },
+  { key: 'body_text', label: 'Body Copy' },
+  { key: 'cert_id', label: 'Certificate ID' },
+  { key: 'issued_date', label: 'Issued Date' },
+  { key: 'verify_url', label: 'Verify URL' },
+];
+
+const AWARD_PRESETS = ['PARTICIPATION', 'MERIT', '1ST PRIZE', '2ND PRIZE', '3RD PRIZE', 'WORKSHOP COMPLETION'];
+
+function cloneDefaultFields() {
+  return JSON.parse(JSON.stringify(DEFAULT_CERT_FIELDS));
+}
 
 const EMPTY_TEMPLATE = {
   event_name: 'DEFAULT',
@@ -19,7 +38,16 @@ const EMPTY_TEMPLATE = {
   bg_image: '',
   signatory_left: 'Dr. B. V. Suresh, Convenor',
   signatory_right: 'Dr. C. L. V. R. S. V. Prasad, Principal',
-  layout: { nameY: 47, bodyY: 60, metaY: 72, footerY: 84, showBorder: true, showQrBadge: true },
+  layout: {
+    mode: 'builtin',
+    nameY: 47,
+    bodyY: 60,
+    metaY: 72,
+    footerY: 84,
+    showBorder: true,
+    showQrBadge: true,
+    fields: cloneDefaultFields(),
+  },
 };
 
 export default function AdminCertificates() {
@@ -38,12 +66,18 @@ export default function AdminCertificates() {
 
   // Selection & batch processing
   const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [awardPreset, setAwardPreset] = useState('PARTICIPATION');
+  const [customAward, setCustomAward] = useState('');
   const [sendingBatch, setSendingBatch] = useState(false);
+  const [dispatchProgress, setDispatchProgress] = useState('');
   const [busyPdf, setBusyPdf] = useState(false);
 
-  // Studio template editor state
+  // Studio template & coordinate editor state
   const [studioEvent, setStudioEvent] = useState('DEFAULT');
   const [draft, setDraft] = useState(EMPTY_TEMPLATE);
+  const [activeField, setActiveField] = useState('recipient_name');
+  const [coordsJsonOpen, setCoordsJsonOpen] = useState(false);
+  const [coordsJsonText, setCoordsJsonText] = useState('');
   const [savingTpl, setSavingTpl] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
   const studioCanvasRef = useRef(null);
@@ -51,6 +85,8 @@ export default function AdminCertificates() {
   // Modal preview for single recipient
   const [previewRow, setPreviewRow] = useState(null);
   const previewCanvasRef = useRef(null);
+
+  const effectiveAward = (awardPreset === '__CUSTOM__' ? customAward.trim() : awardPreset) || 'PARTICIPATION';
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -80,25 +116,41 @@ export default function AdminCertificates() {
   // Sync studio draft when selected template event changes
   useEffect(() => {
     const base = templates[studioEvent] || templates.DEFAULT || EMPTY_TEMPLATE;
+    const baseLayout = base.layout || {};
+    const mergedFields = {};
+    Object.keys(DEFAULT_CERT_FIELDS).forEach((k) => {
+      mergedFields[k] = { ...DEFAULT_CERT_FIELDS[k], ...(baseLayout.fields?.[k] || {}) };
+    });
     setDraft({
       ...EMPTY_TEMPLATE,
       ...base,
       event_name: studioEvent,
-      layout: { ...EMPTY_TEMPLATE.layout, ...(base.layout || {}) },
+      layout: {
+        ...EMPTY_TEMPLATE.layout,
+        ...baseLayout,
+        fields: mergedFields,
+      },
     });
   }, [studioEvent, templates]);
 
-  // Live Studio Canvas Preview
+  // Live Studio Canvas Preview (with active-field crosshair marker in custom mode)
   useEffect(() => {
     if (subTab !== 'studio' || !studioCanvasRef.current) return;
-    renderCertificateToCanvas(studioCanvasRef.current, draft, {
-      recipient_name: 'K. Thanmai Sri',
-      Eventname: studioEvent === 'DEFAULT' ? 'WebNova – The AI × Web Innovation Hackathon' : studioEvent,
-      branch: 'CSE',
-      college: 'GMR Institute of Technology, Rajam',
-      cert_id: 'SC27-DEMO-2027',
-    });
-  }, [subTab, draft, studioEvent]);
+    renderCertificateToCanvas(
+      studioCanvasRef.current,
+      draft,
+      {
+        recipient_name: 'K. Thanmai Sri',
+        Eventname: studioEvent === 'DEFAULT' ? 'WebNova – The AI × Web Innovation Hackathon' : studioEvent,
+        branch: 'AIML',
+        college: 'GMR Institute of Technology, Rajam',
+        team_name: 'Team Genesis',
+        award_label: effectiveAward,
+        cert_id: 'SC27-DEMO-2027',
+      },
+      draft.layout?.mode === 'custom' ? { highlightField: activeField } : {}
+    );
+  }, [subTab, draft, studioEvent, activeField, effectiveAward]);
 
   // Modal Recipient Preview
   useEffect(() => {
@@ -109,10 +161,12 @@ export default function AdminCertificates() {
       Eventname: previewRow.Eventname,
       branch: previewRow.Branch,
       college: previewRow.College,
+      team_name: previewRow.Teamname || '',
+      award_label: previewRow.award_label || effectiveAward,
       cert_id: previewRow.cert_id || 'SC27-PENDING',
       issued_at: previewRow.issued_at,
     });
-  }, [previewRow, templates]);
+  }, [previewRow, templates, effectiveAward]);
 
   const eventDeptMap = useMemo(() => {
     const m = new Map();
@@ -140,7 +194,7 @@ export default function AdminCertificates() {
       if (certFilter === 'REVOKED' && !isRevoked) return false;
 
       if (!q) return true;
-      return [r.name, r.email, r.Eventname, r.teamId, r.cert_id, r.Branch, r.College]
+      return [r.name, r.email, r.Eventname, r.teamId, r.Teamname, r.cert_id, r.Branch, r.College]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
   }, [rows, eventFilter, deptFilter, eventDeptMap, attendanceFilter, certFilter, search]);
@@ -179,6 +233,7 @@ export default function AdminCertificates() {
     }
   };
 
+  // Exact two-phase pipeline: allocate real SC27 IDs first, render high-res PNG with real SC27 ID, then dispatch in chunks.
   const runIssueAndSend = async (targetIds, sendMail = true) => {
     const ids = targetIds.filter(Boolean);
     if (!ids.length) {
@@ -186,44 +241,73 @@ export default function AdminCertificates() {
       return;
     }
     setSendingBatch(true);
+    setDispatchProgress('Generating verifiable SC27 certificate IDs…');
     try {
-      // Pre-render high-resolution certificate PNGs for email attachments
-      const images = {};
-      if (sendMail && ids.length <= 40) {
-        const offscreen = document.createElement('canvas');
-        for (const id of ids) {
-          const row = rows.find((r) => Number(r.id) === Number(id));
-          if (!row) continue;
-          const tpl = templates[row.Eventname] || templates.DEFAULT || EMPTY_TEMPLATE;
+      const prepRes = await axios.post(`${CERT_API}?action=prepare_ids`, {
+        ids,
+        award_label: effectiveAward,
+      });
+      if (prepRes.data?.status !== 'success' || !Array.isArray(prepRes.data.items)) {
+        notify(prepRes.data?.message || 'Could not prepare certificate IDs.', 'error');
+        return;
+      }
+      const preparedItems = prepRes.data.items;
+
+      if (!sendMail) {
+        notify(`Generated ${preparedItems.length} unique verifiable SC27 certificate ID(s).`, 'ok');
+        await loadAll();
+        return;
+      }
+
+      const offscreen = document.createElement('canvas');
+      let totalIssued = 0;
+      let totalMailed = 0;
+      const allMailErrors = [];
+      const CHUNK = 6;
+
+      for (let i = 0; i < preparedItems.length; i += CHUNK) {
+        const slice = preparedItems.slice(i, i + CHUNK);
+        setDispatchProgress(`Rendering & emailing ${i + 1}–${Math.min(i + slice.length, preparedItems.length)} of ${preparedItems.length}…`);
+        const images = {};
+        const sliceIds = [];
+        for (const item of slice) {
+          sliceIds.push(item.id);
+          const tpl = templates[item.Eventname] || templates.DEFAULT || EMPTY_TEMPLATE;
           const dataUrl = await renderCertificateToCanvas(offscreen, tpl, {
-            recipient_name: row.name || row.email,
-            Eventname: row.Eventname,
-            branch: row.Branch,
-            college: row.College,
-            cert_id: row.cert_id || 'VERIFIED-AT-ISSUE',
+            recipient_name: item.recipient_name,
+            Eventname: item.Eventname,
+            branch: item.branch,
+            college: item.college,
+            team_name: item.team_name,
+            award_label: item.award_label || effectiveAward,
+            cert_id: item.cert_id,
+            issued_at: item.issued_at,
           });
-          if (dataUrl) images[String(id)] = dataUrl;
+          if (dataUrl) images[String(item.id)] = dataUrl;
+        }
+
+        const sendRes = await axios.post(`${CERT_API}?action=issue_send`, {
+          ids: sliceIds,
+          send_mail: true,
+          award_label: effectiveAward,
+          images,
+        });
+        if (sendRes.data?.status === 'success') {
+          totalIssued += Number(sendRes.data.issued || 0);
+          totalMailed += Number(sendRes.data.emailed || 0);
+          if (Array.isArray(sendRes.data.mail_errors)) {
+            allMailErrors.push(...sendRes.data.mail_errors);
+          }
         }
       }
 
-      const res = await axios.post(`${CERT_API}?action=issue_send`, {
-        ids,
-        send_mail: sendMail,
-        images,
-      });
-      if (res.data?.status === 'success') {
-        const d = res.data;
-        const msg = sendMail
-          ? `Issued ${d.issued} certificate(s), emailed ${d.emailed}.${d.mail_errors?.length ? ` (${d.mail_errors.length} email warning: ${d.mail_errors[0]})` : ''}`
-          : `Generated ${d.issued} unique certificate ID(s).`;
-        notify(msg, d.mail_errors?.length ? 'error' : 'ok');
-        await loadAll();
-      } else {
-        notify(res.data?.message || 'Certificate generation failed.', 'error');
-      }
+      const msg = `Issued ${totalIssued} certificate(s), emailed ${totalMailed}.${allMailErrors.length ? ` (${allMailErrors.length} email warning: ${allMailErrors[0]})` : ''}`;
+      notify(msg, allMailErrors.length ? 'error' : 'ok');
+      await loadAll();
     } catch (e) {
       notify(e?.response?.data?.message || 'Could not process certificates.', 'error');
     } finally {
+      setDispatchProgress('');
       setSendingBatch(false);
     }
   };
@@ -243,6 +327,57 @@ export default function AdminCertificates() {
     }
   };
 
+  const updateField = (fieldKey, patch) => {
+    setDraft((prev) => ({
+      ...prev,
+      layout: {
+        ...prev.layout,
+        fields: {
+          ...(prev.layout?.fields || {}),
+          [fieldKey]: {
+            ...(DEFAULT_CERT_FIELDS[fieldKey] || {}),
+            ...(prev.layout?.fields?.[fieldKey] || {}),
+            ...patch,
+          },
+        },
+      },
+    }));
+  };
+
+  const handleCanvasClickPlace = (e) => {
+    if (draft.layout?.mode !== 'custom' || !studioCanvasRef.current) return;
+    const rect = studioCanvasRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const xPct = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+    const yPct = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+    updateField(activeField, {
+      enabled: true,
+      x: Math.max(0, Math.min(100, xPct)),
+      y: Math.max(0, Math.min(100, yPct)),
+    });
+  };
+
+  const openCoordsJson = () => {
+    setCoordsJsonText(JSON.stringify(draft.layout?.fields || DEFAULT_CERT_FIELDS, null, 2));
+    setCoordsJsonOpen((o) => !o);
+  };
+
+  const applyCoordsJson = () => {
+    try {
+      const parsed = JSON.parse(coordsJsonText);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid');
+      const nextFields = {};
+      Object.keys(DEFAULT_CERT_FIELDS).forEach((k) => {
+        nextFields[k] = { ...DEFAULT_CERT_FIELDS[k], ...(parsed[k] || {}) };
+      });
+      setDraft((prev) => ({ ...prev, layout: { ...prev.layout, mode: 'custom', fields: nextFields } }));
+      setCoordsJsonOpen(false);
+      notify('Applied coordinates JSON. Click Save Template to persist.', 'ok');
+    } catch {
+      notify('Invalid coordinates JSON format.', 'error');
+    }
+  };
+
   const saveTemplate = async (e) => {
     e.preventDefault();
     setSavingTpl(true);
@@ -250,7 +385,7 @@ export default function AdminCertificates() {
       const res = await axios.post(`${CERT_API}?action=save_template`, draft);
       if (res.data?.status === 'success') {
         setTemplates((prev) => ({ ...prev, [draft.event_name]: res.data.template }));
-        notify(`Saved template for "${draft.event_name}".`, 'ok');
+        notify(`Saved template & coordinates for "${draft.event_name}".`, 'ok');
       } else {
         notify(res.data?.message || 'Could not save template.', 'error');
       }
@@ -272,8 +407,12 @@ export default function AdminCertificates() {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (res.data?.status === 'success') {
-        setDraft((prev) => ({ ...prev, bg_image: res.data.bg_image }));
-        notify('Background uploaded. Save template to apply.', 'ok');
+        setDraft((prev) => ({
+          ...prev,
+          bg_image: res.data.bg_image,
+          layout: { ...prev.layout, mode: 'custom' },
+        }));
+        notify('Custom design uploaded & switched to Coordinate Overlay mode. Click canvas to place fields, then Save Template.', 'ok');
       } else {
         notify(res.data?.message || 'Upload failed.', 'error');
       }
@@ -288,14 +427,15 @@ export default function AdminCertificates() {
     exportExcelSheet({
       title: 'STEPCONE 2027 - Certificate Distribution Ledger',
       subtitle: `${filtered.length} matching records`,
-      columns: ['#', 'Cert ID', 'Recipient', 'Email', 'Event', 'Team ID', 'Branch', 'College', 'Attended', 'Status', 'Emailed At'],
+      columns: ['#', 'Cert ID', 'Award / Role', 'Recipient', 'Email', 'Event', 'Team', 'Branch', 'College', 'Attended', 'Status', 'Emailed At'],
       rows: filtered.map((r, i) => [
         i + 1,
         r.cert_id || '-',
+        r.award_label || 'PARTICIPATION',
         r.name,
         r.email,
         r.Eventname,
-        r.teamId || '-',
+        r.Teamname || r.teamId || '-',
         r.Branch || '-',
         r.College || '-',
         Number(r.attended || 0) === 1 ? 'Yes' : 'No',
@@ -311,10 +451,11 @@ export default function AdminCertificates() {
     exportPrintablePdf({
       title: 'STEPCONE 2027 - Certificate Distribution Report',
       subtitle: `Issued: ${metrics.issued} | Emailed: ${metrics.emailed}`,
-      columns: ['#', 'Cert ID', 'Name', 'Event', 'Branch', 'Attended', 'Status'],
+      columns: ['#', 'Cert ID', 'Award', 'Name', 'Event', 'Branch', 'Attended', 'Status'],
       rows: filtered.slice(0, 600).map((r, i) => [
         i + 1,
         r.cert_id || '-',
+        r.award_label || 'PARTICIPATION',
         r.name,
         r.Eventname,
         r.Branch || '-',
@@ -324,6 +465,9 @@ export default function AdminCertificates() {
       onBusy: setBusyPdf,
     });
   };
+
+  const activeCfg = { ...DEFAULT_CERT_FIELDS[activeField], ...(draft.layout?.fields?.[activeField] || {}) };
+  const isCustomMode = draft.layout?.mode === 'custom';
 
   return (
     <div>
@@ -340,12 +484,12 @@ export default function AdminCertificates() {
         <div>
           <h1>Certificate Studio &amp; Distribution</h1>
           <p className="ap-page-sub">
-            Generate verifiable certificates (<code>SC27-XXXX-XXXX</code>) and email them strictly to participants marked <strong>Attended ✓</strong>.
+            Upload certificate artwork, set exact X/Y coordinates, generate unique <code>SC27-XXXX-XXXX</code> IDs, and dispatch by email strictly to <strong>Attended ✓</strong> participants.
           </p>
         </div>
         <div className="cd-actions">
           <button type="button" className="cd-btn cd-btn--ghost" onClick={loadAll} disabled={loading}>Refresh</button>
-          <a href={`${BASE}verify`} target="_blank" rel="noopener noreferrer" className="cd-btn cd-btn--ghost">Open Public Verifier ↗</a>
+          <a href={`${BASE}verify`} target="_blank" rel="noopener noreferrer" className="cd-btn cd-btn--green">Open Public Verifier ↗</a>
         </div>
       </div>
 
@@ -377,7 +521,7 @@ export default function AdminCertificates() {
           Attended Recipients &amp; Batch Mail ({filtered.length})
         </button>
         <button type="button" className={`cd-tab ${subTab === 'studio' ? 'is-active' : ''}`} onClick={() => setSubTab('studio')}>
-          Template &amp; Placement Studio
+          Design Upload &amp; Coordinate Studio
         </button>
       </div>
 
@@ -411,7 +555,20 @@ export default function AdminCertificates() {
             <input type="search" placeholder="Search name, email, event, SC27 ID…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
 
-          <div className="cd-actions" style={{ marginBottom: 14 }}>
+          <div className="cd-actions" style={{ marginBottom: 14, flexWrap: 'wrap' }}>
+            <select aria-label="Certificate category / award" value={awardPreset} onChange={(e) => setAwardPreset(e.target.value)} style={{ width: 'auto', minWidth: 185 }}>
+              {AWARD_PRESETS.map((a) => <option key={a} value={a}>{a}</option>)}
+              <option value="__CUSTOM__">Custom Label…</option>
+            </select>
+            {awardPreset === '__CUSTOM__' && (
+              <input
+                type="text"
+                placeholder="e.g. BEST INNOVATION"
+                value={customAward}
+                onChange={(e) => setCustomAward(e.target.value)}
+                style={{ width: 190 }}
+              />
+            )}
             <button type="button" className="cd-btn cd-btn--ghost" onClick={selectAllAttended} disabled={!eligibleAttendedFiltered.length}>
               {selectedIds.size === eligibleAttendedFiltered.length && eligibleAttendedFiltered.length > 0
                 ? 'Clear Selection'
@@ -423,7 +580,7 @@ export default function AdminCertificates() {
               disabled={sendingBatch || selectedIds.size === 0}
               onClick={() => runIssueAndSend([...selectedIds], true)}
             >
-              {sendingBatch ? 'Generating & Sending…' : `Generate & Email Certificates (${selectedIds.size})`}
+              {sendingBatch ? (dispatchProgress || 'Generating & Sending…') : `Generate & Email Certificates (${selectedIds.size})`}
             </button>
             <button
               type="button"
@@ -446,7 +603,7 @@ export default function AdminCertificates() {
                   <th>Event</th>
                   <th>Branch / College</th>
                   <th>Attendance</th>
-                  <th>Certificate ID</th>
+                  <th>Certificate ID &amp; Verify</th>
                   <th>Email Status</th>
                   <th>Actions</th>
                 </tr>
@@ -477,7 +634,7 @@ export default function AdminCertificates() {
                         </td>
                         <td className="cd-wrap">
                           <strong>{r.Eventname}</strong>
-                          <div style={{ fontSize: '.76rem', color: '#637089' }}>Team: {r.teamId || '—'}</div>
+                          <div style={{ fontSize: '.76rem', color: '#637089' }}>{r.Teamname || `Team ${r.teamId || '—'}`}</div>
                         </td>
                         <td>
                           <div>{r.Branch || '—'}</div>
@@ -490,9 +647,19 @@ export default function AdminCertificates() {
                         </td>
                         <td>
                           {r.cert_id ? (
-                            <span className={`cd-badge ${revoked ? 'cd-badge--rejected' : 'cd-badge--ok'}`}>
-                              {r.cert_id}{revoked ? ' (Revoked)' : ''}
-                            </span>
+                            <div style={{ display: 'grid', gap: 3 }}>
+                              <a
+                                href={`${BASE}verify?id=${encodeURIComponent(r.cert_id)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`cd-badge ${revoked ? 'cd-badge--rejected' : 'cd-badge--ok'}`}
+                                style={{ textDecoration: 'none', width: 'fit-content' }}
+                                title="Open live public verifier for this ID"
+                              >
+                                {r.cert_id}{revoked ? ' (Revoked)' : ' ↗'}
+                              </a>
+                              {r.award_label && <small style={{ fontSize: '.72rem', color: '#475569' }}>{r.award_label}</small>}
+                            </div>
                           ) : (
                             <span style={{ color: '#94a3b8', fontSize: '.82rem' }}>Not issued</span>
                           )}
@@ -532,17 +699,19 @@ export default function AdminCertificates() {
           <form className="cd-card" onSubmit={saveTemplate}>
             <div className="cd-head">
               <div>
-                <h2>Design &amp; Text Placement</h2>
-                <p className="cd-sub" style={{ marginBottom: 0 }}>Placeholders: <code>{'{name}'}</code>, <code>{'{event}'}</code>, <code>{'{branch}'}</code>, <code>{'{college}'}</code>, <code>{'{cert_id}'}</code></p>
+                <h2>Design &amp; Coordinate Placement</h2>
+                <p className="cd-sub" style={{ marginBottom: 0 }}>
+                  Upload your event design and click any field then click the preview to snap exact X/Y coordinates.
+                </p>
               </div>
               <button type="submit" className="cd-btn" disabled={savingTpl}>{savingTpl ? 'Saving…' : 'Save Template'}</button>
             </div>
 
             <div className="ap-modal-grid">
               <label className="ap-modal-full">
-                Target Scope (Global Default or Specific Event)
+                Target Event Scope
                 <select value={studioEvent} onChange={(e) => setStudioEvent(e.target.value)}>
-                  <option value="DEFAULT">DEFAULT (Used by all events without override)</option>
+                  <option value="DEFAULT">DEFAULT (Fallback for all events)</option>
                   {catalog.map((ev) => (
                     <option key={ev.name} value={ev.name}>
                       {ev.name} {templates[ev.name] ? '★ Custom' : ''}
@@ -551,94 +720,249 @@ export default function AdminCertificates() {
                 </select>
               </label>
 
-              <label>
-                Certificate Title
-                <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} required />
-              </label>
-              <label>
-                Subtitle Line
-                <input value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} />
-              </label>
-
-              <label className="ap-modal-full">
-                Citation Body Copy
-                <textarea rows={3} value={draft.body_text} onChange={(e) => setDraft({ ...draft, body_text: e.target.value })} required />
-              </label>
-
-              <label>
-                Left Signatory
-                <input value={draft.signatory_left} onChange={(e) => setDraft({ ...draft, signatory_left: e.target.value })} />
-              </label>
-              <label>
-                Right Signatory
-                <input value={draft.signatory_right} onChange={(e) => setDraft({ ...draft, signatory_right: e.target.value })} />
-              </label>
-
-              <label>
-                Primary Accent Color
-                <input type="color" value={draft.accent_color} style={{ height: 38, padding: 2 }}
-                  onChange={(e) => setDraft({ ...draft, accent_color: e.target.value })} />
-              </label>
-              <label>
-                Secondary Accent Color
-                <input type="color" value={draft.secondary_color} style={{ height: 38, padding: 2 }}
-                  onChange={(e) => setDraft({ ...draft, secondary_color: e.target.value })} />
-              </label>
-
-              <div className="ap-modal-full" style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
-                <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '7px 14px' }}>
-                  {uploadingBg ? 'Uploading Background…' : 'Upload Custom Template Image'}
+              <div className="ap-modal-full" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '7px 14px', margin: 0 }}>
+                  {uploadingBg ? 'Uploading Artwork…' : 'Upload Certificate Design (PNG/JPG/WEBP)'}
                   <input type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }}
                     onChange={(e) => { uploadBgImage(e.target.files?.[0]); e.target.value = ''; }} />
                 </label>
+                <select
+                  aria-label="Template rendering mode"
+                  value={isCustomMode ? 'custom' : 'builtin'}
+                  onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, mode: e.target.value } })}
+                  style={{ width: 'auto' }}
+                >
+                  <option value="custom">Custom Artwork + Exact Coordinates</option>
+                  <option value="builtin">Built-in STEPCONE Frame</option>
+                </select>
                 {draft.bg_image && (
                   <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setDraft({ ...draft, bg_image: '' })}>
-                    Use Clean Built-in Frame
+                    Clear Image
                   </button>
                 )}
               </div>
 
-              <div className="ap-modal-full" style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
-                <label className="cd-check">
-                  <input type="checkbox" checked={draft.layout?.showBorder !== false}
-                    onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, showBorder: e.target.checked } })} />
-                  <span>Draw Ornamental Border</span>
-                </label>
-                <label className="cd-check">
-                  <input type="checkbox" checked={draft.layout?.showQrBadge !== false}
-                    onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, showQrBadge: e.target.checked } })} />
-                  <span>Show Certificate Verification Pill</span>
-                </label>
-              </div>
+              {isCustomMode ? (
+                <>
+                  <div className="ap-modal-full" style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
+                    <div style={{ fontSize: '.78rem', fontWeight: 700, marginBottom: 6, color: '#334155' }}>
+                      1. Pick field to place (then click anywhere on preview):
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {FIELD_META.map((fm) => {
+                        const enabled = draft.layout?.fields?.[fm.key]?.enabled;
+                        const active = activeField === fm.key;
+                        return (
+                          <button
+                            key={fm.key}
+                            type="button"
+                            onClick={() => setActiveField(fm.key)}
+                            style={{
+                              padding: '5px 10px',
+                              borderRadius: 999,
+                              border: active ? '2px solid #1d6fb8' : '1px solid #cbd5e1',
+                              background: active ? '#eff6ff' : enabled ? '#ffffff' : '#f1f5f9',
+                              color: enabled ? '#0f172a' : '#64748b',
+                              fontWeight: active ? 700 : 600,
+                              fontSize: '.78rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {enabled ? '✓ ' : ''}{fm.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-              <label>
-                Recipient Name Position Y ({draft.layout?.nameY ?? 47}%)
-                <input type="range" min={25} max={65} value={draft.layout?.nameY ?? 47}
-                  onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, nameY: Number(e.target.value) } })} />
-              </label>
-              <label>
-                Body Copy Position Y ({draft.layout?.bodyY ?? 60}%)
-                <input type="range" min={45} max={75} value={draft.layout?.bodyY ?? 60}
-                  onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, bodyY: Number(e.target.value) } })} />
-              </label>
-              <label>
-                Verification Pill Y ({draft.layout?.metaY ?? 72}%)
-                <input type="range" min={58} max={82} value={draft.layout?.metaY ?? 72}
-                  onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, metaY: Number(e.target.value) } })} />
-              </label>
-              <label>
-                Signatories Y ({draft.layout?.footerY ?? 84}%)
-                <input type="range" min={72} max={92} value={draft.layout?.footerY ?? 84}
-                  onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, footerY: Number(e.target.value) } })} />
-              </label>
+                  <div className="ap-modal-full" style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #dbe3ef' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <strong style={{ fontSize: '.88rem' }}>{FIELD_META.find((f) => f.key === activeField)?.label} Settings</strong>
+                      <label className="cd-check" style={{ margin: 0 }}>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(activeCfg.enabled)}
+                          onChange={(e) => updateField(activeField, { enabled: e.target.checked })}
+                        />
+                        <span>Show on Certificate</span>
+                      </label>
+                    </div>
+
+                    <div className="ap-modal-grid">
+                      <label>
+                        X Position (%)
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          value={activeCfg.x}
+                          onChange={(e) => updateField(activeField, { x: Number(e.target.value) })}
+                        />
+                      </label>
+                      <label>
+                        Y Position (%)
+                        <input
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          value={activeCfg.y}
+                          onChange={(e) => updateField(activeField, { y: Number(e.target.value) })}
+                        />
+                      </label>
+                      <label>
+                        Font Size (px @1600w)
+                        <input
+                          type="number"
+                          min={10}
+                          max={120}
+                          value={activeCfg.fontSize}
+                          onChange={(e) => updateField(activeField, { fontSize: Number(e.target.value) })}
+                        />
+                      </label>
+                      <label>
+                        Max Width (%)
+                        <input
+                          type="number"
+                          min={15}
+                          max={96}
+                          value={activeCfg.maxWidth}
+                          onChange={(e) => updateField(activeField, { maxWidth: Number(e.target.value) })}
+                        />
+                      </label>
+                      <label>
+                        Text Align
+                        <select value={activeCfg.align} onChange={(e) => updateField(activeField, { align: e.target.value })}>
+                          <option value="left">Left</option>
+                          <option value="center">Center</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </label>
+                      <label>
+                        Text Color
+                        <input
+                          type="color"
+                          value={activeCfg.color || '#0f172a'}
+                          style={{ height: 38, padding: 2 }}
+                          onChange={(e) => updateField(activeField, { color: e.target.value })}
+                        />
+                      </label>
+                      <div className="ap-modal-full" style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                        <label className="cd-check" style={{ margin: 0 }}>
+                          <input type="checkbox" checked={Boolean(activeCfg.bold)} onChange={(e) => updateField(activeField, { bold: e.target.checked })} />
+                          <span>Bold</span>
+                        </label>
+                        <label className="cd-check" style={{ margin: 0 }}>
+                          <input type="checkbox" checked={Boolean(activeCfg.uppercase)} onChange={(e) => updateField(activeField, { uppercase: e.target.checked })} />
+                          <span>UPPERCASE</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  {activeField === 'body_text' && (
+                    <label className="ap-modal-full">
+                      Citation Body Copy (placeholders: {'{name}'}, {'{event}'}, {'{branch}'}, {'{college}'}, {'{team}'}, {'{role}'}, {'{cert_id}'})
+                      <textarea rows={3} value={draft.body_text} onChange={(e) => setDraft({ ...draft, body_text: e.target.value })} />
+                    </label>
+                  )}
+
+                  <div className="ap-modal-full">
+                    <button type="button" className="cd-btn cd-btn--ghost" onClick={openCoordsJson}>
+                      {coordsJsonOpen ? 'Hide Coordinates JSON' : 'Edit / Paste Coordinates JSON'}
+                    </button>
+                    {coordsJsonOpen && (
+                      <div style={{ marginTop: 8, display: 'grid', gap: 8 }}>
+                        <textarea rows={7} value={coordsJsonText} onChange={(e) => setCoordsJsonText(e.target.value)} style={{ fontFamily: 'monospace', fontSize: '.78rem' }} />
+                        <button type="button" className="cd-btn" onClick={applyCoordsJson}>Apply Coordinates JSON</button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <label>
+                    Certificate Title
+                    <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} required />
+                  </label>
+                  <label>
+                    Subtitle Line
+                    <input value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} />
+                  </label>
+
+                  <label className="ap-modal-full">
+                    Citation Body Copy
+                    <textarea rows={3} value={draft.body_text} onChange={(e) => setDraft({ ...draft, body_text: e.target.value })} required />
+                  </label>
+
+                  <label>
+                    Left Signatory
+                    <input value={draft.signatory_left} onChange={(e) => setDraft({ ...draft, signatory_left: e.target.value })} />
+                  </label>
+                  <label>
+                    Right Signatory
+                    <input value={draft.signatory_right} onChange={(e) => setDraft({ ...draft, signatory_right: e.target.value })} />
+                  </label>
+
+                  <label>
+                    Primary Accent Color
+                    <input type="color" value={draft.accent_color} style={{ height: 38, padding: 2 }}
+                      onChange={(e) => setDraft({ ...draft, accent_color: e.target.value })} />
+                  </label>
+                  <label>
+                    Secondary Accent Color
+                    <input type="color" value={draft.secondary_color} style={{ height: 38, padding: 2 }}
+                      onChange={(e) => setDraft({ ...draft, secondary_color: e.target.value })} />
+                  </label>
+
+                  <div className="ap-modal-full" style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
+                    <label className="cd-check">
+                      <input type="checkbox" checked={draft.layout?.showBorder !== false}
+                        onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, showBorder: e.target.checked } })} />
+                      <span>Draw Ornamental Border</span>
+                    </label>
+                    <label className="cd-check">
+                      <input type="checkbox" checked={draft.layout?.showQrBadge !== false}
+                        onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, showQrBadge: e.target.checked } })} />
+                      <span>Show Certificate Verification Pill</span>
+                    </label>
+                  </div>
+
+                  <label>
+                    Recipient Name Y ({draft.layout?.nameY ?? 47}%)
+                    <input type="range" min={25} max={65} value={draft.layout?.nameY ?? 47}
+                      onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, nameY: Number(e.target.value) } })} />
+                  </label>
+                  <label>
+                    Body Copy Y ({draft.layout?.bodyY ?? 60}%)
+                    <input type="range" min={45} max={75} value={draft.layout?.bodyY ?? 60}
+                      onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, bodyY: Number(e.target.value) } })} />
+                  </label>
+                  <label>
+                    Verification Pill Y ({draft.layout?.metaY ?? 72}%)
+                    <input type="range" min={58} max={82} value={draft.layout?.metaY ?? 72}
+                      onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, metaY: Number(e.target.value) } })} />
+                  </label>
+                  <label>
+                    Signatories Y ({draft.layout?.footerY ?? 84}%)
+                    <input type="range" min={72} max={92} value={draft.layout?.footerY ?? 84}
+                      onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, footerY: Number(e.target.value) } })} />
+                  </label>
+                </>
+              )}
             </div>
           </form>
 
           <div className="cd-card">
             <div className="cd-head">
               <div>
-                <h2>Live Certificate Preview</h2>
-                <p className="cd-sub" style={{ marginBottom: 0 }}>Exact 1600 × 1131 image generated for emails &amp; public verification.</p>
+                <h2>Live Interactive Preview</h2>
+                <p className="cd-sub" style={{ marginBottom: 0 }}>
+                  {isCustomMode
+                    ? `Click anywhere on the image to place "${FIELD_META.find((f) => f.key === activeField)?.label}" (red circle shows anchor).`
+                    : 'Exact 1600 × 1131 certificate rendered for email attachments & public verification.'}
+                </p>
               </div>
               <button
                 type="button"
@@ -650,7 +974,16 @@ export default function AdminCertificates() {
             </div>
             <canvas
               ref={studioCanvasRef}
-              style={{ width: '100%', height: 'auto', borderRadius: 12, border: '1px solid #cbd5e1', display: 'block', background: '#fff' }}
+              onClick={handleCanvasClickPlace}
+              style={{
+                width: '100%',
+                height: 'auto',
+                borderRadius: 12,
+                border: '1px solid #cbd5e1',
+                display: 'block',
+                background: '#fff',
+                cursor: isCustomMode ? 'crosshair' : 'default',
+              }}
             />
           </div>
         </div>
@@ -673,6 +1006,11 @@ export default function AdminCertificates() {
               style={{ width: '100%', height: 'auto', borderRadius: 12, border: '1px solid #cbd5e1', display: 'block', background: '#fff' }}
             />
             <div className="cd-actions" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
+              {previewRow.cert_id && (
+                <a href={`${BASE}verify?id=${encodeURIComponent(previewRow.cert_id)}`} target="_blank" rel="noopener noreferrer" className="cd-btn cd-btn--ghost">
+                  Open in Verifier ↗
+                </a>
+              )}
               <button
                 type="button"
                 className="cd-btn"

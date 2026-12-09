@@ -1,16 +1,33 @@
-// Shared HTML5 Canvas renderer for STEPCONE 2027 Certificates (used by Admin Certificate Studio & Public Verifier).
-const W = 1600;
-const H = 1131;
+// Shared HTML5 Canvas renderer for STEPCONE 2027 Certificates (supports Custom Design Coordinates + Built-in Frame).
+const DEFAULT_W = 1600;
+const DEFAULT_H = 1131;
 
+export const DEFAULT_CERT_FIELDS = {
+  recipient_name: { enabled: true, x: 50, y: 48, fontSize: 56, color: '#0f172a', align: 'center', bold: true, uppercase: false, maxWidth: 76 },
+  event_name: { enabled: true, x: 50, y: 58, fontSize: 34, color: '#1d6fb8', align: 'center', bold: true, uppercase: false, maxWidth: 74 },
+  role_label: { enabled: true, x: 50, y: 37, fontSize: 26, color: '#1a7a34', align: 'center', bold: true, uppercase: true, maxWidth: 60 },
+  branch: { enabled: false, x: 50, y: 53, fontSize: 24, color: '#334155', align: 'center', bold: false, uppercase: true, maxWidth: 65 },
+  college: { enabled: true, x: 50, y: 64, fontSize: 24, color: '#334155', align: 'center', bold: false, uppercase: false, maxWidth: 74 },
+  team_name: { enabled: false, x: 50, y: 69, fontSize: 22, color: '#475569', align: 'center', bold: false, uppercase: false, maxWidth: 65 },
+  body_text: { enabled: false, x: 50, y: 61, fontSize: 26, color: '#1e293b', align: 'center', bold: false, uppercase: false, maxWidth: 76 },
+  cert_id: { enabled: true, x: 20, y: 89, fontSize: 20, color: '#0f172a', align: 'left', bold: true, uppercase: true, maxWidth: 38 },
+  issued_date: { enabled: true, x: 80, y: 89, fontSize: 20, color: '#334155', align: 'right', bold: false, uppercase: false, maxWidth: 35 },
+  verify_url: { enabled: true, x: 50, y: 94, fontSize: 16, color: '#475569', align: 'center', bold: false, uppercase: false, maxWidth: 84 },
+};
+
+const imageCache = new Map();
 function loadImage(src) {
-  return new Promise((resolve) => {
-    if (!src) { resolve(null); return; }
+  if (!src) return Promise.resolve(null);
+  if (imageCache.has(src)) return imageCache.get(src);
+  const p = new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onerror = () => { imageCache.delete(src); resolve(null); };
     img.src = src;
   });
+  imageCache.set(src, p);
+  return p;
 }
 
 function wrapLines(ctx, text, maxWidth) {
@@ -30,34 +47,58 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
-export async function renderCertificateToCanvas(canvas, template, data) {
+function drawFittedSingleLine(ctx, text, xPx, yPx, maxWidthPx, baseSizePx, bold, color, align, fontFamily) {
+  if (!text) return;
+  let sz = Math.max(10, Number(baseSizePx) || 28);
+  const weight = bold ? '700' : '500';
+  ctx.font = `${weight} ${sz}px ${fontFamily}`;
+  while (ctx.measureText(text).width > maxWidthPx && sz > 12) {
+    sz -= 1.5;
+    ctx.font = `${weight} ${sz}px ${fontFamily}`;
+  }
+  ctx.textAlign = align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color || '#0f172a';
+  ctx.fillText(text, xPx, yPx);
+}
+
+export async function renderCertificateToCanvas(canvas, template, data, options = {}) {
   if (!canvas) return null;
+  const tpl = template || {};
+  const layout = tpl.layout || {};
+  const mode = layout.mode === 'custom' ? 'custom' : 'builtin';
+
+  const bgImg = tpl.bg_image ? await loadImage(tpl.bg_image) : null;
+  let W = DEFAULT_W;
+  let H = DEFAULT_H;
+  if (mode === 'custom' && bgImg && bgImg.naturalWidth > 0 && bgImg.naturalHeight > 0) {
+    // Keep uploaded certificate design exact aspect ratio (clamp ultra-large images to 2000px width cleanly)
+    const scale = bgImg.naturalWidth > 2000 ? 2000 / bgImg.naturalWidth : 1;
+    W = Math.round(bgImg.naturalWidth * scale);
+    H = Math.round(bgImg.naturalHeight * scale);
+  }
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const tpl = template || {};
-  const layout = tpl.layout || {};
   const accent = tpl.accent_color || '#1d6fb8';
   const secondary = tpl.secondary_color || '#1a7a34';
 
   const recName = String(data?.recipient_name || data?.name || 'Participant Name').trim();
   const evName = String(data?.Eventname || data?.event_name || tpl.event_name || 'STEPCONE 2027 Event').trim();
   const branch = String(data?.branch || data?.Branch || '').trim();
-  const college = String(data?.college || data?.College || 'GMR Institute of Technology').trim();
+  const college = String(data?.college || data?.College || 'GMR Institute of Technology, Rajam').trim();
+  const teamName = String(data?.team_name || data?.Teamname || '').trim();
+  const awardLabel = String(data?.award_label || 'PARTICIPATION').trim();
   const certId = String(data?.cert_id || 'SC27-PREVIEW').trim();
-  const issuedDate = data?.issued_at ? String(data.issued_at).slice(0, 10) : '29–30 Jan 2027';
+  const issuedDate = data?.issued_at ? String(data.issued_at).slice(0, 10) : '29-30 Jan 2027';
 
-  // Background fill or custom uploaded image
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  if (tpl.bg_image) {
-    const bgImg = await loadImage(tpl.bg_image);
-    if (bgImg) {
-      ctx.drawImage(bgImg, 0, 0, W, H);
-    }
+  if (bgImg) {
+    ctx.drawImage(bgImg, 0, 0, W, H);
   } else {
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, '#f8fbff');
@@ -67,7 +108,79 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // Ornamental border frame when enabled
+  // ---- CUSTOM DESIGN OVERLAY MODE (exact coordinates only, nothing drawn over custom artwork headers/borders) ----
+  if (mode === 'custom') {
+    const fields = { ...DEFAULT_CERT_FIELDS, ...(layout.fields || {}) };
+    const ratio = W / DEFAULT_W;
+    const rawBody = String(tpl.body_text || '');
+    const bodyFilled = rawBody
+      .replace(/\{name\}/gi, recName)
+      .replace(/\{event\}/gi, evName)
+      .replace(/\{branch\}/gi, branch || 'Student')
+      .replace(/\{college\}/gi, college || 'GMRIT')
+      .replace(/\{team\}/gi, teamName || '')
+      .replace(/\{role\}/gi, awardLabel)
+      .replace(/\{cert_id\}/gi, certId);
+
+    const values = {
+      recipient_name: recName,
+      event_name: evName,
+      role_label: awardLabel,
+      branch,
+      college,
+      team_name: teamName ? `Team: ${teamName}` : '',
+      body_text: bodyFilled,
+      cert_id: `ID: ${certId}`,
+      issued_date: issuedDate,
+      verify_url: `Verify: gmrit.edu.in/stepcone/verify?id=${certId}`,
+    };
+
+    Object.entries(DEFAULT_CERT_FIELDS).forEach(([key, defCfg]) => {
+      const cfg = { ...defCfg, ...(fields[key] || {}) };
+      if (!cfg.enabled) return;
+      let val = values[key] || '';
+      if (!val) return;
+      if (cfg.uppercase) val = val.toUpperCase();
+      const xPx = (Number(cfg.x ?? defCfg.x) / 100) * W;
+      const yPx = (Number(cfg.y ?? defCfg.y) / 100) * H;
+      const maxWidthPx = ((Number(cfg.maxWidth ?? defCfg.maxWidth) || 70) / 100) * W;
+      const baseSz = Math.round((Number(cfg.fontSize ?? defCfg.fontSize) || 26) * ratio);
+      const fontFamily = key === 'cert_id'
+        ? '"JetBrains Mono", Consolas, monospace'
+        : key === 'recipient_name'
+          ? 'Georgia, "Times New Roman", serif'
+          : '"Plus Jakarta Sans", "Mulish", Arial, sans-serif';
+
+      if (key === 'body_text') {
+        ctx.textAlign = cfg.align || 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = cfg.color || '#1e293b';
+        ctx.font = `${cfg.bold ? '700' : '500'} ${baseSz}px ${fontFamily}`;
+        const lines = wrapLines(ctx, val, maxWidthPx);
+        const lineH = Math.round(baseSz * 1.38);
+        const startY = yPx - ((lines.length - 1) * lineH) / 2;
+        lines.slice(0, 5).forEach((ln, idx) => ctx.fillText(ln, xPx, startY + idx * lineH));
+      } else {
+        drawFittedSingleLine(ctx, val, xPx, yPx, maxWidthPx, baseSz, cfg.bold, cfg.color, cfg.align, fontFamily);
+      }
+
+      // Optional Studio crosshair highlight for selected active field in preview only
+      if (options.highlightField === key) {
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = Math.max(2, Math.round(2 * ratio));
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(xPx, yPx, Math.round(16 * ratio), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // ---- BUILT-IN STEPCONE STYLED FRAME MODE ----
   if (layout.showBorder !== false) {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 10;
@@ -76,7 +189,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     ctx.lineWidth = 3;
     ctx.strokeRect(54, 54, W - 108, H - 108);
 
-    // Subtle corner ribbons
     ctx.fillStyle = accent;
     ctx.beginPath();
     ctx.moveTo(36, 36); ctx.lineTo(190, 36); ctx.lineTo(36, 190); ctx.closePath();
@@ -87,8 +199,8 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     ctx.fill();
   }
 
-  // Top Header
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = accent;
   ctx.font = '700 30px "Plus Jakarta Sans", "Mulish", Arial, sans-serif';
   ctx.fillText('GMR INSTITUTE OF TECHNOLOGY (AUTONOMOUS) · RAJAM', W / 2, 132);
@@ -97,10 +209,9 @@ export async function renderCertificateToCanvas(canvas, template, data) {
   ctx.font = '800 26px "Plus Jakarta Sans", "Mulish", Arial, sans-serif';
   ctx.fillText('STEPCONE 2027 · GENESIS TO REGENESIS', W / 2, 176);
 
-  // Main Certificate Title
   ctx.fillStyle = '#0f172a';
   ctx.font = '800 62px Georgia, "Times New Roman", serif';
-  ctx.fillText(String(tpl.title || 'CERTIFICATE OF PARTICIPATION').toUpperCase(), W / 2, 272);
+  ctx.fillText(String(tpl.title || (awardLabel && awardLabel !== 'PARTICIPATION' ? `CERTIFICATE OF ${awardLabel}` : 'CERTIFICATE OF PARTICIPATION')).toUpperCase(), W / 2, 272);
 
   ctx.strokeStyle = accent;
   ctx.lineWidth = 3;
@@ -109,13 +220,11 @@ export async function renderCertificateToCanvas(canvas, template, data) {
   ctx.lineTo(W / 2 + 220, 296);
   ctx.stroke();
 
-  // Subtitle
   const nameY = (Number(layout.nameY || 47) / 100) * H;
   ctx.fillStyle = '#475569';
   ctx.font = '600 24px "Plus Jakarta Sans", "Mulish", Arial, sans-serif';
   ctx.fillText(String(tpl.subtitle || 'IS PROUDLY PRESENTED TO').toUpperCase(), W / 2, nameY - 76);
 
-  // Recipient Name (dynamically sized to prevent overflow)
   let nameFontSize = 68;
   ctx.font = `800 ${nameFontSize}px Georgia, "Times New Roman", serif`;
   while (ctx.measureText(recName).width > W - 280 && nameFontSize > 36) {
@@ -125,7 +234,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
   ctx.fillStyle = accent;
   ctx.fillText(recName, W / 2, nameY);
 
-  // Underline beneath recipient name
   ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -133,7 +241,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
   ctx.lineTo(W / 2 + 360, nameY + 20);
   ctx.stroke();
 
-  // College / Branch subtitle if present
   const subMeta = [branch, college].filter(Boolean).join(' · ');
   if (subMeta) {
     ctx.fillStyle = '#334155';
@@ -141,7 +248,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     ctx.fillText(subMeta, W / 2, nameY + 60);
   }
 
-  // Body Text with placeholders
   const rawBody = String(
     tpl.body_text ||
       'for active participation in {event} at STEPCONE 2027, organized by GMR Institute of Technology, Rajam on 29 & 30 January 2027.'
@@ -151,6 +257,8 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     .replace(/\{event\}/gi, evName)
     .replace(/\{branch\}/gi, branch || 'Student')
     .replace(/\{college\}/gi, college || 'GMRIT')
+    .replace(/\{team\}/gi, teamName || '')
+    .replace(/\{role\}/gi, awardLabel)
     .replace(/\{cert_id\}/gi, certId);
 
   const bodyY = (Number(layout.bodyY || 60) / 100) * H;
@@ -161,7 +269,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     ctx.fillText(ln, W / 2, bodyY + idx * 42);
   });
 
-  // Verification Badge / ID Pill
   const metaY = (Number(layout.metaY || 72) / 100) * H;
   if (layout.showQrBadge !== false) {
     ctx.fillStyle = 'rgba(29, 111, 184, 0.08)';
@@ -177,7 +284,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
     ctx.fillText(`Certificate ID: ${certId}  ·  ${issuedDate}`, W / 2, metaY + 4);
   }
 
-  // Footer Signatories
   const footerY = (Number(layout.footerY || 84) / 100) * H;
   const sigLeft = String(tpl.signatory_left || 'Dr. B. V. Suresh, Convenor');
   const sigRight = String(tpl.signatory_right || 'Dr. C. L. V. R. S. V. Prasad, Principal');
@@ -194,7 +300,6 @@ export async function renderCertificateToCanvas(canvas, template, data) {
   ctx.fillText(sigLeft, 400, footerY + 34);
   ctx.fillText(sigRight, W - 400, footerY + 34);
 
-  // Verification footer line
   ctx.fillStyle = '#64748b';
   ctx.font = '500 17px "Plus Jakarta Sans", "Mulish", Arial, sans-serif';
   ctx.fillText(`Verify authenticity online at gmrit.edu.in/stepcone/verify?id=${certId}`, W / 2, H - 72);

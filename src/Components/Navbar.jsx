@@ -25,24 +25,23 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
-  // Visitors who have not signed in on this browser never reach the server for this: no PHP session, no database.
+  // Single session round-trip instead of sequential isloggedin -> userdata calls
   useEffect(() => {
     if (!mayBeSignedIn()) return undefined;
     let cancelled = false;
     (async () => {
       try {
-        const res = await axios.get("/stepcone/stepcone_backend/isloggedin.php");
-        const data = res.data;
+        const userRes = await axios.get("/stepcone/stepcone_backend/userdata.php");
         if (cancelled) return;
-        if (data && data.isLoggedIn === "1") {
-          setCheckLoggedIn(data.isLoggedIn);
-          const userRes = await axios.get("/stepcone/stepcone_backend/userdata.php");
-          if (!cancelled) setCurrentStudData(userRes.data);
-        } else if (data && data.isLoggedIn === "0") {
-          clearSignedInNote(); // the session has ended, so stop asking on every page
+        const d = userRes.data;
+        if (d && d.user && d.session?.myemail) {
+          setCheckLoggedIn("1");
+          setCurrentStudData(d);
+        } else {
+          clearSignedInNote();
         }
       } catch (error) {
-        console.error("Unable to fetch login status", error);
+        console.error("Unable to fetch session state", error);
       }
     })();
     return () => { cancelled = true; };
@@ -65,6 +64,7 @@ const Navbar = () => {
     { to: ABOUT, label: "About", match: (p) => p === ABOUT },
     { to: "/events", label: "Events", match: (p) => p.startsWith("/events") },
     { to: "/aboutTeam", label: "Event Crew", match: (p) => p === "/aboutTeam" },
+    { to: "/verify", label: "Verify", match: (p) => p === "/verify" },
     showGeneral && { to: GENERAL, label: "General Reg.", match: (p) => p === GENERAL },
   ].filter(Boolean);
   const account = checkLoggedIn === "1"

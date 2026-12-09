@@ -58,6 +58,7 @@ RewriteRule ^ stepcone_backend/admin_api/site_off_500.php [L]
   RewriteRule \.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|pdf|mp4|webm|mp3)$ - [E=SC_CACHE_DAY:1,L]
 </IfModule>
 <IfModule mod_headers.c>
+  Header append Vary Accept-Encoding "expr=%{CONTENT_TYPE} =~ m#^(text/|application/javascript|application/json|image/svg)#"
   Header set Cache-Control "public, max-age=31536000, immutable" env=SC_CACHE_LONG
   Header set Cache-Control "no-cache" env=SC_CACHE_CHECK
   Header set Cache-Control "public, max-age=86400" env=SC_CACHE_DAY

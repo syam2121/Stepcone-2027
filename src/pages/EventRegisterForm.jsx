@@ -79,11 +79,9 @@ const EventRegisterForm = () => {
                 <Navbar />
                 <main className="rf-page"><div className="rf-card rf-card--sm">
                     <p className="rf-eyebrow">Registration</p>
-                    <h1>{slotInfo.full ? 'Event slots filled' : 'Registrations closed'}</h1>
+                    <h1>Registrations closed</h1>
                     <p className="rf-sub">
-                        {slotInfo.full
-                            ? `All ${slotInfo.target} team slots for ${event.name} are filled.`
-                            : `Registrations for ${event.name} are closed.`}
+                        Registrations for {event.name} are closed.
                         {recs.length > 0 ? ` Open ${event.dept || 'department'} events you can join:` : ''}
                     </p>
                     {recs.length > 0 && (
@@ -93,8 +91,7 @@ const EventRegisterForm = () => {
                                     <div>
                                         <strong>{rec.event.name}</strong>
                                         <div className="rf-rec-meta">
-                                            ₹{rec.event.registrationFee ?? 0} · {rec.slots.filled} registered
-                                            {rec.slots.target > 0 ? ` (${rec.slots.remaining} left)` : ''}
+                                            Fee ₹{rec.event.registrationFee ?? 0}
                                         </div>
                                     </div>
                                     <button
@@ -198,7 +195,6 @@ const EventRegisterForm = () => {
                         <div className="rf-meta-row" aria-label="Event summary">
                             <span className="rf-pill rf-pill--accent">{fee !== null ? `₹${fee}${event.feeUnit ? ` ${event.feeUnit}` : ''}` : 'Closed'}</span>
                             <span className="rf-pill">{teamRule}</span>
-                            <span className="rf-pill">{slotInfo.target > 0 ? `${slotInfo.remaining}/${slotInfo.target} slots left` : `${slotInfo.filled} joined`}</span>
                         </div>
                         <p className="rf-tip">
                             {max > 1

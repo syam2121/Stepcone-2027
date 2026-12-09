@@ -89,6 +89,11 @@ function sc_attendance_ensure_cols(PDO $db): void
 {
     static $done = false;
     if ($done) return;
+    $flag = dirname(__DIR__) . '/admin_api/state/schema_v27_att.flag';
+    if (is_file($flag)) {
+        $done = true;
+        return;
+    }
     $cols = array_column($db->query('SHOW COLUMNS FROM `events`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     if (!in_array('attended', $cols, true)) {
         $db->exec("ALTER TABLE `events` ADD COLUMN `attended` TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN `attended_at` DATETIME NULL, ADD COLUMN `attended_by` VARCHAR(60) NULL, ADD KEY `idx_sc_attended` (`attended`)");
@@ -100,6 +105,7 @@ function sc_attendance_ensure_cols(PDO $db): void
             $db->exec("ALTER TABLE `events` ADD COLUMN `attended_by` VARCHAR(60) NULL");
         }
     }
+    @file_put_contents($flag, 'ok', LOCK_EX);
     $done = true;
 }
 

@@ -174,9 +174,9 @@ const EventDetails = () => {
     const slotInfo = getEventSlotInfo(event, fromCategory);
     const closed = slotInfo.closed;
     const blocked = closed || slotInfo.full;
-    const feeText = slotInfo.full
-      ? `All ${slotInfo.target} team slots filled`
-      : closed ? 'Registrations closed' : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
+    const feeText = (closed || slotInfo.full)
+      ? 'Registrations closed'
+      : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
     const recommendations = (slotInfo.full || closed)
       ? getRecommendedDeptEvents(eventsData, event, 4)
       : [];
@@ -255,7 +255,7 @@ const EventDetails = () => {
 
   const RegisterButton = ({ className = '' }) => (
     <button type="button" className={`ed-btn ed-btn--primary ${className}`} onClick={register} disabled={view.blocked}>
-      {view.slotInfo.full ? 'All slots filled' : view.closed ? 'Registrations closed' : loggedIn ? 'Register now' : 'Sign in to register'}
+      {view.blocked ? 'Registrations closed' : loggedIn ? 'Register now' : 'Sign in to register'}
       {!view.blocked && <Icon d={I.arrow} />}
     </button>
   );
@@ -307,16 +307,6 @@ const EventDetails = () => {
                 <dt><Icon d={I.ticket} /> Registration fee</dt>
                 <dd>{view.feeText}</dd>
               </div>
-              {view.slotInfo.target > 0 && (
-                <div className={`ed-fact ${view.slotInfo.full ? 'is-closed' : ''}`}>
-                  <dt><Icon d={I.users} /> Team slots</dt>
-                  <dd>
-                    {view.slotInfo.full
-                      ? `Full (${view.slotInfo.filled}/${view.slotInfo.target} teams)`
-                      : `${view.slotInfo.remaining} of ${view.slotInfo.target} slots open`}
-                  </dd>
-                </div>
-              )}
               {view.teamText && (
                 <div className="ed-fact">
                   <dt><Icon d={I.users} /> Team size</dt>
@@ -365,11 +355,11 @@ const EventDetails = () => {
 
             {(view.slotInfo.full || view.closed) && view.recommendations.length > 0 && (
               <Section
-                title={`Slots filled? Recommended open events in ${event.dept || 'this department'}`}
+                title={`Recommended open events in ${event.dept || 'this department'}`}
                 id="ed-recommend"
               >
                 <p className="ed-note" style={{ marginTop: 0 }}>
-                  These open events in {event.dept || 'the same department'} currently have fewer registrations and available slots:
+                  Explore these open events in {event.dept || 'the same department'}:
                 </p>
                 <ul className="ed-list">
                   {view.recommendations.map((rec) => (
@@ -377,8 +367,7 @@ const EventDetails = () => {
                       <div>
                         <strong>{rec.event.name}</strong>
                         <div style={{ fontSize: '.86rem', opacity: .82 }}>
-                          Fee: ₹{rec.event.registrationFee ?? 0} · {rec.slots.filled} team{rec.slots.filled === 1 ? '' : 's'} registered
-                          {rec.slots.target > 0 ? ` (${rec.slots.remaining} slots left)` : ''}
+                          Fee: ₹{rec.event.registrationFee ?? 0}
                         </div>
                       </div>
                       <button
@@ -459,7 +448,7 @@ const EventDetails = () => {
       <div className="ed-mobilebar">
         <div className="ed-mobilebar-fee">
           <span>Fee</span>
-          <b>{view.slotInfo.full ? 'Full' : view.closed ? 'Closed' : view.fee ? `₹${view.fee}` : 'TBA'}</b>
+          <b>{view.blocked ? 'Closed' : view.fee ? `₹${view.fee}` : 'TBA'}</b>
         </div>
         <RegisterButton className="ed-mobilebar-btn" />
       </div>

@@ -6,6 +6,7 @@ import defaultSiteConfig from '../../public/Assets/siteConfig.json';
 const BASE_PREFIX = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const ENDPOINT = `${BASE_PREFIX}stepcone_backend/content_public.php`;
 const AVAILABILITY_ENDPOINT = `${BASE_PREFIX}stepcone_backend/event_availability.php`;
+const CACHE_KEY = 'sc-content-cache-v1';
 
 const SOURCES = {
   events: { load: () => import('../../public/Assets/events.json'), valid: (v) => Array.isArray(v?.events) },
@@ -48,11 +49,27 @@ function applySiteThemeVars(cfg) {
   } catch { /* ignore */ }
 }
 
+export function hydrateCachedOverrides() {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.siteConfig && typeof parsed.siteConfig === 'object') {
+        replaceInPlace(defaultSiteConfig, parsed.siteConfig);
+      }
+      if (parsed?.availability && typeof parsed.availability === 'object') {
+        availabilityMap = parsed.availability;
+      }
+    }
+  } catch { /* ignore */ }
+  applySiteThemeVars(defaultSiteConfig);
+}
+
 async function fetchAndApply() {
   lastFetchedAt = Date.now();
   const [res, avRes] = await Promise.allSettled([
-    fetch(`${ENDPOINT}?name=all`, { cache: 'no-store' }),
-    fetch(AVAILABILITY_ENDPOINT, { cache: 'no-store' }),
+    fetch(`${ENDPOINT}?name=all`, { cache: 'no-cache' }),
+    fetch(AVAILABILITY_ENDPOINT, { cache: 'no-cache' }),
   ]);
 
   let updatedAny = false;
@@ -81,24 +98,29 @@ async function fetchAndApply() {
       updatedAny = true;
     }
   }
-  if (updatedAny) emitChange();
+  if (updatedAny) {
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+        siteConfig: defaultSiteConfig,
+        availability: availabilityMap,
+      }));
+    } catch { /* quota ignored */ }
+    emitChange();
+  }
 }
 
 export function refreshContentOverrides(force = false) {
   if (inflight) return inflight;
-  if (!force && Date.now() - lastFetchedAt < 1500) return Promise.resolve();
+  if (!force && Date.now() - lastFetchedAt < 15000) return Promise.resolve();
   inflight = fetchAndApply()
     .catch(() => {})
     .finally(() => { inflight = null; });
   return inflight;
 }
 
-export async function applyContentOverrides(timeoutMs = 2500) {
-  applySiteThemeVars(defaultSiteConfig);
-  await Promise.race([
-    refreshContentOverrides(true),
-    new Promise((r) => setTimeout(r, timeoutMs)),
-  ]);
+export async function applyContentOverrides() {
+  hydrateCachedOverrides();
+  refreshContentOverrides(true);
 }
 
 export function getSiteConfig() {
@@ -117,7 +139,7 @@ export function useContentVersion() {
   );
 }
 
-// Sync automatically when user returns from another browser tab (e.g. after Admin or SPOC saves)
+// Sync cleanly when user returns from Admin/SPOC tab
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {

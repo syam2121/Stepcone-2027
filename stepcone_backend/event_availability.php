@@ -48,10 +48,6 @@ try {
                     'name' => $name,
                     'dept' => (string) ($ev['dept'] ?? $dept),
                     'category' => $catType,
-                    'teams' => $filled,
-                    'participants' => $c['participants'],
-                    'teamTarget' => $target,
-                    'remainingTeams' => $target > 0 ? max(0, $target - $filled) : null,
                     'slotsFull' => $full,
                 ];
             }

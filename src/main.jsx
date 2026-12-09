@@ -13,7 +13,7 @@ import SiteBackground from './components/SiteBackground.jsx';
 import './utils/network.js';
 import RouteErrorBoundary from './components/RouteErrorBoundary.jsx';
 import RouteLoading from './components/RouteLoading.jsx';
-import { applyContentOverrides } from './utils/contentOverride.js';
+import { hydrateCachedOverrides, refreshContentOverrides } from './utils/contentOverride.js';
 import { startThemeEffects } from './utils/themeEffects.js';
 import { isAdmin } from './utils/adminAuth.js';
 import { isLite } from './utils/lite.js';
@@ -59,7 +59,9 @@ if (window.location.hash.startsWith('#/')) {
   window.history.replaceState(null, '', APP_BASE + window.location.hash.slice(2));
 }
 
-applyContentOverrides().finally(() => createRoot(document.getElementById('root')).render(
+// Render immediately with cached theme/config; sync server overrides in the background (0ms boot block)
+hydrateCachedOverrides();
+createRoot(document.getElementById('root')).render(
   <>
     <BrowserRouter basename={APP_BASE.replace(/\/$/, '')}>
       <ScrollToTop />
@@ -112,7 +114,8 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
       <App />
     </BrowserRouter>
   </>
-));
+);
+refreshContentOverrides(true);
 
 
 

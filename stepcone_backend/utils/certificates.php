@@ -4,16 +4,49 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once __DIR__ . '/features.php';
 require_once __DIR__ . '/passwords.php';
 
+function sc_cert_default_fields(): array
+{
+    return [
+        'recipient_name' => ['enabled' => true, 'x' => 50, 'y' => 48, 'fontSize' => 56, 'color' => '#0f172a', 'align' => 'center', 'bold' => true, 'uppercase' => false, 'maxWidth' => 76],
+        'event_name' => ['enabled' => true, 'x' => 50, 'y' => 58, 'fontSize' => 34, 'color' => '#1d6fb8', 'align' => 'center', 'bold' => true, 'uppercase' => false, 'maxWidth' => 74],
+        'role_label' => ['enabled' => true, 'x' => 50, 'y' => 37, 'fontSize' => 26, 'color' => '#1a7a34', 'align' => 'center', 'bold' => true, 'uppercase' => true, 'maxWidth' => 60],
+        'branch' => ['enabled' => false, 'x' => 50, 'y' => 53, 'fontSize' => 24, 'color' => '#334155', 'align' => 'center', 'bold' => false, 'uppercase' => true, 'maxWidth' => 65],
+        'college' => ['enabled' => true, 'x' => 50, 'y' => 64, 'fontSize' => 24, 'color' => '#334155', 'align' => 'center', 'bold' => false, 'uppercase' => false, 'maxWidth' => 74],
+        'team_name' => ['enabled' => false, 'x' => 50, 'y' => 69, 'fontSize' => 22, 'color' => '#475569', 'align' => 'center', 'bold' => false, 'uppercase' => false, 'maxWidth' => 65],
+        'body_text' => ['enabled' => false, 'x' => 50, 'y' => 61, 'fontSize' => 26, 'color' => '#1e293b', 'align' => 'center', 'bold' => false, 'uppercase' => false, 'maxWidth' => 76],
+        'cert_id' => ['enabled' => true, 'x' => 20, 'y' => 89, 'fontSize' => 20, 'color' => '#0f172a', 'align' => 'left', 'bold' => true, 'uppercase' => true, 'maxWidth' => 38],
+        'issued_date' => ['enabled' => true, 'x' => 80, 'y' => 89, 'fontSize' => 20, 'color' => '#334155', 'align' => 'right', 'bold' => false, 'uppercase' => false, 'maxWidth' => 35],
+        'verify_url' => ['enabled' => true, 'x' => 50, 'y' => 94, 'fontSize' => 16, 'color' => '#475569', 'align' => 'center', 'bold' => false, 'uppercase' => false, 'maxWidth' => 84],
+    ];
+}
+
 function sc_cert_default_layout(): array
 {
     return [
+        'mode' => 'builtin', // 'builtin' | 'custom'
         'nameY' => 47,
         'bodyY' => 60,
         'metaY' => 72,
         'footerY' => 84,
         'showBorder' => true,
         'showQrBadge' => true,
+        'fields' => sc_cert_default_fields(),
     ];
+}
+
+function sc_cert_merge_layout(?array $raw): array
+{
+    $def = sc_cert_default_layout();
+    $raw = is_array($raw) ? $raw : [];
+    $out = array_merge($def, $raw);
+    $rawFields = is_array($raw['fields'] ?? null) ? $raw['fields'] : [];
+    $fields = [];
+    foreach ($def['fields'] as $k => $fDef) {
+        $fIn = is_array($rawFields[$k] ?? null) ? $rawFields[$k] : [];
+        $fields[$k] = array_merge($fDef, $fIn);
+    }
+    $out['fields'] = $fields;
+    return $out;
 }
 
 function sc_cert_default_template(string $eventName = 'DEFAULT'): array
@@ -39,6 +72,12 @@ function sc_cert_ensure_tables(PDO $db): void
 
     sc_attendance_ensure_cols($db);
 
+    $flag = dirname(__DIR__) . '/admin_api/state/schema_v27_certs2.flag';
+    if (is_file($flag)) {
+        $done = true;
+        return;
+    }
+
     $db->exec("CREATE TABLE IF NOT EXISTS `certificate_templates` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
         `event_name` VARCHAR(200) NOT NULL UNIQUE,
@@ -60,6 +99,8 @@ function sc_cert_ensure_tables(PDO $db): void
         `event_row_id` INT NOT NULL,
         `Eventname` VARCHAR(200) NOT NULL,
         `teamId` VARCHAR(40) NOT NULL DEFAULT '',
+        `team_name` VARCHAR(140) NOT NULL DEFAULT '',
+        `award_label` VARCHAR(80) NOT NULL DEFAULT 'PARTICIPATION',
         `recipient_name` VARCHAR(140) NOT NULL,
         `recipient_email` VARCHAR(160) NOT NULL,
         `branch` VARCHAR(60) NOT NULL DEFAULT '',
@@ -75,6 +116,19 @@ function sc_cert_ensure_tables(PDO $db): void
         KEY `idx_cert_email` (`recipient_email`),
         KEY `idx_cert_status` (`status`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    // Non-destructive column check for upgraded award/team fields
+    try {
+        $cols = array_column($db->query('SHOW COLUMNS FROM `certificates`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        if (!in_array('award_label', $cols, true)) {
+            $db->exec("ALTER TABLE `certificates` ADD COLUMN `award_label` VARCHAR(80) NOT NULL DEFAULT 'PARTICIPATION' AFTER `teamId`");
+        }
+        if (!in_array('team_name', $cols, true)) {
+            $db->exec("ALTER TABLE `certificates` ADD COLUMN `team_name` VARCHAR(140) NOT NULL DEFAULT '' AFTER `teamId`");
+        }
+    } catch (Throwable $e) {
+        error_log('sc_cert_ensure_tables col check: ' . $e->getMessage());
+    }
 
     // Seed DEFAULT template if absent
     $def = sc_cert_default_template('DEFAULT');
@@ -96,6 +150,7 @@ function sc_cert_ensure_tables(PDO $db): void
             ':lj' => json_encode($def['layout']),
         ]);
     }
+    @file_put_contents($flag, 'ok', LOCK_EX);
     $done = true;
 }
 
@@ -103,7 +158,6 @@ function sc_cert_format_tpl(array $row): array
 {
     $def = sc_cert_default_template((string) ($row['event_name'] ?? 'DEFAULT'));
     $layout = json_decode((string) ($row['layout_json'] ?? ''), true);
-    if (!is_array($layout)) $layout = [];
     return [
         'event_name' => (string) ($row['event_name'] ?? $def['event_name']),
         'title' => trim((string) ($row['title'] ?? '')) ?: $def['title'],
@@ -114,7 +168,7 @@ function sc_cert_format_tpl(array $row): array
         'bg_image' => (string) ($row['bg_image'] ?? ''),
         'signatory_left' => (string) ($row['signatory_left'] ?? $def['signatory_left']),
         'signatory_right' => (string) ($row['signatory_right'] ?? $def['signatory_right']),
-        'layout' => array_merge($def['layout'], $layout),
+        'layout' => sc_cert_merge_layout(is_array($layout) ? $layout : []),
         'updated_at' => (string) ($row['updated_at'] ?? ''),
     ];
 }
@@ -197,6 +251,7 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
     $certId = (string) $certRow['cert_id'];
     $evName = (string) $certRow['Eventname'];
     $recName = (string) $certRow['recipient_name'];
+    $award = trim((string) ($certRow['award_label'] ?? 'PARTICIPATION')) ?: 'PARTICIPATION';
     $verifyUrl = sc_cert_site_url() . '/verify?id=' . rawurlencode($certId);
     $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 
@@ -205,13 +260,13 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
     <div style='font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a; max-width: 640px; margin: 0 auto;'>
       <h2 style='color: #1a7a34; text-align: center; margin-bottom: 6px;'>STEPCONE 2027 · Official Event Certificate</h2>
       <p>Dear <strong>" . $h($recName) . "</strong>,</p>
-      <p>Thank you for attending <strong>" . $h($evName) . "</strong> at STEPCONE 2027, GMR Institute of Technology, Rajam.</p>
+      <p>Congratulations! Your <strong>" . $h($award) . "</strong> certificate for attending <strong>" . $h($evName) . "</strong> at STEPCONE 2027, GMR Institute of Technology, Rajam is attached to this email.</p>
       <div style='margin: 20px 0; padding: 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; text-align: center;'>
         <div style='font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;'>Unique Certificate Verification ID</div>
         <div style='font-size: 20px; font-weight: 800; color: #1d6fb8; margin: 6px 0 12px;'>" . $h($certId) . "</div>
         <a href='" . $h($verifyUrl) . "' style='display:inline-block;padding:10px 22px;background:#1a7a34;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;'>Verify &amp; Download Certificate</a>
       </div>
-      <p style='font-size: 13px; color: #475569;'>You can verify authenticity anytime at: <a href='" . $h($verifyUrl) . "'>" . $h($verifyUrl) . "</a></p>
+      <p style='font-size: 13px; color: #475569;'>Verify authenticity online anytime at: <a href='" . $h($verifyUrl) . "'>" . $h($verifyUrl) . "</a></p>
       <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
       <p style='text-align: center; font-size: 12px; color: #64748b;'>
         <strong>STEPCONE 2027 Team · GMRIT</strong><br>
