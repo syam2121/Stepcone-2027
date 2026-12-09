@@ -551,7 +551,7 @@
 }
 
 .flow-tree-connectors {
-    width: min(440px, 82vw);
+    width: 100%;
     height: 44px;
     margin: -1.8rem 0 -1.9rem;
     pointer-events: none;
@@ -567,8 +567,8 @@
     stroke: var(--t-olive, #2563eb);
     stroke-width: 2;
     stroke-opacity: .35;
-    stroke-dasharray: 260;
-    stroke-dashoffset: 260;
+    stroke-dasharray: 520;
+    stroke-dashoffset: 520;
     animation: flowPathDraw .75s cubic-bezier(.2, .7, .2, 1) .12s forwards;
 }
 .flow-path--r { animation-delay: .18s; }
@@ -577,8 +577,8 @@
     stroke: var(--t-olive, #0ea5e9);
     stroke-width: 3;
     stroke-linecap: round;
-    stroke-dasharray: 22 240;
-    stroke-dashoffset: 260;
+    stroke-dasharray: 28 500;
+    stroke-dashoffset: 520;
     filter: drop-shadow(0 0 6px var(--t-olive, #38bdf8));
     animation: flowEnergy 2.6s linear .65s infinite;
 }
@@ -647,7 +647,7 @@
     to { stroke-dashoffset: 0; }
 }
 @keyframes flowEnergy {
-    0% { stroke-dashoffset: 260; opacity: 0; }
+    0% { stroke-dashoffset: 520; opacity: 0; }
     15% { opacity: 1; }
     85% { opacity: 1; }
     100% { stroke-dashoffset: 0; opacity: 0; }
@@ -923,12 +923,103 @@
     .dept-bridge-bus { top: 0; height: 18px; }
 }
 
+/* ---- Dual Always-Open Flowchart Layout (Central List + Departmental Flowchart) ---- */
+.flow-branches--split {
+    display: grid;
+    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+.central-branch {
+    gap: 0;
+    align-items: center;
+    width: 100%;
+}
+.departmental-branch {
+    gap: 0;
+    align-items: center;
+    width: 100%;
+}
+.dept-branch-head {
+    cursor: default;
+}
+.departmental-branch .dept-flowchart {
+    width: 100%;
+    margin: 0;
+}
+.central-stem {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(to bottom, var(--t-olive, #2563eb), rgba(37, 99, 235, .35));
+    transform-origin: top center;
+    animation: centralStemGrow .35s cubic-bezier(.2, .8, .2, 1) .15s both;
+}
+@keyframes centralStemGrow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+.central-flow-list {
+    width: 100%;
+    padding: 14px 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--t-line, rgba(15, 23, 42, .14));
+    border-top: 2px solid var(--t-olive, #2563eb);
+    background: var(--t-surface, #ffffff);
+    box-shadow: var(--t-shadow, 0 12px 28px rgba(15, 23, 42, .08));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.central-flow-list .hover-dept-title {
+    margin: 0;
+    color: var(--t-olive, #2563eb);
+    font-weight: 800;
+}
+.central-leaf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.central-leaf-node {
+    width: 100%;
+    justify-content: space-between;
+    text-align: left;
+    border-radius: 12px;
+}
+.central-empty-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px dashed var(--t-line, rgba(15, 23, 42, .18));
+    background: var(--t-raised, #f1f5f9);
+    color: var(--t-text-2, #475569);
+    font-size: .82rem;
+    line-height: 1.45;
+}
+.central-open-all {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+@media (max-width: 980px) {
+    .flow-tree-connectors { display: none; }
+    .flow-branches--split {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .central-branch .flow-node-button,
+    .departmental-branch .dept-branch-head {
+        width: min(320px, 100%);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .flow-root-node,
     .flow-root-node::before,
     .flow-path,
     .flow-pulse,
     .central-branch,
+    .central-stem,
     .departmental-branch,
     .dept-flowchart,
     .df-path,
