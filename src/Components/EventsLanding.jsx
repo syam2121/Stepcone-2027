@@ -194,12 +194,7 @@ const EventsLanding = () => {
                         </div>
                     </div>
 
-                    {view === 'all' ? <AllEvents /> : (<>                    <div className="events-help text-center text-light mb-4 px-3">
-                        <p className="events-help__title mb-1 fw-semibold" style={{ color: 'white' }}>How to register using these cards</p>
-                        <small className="events-help__subtitle text-secondary" style={{ color: 'white' }}>
-                            Pick a category, then a department to view its events. Open an event card to see details, hit “Register Now”, log in if prompted, and you’ll be taken to the event registration form.
-                        </small>
-                    </div>
+                    {view === 'all' ? <AllEvents /> : (<>
                     <div className="events-flow-wrapper">
                         <div className="flow-root-node">Events</div>
                         <div className="flow-branches">
