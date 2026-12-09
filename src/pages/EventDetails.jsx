@@ -21,8 +21,9 @@ const HANDLED = new Set(['id', 'name', 'dept', 'image', 'ruleBook', 'description
   'externalJudges', 'teamTarget', 'externalTeamsTarget', 'internalTeamsTarget', 'registrationFee', 'teamSize', 'firstPrize',
   'secondPrize', 'date', 'problemStatements', 'expectedNoOfParticipants', 'facultySpoc', 'schedule', 'rounds', 'agenda',
   'evaluationAndResult', 'planOfAction', 'guidelines', 'eventGuidelines', 'requirements', 'judgingCriteria', 'highlights',
-  'registration', 'prizes', 'poster', 'feeUnit', 'totalPrize', 'thirdPrize', 'minTeamSize', 'overnight', 'time', 'duration', 'venue',
-  'note', 'notes']);
+  'registration', 'registrationNote', 'registrationOpen', 'registrationClosed', 'whatsappLink', 'posterColor', 'prizes', 'poster',
+  'feeUnit', 'totalPrize', 'thirdPrize', 'minTeamSize', 'overnight', 'time', 'duration', 'venue', 'note', 'notes',
+  'eventType', '_category', '_dept']);
 // Guidelines, judging criteria and notes are in each event's rule book (SOP), so the page does not repeat them.
 
 const humanize = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());

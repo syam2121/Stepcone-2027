@@ -5,7 +5,7 @@ require __DIR__ . '/admin_guard.php';
 
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Headers: Content-Type, X-Admin-Token");
 
 session_start();
 

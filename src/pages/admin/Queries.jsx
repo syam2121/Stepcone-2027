@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
 import { exportExcelSheet, exportPrintablePdf } from '../../utils/exportTools.js';
@@ -92,7 +91,7 @@ const Queries = () => {
     };
 
     return (
-        <main className="cd-page">
+        <div>
             {pdfBusy && (
                 <div className="sc-pdf-loader-bg" role="status" aria-live="polite">
                     <div className="sc-pdf-loader-card">
@@ -102,20 +101,18 @@ const Queries = () => {
                 </div>
             )}
 
-            <div className="cd-wide">
-                <header className="cd-head">
-                    <div>
-                        <p className="cd-eyebrow">Admin Help Desk</p>
-                        <h1>Student &amp; Visitor Queries</h1>
-                        <p className="cd-sub">
-                            {pendingCount} pending · {doneCount} answered · Replies are emailed to the participant automatically.
-                        </p>
-                    </div>
-                    <div className="cd-actions">
-                        <button type="button" className="cd-btn cd-btn--ghost" onClick={() => load()}>Refresh</button>
-                        <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R">← Back to dashboard</Link>
-                    </div>
-                </header>
+            <div className="ap-page-head">
+                <div>
+                    <p className="cd-eyebrow">Operations &amp; Support</p>
+                    <h1>Student &amp; Visitor Queries</h1>
+                    <p className="ap-page-sub">
+                        {pendingCount} pending · {doneCount} answered · Replies are emailed to the participant automatically.
+                    </p>
+                </div>
+                <div className="cd-actions">
+                    <button type="button" className="cd-btn cd-btn--ghost" onClick={() => load()}>Refresh</button>
+                </div>
+            </div>
 
                 <nav className="cd-tabs" aria-label="Filter queries by status">
                     <button type="button" className={`cd-tab ${statusTab === 'pending' ? 'is-active' : ''}`} onClick={() => setStatusTab('pending')}>
@@ -190,8 +187,7 @@ const Queries = () => {
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </main>
+        </div>
     );
 };
 

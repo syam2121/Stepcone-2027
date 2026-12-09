@@ -217,22 +217,20 @@ const AdminSpocs = () => {
     };
 
     return (
-        <main className="cd-page">
-            <div className="cd-wide">
-                <header className="cd-head">
-                    <div>
-                        <p className="cd-eyebrow">Admin</p>
-                        <h1>Department SPOCs</h1>
-                        <p className="cd-sub">
-                            One portal at <code>{APP_BASE}spocs</code>. Each SPOC manages all events of their department;
-                            <strong> CSE Allied</strong> has 4 SPOCs (<code>CSE</code>, <code>IT</code>, <code>AI&amp;ML</code>, <code>AI&amp;DS</code>) managing all 13 allied events.
-                        </p>
-                    </div>
-                    <div className="cd-actions">
-                        <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R/settings">Settings &amp; Gates</Link>
-                        <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R">← Back to dashboard</Link>
-                    </div>
-                </header>
+        <div>
+            <div className="ap-page-head">
+                <div>
+                    <p className="cd-eyebrow">Operations &amp; Support</p>
+                    <h1>Department SPOCs Directory</h1>
+                    <p className="ap-page-sub">
+                        One portal at <code>{APP_BASE}spocs</code>. Each SPOC manages all events of their department;
+                        <strong> CSE Allied</strong> has 4 SPOCs (<code>CSE</code>, <code>IT</code>, <code>AI&amp;ML</code>, <code>AI&amp;DS</code>) managing all 13 allied events.
+                    </p>
+                </div>
+                <div className="cd-actions">
+                    <Link className="cd-btn cd-btn--ghost" to="/B90sc86-2025-adm-g19M98R/settings">Settings &amp; Events</Link>
+                </div>
+            </div>
 
                 <section className="cd-card" aria-label="Department SPOC coverage">
                     <h2>Department SPOC Coverage (click any card to add)</h2>
@@ -377,7 +375,6 @@ const AdminSpocs = () => {
                         </tbody>
                     </table>
                 </div>
-            </div>
 
             {credModal && (
                 <div className="sc-modal-bg" role="dialog" aria-modal="true" aria-labelledby="cred-title">
@@ -429,7 +426,7 @@ const AdminSpocs = () => {
                     </div>
                 </div>
             )}
-        </main>
+        </div>
     );
 };
 
