@@ -215,8 +215,6 @@ const EventDetails = () => {
 
     return {
       fee, closed, blocked, slotInfo, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
-      requirements: asList(event.requirements),
-      guidelines: asList(event.eventGuidelines),
       highlights: asList(event.highlights),
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
@@ -422,8 +420,6 @@ const EventDetails = () => {
             )}
 
             {view.plan.length > 0 && <Section title="Plan of the day" id="ed-plan"><List items={view.plan} /></Section>}
-            {view.requirements.length > 0 && <Section title="What you need" id="ed-req"><List items={view.requirements} tick /></Section>}
-            {view.guidelines.length > 0 && <Section title="Event guidelines" id="ed-guide"><List items={view.guidelines} /></Section>}
             {view.rewards.length > 0 && <Section title="Certificates and rewards" id="ed-rew"><List items={view.rewards} /></Section>}
             {view.extra.map((x, i) => (
               <Section key={x.title} title={x.title} id={`ed-x${i}`}><List items={x.items} /></Section>
