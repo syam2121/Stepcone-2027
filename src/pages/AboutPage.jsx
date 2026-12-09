@@ -109,6 +109,7 @@ const AboutPage = () => {
                                 email={person.email}
                                 linkedin={person.linkedin}
                                 instagram={person.instagram}
+                                website={person.website}
                                 lead={Boolean(person.lead)}
                             />
                         ))}

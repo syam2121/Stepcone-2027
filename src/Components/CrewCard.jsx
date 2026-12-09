@@ -26,6 +26,13 @@ const ICONS = {
       <path d="M17.2 6.8v.01" strokeWidth="2.4" />
     </svg>
   ),
+  website: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" />
+    </svg>
+  ),
   person: (
     <svg viewBox="0 0 24 24" width="42%" height="42%" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="8" r="4" />
@@ -36,13 +43,14 @@ const ICONS = {
 
 const gmail = (address) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(address)}`;
 
-const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, lead = false }) => {
+const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, lead = false }) => {
   const pending = !name || !String(name).trim();
   const who = pending ? 'this person' : name;
   const links = [
     email && { key: 'mail', href: gmail(email), label: `Email ${who}`, icon: ICONS.mail },
     linkedin && { key: 'linkedin', href: linkedin, label: `${who} on LinkedIn`, icon: ICONS.linkedin },
     instagram && { key: 'instagram', href: instagram, label: `${who} on Instagram`, icon: ICONS.instagram },
+    website && { key: 'website', href: website, label: `${who}'s portfolio website`, icon: ICONS.website },
   ].filter(Boolean);
 
   return (

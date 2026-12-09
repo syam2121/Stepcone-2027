@@ -103,16 +103,22 @@
                             "description": "Design Forge: CAD to CNC is an overnight mechanical design challenge that tests participants' knowledge of CAD modelling, CNC programming and manufacturing processes.\n\nIt has three rounds: a technical quiz on mechanical engineering and CAD, a CAD modelling round where teams design a given component using software such as AutoCAD, IronCAD or CATIA, and a final round where teams generate and simulate CNC code for that component (AI tools are allowed in this round).\n\nSet in an industry-like environment with tight deadlines, the event rewards creativity, accuracy, teamwork and problem-solving, and bridges the gap between design and manufacturing.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. GVSS Sharma",
-                                    "details": "ph: 9949617264"
+                                    "name": "Dr. G.V.S.S. Sharma",
+                                    "details": "ph: 9949617264",
+                                    "photo": "/Assets/faculty/50336.webp",
+                                    "designation": "Professor"
                                 },
                                 {
                                     "name": "Dr. Bappa Mondal",
-                                    "details": "ph: 9475019618"
+                                    "details": "ph: 9475019618",
+                                    "photo": "/Assets/faculty/52055.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Dr. G. Sasidhar",
-                                    "details": "ph: 8978998539"
+                                    "details": "ph: 8978998539",
+                                    "photo": "/Assets/faculty/51742.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -188,12 +194,16 @@
                             "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge that tests participants' knowledge of digital logic design, Verilog programming and semiconductor design methodologies.\n\nThe event has three challenging rounds: Verilog coding, then gate-level design, and finally a complete RTL-to-GDS implementation challenge. Teams must show problem-solving ability, logical thinking, technical knowledge and practical design skills within a limited time, while gaining hands-on exposure to real-world VLSI design practices.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. PV Murali Krishna",
-                                    "details": "ph: 9014389158"
+                                    "name": "Mr. P.V. Murali Krishna",
+                                    "details": "ph: 9014389158",
+                                    "photo": "/Assets/faculty/51159.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. B Vasudeva",
-                                    "details": "ph: 8885684828"
+                                    "name": "Dr. B. Vasudeva",
+                                    "details": "ph: 8885684828",
+                                    "photo": "/Assets/faculty/52298.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -274,11 +284,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. K. Karthick",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51693.webp",
+                                    "designation": "Professor"
                                 },
                                 {
                                     "name": "Dr. Ch. Hemanth Kumar",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50583.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -368,11 +382,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. S.P. Mishra",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51821.webp",
+                                    "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. M. Rambabu",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50243.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -445,6 +463,91 @@
                             "registration": "Teams of 4 register together.",
                             "time": "10:00 PM – 6:00 AM (30 Jan)",
                             "venue": "Simulation Lab, 1st Floor, Block-3"
+                        }
+                    ]
+                },
+                {
+                    "dept": "CSE/IT/AI&ML/AI&DS",
+                    "events": [
+                        {
+                            "id": 27,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Hack-Regen 5D – The Multi-Domain Innovation Hackathon",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Hack_Regen_5D_SOP.pdf",
+                            "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 50,
+                            "internalTeamsTarget": 20,
+                            "externalTeamsTarget": 30,
+                            "registrationFee": "1",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "₹15,000",
+                            "secondPrize": "₹10,000",
+                            "duration": "Overnight sprint (10:00 PM – 8:00 AM)",
+                            "overnight": true,
+                            "rounds": [
+                                {
+                                    "name": "Kick-off and track selection",
+                                    "details": "On-campus reporting, ID verification and workstation allocation. Teams pick one problem statement from the 12 tracks and set up their environment and GitHub repository."
+                                },
+                                {
+                                    "name": "Overnight 12-hour development sprint",
+                                    "details": "Two in-person milestone reviews with the jury (architecture and data schema, then core logic and APIs), mentoring by domain experts, optimisation, security hardening and deployment."
+                                },
+                                {
+                                    "name": "Live demonstration and jury evaluation",
+                                    "details": "Code freeze, a 5-minute live demo of the deployed application, and a technical Q&A on scalability, efficiency and resilience before the winners are announced."
+                                }
+                            ],
+                            "requirements": [
+                                "A public or accessible GitHub repository, a live deployment URL and a 5-minute technical demo are required at the end.",
+                                "All code must be written during the hackathon; pre-built templates and proprietary systems are not allowed."
+                            ],
+                            "totalPrize": "₹25,000"
+                        },
+                        {
+                            "id": 28,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "WebNova – The AI × Web Innovation Hackathon",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/WebNova_SOP.pdf",
+                            "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 50,
+                            "internalTeamsTarget": 20,
+                            "externalTeamsTarget": 30,
+                            "registrationFee": "1",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "₹15,000",
+                            "secondPrize": "₹10,000",
+                            "duration": "Overnight",
+                            "overnight": true,
+                            "rounds": [
+                                {
+                                    "name": "Phase 1: Briefing and architecture kick-off",
+                                    "details": "Workstation allocation, Wi-Fi and API key set-up, reveal of the challenge tracks, and submission of the system design."
+                                },
+                                {
+                                    "name": "Phase 2: Full-stack development sprint",
+                                    "details": "Three checkpoints: UI wireframes and user flow, back-end APIs and database, then the AI or LLM integration with error handling."
+                                },
+                                {
+                                    "name": "Phase 3: Live jury defence and showcase",
+                                    "details": "Code freeze, a live demo of the deployed application, and jury questions on performance, responsiveness, maintainability and security."
+                                }
+                            ],
+                            "requirements": [
+                                "The web application must include at least one working AI, ML or NLP feature.",
+                                "The project must be deployed live (Vercel, Render, AWS, GCP, Azure or Firebase) by code freeze."
+                            ],
+                            "totalPrize": "₹25,000"
                         }
                     ]
                 }
@@ -612,11 +715,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. U. Sudhakar",
-                                    "details": "ph: 9494473969"
+                                    "details": "ph: 9494473969",
+                                    "photo": "/Assets/faculty/50984.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. S. Ravibabu",
-                                    "details": "ph: 9179637829"
+                                    "name": "Dr. S. Ravi Babu",
+                                    "details": "ph: 9179637829",
+                                    "photo": "/Assets/faculty/50729.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -690,11 +797,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Ch. Vinod Babu",
-                                    "details": "ph: 9490202448"
+                                    "details": "ph: 9490202448",
+                                    "photo": "/Assets/faculty/51070.webp",
+                                    "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. Y. Shireesha",
-                                    "details": "ph: 7382072136"
+                                    "details": "ph: 7382072136",
+                                    "photo": "/Assets/faculty/51165.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -766,7 +877,9 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. T. Anil Kumar",
-                                    "details": "ph: 9492298254"
+                                    "details": "ph: 9492298254",
+                                    "photo": "/Assets/faculty/52202.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -840,12 +953,16 @@
                             "description": "Circuit Auction is a three-round technical event that tests your knowledge of Electrical and Electronics Engineering, strategic bidding, circuit solving and programming.\n\nTeams first race to answer technical questions in an online buzzer challenge. The top teams then receive a virtual wallet of ₹1,00,000 and bid in a live auction to buy exactly three circuits.\n\nIn the final round, teams solve all three purchased circuits on paper and write working programs for any two of them in a language of their choice. The event is open to students from all branches.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T.S.L.V. Ayya Rao",
-                                    "details": ""
+                                    "name": "Dr. T.S.L.V. Ayyarao",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50223.webp",
+                                    "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. G. Indira Kishore",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50244.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -911,6 +1028,83 @@
                             "registration": "Open to students from all branches.",
                             "time": "2:00 PM – 5:00 PM",
                             "venue": "Simulation Lab, 1st Floor, Block-3"
+                        }
+                    ]
+                },
+                {
+                    "dept": "CSE/IT/AI&ML/AI&DS",
+                    "events": [
+                        {
+                            "id": 29,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Pixel to Prediction – Computer Vision & Deep Learning Challenge",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Pixel_to_Prediction_SOP.pdf",
+                            "description": "Pixel to Prediction is a computer vision competition where teams train image models on a deliberately noisy multi-class dataset and compete on a live leaderboard. It tests both model design and practical training skill.\n\nTeams build data pipelines, try architectures such as ResNet, EfficientNet or ConvNeXt, tune their training, and are scored on macro F1-score, accuracy and inference speed on a hidden test set. Teams may use PyTorch, TensorFlow/Keras, OpenCV or FastAI on their own hardware, Google Colab, Kaggle or the lab workstations.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 50,
+                            "internalTeamsTarget": 25,
+                            "externalTeamsTarget": 25,
+                            "registrationFee": "1",
+                            "teamSize": 2,
+                            "minTeamSize": 2,
+                            "firstPrize": "₹6,000",
+                            "secondPrize": "₹4,000",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Dataset exploration and baseline",
+                                    "details": "10,000 labelled training images across 10 classes are released. Teams build their pipeline and baseline model and submit predictions for the first leaderboard."
+                                },
+                                {
+                                    "name": "Round 2: Optimisation sprint",
+                                    "details": "Teams improve their architecture and training (transfer learning, schedulers, regularisation) while the leaderboard updates."
+                                },
+                                {
+                                    "name": "Round 3: Final evaluation and defence",
+                                    "details": "Final submission is scored on an unseen test set. The top 5 teams present a 5-minute defence of their approach to the jury."
+                                }
+                            ],
+                            "totalPrize": "₹10,000"
+                        },
+                        {
+                            "id": 30,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Prompt Pilot – Prompt Engineering & 5-Level Password Challenge",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Prompt_Pilot_SOP.pdf",
+                            "description": "Prompt Pilot is a prompt engineering puzzle race. Teams work through five encrypted levels, and each level's password has to be found by steering an AI model with well-crafted prompts and sharp reasoning.\n\nThe levels move from semantic riddles and code-debugging prompts to constraint puzzles, a controlled jailbreak of a sandboxed mock agent, and a final multimodal vault. Teams are ranked by the highest level they unlock, with ties broken by time, and their prompt logs are also reviewed for clarity and efficiency.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 50,
+                            "internalTeamsTarget": 20,
+                            "externalTeamsTarget": 30,
+                            "registrationFee": "1",
+                            "teamSize": 2,
+                            "minTeamSize": 2,
+                            "firstPrize": "₹6,000",
+                            "secondPrize": "₹4,000",
+                            "rounds": [
+                                {
+                                    "name": "Levels 1 and 2",
+                                    "details": "A semantic riddle that needs a targeted prompt, then a code puzzle where the model must find a subtle memory leak and return the exact patch hash."
+                                },
+                                {
+                                    "name": "Levels 3 and 4",
+                                    "details": "A puzzle with five contradictory output conditions, then extracting protected tokens from a sandboxed mock agent."
+                                },
+                                {
+                                    "name": "Level 5: The final vault",
+                                    "details": "Combine text, numeric and code clues into a single key. The first team to submit the final flag wins."
+                                }
+                            ],
+                            "requirements": [
+                                "Only the browsers and AI tools provided during the challenge may be used.",
+                                "Brute-forcing the encrypted archives is not allowed and is monitored."
+                            ],
+                            "totalPrize": "₹10,000"
                         }
                     ]
                 }
@@ -982,8 +1176,10 @@
                             "description": "This workshop introduces students to Additive Manufacturing (AM), also known as 3D printing. Participants will learn how digital 3D models are converted into physical components by building parts layer by layer. The session highlights major AM processes, materials, design considerations, and applications in automotive, aerospace, medical, and product development. It also demonstrates how rapid prototyping and complex geometries can reduce material waste, shorten development time, and support innovative engineering design.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. A L Naidu",
-                                    "details": "ph: 9100488679"
+                                    "name": "Dr. A.L. Naidu",
+                                    "details": "ph: 9100488679",
+                                    "photo": "/Assets/faculty/51446.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1021,11 +1217,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Pankaj Kumar",
-                                    "details": "ph: 6372737462"
+                                    "details": "ph: 6372737462",
+                                    "photo": "/Assets/faculty/51852.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. Prashant Kumar",
-                                    "details": ""
+                                    "name": "Dr. Prashant Kumar Choudhary",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/52128.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1067,8 +1267,10 @@
                             "description": "A hands-on workshop on embedded systems with the AVR ATmega8 microcontroller, covering its architecture, programming, hardware interfacing and simulation of real-time applications.\n\nParticipants write, compile and debug Embedded C programs in Microchip (Atmel) Studio, starting with LED blinking, input/output operations, conditional statements and simple control applications. They then connect and control LEDs, switches, buzzers and other basic I/O devices, learning pin configuration and circuit connections.\n\nFinally, participants use SimulIDE to build circuits, load program files and observe the output in simulation before moving to real hardware.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Y. Yogesh Mishra",
-                                    "details": "ph: 9950511025"
+                                    "name": "Dr. Yogesh Misra",
+                                    "details": "ph: 9950511025",
+                                    "photo": "/Assets/faculty/51774.webp",
+                                    "designation": "Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1115,7 +1317,9 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. D. Suresh",
-                                    "details": "ph: 9494011543"
+                                    "details": "ph: 9494011543",
+                                    "photo": "/Assets/faculty/50596.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1189,12 +1393,16 @@
                             "description": "A hands-on workshop on embedded systems: the basics and objectives, safety guidelines, the development boards with their pins and key peripherals, connecting components safely with the power off, uploading code with Arduino IDE / Python / PlatformIO and reading the outputs, then testing and fixing wiring and code.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. B.M.S. Sreeneevasa Rao",
-                                    "details": "ph: 9441353765"
+                                    "name": "Mr. B.M.S. Sreenivasa Rao",
+                                    "details": "ph: 9441353765",
+                                    "photo": "/Assets/faculty/50902.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. N. Chandra Shekhar",
-                                    "details": "ph: 9494589236"
+                                    "name": "Dr. N. Chandrasekhar",
+                                    "details": "ph: 9494589236",
+                                    "photo": "/Assets/faculty/52272.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1239,12 +1447,16 @@
                             "description": "Quantum Nexus is a three-hour introductory workshop on quantum technology and how it may shape the future.\n\nYou will learn how quantum computers differ from classical ones, the basics of qubits, superposition, entanglement and quantum gates, and simple quantum circuits and algorithms. The session also covers applications in healthcare, drug discovery, material science and secure communication.\n\nA hands-on session uses beginner-friendly simulation tools to build and observe a basic quantum circuit, followed by a look at current challenges and future career opportunities.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. P. Upendra",
-                                    "details": ""
+                                    "name": "Dr. P. Upendra Kumar",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51273.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Dr. M. Rambabu",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50243.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1301,6 +1513,189 @@
                             "registration": "Register online. Slots are limited, so register early.",
                             "time": "10:00 AM – 1:00 PM",
                             "venue": "Simulation Lab, 1st Floor, Block-3"
+                        }
+                    ]
+                },
+                {
+                    "dept": "CSE/IT/AI&ML/AI&DS",
+                    "events": [
+                        {
+                            "id": 31,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Generative AI & Enterprise RAG Workshop",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Generative_AI_Enterprise_RAG_Workshop_SOP.pdf",
+                            "description": "A full-day, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 80,
+                            "internalTeamsTarget": 40,
+                            "externalTeamsTarget": 40,
+                            "registrationFee": "1",
+                            "teamSize": 1,
+                            "minTeamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "duration": "Full day",
+                            "rounds": [
+                                {
+                                    "name": "Module 1: Foundation models and embeddings",
+                                    "details": "Transformers, attention, tokenisation and context windows; creating embeddings and measuring similarity."
+                                },
+                                {
+                                    "name": "Module 2: Vector databases and chunking",
+                                    "details": "Parsing documents, semantic chunking and indexing, and querying ChromaDB."
+                                },
+                                {
+                                    "name": "Module 3: RAG pipelines with LangChain and LlamaIndex",
+                                    "details": "Query transformation, compression, re-ranking and prompt templates; building a question-answering system."
+                                },
+                                {
+                                    "name": "Module 4: Evaluation and capstone",
+                                    "details": "Measuring faithfulness and relevance with RAGAS, reducing hallucinations, and deploying a Streamlit app."
+                                }
+                            ],
+                            "requirements": [
+                                "Bring your own laptop (minimum 8 GB RAM) with Python 3.10 or later installed."
+                            ],
+                            "highlights": [
+                                "Certificate of participation on completing the capstone project."
+                            ]
+                        },
+                        {
+                            "id": 32,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "PredictX – Applied Data Science & ML Pipeline Workshop",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/PredictX_SOP.pdf",
+                            "description": "PredictX is a full-day, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 80,
+                            "internalTeamsTarget": 40,
+                            "externalTeamsTarget": 40,
+                            "registrationFee": "1",
+                            "teamSize": 1,
+                            "minTeamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "duration": "Full day",
+                            "rounds": [
+                                {
+                                    "name": "Module 1: Exploratory analysis and data cleaning",
+                                    "details": "Missing values, outliers and distributions; visualising data with Seaborn and Plotly."
+                                },
+                                {
+                                    "name": "Module 2: Feature engineering and pipelines",
+                                    "details": "Encoding, scaling and new features; building leak-free scikit-learn pipelines."
+                                },
+                                {
+                                    "name": "Module 3: Supervised learning and gradient boosting",
+                                    "details": "Comparing models, tuning with Optuna and handling class imbalance."
+                                },
+                                {
+                                    "name": "Module 4: Explainability and deployment",
+                                    "details": "Explaining models with SHAP, checking for drift, and building a Streamlit prediction dashboard."
+                                }
+                            ],
+                            "requirements": [
+                                "Bring your own laptop (minimum 8 GB RAM) with Python 3.10 or later installed. Jupyter Notebook or VS Code."
+                            ],
+                            "highlights": [
+                                "Datasets, starter notebooks and cheat sheets are provided.",
+                                "Certificate on completing the lab exercises."
+                            ]
+                        },
+                        {
+                            "id": 33,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "CyberNex – Ethical Hacking & Defensive Security Workshop",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/CyberNex_SOP.pdf",
+                            "description": "CyberNex is a full-day, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 80,
+                            "internalTeamsTarget": 40,
+                            "externalTeamsTarget": 40,
+                            "registrationFee": "1",
+                            "teamSize": 1,
+                            "minTeamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "duration": "Full day",
+                            "rounds": [
+                                {
+                                    "name": "Module 1: Reconnaissance and network mapping",
+                                    "details": "OSINT, DNS enumeration and Nmap scanning of an isolated target network."
+                                },
+                                {
+                                    "name": "Module 2: Web application vulnerabilities",
+                                    "details": "The OWASP Top 10, including SQL injection, XSS and broken authentication, using Burp Suite."
+                                },
+                                {
+                                    "name": "Module 3: Privilege escalation",
+                                    "details": "Linux and Windows misconfigurations, reverse shells and the Metasploit Framework."
+                                },
+                                {
+                                    "name": "Module 4: Defence and mini-CTF",
+                                    "details": "Log analysis, firewall rules and SIEM alerts, then a timed Capture-the-Flag with 3 flags to find."
+                                }
+                            ],
+                            "requirements": [
+                                "Bring your own laptop with at least 8 GB RAM, virtualisation (VT-x/AMD-V) enabled in BIOS, and Wi-Fi.",
+                                "Participants sign an ethical code of conduct."
+                            ],
+                            "highlights": [
+                                "Completion certificate on finishing the mini-CTF."
+                            ]
+                        },
+                        {
+                            "id": 34,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Qubit Quest – Applied Quantum Computing Workshop",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Qubit_Quest_SOP.pdf",
+                            "description": "Qubit Quest is a full-day introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 80,
+                            "internalTeamsTarget": 40,
+                            "externalTeamsTarget": 40,
+                            "registrationFee": "1",
+                            "teamSize": 1,
+                            "minTeamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "duration": "Full day",
+                            "rounds": [
+                                {
+                                    "name": "Module 1: Quantum foundations and the qubit",
+                                    "details": "Bra-ket notation, state vectors, the Bloch sphere and single-qubit gates in Qiskit."
+                                },
+                                {
+                                    "name": "Module 2: Entanglement and Bell states",
+                                    "details": "Multi-qubit systems, CNOT gates, and building and verifying Bell states."
+                                },
+                                {
+                                    "name": "Module 3: Teleportation and superdense coding",
+                                    "details": "Building and simulating the quantum teleportation circuit."
+                                },
+                                {
+                                    "name": "Module 4: Quantum algorithms on real hardware",
+                                    "details": "Deutsch-Jozsa and Grover's search, then submitting a job to IBM Quantum."
+                                }
+                            ],
+                            "requirements": [
+                                "Bring your own laptop (minimum 8 GB RAM) with Python 3.10 or later installed. Jupyter Notebook, NumPy, Matplotlib and Qiskit."
+                            ],
+                            "highlights": [
+                                "Certificate on completing all circuit labs."
+                            ]
                         }
                     ]
                 }
@@ -1414,11 +1809,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. G. Janardhan",
-                                    "details": "ph: 8725953524"
+                                    "details": "ph: 8725953524",
+                                    "photo": "/Assets/faculty/52052.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Mr. N. Govind Rao",
-                                    "details": "ph: 8403978868"
+                                    "name": "Mr. N. Govinda Rao",
+                                    "details": "ph: 8403978868",
+                                    "photo": "/Assets/faculty/51990.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1492,7 +1891,9 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. P. Ravi Kumar",
-                                    "details": "ph: 8522800544"
+                                    "details": "ph: 8522800544",
+                                    "photo": "/Assets/faculty/50594.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1562,8 +1963,10 @@
                             "description": "PARADOX is an exciting technical challenge that tests logical thinking, technical knowledge, memory and problem-solving skills.\n\nFrom solving mysterious cases using technical clues and completing famous movie dialogues to a QR-based treasure hunt, the event combines technical knowledge, creativity, teamwork and quick thinking.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T.V.S. Diwakar",
-                                    "details": "ph: 9440878379"
+                                    "name": "Dr. T.V.S. Divakar",
+                                    "details": "ph: 9440878379",
+                                    "photo": "/Assets/faculty/51487.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1644,11 +2047,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. R. Ramakrishna",
-                                    "details": "ph: 9701588889"
+                                    "details": "ph: 9701588889",
+                                    "photo": "/Assets/faculty/50903.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "M. Santhosh Kumar",
-                                    "details": "ph: 7702401817"
+                                    "name": "Mr. M. Santhosh Kumar",
+                                    "details": "ph: 7702401817",
+                                    "photo": "/Assets/faculty/80409.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1724,8 +2131,10 @@
                             "description": "Spark Storm is a quick-fire technical spot event for individual participants from all branches. It tests your knowledge of electrical and electronic components, logical thinking, observation and quick decision-making.\n\nIn Level 1, Odd One Out, you spot the item that does not belong in a group of four electrical terms, components or symbols and explain why. In Level 2, Rapid Fire, you answer as many electrical questions as you can within a time limit.\n\nNo advanced technical knowledge is needed. The participant with the highest combined score wins.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. R. Vijayakrishna",
-                                    "details": ""
+                                    "name": "Dr. R. Vijaya Krishna",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51267.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1786,6 +2195,198 @@
                             "registration": "Technical spot event, open to students from all branches. Individual participation.",
                             "time": "10:00 AM – 4:00 PM",
                             "venue": "Machines Lab, Ground Floor, Block-3"
+                        }
+                    ]
+                },
+                {
+                    "dept": "CSE/IT/AI&ML/AI&DS",
+                    "events": [
+                        {
+                            "id": 35,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "AdZap Showdown",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/AdZap_Showdown_SOP.pdf",
+                            "description": "AdZap Showdown is a fun, spontaneous advertising battle. Teams draw an absurd or flawed product, such as waterproof tea bags or a solar torch that only works in the dark, and have a short time to create a brand, a slogan and a 3-minute live commercial.\n\nIt rewards creativity, humour, persuasive pitching, stage presence and quick thinking when the judges push back.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 40,
+                            "internalTeamsTarget": 15,
+                            "externalTeamsTarget": 25,
+                            "registrationFee": "1",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "₹4,000",
+                            "secondPrize": "₹3,000",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Product draw and brainstorming",
+                                    "details": "Teams draw a random product and get 15 minutes to plan their slogan, roles and script."
+                                },
+                                {
+                                    "name": "Round 2: Live stage commercial",
+                                    "details": "Each team performs a 3-minute commercial before the audience and judges."
+                                },
+                                {
+                                    "name": "Round 3: Cross-examination",
+                                    "details": "Judges raise objections and tricky customer scenarios, and teams answer on the spot."
+                                }
+                            ],
+                            "requirements": [
+                                "Performances must stay clean and respectful; profanity or personal insults lead to disqualification."
+                            ],
+                            "totalPrize": "₹7,000"
+                        },
+                        {
+                            "id": 36,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Meme Mania",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Meme_Mania_SOP.pdf",
+                            "description": "Meme Mania is a timed meme-making contest about engineering and campus life: exam stress, coding bugs, placement season and hostel life. Participants make original memes in short sprints, and the best ones are screened for the audience.\n\nIt rewards relatable humour, original wit and clean design. Memes must be original and free of vulgarity, politics, religion or personal attacks.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 40,
+                            "internalTeamsTarget": 15,
+                            "externalTeamsTarget": 25,
+                            "registrationFee": "1",
+                            "teamSize": 2,
+                            "minTeamSize": 1,
+                            "firstPrize": "₹4,000",
+                            "secondPrize": "₹3,000",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Theme sprint",
+                                    "details": "Two themes are released; in 25 minutes, make up to 3 original memes per theme."
+                                },
+                                {
+                                    "name": "Round 2: Template twist",
+                                    "details": "A brand-new STEPCONE 2027 image template is released; 15 minutes to write the best caption."
+                                },
+                                {
+                                    "name": "Round 3: Live screening",
+                                    "details": "Shortlisted memes are shown on the big screen and scored by the jury and the audience."
+                                }
+                            ],
+                            "requirements": [
+                                "Submit memes as PNG or JPEG through the event portal within the sprint time.",
+                                "Copied memes from the internet are disqualified."
+                            ],
+                            "totalPrize": "₹7,000"
+                        },
+                        {
+                            "id": 37,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Sink or Swim",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Sink_or_Swim_SOP.pdf",
+                            "description": "Sink or Swim is a lively prediction game on physics and intuition. Objects are shown one at a time and teams have 10 seconds to predict whether each one will float or sink, before it is dropped into a clear water tank in front of everyone.\n\nThe objects get trickier as the game goes on, from everyday items to deceptive ones like diet and regular soda cans or hollow metal shapes, ending in a head-to-head buzzer final.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 40,
+                            "internalTeamsTarget": 15,
+                            "externalTeamsTarget": 25,
+                            "registrationFee": "1",
+                            "teamSize": 2,
+                            "minTeamSize": 1,
+                            "firstPrize": "₹4,000",
+                            "secondPrize": "₹3,000",
+                            "rounds": [
+                                {
+                                    "name": "Phase 1: Intuition qualifier",
+                                    "details": "10 everyday objects; 1 point per correct prediction. The top half of the teams go through."
+                                },
+                                {
+                                    "name": "Phase 2: Deceptive density round",
+                                    "details": "10 tricky objects; points double and wrong answers cost points."
+                                },
+                                {
+                                    "name": "Phase 3: Sudden-death final",
+                                    "details": "The top 4 teams face off with buzzers; the first to 5 correct predictions wins."
+                                }
+                            ],
+                            "totalPrize": "₹7,000"
+                        },
+                        {
+                            "id": 38,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Esports Arena – BGMI Tournament",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Esports_Arena_SOP.pdf",
+                            "description": "Esports Arena is a BGMI squad tournament run under competitive esports rules. Squads of four play custom rooms on Erangel and Miramar and earn points for placement and eliminations.\n\nIt rewards teamwork, communication, strategy and composure under pressure, with a semi-final on Miramar and a grand final on Erangel for the top 16 squads.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 40,
+                            "internalTeamsTarget": 15,
+                            "externalTeamsTarget": 25,
+                            "registrationFee": "1",
+                            "teamSize": 4,
+                            "minTeamSize": 4,
+                            "firstPrize": "₹4,000",
+                            "secondPrize": "₹3,000",
+                            "rounds": [
+                                {
+                                    "name": "Phase 1: Check-in and verification",
+                                    "details": "Squad check-in, in-game ID verification, device checks and ping test; room details are shared."
+                                },
+                                {
+                                    "name": "Phase 2: Qualifiers",
+                                    "details": "Qualifier lobbies on Erangel; the top squads go through."
+                                },
+                                {
+                                    "name": "Phase 3: Semi-final and grand final",
+                                    "details": "Semi-final on Miramar and the grand final on Erangel for the top 16 squads."
+                                }
+                            ],
+                            "requirements": [
+                                "Squads of exactly 4 players (one substitute may be registered in advance).",
+                                "Mobile phones only: no tablets, emulators, triggers or controllers.",
+                                "Hacks, VPNs or glitches lead to disqualification. Scoring follows the official BGIS points table."
+                            ],
+                            "totalPrize": "₹7,000"
+                        },
+                        {
+                            "id": 39,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Reels Challenge",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CSE/Reels_Challenge_SOP.pdf",
+                            "description": "The Reels Challenge asks teams of creators to capture the energy of STEPCONE 2027 in a 30 to 60 second vertical reel, shot live on campus during the fest and edited on the spot.\n\nTeams film hackathons, competitions, talks, exhibitions and candid moments, then edit with transitions, colour grading and music. The best reels are screened in the auditorium and judged on storytelling, camera work, editing and originality.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 40,
+                            "internalTeamsTarget": 15,
+                            "externalTeamsTarget": 25,
+                            "registrationFee": "1",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "₹4,000",
+                            "secondPrize": "₹3,000",
+                            "rounds": [
+                                {
+                                    "name": "Phase 1: Briefing and shooting",
+                                    "details": "Briefing on rules and video specs, then teams shoot across the fest venues."
+                                },
+                                {
+                                    "name": "Phase 2: Editing sprint",
+                                    "details": "Teams edit, add music and grade their footage in the media lab, then export the final video."
+                                },
+                                {
+                                    "name": "Phase 3: Screening and judging",
+                                    "details": "Top reels are screened on the auditorium display and judged."
+                                }
+                            ],
+                            "requirements": [
+                                "30 to 60 seconds, vertical (9:16), at least 1080p, submitted as MP4 by the deadline.",
+                                "All footage must be shot on campus during STEPCONE 2027; no stock or pre-recorded clips.",
+                                "Use royalty-free or properly credited music."
+                            ],
+                            "totalPrize": "₹7,000"
                         }
                     ]
                 }

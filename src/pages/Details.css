@@ -243,3 +243,6 @@
   .dx-row .dx-card { padding: 22px 18px; }
   .dx-row .dx-submit { align-self: stretch; }
 }
+
+/* About page description paragraphs: white in the dark theme */
+html:not([data-mode="light"]) body .details-main .details-text p { color: #ffffff !important; }

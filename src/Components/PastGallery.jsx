@@ -177,7 +177,7 @@ const PastGallery = () => {
             key={`${year}-${cat}-${it.src}`}
             type="button"
             className="pg-tile"
-            style={{ aspectRatio: `${it.w} / ${it.h}` }}
+            style={{ aspectRatio: "4 / 3" }}
             onClick={(e) => openAt(i, e)}
             aria-label={`Open photo: ${it.alt}`}
           >
