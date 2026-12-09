@@ -129,11 +129,27 @@ const EventDetails = () => {
   const fromCategory = stateCat || liveMatch?.category;
   const fromDepartment = stateDept || liveMatch?.dept;
   const [loggedIn, setLoggedIn] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     refreshContentOverrides(false);
-  }, []);
+    setPosterOpen(false);
+  }, [event?.name]);
+
+  useEffect(() => {
+    if (!posterOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setPosterOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [posterOpen]);
 
   useEffect(() => {
     if (!mayBeSignedIn()) return; // never signed in on this browser: no need to ask the server
@@ -255,13 +271,27 @@ const EventDetails = () => {
         </button>
 
         <div className="ed-layout">
-          {/* poster stays in view on wide screens */}
+          {/* poster stays in view on wide screens; click to open full poster */}
           <aside className="ed-poster-col">
             <div
-              className="ed-poster"
-              style={event.posterColor ? { borderColor: event.posterColor, boxShadow: `0 12px 32px ${event.posterColor}33` } : undefined}
+              className="ed-poster ed-poster--interactive"
+              role="button"
+              tabIndex={0}
+              aria-label={`Open full-size ${event.name.trim()} poster`}
+              onClick={() => setPosterOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setPosterOpen(true);
+                }
+              }}
+              style={event.posterColor ? { borderColor: event.posterColor, boxShadow: `0 14px 36px ${event.posterColor}38` } : undefined}
             >
               <img decoding="async" src={poster} alt={`${event.name} poster`} />
+              <span className="ed-poster-hint">
+                <span>View full poster</span>
+                <Icon d={I.arrow} size={14} />
+              </span>
             </div>
           </aside>
 
@@ -393,21 +423,38 @@ const EventDetails = () => {
             {view.plan.length > 0 && <Section title="Plan of the day" id="ed-plan"><List items={view.plan} /></Section>}
             {view.requirements.length > 0 && <Section title="What you need" id="ed-req"><List items={view.requirements} tick /></Section>}
             {view.guidelines.length > 0 && <Section title="Event guidelines" id="ed-guide"><List items={view.guidelines} /></Section>}
-            {view.highlights.length > 0 && <Section title="Highlights" id="ed-high"><List items={view.highlights} /></Section>}
             {view.rewards.length > 0 && <Section title="Certificates and rewards" id="ed-rew"><List items={view.rewards} /></Section>}
             {view.extra.map((x, i) => (
               <Section key={x.title} title={x.title} id={`ed-x${i}`}><List items={x.items} /></Section>
             ))}
+          </main>
 
-            {(view.faculty.length > 0 || view.students.length > 0 || view.judges.length > 0) && (
-              <Section title="Coordinators" id="ed-coord">
+          <div className="ed-side-panel">
+            {(view.faculty.length > 0 || view.students.length > 0 || view.judges.length > 0 || event.facultySpoc) && (
+              <section className="ed-side-card" aria-labelledby="ed-coord">
+                <h2 className="ed-side-title" id="ed-coord">Coordinators</h2>
                 {event.facultySpoc && <p className="ed-spoc">Faculty SPOC: <b>{event.facultySpoc}</b></p>}
                 {view.faculty.length > 0 && (<><h3 className="ed-sub">Faculty</h3><People people={view.faculty} kind="faculty" /></>)}
                 {view.students.length > 0 && (<><h3 className="ed-sub">Students</h3><People people={view.students} kind="student" /></>)}
                 {view.judges.length > 0 && (<><h3 className="ed-sub">External judges</h3><People people={view.judges} kind="faculty" /></>)}
-              </Section>
+              </section>
             )}
-          </main>
+            {view.highlights.length > 0 && (
+              <section className="ed-side-card" aria-labelledby="ed-high">
+                <h2 className="ed-side-title" id="ed-high">Highlights</h2>
+                <List items={view.highlights} />
+              </section>
+            )}
+            {view.faculty.length === 0 && view.students.length === 0 && view.judges.length === 0 && !event.facultySpoc && view.highlights.length === 0 && (
+              <section className="ed-side-card" aria-label="Event summary">
+                <h2 className="ed-side-title">Quick summary</h2>
+                <p className="ed-side-copy">
+                  {categoryLabel ? `${categoryLabel} event` : 'STEPCONE 2027 event'}
+                  {event.dept ? ` hosted by ${event.dept}` : ''}. Click the poster above anytime to inspect full event artwork.
+                </p>
+              </section>
+            )}
+          </div>
         </div>
       </div>
 
@@ -419,6 +466,53 @@ const EventDetails = () => {
         </div>
         <RegisterButton className="ed-mobilebar-btn" />
       </div>
+
+      {posterOpen && (
+        <div
+          className="ed-lightbox-bg"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${event.name.trim()} poster preview`}
+          onClick={(e) => { if (e.target === e.currentTarget) setPosterOpen(false); }}
+        >
+          <div className="ed-lightbox">
+            <div className="ed-lightbox-head">
+              <div className="ed-lightbox-titlewrap">
+                {(categoryLabel || event.dept) && (
+                  <span className="ed-lightbox-kicker">{[categoryLabel, event.dept].filter(Boolean).join(' · ')}</span>
+                )}
+                <h2 className="ed-lightbox-title">{event.name.trim()}</h2>
+              </div>
+              <button
+                type="button"
+                className="ed-lightbox-close"
+                aria-label="Close poster preview"
+                onClick={() => setPosterOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="ed-lightbox-body">
+              <img src={poster} alt={`${event.name} full poster`} />
+            </div>
+            <div className="ed-lightbox-foot">
+              <div className="ed-lightbox-meta">
+                <span>{view.feeText}</span>
+                {view.teamText && <span> · {view.teamText}</span>}
+                <span> · {view.date || '29 – 30 Jan 2027'}</span>
+              </div>
+              <div className="ed-lightbox-actions">
+                {ruleBookUrl && ruleBookOk !== false && (
+                  <a className="ed-btn ed-btn--ghost" href={ruleBookUrl} target="_blank" rel="noopener noreferrer">
+                    <Icon d={I.file} /> Rule book
+                  </a>
+                )}
+                <RegisterButton />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
