@@ -194,3 +194,11 @@
   .pg .pg-tile img { transition: none; }
   .pg-viewer, .pg-viewer .pg-v-figure { animation: none; }
 }
+
+/* even grid: every photo in the same-sized frame, rows lined up */
+.pg .pg-grid { columns: auto !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.pg .pg-tile { margin: 0; aspect-ratio: 4 / 3; }
+.pg .pg-tile img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 560px) { .pg .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+.pg .pg-tile { min-height: 0; height: auto; }
+.pg .pg-tile img { position: absolute; inset: 0; }

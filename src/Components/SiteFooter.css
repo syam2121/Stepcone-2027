@@ -53,3 +53,21 @@
   .sf-inner { grid-template-columns: 1fr; gap: 28px; padding-bottom: 36px; }
   .sf-devs { margin-left: 0 !important; }
 }
+
+/* "Have a question?" help-desk form, full width above the bottom bar */
+.sf-ask-wrap { width: min(1200px, 100%); margin: 0 auto; padding: 0 var(--t-pad, 32px) 36px; }
+.sf-ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px 36px; align-items: center; padding: 22px 24px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); }
+.sf-ask-head h2 { margin: 0 0 6px; font-size: 1.15rem !important; font-weight: 800 !important; color: #fff !important; }
+.sf-ask-head p { margin: 0; font-size: .9rem; line-height: 1.5; color: #e3ebcb; }
+.sf-ask-form { display: grid; gap: 10px; margin: 0; }
+.sf-ask-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.sf-ask-form textarea, .sf-ask-form input { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .18); color: #fff; font: inherit; font-size: .95rem; resize: vertical; }
+.sf-ask-form input { height: 44px; }
+.sf-ask-form textarea::placeholder, .sf-ask-form input::placeholder { color: rgba(255, 255, 255, .6); }
+.sf-ask-form textarea:focus, .sf-ask-form input:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .18); }
+.sf-ask-form button { height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: #4f5625; font-weight: 800; font-size: .95rem; cursor: pointer; white-space: nowrap; transition: transform .16s ease, opacity .16s ease; }
+.sf-ask-form button:hover { transform: translateY(-1px); }
+.sf-ask-form button:disabled { opacity: .6; cursor: wait; }
+.sf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 860px) { .sf-ask { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .sf-ask-row { grid-template-columns: 1fr; } .sf-ask-wrap { padding: 0 16px 28px; } .sf-ask { padding: 18px 16px; } }
