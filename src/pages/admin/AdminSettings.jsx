@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
-import { BASE, APP_BASE } from '../../utils/paths.js';
+import { BASE } from '../../utils/paths.js';
 import { resolveRuleBookUrl } from '../../utils/exportTools.js';
 import { posterFor } from '../../utils/eventPosters.js';
 import { refreshContentOverrides } from '../../utils/contentOverride.js';
@@ -502,14 +502,10 @@ const AdminSettings = () => {
     <div>
       <div className="ap-page-head">
         <div>
-          <p className="cd-eyebrow">Event &amp; Content Control</p>
-          <h1>Site Settings, Registration Gates &amp; Full Event Editor</h1>
+          <h1>Site Settings, Registration Gates &amp; Events</h1>
           <p className="ap-page-sub">
-            Central control for website availability, theme palette, registration gates (General / Central / Department / Event), category &amp; title, poster styling, schedules, venue, prizes, rounds, coordinators, WhatsApp links, and SOPs.
+            Central control for website availability, theme palette, registration gates (General / Central / Department / Event), event details, posters, coordinators, WhatsApp links, and SOPs.
           </p>
-        </div>
-        <div className="cd-actions">
-          <a className="cd-btn cd-btn--ghost" href={`${APP_BASE}admin-control/`} target="_blank" rel="noopener noreferrer">Legacy Control Centre</a>
         </div>
       </div>
 
@@ -758,8 +754,10 @@ const AdminSettings = () => {
           <form className="sc-modal sc-modal--wide" onSubmit={saveEditorModal}>
             <div className="ap-modal-head">
               <div>
-                <p className="cd-eyebrow">{String(editDraft.category || '').toUpperCase()} · {editDraft.dept}</p>
-                <h2 id="ev-edit-title" style={{ margin: 0 }}>{editDraft.name || 'Edit Event'}</h2>
+                <span style={{ fontSize: '.78rem', fontWeight: 700, color: '#4f5625' }}>
+                  {String(editDraft.category || '').toUpperCase()} · {editDraft.dept}
+                </span>
+                <h2 id="ev-edit-title" style={{ margin: '2px 0 0' }}>{editDraft.name || 'Edit Event'}</h2>
               </div>
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditDraft(null)} disabled={savingModal}>Close ✕</button>
             </div>

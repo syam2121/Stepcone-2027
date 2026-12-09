@@ -11,7 +11,7 @@ const CATEGORIES = [
   { key: 'signature', label: 'Signature', short: 'Sig', color: '#f59e0b' },
   { key: 'frontline', label: 'Frontline', short: 'Front', color: '#2563eb' },
   { key: 'onsite', label: 'On-site', short: 'On-site', color: '#10b981' },
-  { key: 'workshops', label: 'Workshops', short: 'WS', color: '#8b5cf6' },
+  { key: 'workshops', label: 'Workshops', short: 'WS', color: '#0891b2' },
 ];
 
 const DEPT_DEFS = [

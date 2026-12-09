@@ -380,8 +380,6 @@ const SpocDashboard = () => {
                     duration: draft.duration,
                     overnight: draft.overnight,
                     rounds: draft.rounds,
-                    requirements: draft.requirements,
-                    eventGuidelines: draft.eventGuidelines,
                     facultyCoordinators: draft.facultyCoordinators,
                     studentCoordinators: draft.studentCoordinators,
                 },
@@ -450,7 +448,6 @@ const SpocDashboard = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
                             <img src={`${BASE}Assets/stepcone_favicon.png`} alt="STEPCONE" width={36} height={36} style={{ borderRadius: 9 }} />
                             <div>
-                                <p className="cd-eyebrow" style={{ margin: 0 }}>STEPCONE 2027</p>
                                 <h1 style={{ fontSize: '1.35rem' }}>SPOC Dashboard Login</h1>
                             </div>
                         </div>
@@ -478,7 +475,6 @@ const SpocDashboard = () => {
                     </form>
                 ) : (
                     <form className="cd-card cd-login" onSubmit={submitAccessRequest}>
-                        <p className="cd-eyebrow">STEPCONE 2027</p>
                         <h1>Request SPOC Access</h1>
                         <p className="cd-sub">
                             Submit your department details. Central Admin reviews and approves requests under <strong>Admin → Department SPOCs</strong>.
@@ -553,8 +549,7 @@ const SpocDashboard = () => {
             <div className="cd-wide">
                 <div className="cd-head" style={{ marginBottom: 14 }}>
                     <div>
-                        <p className="cd-eyebrow">{scopeTitle} · Department Lead Console</p>
-                        <h1>Department Events, Counts &amp; Operations</h1>
+                        <h1>{scopeTitle} — Events, Counts &amp; Operations</h1>
                         <p className="cd-sub" style={{ marginBottom: 0 }}>
                             {rows === null
                                 ? 'Loading department data…'
@@ -956,19 +951,6 @@ const SpocDashboard = () => {
                                             onClick={() => setDraft({ ...draft, rounds: draft.rounds.filter((_, idx) => idx !== i) })}>Remove</button>
                                     </div>
                                 ))}
-                            </div>
-
-                            <div className="cd-grid">
-                                <label htmlFor="ev-reqs">
-                                    Requirements / Materials (one per line)
-                                    <textarea id="ev-reqs" name="requirements" rows="3" value={draft.requirements.join('\n')}
-                                        onChange={(e) => setDraft({ ...draft, requirements: e.target.value.split(/\r?\n/) })} />
-                                </label>
-                                <label htmlFor="ev-guides">
-                                    Event Guidelines (one per line)
-                                    <textarea id="ev-guides" name="eventGuidelines" rows="3" value={draft.eventGuidelines.join('\n')}
-                                        onChange={(e) => setDraft({ ...draft, eventGuidelines: e.target.value.split(/\r?\n/) })} />
-                                </label>
                             </div>
 
                             <div className="cd-sublist-box">

@@ -181,7 +181,6 @@ export default function AdminSystem() {
     <div>
       <div className="ap-page-head">
         <div>
-          <p className="cd-eyebrow">Infrastructure & Recovery</p>
           <h1>System Health, Snapshots & DB Browser</h1>
           <p className="ap-page-sub">Verify server/SMTP health, toggle site availability, roll back JSON edits, and inspect database tables.</p>
         </div>

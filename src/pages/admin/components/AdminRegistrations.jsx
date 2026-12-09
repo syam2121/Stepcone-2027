@@ -289,7 +289,6 @@ export default function AdminRegistrations({ preset }) {
 
       <div className="ap-page-head">
         <div>
-          <p className="cd-eyebrow">Unified Registry</p>
           <h1>Registrations & Attendance</h1>
           <p className="ap-page-sub">Search, filter by branch/department/type, mark attendance, reset passwords, and export Excel or PDF.</p>
         </div>

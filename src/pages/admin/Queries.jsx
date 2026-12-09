@@ -103,7 +103,6 @@ const Queries = () => {
 
             <div className="ap-page-head">
                 <div>
-                    <p className="cd-eyebrow">Operations &amp; Support</p>
                     <h1>Student &amp; Visitor Queries</h1>
                     <p className="ap-page-sub">
                         {pendingCount} pending · {doneCount} answered · Replies are emailed to the participant automatically.

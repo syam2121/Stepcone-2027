@@ -158,7 +158,6 @@ export default function AdminOverview({ onNavigate, onInspectRegistrations }) {
 
       <div className="ap-page-head">
         <div>
-          <p className="cd-eyebrow">Admin Command Center</p>
           <h1>Overview & Live Analytics</h1>
           <p className="ap-page-sub">Central, department, and event-level participation metrics synced with the live database.</p>
         </div>
@@ -196,23 +195,6 @@ export default function AdminOverview({ onNavigate, onInspectRegistrations }) {
           <p className="cd-kpi-label">Active Events</p>
           <p className="cd-kpi-val">{metrics.activeEvents} / {metrics.catalogCount}</p>
           <p className="cd-kpi-sub">Events with live entries</p>
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="cd-card">
-        <div className="cd-head" style={{ marginBottom: 10 }}>
-          <div>
-            <h2>Quick Controls</h2>
-            <p className="cd-sub" style={{ margin: 0 }}>Jump straight into any operational module.</p>
-          </div>
-          <div className="cd-actions">
-            <button type="button" className="cd-btn" onClick={() => onNavigate('registrations')}>Manage Registrations</button>
-            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onNavigate('finance')}>Pending Payments & Finance</button>
-            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onNavigate('settings')}>Gates & WhatsApp Links</button>
-            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onNavigate('spocs')}>Department SPOCs</button>
-            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onNavigate('queries')}>Help Desk Queries</button>
-          </div>
         </div>
       </div>
 

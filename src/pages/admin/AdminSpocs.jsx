@@ -220,7 +220,6 @@ const AdminSpocs = () => {
         <div>
             <div className="ap-page-head">
                 <div>
-                    <p className="cd-eyebrow">Operations &amp; Support</p>
                     <h1>Department SPOCs Directory</h1>
                     <p className="ap-page-sub">
                         One portal at <code>{APP_BASE}spocs</code>. Each SPOC manages all events of their department;
@@ -379,7 +378,6 @@ const AdminSpocs = () => {
             {credModal && (
                 <div className="sc-modal-bg" role="dialog" aria-modal="true" aria-labelledby="cred-title">
                     <div className="sc-modal">
-                        <p className="cd-eyebrow">Direct SPOC Credentials</p>
                         <h2 id="cred-title">{credModal.title}</h2>
                         <p className="cd-sub">Share these details with the department SPOC so they can sign in directly at <code>{APP_BASE}spocs</code>.</p>
                         <div className="cd-sublist-box" style={{ fontSize: '.9rem', lineHeight: 1.7 }}>

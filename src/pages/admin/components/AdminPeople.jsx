@@ -226,7 +226,6 @@ export default function AdminPeople() {
     <div>
       <div className="ap-page-head">
         <div>
-          <p className="cd-eyebrow">Content & Crew Manager</p>
           <h1>Faculty, Representatives & Tech Crew</h1>
           <p className="ap-page-sub">Manage featured people, faculty convenors, department reps, and developers with snapshot-backed overrides.</p>
         </div>

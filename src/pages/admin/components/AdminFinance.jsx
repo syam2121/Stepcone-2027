@@ -270,7 +270,6 @@ export default function AdminFinance() {
 
       <div className="ap-page-head">
         <div>
-          <p className="cd-eyebrow">Treasurer & Finance</p>
           <h1>Finance, Packages & Pending Approvals</h1>
           <p className="ap-page-sub">Track actual vs estimated collections, approve pending transactions, and audit unregistered students.</p>
         </div>

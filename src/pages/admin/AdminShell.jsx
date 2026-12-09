@@ -152,7 +152,6 @@ export default function AdminShell({
               {siteOn ? 'Site Live' : 'Site Offline'}
             </span>
           )}
-          <Link to="/spocs" className="ap-top-btn ap-hide-sm">SPOC Portal</Link>
           <Link to="/" className="ap-top-btn ap-hide-sm">Public Site</Link>
           <button type="button" className="ap-top-btn ap-top-btn--danger" onClick={signOut}>
             Sign Out
