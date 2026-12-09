@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { notify } from '../../../utils/notify';
+import { refreshContentOverrides } from '../../../utils/contentOverride';
 
 const TEAM_GROUPS = [
   { key: 'facultyConvenors', label: 'Faculty Convenors' },
@@ -77,6 +78,7 @@ export default function AdminPeople() {
       if (res.data?.ok) {
         if (name === 'aboutTeam') setTeamRev(res.data.rev || 'none');
         else setDevRev(res.data.rev || 'none');
+        refreshContentOverrides(true);
         notify(`Saved ${name} override cleanly.`, 'ok');
       } else {
         notify(res.data?.error || 'Could not save changes.', 'error');

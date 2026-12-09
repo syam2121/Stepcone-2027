@@ -4,9 +4,17 @@ import { notify } from '../../utils/notify.js';
 import { BASE, APP_BASE } from '../../utils/paths.js';
 import { resolveRuleBookUrl } from '../../utils/exportTools.js';
 import { posterFor } from '../../utils/eventPosters.js';
+import { refreshContentOverrides } from '../../utils/contentOverride.js';
 
 const ADMIN_API = '/stepcone/stepcone_backend/admin_api/index.php';
 const DEPTS = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+const CATEGORY_CHOICES = [
+  ['central', 'Central'],
+  ['signature', 'Signature'],
+  ['frontline', 'Frontline'],
+  ['onsite', 'On-site'],
+  ['workshops', 'Workshops'],
+];
 const DEFAULT_CFG = {
   theme: { primary: '#2563eb', secondary: '#f97316', accent: '#10b981', centralBg: '#060a12', centralAccent: '#2563eb' },
   registrations: {
@@ -60,7 +68,9 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
   catIndex,
   deptIndex,
   evIndex,
-  category,
+  origCategory: category || '',
+  origName: ev.name || '',
+  category: category || '',
   name: ev.name || '',
   dept: ev.dept || dept || '',
   registrationClosed: ev.registrationClosed === true || String(ev.registrationFee || '').toLowerCase() === 'closed',
@@ -83,13 +93,12 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
   poster: ev.poster || '',
   posterColor: ev.posterColor || '',
   ruleBook: ev.ruleBook || '',
+  problemStatements: ev.problemStatements || '',
   waLink: waUrl || '',
   description: ev.description || '',
   rounds: normalizeRounds(ev),
   hadLegacyAgenda: !Array.isArray(ev.rounds) && Array.isArray(ev.agenda) && ev.agenda.length > 0,
   highlightsText: toLines(ev.highlights),
-  requirementsText: toLines(ev.requirements),
-  guidelinesText: toLines(ev.eventGuidelines),
   facultySpoc: ev.facultySpoc || '',
   facultyCoordinators: normalizePeople(ev.facultyCoordinators, true),
   studentCoordinators: normalizePeople(ev.studentCoordinators, false),
@@ -196,6 +205,7 @@ const AdminSettings = () => {
       const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: cfg, rev: cfgRev });
       if (r.data?.ok) {
         setCfgRev(r.data.rev);
+        refreshContentOverrides(true);
         notify('Site configuration & registration gates saved live.', 'ok');
       } else {
         notify(r.data?.error || 'Save failed.', 'error');
@@ -213,6 +223,7 @@ const AdminSettings = () => {
       const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'events', data: eventsData, rev: eventsRev });
       if (r.data?.ok) {
         setEventsRev(r.data.rev);
+        refreshContentOverrides(true);
         notify('All event registration switches, fees & poster colors saved live.', 'ok');
       } else {
         notify(r.data?.error || 'Save failed.', 'error');
@@ -262,7 +273,8 @@ const AdminSettings = () => {
       if (evRes.data?.rev) setEventsRev(evRes.data.rev);
     } catch { /* ignore */ }
     patchEvent(catIndex, deptIndex, evIndex, patch);
-    setEditDraft((prev) => (prev && prev.name === evName ? { ...prev, ...patch } : prev));
+    setEditDraft((prev) => (prev && prev.origName === evName ? { ...prev, ...patch } : prev));
+    refreshContentOverrides(true);
   };
 
   const uploadAdminSop = async (catIndex, deptIndex, evIndex, eventName, file) => {
@@ -292,7 +304,7 @@ const AdminSettings = () => {
     setUploadingPoster(true);
     try {
       const fd = new FormData();
-      fd.append('event_name', editDraft.name);
+      fd.append('event_name', editDraft.origName || editDraft.name);
       fd.append('poster_file', file);
       const r = await axios.post('/stepcone/stepcone_backend/sc_upload_poster.php', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -302,7 +314,7 @@ const AdminSettings = () => {
           editDraft.catIndex,
           editDraft.deptIndex,
           editDraft.evIndex,
-          editDraft.name,
+          editDraft.origName,
           { poster: r.data.poster }
         );
         notify(`Poster image updated for ${editDraft.name}.`, 'ok');
@@ -355,11 +367,19 @@ const AdminSettings = () => {
   const saveEditorModal = async (e) => {
     e.preventDefault();
     if (!editDraft || !eventsData) return;
+    const cleanName = String(editDraft.name || '').trim();
+    if (!cleanName) {
+      notify('Event title cannot be empty.', 'error');
+      return;
+    }
+
     setSavingModal(true);
     try {
       const nextEvents = structuredClone(eventsData);
-      const target = nextEvents.events[editDraft.catIndex].departments[editDraft.deptIndex].events[editDraft.evIndex];
+      const srcList = nextEvents.events[editDraft.catIndex].departments[editDraft.deptIndex].events;
+      const target = srcList[editDraft.evIndex];
 
+      target.name = cleanName;
       target.dept = editDraft.dept.trim();
       target.registrationClosed = !!editDraft.registrationClosed;
       target.registrationOpen = !editDraft.registrationClosed;
@@ -381,6 +401,8 @@ const AdminSettings = () => {
       target.registration = editDraft.registration.trim();
       target.poster = editDraft.poster.trim();
       target.posterColor = editDraft.posterColor.trim();
+      target.ruleBook = editDraft.ruleBook.trim();
+      target.problemStatements = editDraft.problemStatements.trim();
       target.description = editDraft.description.trim();
 
       const cleanedRounds = editDraft.rounds
@@ -392,8 +414,6 @@ const AdminSettings = () => {
       }
 
       target.highlights = fromLines(editDraft.highlightsText);
-      target.requirements = fromLines(editDraft.requirementsText);
-      target.eventGuidelines = fromLines(editDraft.guidelinesText);
       target.facultySpoc = editDraft.facultySpoc.trim();
       target.facultyCoordinators = editDraft.facultyCoordinators
         .filter((p) => p.name.trim() || p.details.trim())
@@ -410,6 +430,25 @@ const AdminSettings = () => {
         .filter((p) => p.name.trim() || p.details.trim())
         .map((p) => ({ name: p.name.trim(), details: p.details.trim() }));
 
+      if (editDraft.category && editDraft.category !== editDraft.origCategory) {
+        srcList.splice(editDraft.evIndex, 1);
+        let destCat = nextEvents.events.find((c) => c.eventType === editDraft.category);
+        if (!destCat) {
+          destCat = { eventType: editDraft.category, departments: [] };
+          nextEvents.events.push(destCat);
+        }
+        if (!Array.isArray(destCat.departments)) destCat.departments = [];
+        const deptKey = (target.dept || 'CENTRAL').trim();
+        let destDept = destCat.departments.find((dp) => String(dp.dept || '').toLowerCase() === deptKey.toLowerCase())
+          || destCat.departments[0];
+        if (!destDept) {
+          destDept = { dept: deptKey, events: [] };
+          destCat.departments.push(destDept);
+        }
+        if (!Array.isArray(destDept.events)) destDept.events = [];
+        destDept.events.push(target);
+      }
+
       const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'events', data: nextEvents, rev: eventsRev });
       if (!r.data?.ok) {
         notify(r.data?.error || 'Could not save event details.', 'error');
@@ -419,14 +458,26 @@ const AdminSettings = () => {
       setEventsData(nextEvents);
       setEventsRev(r.data.rev);
 
-      if ((waLinks[editDraft.name] || '') !== (editDraft.waLink || '')) {
-        const nextWa = { ...waLinks, [editDraft.name]: editDraft.waLink.trim() };
-        const wr = await axios.post('/stepcone/stepcone_backend/sc_whatsapp_links.php', { links: nextWa }).catch(() => null);
-        if (wr?.data?.status === 'success') setWaLinks(wr.data.links || nextWa);
-        else setWaLinks(nextWa);
+      if (editDraft.origName && cleanName !== editDraft.origName) {
+        await axios.post('/stepcone/stepcone_backend/sc_rename_event.php', {
+          old_name: editDraft.origName,
+          new_name: cleanName,
+        }).catch(() => null);
       }
 
-      notify(`Saved full event details for ${editDraft.name} live.`, 'ok');
+      const nextWaMap = { ...waLinks };
+      if (editDraft.origName && cleanName !== editDraft.origName && Object.prototype.hasOwnProperty.call(nextWaMap, editDraft.origName)) {
+        delete nextWaMap[editDraft.origName];
+      }
+      nextWaMap[cleanName] = (editDraft.waLink || '').trim();
+      if ((waLinks[editDraft.origName] || '') !== (editDraft.waLink || '').trim() || cleanName !== editDraft.origName) {
+        const wr = await axios.post('/stepcone/stepcone_backend/sc_whatsapp_links.php', { links: nextWaMap }).catch(() => null);
+        if (wr?.data?.status === 'success') setWaLinks(wr.data.links || nextWaMap);
+        else setWaLinks(nextWaMap);
+      }
+
+      refreshContentOverrides(true);
+      notify(`Saved full event details for ${cleanName} live.`, 'ok');
       setEditDraft(null);
     } catch (err) {
       notify(err?.response?.data?.error || 'Could not save event details.', 'error');
@@ -454,7 +505,7 @@ const AdminSettings = () => {
           <p className="cd-eyebrow">Event &amp; Content Control</p>
           <h1>Site Settings, Registration Gates &amp; Full Event Editor</h1>
           <p className="ap-page-sub">
-            Central control for website availability, theme palette, registration gates (General / Central / Department / Event), poster styling, schedules, prizes, rounds, coordinators, WhatsApp links, and SOPs.
+            Central control for website availability, theme palette, registration gates (General / Central / Department / Event), category &amp; title, poster styling, schedules, venue, prizes, rounds, coordinators, WhatsApp links, and SOPs.
           </p>
         </div>
         <div className="cd-actions">
@@ -609,7 +660,7 @@ const AdminSettings = () => {
           <div>
             <h2>Events Catalogue &amp; Page Content ({flatEvents.length} Events)</h2>
             <p className="cd-sub" style={{ marginBottom: 0 }}>
-              Quick-edit status, fees, slot caps, poster colors, WhatsApp invite links, and SOPs — or click <strong>Edit Details</strong> to alter posters, schedule, venue, prizes, rounds, guidelines, and coordinators.
+              Quick-edit status, fees, slot caps, poster colors, WhatsApp invite links, and SOPs — or click <strong>Edit Details</strong> to edit Category, Title, Department, Overnight flag, Schedule, Date, Time, Duration, Venue, Team Size, Prizes, Poster, Rounds, Description, and Coordinators.
             </p>
           </div>
           <div className="cd-actions">
@@ -708,7 +759,7 @@ const AdminSettings = () => {
             <div className="ap-modal-head">
               <div>
                 <p className="cd-eyebrow">{String(editDraft.category || '').toUpperCase()} · {editDraft.dept}</p>
-                <h2 id="ev-edit-title" style={{ margin: 0 }}>{editDraft.name}</h2>
+                <h2 id="ev-edit-title" style={{ margin: 0 }}>{editDraft.name || 'Edit Event'}</h2>
               </div>
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditDraft(null)} disabled={savingModal}>Close ✕</button>
             </div>
@@ -718,7 +769,7 @@ const AdminSettings = () => {
                 Poster, Schedule &amp; Prizes
               </button>
               <button type="button" className={`cd-tab ${editTab === 'content' ? 'is-active' : ''}`} onClick={() => setEditTab('content')}>
-                About, Rounds &amp; Guidelines
+                About, Rounds &amp; Highlights
               </button>
               <button type="button" className={`cd-tab ${editTab === 'coordinators' ? 'is-active' : ''}`} onClick={() => setEditTab('coordinators')}>
                 Coordinators &amp; SPOC
@@ -746,6 +797,11 @@ const AdminSettings = () => {
                         <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
                           onChange={(e) => { uploadAdminPoster(e.target.files?.[0]); e.target.value = ''; }} />
                       </label>
+                      <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '6px 12px', fontSize: '.82rem' }}>
+                        {uploadingEv === editDraft.origName ? 'Uploading SOP…' : 'Upload Rule Book PDF'}
+                        <input type="file" accept="application/pdf,.pdf" style={{ display: 'none' }}
+                          onChange={(e) => { uploadAdminSop(editDraft.catIndex, editDraft.deptIndex, editDraft.evIndex, editDraft.origName, e.target.files?.[0]); e.target.value = ''; }} />
+                      </label>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <input type="color" value={editDraft.posterColor || cfg.theme.primary || '#2563eb'}
                           onChange={(e) => setEditDraft({ ...editDraft, posterColor: e.target.value })}
@@ -762,11 +818,23 @@ const AdminSettings = () => {
                   </div>
                 </div>
 
+                <label className="ap-modal-full">
+                  Event Title (migrates existing registrations &amp; WhatsApp links automatically if changed)
+                  <input value={editDraft.name} required onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} />
+                </label>
+
                 <label>
-                  Department Label
+                  Category Badge (e.g. Signature, Frontline, Central)
+                  <select value={editDraft.category} onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}>
+                    {CATEGORY_CHOICES.map(([val, lbl]) => <option key={val} value={val}>{lbl}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Department Badge (e.g. MECH, ECE, CSE)
                   <input value={editDraft.dept} onChange={(e) => setEditDraft({ ...editDraft, dept: e.target.value })} />
                 </label>
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 18, paddingBottom: 8 }}>
+
+                <div className="ap-modal-full" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: '6px 2px' }}>
                   <label className="cd-check">
                     <input type="checkbox" checked={!editDraft.registrationClosed}
                       onChange={(e) => setEditDraft({ ...editDraft, registrationClosed: !e.target.checked })} />
@@ -775,7 +843,7 @@ const AdminSettings = () => {
                   <label className="cd-check">
                     <input type="checkbox" checked={editDraft.overnight}
                       onChange={(e) => setEditDraft({ ...editDraft, overnight: e.target.checked })} />
-                    <span>Overnight Event</span>
+                    <span>Overnight Tag Visible</span>
                   </label>
                 </div>
 
@@ -807,26 +875,26 @@ const AdminSettings = () => {
                 </div>
 
                 <label>
-                  Event Date
+                  Event Date (&quot;When&quot; card)
                   <input value={editDraft.date} placeholder="29 – 30 Jan 2027" onChange={(e) => setEditDraft({ ...editDraft, date: e.target.value })} />
                 </label>
                 <label>
-                  Schedule Label (shown when set)
-                  <input value={editDraft.schedule} placeholder="Day 1 · 10:00 AM" onChange={(e) => setEditDraft({ ...editDraft, schedule: e.target.value })} />
+                  Schedule Override (replaces &quot;When&quot; label with &quot;Duration&quot; if non-empty)
+                  <input value={editDraft.schedule} placeholder="Leave blank to show Date" onChange={(e) => setEditDraft({ ...editDraft, schedule: e.target.value })} />
                 </label>
 
                 <label>
-                  Time
-                  <input value={editDraft.time} placeholder="10:00 AM – 1:00 PM" onChange={(e) => setEditDraft({ ...editDraft, time: e.target.value })} />
+                  Time (&quot;Time&quot; card prefix)
+                  <input value={editDraft.time} placeholder="10:00 pm to 6:00 am" onChange={(e) => setEditDraft({ ...editDraft, time: e.target.value })} />
                 </label>
                 <label>
-                  Duration
-                  <input value={editDraft.duration} placeholder="3 hours" onChange={(e) => setEditDraft({ ...editDraft, duration: e.target.value })} />
+                  Duration (&quot;Time&quot; card suffix)
+                  <input value={editDraft.duration} placeholder="Overnight (entire night)" onChange={(e) => setEditDraft({ ...editDraft, duration: e.target.value })} />
                 </label>
 
                 <label>
                   Venue
-                  <input value={editDraft.venue} placeholder="ECE Block" onChange={(e) => setEditDraft({ ...editDraft, venue: e.target.value })} />
+                  <input value={editDraft.venue} placeholder="CAD LAB (Block-2, Mechanical Block)" onChange={(e) => setEditDraft({ ...editDraft, venue: e.target.value })} />
                 </label>
                 <label>
                   Total Prize Pool
@@ -848,6 +916,15 @@ const AdminSettings = () => {
                   </label>
                 </div>
 
+                <label>
+                  Rule Book SOP Path (or use Upload button above)
+                  <input value={editDraft.ruleBook} placeholder="/EVENT_SOP/MECH/..." onChange={(e) => setEditDraft({ ...editDraft, ruleBook: e.target.value })} />
+                </label>
+                <label>
+                  Problem Statements PDF Path (optional)
+                  <input value={editDraft.problemStatements} placeholder="/PROBLEM_STATEMENTS/..." onChange={(e) => setEditDraft({ ...editDraft, problemStatements: e.target.value })} />
+                </label>
+
                 <label className="ap-modal-full">
                   Registration Note (shown below Register button)
                   <input value={editDraft.registration} placeholder="Optional note about eligibility, kits, or on-spot reporting"
@@ -866,7 +943,7 @@ const AdminSettings = () => {
               <div className="ap-modal-grid">
                 <label className="ap-modal-full">
                   About the Event (Description)
-                  <textarea rows={4} value={editDraft.description}
+                  <textarea rows={5} value={editDraft.description}
                     onChange={(e) => setEditDraft({ ...editDraft, description: e.target.value })} />
                 </label>
 
@@ -892,16 +969,6 @@ const AdminSettings = () => {
                   </div>
                 </div>
 
-                <label>
-                  Requirements / What Participants Need (one per line)
-                  <textarea rows={4} value={editDraft.requirementsText}
-                    onChange={(e) => setEditDraft({ ...editDraft, requirementsText: e.target.value })} />
-                </label>
-                <label>
-                  Event Guidelines (one per line)
-                  <textarea rows={4} value={editDraft.guidelinesText}
-                    onChange={(e) => setEditDraft({ ...editDraft, guidelinesText: e.target.value })} />
-                </label>
                 <label className="ap-modal-full">
                   Highlights (shown in sidebar card, one per line)
                   <textarea rows={3} value={editDraft.highlightsText}
