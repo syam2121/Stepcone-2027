@@ -21,14 +21,18 @@
   },
   {
     "id": 3,
-    "name": "Thanmai",
+    "name": "K. Thanmai Sri",
     "tech": "Developer",
-    "image": "/stepcone/Assets/about_info/thanmai.webp"
+    "image": "/stepcone/Assets/about_info/thanmai.webp",
+    "Branch": "AIML",
+    "year": "3rd year"
   },
   {
     "id": 4,
-    "name": "Thrinadh",
+    "name": "A. Venkata Trinadh",
     "tech": "Developer",
-    "image": "/stepcone/Assets/about_info/thrinadh.webp"
+    "image": "/stepcone/Assets/about_info/thrinadh.webp",
+    "Branch": "CSE",
+    "year": "3rd year"
   }
 ]
