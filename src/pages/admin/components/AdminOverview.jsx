@@ -299,7 +299,10 @@ export default function AdminOverview({ onNavigate, onInspectRegistrations }) {
         <div className="cd-card">
           <div className="cd-toolbar">
             <input
+              id="ov-event-search"
+              name="ovEventSearch"
               type="search"
+              aria-label="Filter events"
               placeholder="Filter events by name, department, or category..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}

@@ -335,7 +335,10 @@ export default function AdminFinance() {
         <div className="cd-card">
           <div className="cd-toolbar">
             <input
+              id="fin-search"
+              name="finSearch"
               type="search"
+              aria-label="Filter event financials"
               placeholder="Filter event or department..."
               value={searchFin}
               onChange={(e) => setSearchFin(e.target.value)}
@@ -412,7 +415,10 @@ export default function AdminFinance() {
         <div className="cd-card">
           <div className="cd-toolbar">
             <input
+              id="pend-search"
+              name="pendSearch"
               type="search"
+              aria-label="Search pending transactions"
               placeholder="Search pending transaction ID, email, event..."
               value={searchPend}
               onChange={(e) => setSearchPend(e.target.value)}
@@ -469,36 +475,38 @@ export default function AdminFinance() {
         <div>
           <div className="cd-card">
             <div className="cd-grid" style={{ alignItems: 'end' }}>
-              <label>
+              <label htmlFor="nonreg-event">
                 Target Scope
-                <select value={nonRegEvent} onChange={(e) => setNonRegEvent(e.target.value)}>
+                <select id="nonreg-event" name="nonRegEvent" value={nonRegEvent} onChange={(e) => setNonRegEvent(e.target.value)}>
                   <option value="Global">Global (No paid event at all)</option>
                   {catalog.map((ev) => (
                     <option key={ev.name} value={ev.name}>Not registered in: {ev.name}</option>
                   ))}
                 </select>
               </label>
-              <label>
+              <label htmlFor="nonreg-branch">
                 Branch Filter
-                <select value={nonRegBranch} onChange={(e) => setNonRegBranch(e.target.value)}>
+                <select id="nonreg-branch" name="nonRegBranch" value={nonRegBranch} onChange={(e) => setNonRegBranch(e.target.value)}>
                   <option value="ALL">All Branches</option>
                   {nonRegBranches.map((b) => (
                     <option key={b.branch} value={b.branch}>{b.branch} ({b.count})</option>
                   ))}
                 </select>
               </label>
-              <label>
+              <label htmlFor="nonreg-term">
                 Year / Term
-                <select value={nonRegTerm} onChange={(e) => setNonRegTerm(e.target.value)}>
+                <select id="nonreg-term" name="nonRegTerm" value={nonRegTerm} onChange={(e) => setNonRegTerm(e.target.value)}>
                   <option value="ALL">All Years</option>
                   {nonRegTerms.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
                 </select>
               </label>
-              <label>
+              <label htmlFor="nonreg-search">
                 Search Student
                 <input
+                  id="nonreg-search"
+                  name="nonRegSearch"
                   type="search"
                   placeholder="Name, JNTU, mobile..."
                   value={nonRegSearch}

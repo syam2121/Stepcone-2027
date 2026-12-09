@@ -309,9 +309,11 @@ export default function AdminRegistrations({ preset }) {
       {/* Filter Bar */}
       <div className="cd-card">
         <div className="cd-grid" style={{ alignItems: 'end' }}>
-          <label>
+          <label htmlFor="reg-dataset">
             Dataset
             <select
+              id="reg-dataset"
+              name="dataset"
               value={dataset}
               onChange={(e) => {
                 setDataset(e.target.value);
@@ -326,9 +328,9 @@ export default function AdminRegistrations({ preset }) {
           </label>
 
           {dataset === 'event' && (
-            <label>
+            <label htmlFor="reg-event">
               Select Event
-              <select value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)}>
+              <select id="reg-event" name="selectedEvent" value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)}>
                 <option value="">-- Choose an event --</option>
                 {catalog.flatEvents.map((ev) => (
                   <option key={ev.name} value={ev.name}>{ev.name} ({ev.dept})</option>
@@ -338,9 +340,9 @@ export default function AdminRegistrations({ preset }) {
           )}
 
           {dataset === 'allevents' && (
-            <label>
+            <label htmlFor="reg-dept">
               Event Department
-              <select value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}>
+              <select id="reg-dept" name="deptFilter" value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}>
                 <option value="ALL">All Departments</option>
                 {catalog.deptNames.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -350,9 +352,9 @@ export default function AdminRegistrations({ preset }) {
           )}
 
           {currentKind !== 'bulk' && (
-            <label>
+            <label htmlFor="reg-branch">
               Student Branch
-              <select value={branch} onChange={(e) => { setBranch(e.target.value); setPage(1); }}>
+              <select id="reg-branch" name="branch" value={branch} onChange={(e) => { setBranch(e.target.value); setPage(1); }}>
                 {BRANCH_OPTIONS.map((b) => (
                   <option key={b} value={b}>{b === 'ALL' ? 'All Branches' : b}</option>
                 ))}
@@ -362,17 +364,17 @@ export default function AdminRegistrations({ preset }) {
 
           {currentKind === 'event' && (
             <>
-              <label>
+              <label htmlFor="reg-aff">
                 Affiliation
-                <select value={affiliationFilter} onChange={(e) => { setAffiliationFilter(e.target.value); setPage(1); }}>
+                <select id="reg-aff" name="affiliationFilter" value={affiliationFilter} onChange={(e) => { setAffiliationFilter(e.target.value); setPage(1); }}>
                   <option value="ALL">Internal & External</option>
                   <option value="1">Internal (GMRIT)</option>
                   <option value="0">External Colleges</option>
                 </select>
               </label>
-              <label>
+              <label htmlFor="reg-att">
                 Attendance
-                <select value={attendedFilter} onChange={(e) => { setAttendedFilter(e.target.value); setPage(1); }}>
+                <select id="reg-att" name="attendedFilter" value={attendedFilter} onChange={(e) => { setAttendedFilter(e.target.value); setPage(1); }}>
                   <option value="ALL">All Statuses</option>
                   <option value="YES">Present Only</option>
                   <option value="NO">Not Yet Marked</option>
@@ -381,9 +383,11 @@ export default function AdminRegistrations({ preset }) {
             </>
           )}
 
-          <label style={{ gridColumn: 'span 1' }}>
+          <label htmlFor="reg-search" style={{ gridColumn: 'span 1' }}>
             Search
             <input
+              id="reg-search"
+              name="regSearch"
               type="search"
               placeholder="Name, email, mobile, JNTU, team, Txn ID..."
               value={search}
@@ -396,15 +400,17 @@ export default function AdminRegistrations({ preset }) {
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="cd-badge cd-badge--ok">{filtered.length} matching records</span>
             {currentKind === 'event' && (
-              <label className="cd-check" style={{ marginTop: 0 }}>
-                <input type="checkbox" checked={teamView} onChange={(e) => setTeamView(e.target.checked)} />
+              <label htmlFor="reg-team-view" className="cd-check" style={{ marginTop: 0 }}>
+                <input id="reg-team-view" name="teamView" type="checkbox" checked={teamView} onChange={(e) => setTeamView(e.target.checked)} />
                 Group by Team ({teamGroups.length || filtered.length})
               </label>
             )}
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span style={{ fontSize: '.82rem', color: '#637089' }}>Rows per page:</span>
+            <label htmlFor="reg-page-size" style={{ display: 'inline', marginTop: 0, fontSize: '.82rem', color: '#475569' }}>Rows per page:</label>
             <select
+              id="reg-page-size"
+              name="pageSize"
               style={{ width: 90, padding: '5px 8px' }}
               value={pageSize}
               onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
@@ -648,10 +654,12 @@ export default function AdminRegistrations({ preset }) {
           <form className="sc-modal" onSubmit={submitPwdReset}>
             <h2 id="pwd-modal-title">Reset Student Password</h2>
             <p className="cd-sub">Target account: <code>{pwdModal.email}</code> ({pwdModal.name})</p>
-            <label>
+            <label htmlFor="pwd-new-input">
               New Password
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
+                  id="pwd-new-input"
+                  name="newPassword"
                   type="text"
                   value={pwdModal.password}
                   onChange={(e) => setPwdModal((m) => ({ ...m, password: e.target.value }))}
@@ -666,8 +674,10 @@ export default function AdminRegistrations({ preset }) {
                 </button>
               </div>
             </label>
-            <label className="cd-check">
+            <label htmlFor="pwd-notify-chk" className="cd-check">
               <input
+                id="pwd-notify-chk"
+                name="notifyStudent"
                 type="checkbox"
                 checked={pwdModal.notify}
                 onChange={(e) => setPwdModal((m) => ({ ...m, notify: e.target.checked }))}

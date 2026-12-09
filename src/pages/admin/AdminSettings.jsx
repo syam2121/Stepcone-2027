@@ -368,9 +368,9 @@ const AdminSettings = () => {
                   Featured Events in Popup ({(cfg.registrationPopup.featuredEvents || []).length} selected — leave empty to auto-show first open events):
                 </span>
                 <div style={{ maxHeight: 150, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 4, marginTop: 6, padding: 8, background: '#fff', border: '1px solid #e3e8f1', borderRadius: 10 }}>
-                  {flatEvents.map(({ ev }) => (
+                  {flatEvents.map(({ ev }, evPos) => (
                     <label key={ev.name} className="cd-check" style={{ marginTop: 0, fontSize: '.8rem' }}>
-                      <input type="checkbox" checked={(cfg.registrationPopup.featuredEvents || []).includes(ev.name)}
+                      <input id={`adm-feat-${evPos}`} name={`featured_${evPos}`} type="checkbox" checked={(cfg.registrationPopup.featuredEvents || []).includes(ev.name)}
                         onChange={() => toggleFeatured(ev.name)} />
                       <span>{ev.name}</span>
                     </label>
@@ -415,6 +415,7 @@ const AdminSettings = () => {
                 {shownEvents.map(({ catIndex, deptIndex, evIndex, category, dept, ev }) => {
                   const closed = ev.registrationClosed === true || String(ev.registrationFee || '').toLowerCase() === 'closed';
                   const sopUrl = resolveRuleBookUrl(ev.ruleBook);
+                  const fieldKey = `${catIndex}_${deptIndex}_${evIndex}`;
                   return (
                     <tr key={`${category}-${dept}-${ev.name}`}>
                       <td><span className="cd-badge">{dept}</span></td>
@@ -427,20 +428,20 @@ const AdminSettings = () => {
                         </button>
                       </td>
                       <td style={{ minWidth: 82 }}>
-                        <input type="text" aria-label={`Fee for ${ev.name}`} value={ev.registrationFee ?? ''}
+                        <input id={`adm-fee-${fieldKey}`} name={`fee_${fieldKey}`} type="text" aria-label={`Fee for ${ev.name}`} value={ev.registrationFee ?? ''}
                           onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { registrationFee: e.target.value })}
                           style={{ width: 68, padding: '5px 8px' }} />
                       </td>
                       <td>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                          <input type="color" aria-label={`Poster color for ${ev.name}`} value={ev.posterColor || cfg.theme.primary || '#2563eb'}
+                          <input id={`adm-col-${fieldKey}`} name={`color_${fieldKey}`} type="color" aria-label={`Poster color for ${ev.name}`} value={ev.posterColor || cfg.theme.primary || '#2563eb'}
                             onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { posterColor: e.target.value })}
                             style={{ width: 32, height: 28, padding: 1, borderRadius: 6, border: '1px solid #cbd5e1', cursor: 'pointer', flexShrink: 0 }} />
                           <span style={{ fontSize: '.75rem', color: '#475569' }}>{ev.posterColor || 'Default'}</span>
                         </div>
                       </td>
                       <td style={{ minWidth: 155 }}>
-                        <input type="url" aria-label={`WhatsApp link for ${ev.name}`} placeholder="https://chat.whatsapp.com/..."
+                        <input id={`adm-wa-${fieldKey}`} name={`wa_${fieldKey}`} type="url" aria-label={`WhatsApp link for ${ev.name}`} placeholder="https://chat.whatsapp.com/..."
                           value={waLinks[ev.name] ?? ''}
                           onChange={(e) => setWaLinks((prev) => ({ ...prev, [ev.name]: e.target.value }))} />
                       </td>
@@ -451,7 +452,7 @@ const AdminSettings = () => {
                             <span className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}>
                               {uploadingEv === ev.name ? 'Uploading…' : 'Upload PDF'}
                             </span>
-                            <input type="file" accept="application/pdf,.pdf" style={{ display: 'none' }}
+                            <input id={`adm-sop-${fieldKey}`} name={`sop_${fieldKey}`} type="file" accept="application/pdf,.pdf" style={{ display: 'none' }}
                               onChange={(e) => { uploadAdminSop(ev.name, e.target.files?.[0]); e.target.value = ''; }} />
                           </label>
                         </div>

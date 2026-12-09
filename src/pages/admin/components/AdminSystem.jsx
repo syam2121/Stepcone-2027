@@ -313,9 +313,9 @@ export default function AdminSystem() {
       {subTab === 'snapshots' && (
         <div className="cd-card">
           <div className="cd-toolbar">
-            <label>
+            <label htmlFor="sys-snap-name">
               Config Document
-              <select value={snapName} onChange={(e) => setSnapName(e.target.value)}>
+              <select id="sys-snap-name" name="snapName" value={snapName} onChange={(e) => setSnapName(e.target.value)}>
                 {CONTENT_FILES.map((f) => <option key={f} value={f}>{f}</option>)}
               </select>
             </label>
@@ -359,17 +359,17 @@ export default function AdminSystem() {
       {subTab === 'db' && (
         <div className="cd-card">
           <div className="cd-grid" style={{ marginBottom: 14 }}>
-            <label>
+            <label htmlFor="sys-db-table">
               Database Table
-              <select value={selectedTable} onChange={(e) => setSelectedTable(e.target.value)}>
+              <select id="sys-db-table" name="selectedTable" value={selectedTable} onChange={(e) => setSelectedTable(e.target.value)}>
                 {tables.map((t) => (
                   <option key={t.name} value={t.name}>{t.name} ({t.rows} rows)</option>
                 ))}
               </select>
             </label>
-            <label>
+            <label htmlFor="sys-db-search">
               Search Rows
-              <input type="search" placeholder="Filter table rows..." value={dbSearch} onChange={(e) => setDbSearch(e.target.value)} />
+              <input id="sys-db-search" name="dbSearch" type="search" placeholder="Filter table rows..." value={dbSearch} onChange={(e) => setDbSearch(e.target.value)} />
             </label>
           </div>
 
@@ -441,9 +441,11 @@ export default function AdminSystem() {
             <div style={{ display: 'grid', gap: 10 }}>
               {Object.keys(editRow.fields).map((col) => (
                 col === dbData.pk ? null : (
-                  <label key={col}>
+                  <label key={col} htmlFor={`db-edit-${col}`}>
                     {col}
                     <input
+                      id={`db-edit-${col}`}
+                      name={col}
                       value={editRow.fields[col] ?? ''}
                       onChange={(e) => setEditRow((prev) => ({
                         ...prev,

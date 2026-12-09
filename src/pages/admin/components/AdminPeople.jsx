@@ -293,27 +293,27 @@ export default function AdminPeople() {
             <h2>{modal.idx >= 0 ? 'Edit Person' : 'Add Person'}</h2>
             {modal.kind === 'team' ? (
               <div style={{ display: 'grid', gap: 10 }}>
-                <label>Full Name<input value={modal.name} onChange={(e) => setModal((m) => ({ ...m, name: e.target.value }))} required /></label>
+                <label htmlFor="ppl-t-name">Full Name<input id="ppl-t-name" name="name" value={modal.name} onChange={(e) => setModal((m) => ({ ...m, name: e.target.value }))} required /></label>
                 <div className="cd-grid">
-                  <label>Department<input value={modal.dept} onChange={(e) => setModal((m) => ({ ...m, dept: e.target.value }))} placeholder="CSE / ECE..." /></label>
-                  <label>Designation<input value={modal.designation} onChange={(e) => setModal((m) => ({ ...m, designation: e.target.value }))} placeholder="Convenor / Rep" /></label>
+                  <label htmlFor="ppl-t-dept">Department<input id="ppl-t-dept" name="dept" value={modal.dept} onChange={(e) => setModal((m) => ({ ...m, dept: e.target.value }))} placeholder="CSE / ECE..." /></label>
+                  <label htmlFor="ppl-t-desg">Designation<input id="ppl-t-desg" name="designation" value={modal.designation} onChange={(e) => setModal((m) => ({ ...m, designation: e.target.value }))} placeholder="Convenor / Rep" /></label>
                 </div>
-                <label>Role Description<input value={modal.role} onChange={(e) => setModal((m) => ({ ...m, role: e.target.value }))} placeholder="Associate Professor - CSE" /></label>
-                <label>Email<input type="email" value={modal.mail} onChange={(e) => setModal((m) => ({ ...m, mail: e.target.value }))} /></label>
-                <label>Photo URL or Asset Key<input value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} placeholder="/stepcone/Assets/about_info/..." /></label>
-                <label className="cd-check"><input type="checkbox" checked={modal.featured} onChange={(e) => setModal((m) => ({ ...m, featured: e.target.checked }))} />Mark as Featured / Pinned</label>
+                <label htmlFor="ppl-t-role">Role Description<input id="ppl-t-role" name="role" value={modal.role} onChange={(e) => setModal((m) => ({ ...m, role: e.target.value }))} placeholder="Associate Professor - CSE" /></label>
+                <label htmlFor="ppl-t-mail">Email<input id="ppl-t-mail" name="mail" type="email" value={modal.mail} onChange={(e) => setModal((m) => ({ ...m, mail: e.target.value }))} /></label>
+                <label htmlFor="ppl-t-img">Photo URL or Asset Key<input id="ppl-t-img" name="image" value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} placeholder="/stepcone/Assets/about_info/..." /></label>
+                <label htmlFor="ppl-t-feat" className="cd-check"><input id="ppl-t-feat" name="featured" type="checkbox" checked={modal.featured} onChange={(e) => setModal((m) => ({ ...m, featured: e.target.checked }))} />Mark as Featured / Pinned</label>
               </div>
             ) : (
               <div style={{ display: 'grid', gap: 10 }}>
-                <label>Full Name<input value={modal.name} onChange={(e) => setModal((m) => ({ ...m, name: e.target.value }))} required /></label>
+                <label htmlFor="ppl-d-name">Full Name<input id="ppl-d-name" name="name" value={modal.name} onChange={(e) => setModal((m) => ({ ...m, name: e.target.value }))} required /></label>
                 <div className="cd-grid">
-                  <label>Branch<input value={modal.Branch} onChange={(e) => setModal((m) => ({ ...m, Branch: e.target.value }))} /></label>
-                  <label>Year<input value={modal.year} onChange={(e) => setModal((m) => ({ ...m, year: e.target.value }))} placeholder="3rd year" /></label>
+                  <label htmlFor="ppl-d-branch">Branch<input id="ppl-d-branch" name="Branch" value={modal.Branch} onChange={(e) => setModal((m) => ({ ...m, Branch: e.target.value }))} /></label>
+                  <label htmlFor="ppl-d-year">Year<input id="ppl-d-year" name="year" value={modal.year} onChange={(e) => setModal((m) => ({ ...m, year: e.target.value }))} placeholder="3rd year" /></label>
                 </div>
-                <label>Role / Title<input value={modal.tech} onChange={(e) => setModal((m) => ({ ...m, tech: e.target.value }))} placeholder="Full Stack Developer" /></label>
-                <label>Email<input type="email" value={modal.email} onChange={(e) => setModal((m) => ({ ...m, email: e.target.value }))} /></label>
-                <label>Photo URL or Asset Key<input value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} /></label>
-                <label className="cd-check"><input type="checkbox" checked={modal.lead} onChange={(e) => setModal((m) => ({ ...m, lead: e.target.checked }))} />Team Lead</label>
+                <label htmlFor="ppl-d-tech">Role / Title<input id="ppl-d-tech" name="tech" value={modal.tech} onChange={(e) => setModal((m) => ({ ...m, tech: e.target.value }))} placeholder="Full Stack Developer" /></label>
+                <label htmlFor="ppl-d-email">Email<input id="ppl-d-email" name="email" type="email" value={modal.email} onChange={(e) => setModal((m) => ({ ...m, email: e.target.value }))} /></label>
+                <label htmlFor="ppl-d-img">Photo URL or Asset Key<input id="ppl-d-img" name="image" value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} /></label>
+                <label htmlFor="ppl-d-lead" className="cd-check"><input id="ppl-d-lead" name="lead" type="checkbox" checked={modal.lead} onChange={(e) => setModal((m) => ({ ...m, lead: e.target.checked }))} />Team Lead</label>
               </div>
             )}
             <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
