@@ -1535,6 +1535,12 @@ html[data-theme="classic"][data-mode="light"] .ae-group-title span {
 html[data-theme="classic"][data-mode="light"] .ae-empty {
   color: #3d5961;
 }
+html[data-theme="classic"][data-mode="light"] .ae-chip span {
+  background: rgba(6, 21, 28, 0.056);
+}
+html[data-theme="classic"][data-mode="light"] .ae-chip.on span {
+  background: rgba(255, 255, 255, 0.25);
+}
 html[data-theme="classic"][data-mode="light"] .auth-page {
   background: var(--m-bg, #f3f8f8);
   color: var(--m-text, #0b1f29);

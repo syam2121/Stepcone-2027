@@ -249,6 +249,12 @@ html[data-theme="classic"] .ae-group-title span {
 html[data-theme="classic"] .ae-empty {
   color: #a3bcbd;
 }
+html[data-theme="classic"] .ae-chip span {
+  background: rgba(214, 238, 236, 0.08);
+}
+html[data-theme="classic"] .ae-chip.on span {
+  background: rgba(11, 31, 41, 0.25);
+}
 
 /* Components/Auth.css */
 html[data-theme="classic"] .auth-page {
