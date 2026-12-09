@@ -67,13 +67,30 @@ $non_gmrit = $userpostdata['nongmrit_clg'] ?? null;
 
 
 // Remove whitespaces from the mobile number
-$mobile = preg_replace('/\s+/', '', $mobile);
+$mobile = preg_replace('/\s+/', '', (string) $mobile);
 if (!$useremail || strtolower(trim($useremail)) !== ($_SESSION['otp_ok_email'] ?? '') || time() > ($_SESSION['otp_ok_until'] ?? 0)) {
     sendErrorResponse("Please verify your email with the code we send you.");
 }
 if (!$username || !$useremail || !$mobile || !$password) {
     sendErrorResponse("Missing required fields.");
 }
+
+// Validate department against canonical dropdown values (accept common full-name aliases)
+$branchAliases = [
+    'MECHANICAL' => 'MECH',
+    'CIVIL' => 'CIVIL',
+    'AI&ML' => 'AIML',
+    'AI&DS' => 'AIDS',
+];
+$allowedBranches = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL', 'CHEM', 'OTHERS'];
+$branchNorm = strtoupper(trim((string) $branch));
+if (isset($branchAliases[$branchNorm])) {
+    $branchNorm = $branchAliases[$branchNorm];
+}
+if (!in_array($branchNorm, $allowedBranches, true)) {
+    sendErrorResponse("Please select a valid department.");
+}
+$branch = $branchNorm;
 
 $profilepic = null;
 

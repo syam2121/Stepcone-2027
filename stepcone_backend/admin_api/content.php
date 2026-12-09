@@ -6,7 +6,7 @@ declare(strict_types=1);
 // ../content_public.php and falls back to the data bundled in the build when no override exists.
 
 const CONTENT_DIR = __DIR__ . '/content';
-const CONTENT_NAMES = ['events', 'aboutTeam', 'aboutDev'];
+const CONTENT_NAMES = ['events', 'aboutTeam', 'aboutDev', 'siteConfig'];
 const CONTENT_MAX_BYTES = 3 * 1024 * 1024;
 
 function content_path(string $name): string
@@ -41,14 +41,66 @@ function content_validate(string $name, $data): void
                             : (is_string($fee) && (preg_match('/^\d+(\.\d{1,2})?$/', $fee) || preg_match('/^[A-Za-z ]{1,20}$/', $fee)));
                         if (!$okFee) fail('Invalid fee for "' . $ev['name'] . '": use a number such as 200, or the word closed');
                     }
+                    if (isset($ev['posterColor']) && $ev['posterColor'] !== '') {
+                        if (!is_string($ev['posterColor']) || !preg_match('/^#[0-9A-Fa-f]{3,8}$/', trim($ev['posterColor']))) {
+                            fail('Invalid posterColor for "' . $ev['name'] . '": use hex like #2563eb');
+                        }
+                    }
+                    if (array_key_exists('registrationOpen', $ev) && !is_bool($ev['registrationOpen'])) {
+                        fail('registrationOpen must be true or false for "' . $ev['name'] . '"');
+                    }
+                    if (array_key_exists('registrationClosed', $ev) && !is_bool($ev['registrationClosed'])) {
+                        fail('registrationClosed must be true or false for "' . $ev['name'] . '"');
+                    }
                 }
             }
         }
         if ($count === 0) fail('There must be at least one event');
     } elseif ($name === 'aboutTeam') {
         if (!is_array($data['facultyConvenors'] ?? null)) fail('"facultyConvenors" list is missing');
+        foreach (['facultyRepresentatives', 'studentRepresentatives'] as $repKey) {
+            if (array_key_exists($repKey, $data) && !is_array($data[$repKey])) {
+                fail('"' . $repKey . '" must be a list');
+            }
+        }
     } elseif ($name === 'aboutDev') {
         if ($data !== [] && array_keys($data) !== range(0, count($data) - 1)) fail('Developers must be a list');
+    } elseif ($name === 'siteConfig') {
+        if (array_key_exists('theme', $data)) {
+            if (!is_array($data['theme'])) fail('"theme" must be an object');
+            foreach ($data['theme'] as $k => $v) {
+                if (!is_string($v) || ($v !== '' && !preg_match('/^#[0-9A-Fa-f]{3,8}$/', trim($v)))) {
+                    fail('Invalid color for theme.' . $k . ': use hex like #2563eb');
+                }
+            }
+        }
+        if (array_key_exists('registrations', $data)) {
+            $reg = $data['registrations'];
+            if (!is_array($reg)) fail('"registrations" must be an object');
+            foreach (['generalOpen', 'centralOpen'] as $bk) {
+                if (array_key_exists($bk, $reg) && !is_bool($reg[$bk])) {
+                    fail('registrations.' . $bk . ' must be true or false');
+                }
+            }
+            if (array_key_exists('departmentsOpen', $reg)) {
+                if (!is_array($reg['departmentsOpen'])) fail('"registrations.departmentsOpen" must be an object');
+                foreach ($reg['departmentsOpen'] as $dept => $open) {
+                    if (!is_bool($open)) fail('registrations.departmentsOpen.' . $dept . ' must be true or false');
+                }
+            }
+        }
+        if (array_key_exists('registrationPopup', $data)) {
+            $pop = $data['registrationPopup'];
+            if (!is_array($pop)) fail('"registrationPopup" must be an object');
+            foreach (['enabled', 'showGeneral'] as $bk) {
+                if (array_key_exists($bk, $pop) && !is_bool($pop[$bk])) {
+                    fail('registrationPopup.' . $bk . ' must be true or false');
+                }
+            }
+            if (array_key_exists('featuredEvents', $pop) && !is_array($pop['featuredEvents'])) {
+                fail('"registrationPopup.featuredEvents" must be a list');
+            }
+        }
     }
 }
 

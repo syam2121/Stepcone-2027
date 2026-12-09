@@ -29,14 +29,31 @@ if ($method === "POST") {
     }
 
 
-    $studGet = $userdata->participant;
+    $studGet = (string) ($userdata->participant ?? '');
+    $branch = isset($userdata->branch) ? trim((string) $userdata->branch) : '';
+    $package = isset($userdata->package) ? trim((string) $userdata->package) : '';
 
-    // Function to check the event in the database
-    function checkevent($db_conn, $table)
+    // Fetch students with optional server-side branch and package filtering
+    function checkevent($db_conn, $table, string $branch = '', string $package = '', string $studGet = '')
     {
-        $query = "SELECT * FROM $table"; // Use parameterized query
-        $stmt = $db_conn->prepare($query);
-        $stmt->execute();
+        $conds = [];
+        $params = [];
+        if ($branch !== '' && strtoupper($branch) !== 'ALL') {
+            $conds[] = "TRIM(branch) = :branch";
+            $params[':branch'] = $branch;
+        }
+        if ($table === 'non_gmrit') {
+            if ($package === '700' || $studGet === 'six') {
+                $conds[] = "paid_amount = 700";
+            } elseif ($package === '500' || $studGet === 'four') {
+                $conds[] = "paid_amount = 500";
+            } elseif ($package === 'bulk' || $studGet === 'bulk_students') {
+                $conds[] = "paid_amount IN (375, 525)";
+            }
+        }
+        $where = $conds ? ' WHERE ' . implode(' AND ', $conds) : '';
+        $stmt = $db_conn->prepare("SELECT * FROM $table" . $where);
+        $stmt->execute($params);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         // never send passwords or one-time codes to the browser
         foreach ($rows as &$r) {
@@ -47,10 +64,11 @@ if ($method === "POST") {
         unset($r);
         return $rows;
     }
-    if ($studGet == "Internal") {
-        $userEvent = checkevent($db_conn, 'gmrit');
+
+    if ($studGet === "Internal") {
+        $userEvent = checkevent($db_conn, 'gmrit', $branch, '', $studGet);
     } else {
-        $userEvent = checkevent($db_conn, 'non_gmrit');
+        $userEvent = checkevent($db_conn, 'non_gmrit', $branch, $package, $studGet);
     }
 
     //  echo $userEvent;

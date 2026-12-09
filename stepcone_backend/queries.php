@@ -2,9 +2,14 @@
 require_once __DIR__ . '/db_conn.php';
 session_start();
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header('Content-Type: application/json');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit();
+}
 
 try {
     $db_conn = sc_pdo();
@@ -14,8 +19,22 @@ try {
     die(json_encode(["status" => "error", "message" => "Could not connect to the database."]));
 }
 
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($method === 'GET') {
+    $sessionEmail = isset($_SESSION['myemail']) ? trim((string) $_SESSION['myemail']) : '';
+    if ($sessionEmail === '') {
+        http_response_code(401);
+        echo json_encode(["status" => "error", "message" => "Login required to view your help desk tickets."]);
+        exit();
+    }
+    $stmt = $db_conn->prepare("SELECT * FROM queries WHERE email = :email ORDER BY id DESC LIMIT 50");
+    $stmt->execute([':email' => $sessionEmail]);
+    echo json_encode(["status" => "success", "tickets" => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+    exit();
+}
+
+if ($method === 'POST') {
     // only a signed-in student can ask; name and email come from the session, not from the request
     $q_mail = (string) ($_SESSION['myemail'] ?? '');
     $q_name = (string) ($_SESSION['username'] ?? '');
@@ -23,13 +42,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(["status" => "error", "message" => "Please sign in to send a question."]);
         exit();
     }
-    $queryRaisedData = json_decode(file_get_contents("php://input"));
-    if (json_last_error() !== JSON_ERROR_NONE || !is_object($queryRaisedData)) {
+    $queryRaisedData = json_decode((string) file_get_contents("php://input"), true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($queryRaisedData)) {
         echo json_encode(["status" => "error", "message" => "Invalid JSON data."]);
         exit();
     }
-    $q_query = trim((string) ($queryRaisedData->query ?? ''));
-    $q_mobile = preg_replace('/\D+/', '', (string) ($queryRaisedData->mobile ?? ''));
+    $q_query = trim((string) ($queryRaisedData['query'] ?? ''));
+    $q_mobile = preg_replace('/\D+/', '', (string) ($queryRaisedData['mobile'] ?? ''));
+    $q_category = trim((string) ($queryRaisedData['category'] ?? 'General'));
+    $q_subject = trim((string) ($queryRaisedData['subject'] ?? ''));
     if ($q_query === '' || mb_strlen($q_query) > 1000) {
         echo json_encode(["status" => "error", "message" => "Please write your question (up to 1000 characters)."]);
         exit();
@@ -49,16 +70,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(["status" => "error", "message" => "You can send one question every 10 minutes. Please try again in " . ceil($wait / 60) . " minute(s)."]);
         exit();
     }
-    $query = "INSERT into queries (username, query, email,mobile) values (:username,:query,:email,:mobile)";
-    $stmt = $db_conn->prepare($query);
-    $stmt->bindParam(':username', $q_name);
-    $stmt->bindParam(':query', $q_query);
-    $stmt->bindParam(':email', $q_mail);
-    $stmt->bindParam(':mobile', $q_mobile);
-    $result = $stmt->execute();
+
+    $cols = [];
+    try {
+        $cols = $db_conn->query("SHOW COLUMNS FROM queries")->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        $cols = [];
+    }
+
+    $insertCols = ['username', 'query', 'email', 'mobile'];
+    $params = [
+        ':username' => $q_name,
+        ':query' => $q_query,
+        ':email' => $q_mail,
+        ':mobile' => $q_mobile,
+    ];
+    if (in_array('category', $cols, true)) {
+        $insertCols[] = 'category';
+        $params[':category'] = substr($q_category !== '' ? $q_category : 'General', 0, 60);
+    }
+    if (in_array('subject', $cols, true)) {
+        $insertCols[] = 'subject';
+        $params[':subject'] = substr($q_subject, 0, 150);
+    }
+    if (in_array('status', $cols, true)) {
+        $insertCols[] = 'status';
+        $params[':status'] = '0';
+    }
+
+    $placeholders = array_map(fn($c) => ':' . $c, $insertCols);
+    $sql = "INSERT INTO queries (" . implode(', ', $insertCols) . ") VALUES (" . implode(', ', $placeholders) . ")";
+    $stmt = $db_conn->prepare($sql);
+    $result = $stmt->execute($params);
 
     if ($result) {
-        echo json_encode(["status" => "success", "message" => "Query Raised Successfully."]);
+        echo json_encode([
+            "status" => "success",
+            "message" => "Query Raised Successfully.",
+            "ticketId" => (int) $db_conn->lastInsertId(),
+        ]);
     } else {
         echo json_encode(["status" => "error", "message" => "Failed to raise query."]);
     }

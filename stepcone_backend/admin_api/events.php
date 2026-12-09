@@ -80,6 +80,43 @@ function ev_clean_students($students): array
     return $out;
 }
 
+function ev_branch_filter(string $branch, array &$conds, array &$params): void
+{
+    $branch = trim($branch);
+    if ($branch === '' || strtoupper($branch) === 'ALL') return;
+    $aliases = ['AI&ML' => 'AIML', 'AI&DS' => 'AIDS', 'MECHANICAL' => 'MECH'];
+    $tokens = preg_split('/[\s\/,|]+/', strtoupper($branch)) ?: [];
+    $codes = [];
+    foreach ($tokens as $tok) {
+        $tok = trim($aliases[$tok] ?? $tok);
+        if ($tok !== '') $codes[] = $tok;
+    }
+    $codes = array_values(array_unique($codes));
+    if (!$codes) return;
+    $phs = [];
+    foreach ($codes as $i => $c) {
+        $key = ':br' . $i;
+        $phs[] = $key;
+        $params[$key] = $c;
+    }
+    $conds[] = "UPPER(TRIM(COALESCE(g.`branch`, n.`branch`, ''))) IN (" . implode(',', $phs) . ")";
+}
+
+function ev_load_events_json(): array
+{
+    $candidates = [
+        __DIR__ . '/content/events.json',
+        dirname(__DIR__, 2) . '/Assets/events.json',
+        dirname(__DIR__, 2) . '/public/Assets/events.json',
+    ];
+    foreach ($candidates as $f) {
+        if (!is_file($f)) continue;
+        $d = json_decode((string) file_get_contents($f), true);
+        if (is_array($d) && isset($d['events']) && is_array($d['events'])) return $d['events'];
+    }
+    return [];
+}
+
 function handle_events_actions(string $action, string $method, PDO $pdo): bool
 {
     switch ($action) {
@@ -98,11 +135,12 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             )->fetchAll();
             out(['ok' => true, 'events' => $rows]);
 
-        // ---- participants of one event (or all), shaped like the website admin panel ----
+        // ---- participants of one event (or all), with optional branch/cluster filter ----
         case 'event_participants':
             ev_require_events($pdo);
             $event = (string) ($_GET['event'] ?? 'allevents');
             $paidOnly = ($_GET['status'] ?? 'paid') !== 'all';
+            $branch = (string) ($_GET['branch'] ?? '');
             $search = trim((string) ($_GET['q'] ?? ''));
             $limit = max(1, min(100, (int) ($_GET['limit'] ?? 25)));
             $page = max(1, (int) ($_GET['page'] ?? 1));
@@ -111,17 +149,91 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             $params = [];
             if ($event !== 'allevents') { $conds[] = 'e.`Eventname` = :ev'; $params[':ev'] = $event; }
             if ($paidOnly) $conds[] = "e.`TransStatus` = 'success'";
+            if ($branch !== '') ev_branch_filter($branch, $conds, $params);
             if ($search !== '') {
                 $conds[] = "CONCAT_WS(' ', e.`Teamname`, e.`name`, e.`email`, e.`mobile`, e.`teamId`, e.`Eventname`) LIKE :q";
                 $params[':q'] = '%' . addcslashes($search, '%_\\') . '%';
             }
             $where = $conds ? ' WHERE ' . implode(' AND ', $conds) : '';
-            $st = $pdo->prepare("SELECT COUNT(*), COUNT(DISTINCT NULLIF(e.`teamId`, '')) FROM `events` e$where");
+            $countJoin = ($branch !== '' && $join !== '') ? $join : '';
+            $st = $pdo->prepare("SELECT COUNT(*), COUNT(DISTINCT NULLIF(e.`teamId`, '')) FROM `events` e$countJoin$where");
             $st->execute($params);
             [$total, $teams] = array_map('intval', $st->fetch(PDO::FETCH_NUM));
             $st = $pdo->prepare("SELECT $sel FROM `events` e$join$where ORDER BY e.`id` DESC LIMIT $limit OFFSET " . (($page - 1) * $limit));
             $st->execute($params);
             out(['ok' => true, 'rows' => $st->fetchAll(), 'total' => $total, 'teams' => $teams, 'page' => $page, 'limit' => $limit]);
+
+        // ---- department-wise summary (by student branch & event) ----------
+        case 'department_summary':
+            ev_require_events($pdo);
+            [, $join] = ev_user_join($pdo);
+            if ($join === '') {
+                out(['ok' => true, 'departments' => [], 'by_event' => []]);
+            }
+            $depts = $pdo->query(
+                "SELECT UPPER(TRIM(COALESCE(g.`branch`, n.`branch`, 'UNKNOWN'))) AS branch,
+                        COUNT(*) AS participants,
+                        COUNT(DISTINCT NULLIF(e.`teamId`, '')) AS teams,
+                        SUM(e.`Affiliated` = '1') AS internal,
+                        SUM(e.`Affiliated` = '0') AS external
+                 FROM `events` e$join
+                 WHERE e.`TransStatus` = 'success'
+                 GROUP BY branch
+                 ORDER BY participants DESC"
+            )->fetchAll();
+            $byEvent = $pdo->query(
+                "SELECT UPPER(TRIM(COALESCE(g.`branch`, n.`branch`, 'UNKNOWN'))) AS branch,
+                        e.`Eventname` AS event,
+                        COUNT(*) AS participants,
+                        COUNT(DISTINCT NULLIF(e.`teamId`, '')) AS teams
+                 FROM `events` e$join
+                 WHERE e.`TransStatus` = 'success'
+                 GROUP BY branch, e.`Eventname`
+                 ORDER BY branch ASC, participants DESC"
+            )->fetchAll();
+            out(['ok' => true, 'departments' => $depts, 'by_event' => $byEvent]);
+
+        // ---- central-wise summary (central events + general registration packages) ----
+        case 'central_summary':
+            ev_require_events($pdo);
+            $centralNames = [];
+            foreach (ev_load_events_json() as $cat) {
+                if (strtolower((string) ($cat['eventType'] ?? '')) !== 'central') continue;
+                foreach ((array) ($cat['departments'] ?? []) as $dept) {
+                    foreach ((array) ($dept['events'] ?? []) as $ev) {
+                        if (!empty($ev['name'])) $centralNames[] = trim((string) $ev['name']);
+                    }
+                }
+            }
+            $centralEvents = [];
+            if ($centralNames) {
+                $phs = implode(',', array_fill(0, count($centralNames), '?'));
+                $st = $pdo->prepare(
+                    "SELECT `Eventname` AS name, COUNT(*) AS participants,
+                            COUNT(DISTINCT NULLIF(`teamId`, '')) AS teams
+                     FROM `events` WHERE `TransStatus` = 'success' AND `Eventname` IN ($phs)
+                     GROUP BY `Eventname` ORDER BY `Eventname`"
+                );
+                $st->execute($centralNames);
+                $centralEvents = $st->fetchAll();
+            }
+            $general = ['total_paid' => 0, 'package_700' => 0, 'package_500' => 0, 'package_bulk' => 0];
+            try {
+                $gr = $pdo->query(
+                    "SELECT COUNT(*) AS total_paid,
+                            SUM(paid_amount = 700) AS package_700,
+                            SUM(paid_amount = 500) AS package_500,
+                            SUM(paid_amount IN (375, 525)) AS package_bulk
+                     FROM `non_gmrit`
+                     WHERE `paid_amount` > 0 OR `TransStatus` IN ('1', 'success')"
+                )->fetch();
+                if ($gr) {
+                    $general = array_map('intval', $gr);
+                }
+            } catch (PDOException $e) {
+                // ignore if table differs
+            }
+            out(['ok' => true, 'central_events' => $centralEvents, 'general_registration' => $general]);
 
         // ---- cheap change fingerprint so every screen can stay in sync ----
         case 'version':
@@ -251,21 +363,67 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             audit("TEAM_DELETE teamId=$teamId rows=" . $st->rowCount());
             out(['ok' => true, 'deleted' => $st->rowCount()]);
 
+        // ---- admin manual / on-spot team registration --------------------
+        case 'team_create':
+            if ($method !== 'POST') fail('POST required', 405);
+            ev_require_events($pdo);
+            $b = body();
+            $eventName = trim((string) ($b['event'] ?? ''));
+            $teamName = trim((string) ($b['teamName'] ?? ''));
+            $emails = array_values(array_filter(array_map(fn($e) => trim((string) $e), (array) ($b['emails'] ?? []))));
+            $amount = (string) ($b['amount'] ?? '0');
+            $status = trim((string) ($b['status'] ?? 'success')) ?: 'success';
+            if ($eventName === '' || $teamName === '' || !$emails) {
+                fail('event, teamName, and at least one member email are required');
+            }
+            $members = [];
+            foreach ($emails as $em) {
+                $found = null;
+                foreach ([['gmrit', '1'], ['non_gmrit', '0']] as [$ut, $aff]) {
+                    try {
+                        $us = $pdo->prepare('SELECT `username`, `email`, `mobile` FROM ' . q($ut) . ' WHERE `email` = :m LIMIT 1');
+                        $us->execute([':m' => $em]);
+                        if ($u = $us->fetch()) { $found = $u + ['aff' => $aff]; break; }
+                    } catch (PDOException $e) {}
+                }
+                if (!$found) fail("No registered user with email $em");
+                $members[] = $found;
+            }
+            $txnid = 'ADM' . strtoupper(bin2hex(random_bytes(5)));
+            $row = $pdo->query('SELECT MAX(CAST(`teamId` AS UNSIGNED)) FROM `events`')->fetchColumn();
+            $nextTeamId = $row ? ((int) $row + 1) : 1729;
+            $ins = $pdo->prepare(
+                'INSERT INTO `events` (`Affiliated`, `Eventname`, `Teamname`, `Teamsize`, `email`, `name`, `mobile`, `teamId`, `amount`, `TransStatus`, `TransId`)
+                 VALUES (:aff, :ev, :tn, :ts, :em, :nm, :mb, :tid, :amt, :st, :tx)'
+            );
+            $ts = (string) count($members);
+            foreach ($members as $m) {
+                $ins->execute([
+                    ':aff' => $m['aff'], ':ev' => $eventName, ':tn' => $teamName, ':ts' => $ts,
+                    ':em' => $m['email'], ':nm' => $m['username'], ':mb' => (string) ($m['mobile'] ?? ''),
+                    ':tid' => (string) $nextTeamId, ':amt' => $amount, ':st' => $status, ':tx' => $txnid,
+                ]);
+            }
+            audit("TEAM_CREATE teamId=$nextTeamId event=$eventName size=$ts");
+            out(['ok' => true, 'teamId' => (string) $nextTeamId, 'txnid' => $txnid, 'teamsize' => count($members)]);
+
         // ---- event-wise download with registrant details -----------------
         case 'event_export':
             ev_require_events($pdo);
             $event = (string) ($_GET['event'] ?? 'allevents');
             $paidOnly = ($_GET['status'] ?? 'all') === 'paid';
+            $branch = (string) ($_GET['branch'] ?? '');
             [$sel, $join, $extra, $cols] = ev_user_join($pdo);
             $conds = [];
             $params = [];
             if ($event !== 'allevents') { $conds[] = 'e.`Eventname` = :ev'; $params[':ev'] = $event; }
             if ($paidOnly) $conds[] = "e.`TransStatus` = 'success'";
+            if ($branch !== '') ev_branch_filter($branch, $conds, $params);
             $where = $conds ? ' WHERE ' . implode(' AND ', $conds) : '';
             $st = $pdo->prepare("SELECT $sel FROM `events` e$join$where ORDER BY e.`Eventname`, e.`teamId`, e.`id`");
             $st->execute($params);
-            audit("EVENT_EXPORT $event" . ($paidOnly ? ' paid' : ''));
-            csv_download('event_' . $event, array_merge($cols, $extra), $st);
+            audit("EVENT_EXPORT $event" . ($branch !== '' ? " branch=$branch" : '') . ($paidOnly ? ' paid' : ''));
+            csv_download('event_' . $event . ($branch !== '' ? '_' . preg_replace('/[^A-Za-z0-9_-]+/', '-', $branch) : ''), array_merge($cols, $extra), $st);
 
         // ---- bulk registrations -------------------------------------------
         case 'bulk_list':

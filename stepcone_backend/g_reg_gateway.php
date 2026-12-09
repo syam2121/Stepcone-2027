@@ -46,6 +46,12 @@ function easebuzz_hash($key, $txnid, $amount, $productinfo, $firstname, $email, 
     return strtolower(hash('sha512', implode('|', $parts)));
 }
 
+// 0) Admin-controlled General Registration gate
+$siteCfg = sc_site_config();
+if (($siteCfg['registrations']['generalOpen'] ?? true) === false) {
+    sc_alert_exit('General registration is currently closed.');
+}
+
 // 1) Package: only the two published prices
 $baseAmount = isset($_GET['amount']) ? trim((string) $_GET['amount']) : '';
 if (!in_array($baseAmount, ['500', '700', '500.00', '700.00'], true)) {

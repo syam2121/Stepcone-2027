@@ -173,6 +173,89 @@ if ($action === 'export') {
     csv_download($t . ($fcol !== '' ? '_' . ($_GET['fval'] ?? '') : ''), $vis, $stmt);
 }
 
+// ---- Help Desk queries for Control Centre / admin app -----------------
+if ($action === 'queries_list') {
+    $filter = strtolower(trim((string) ($_GET['filter'] ?? 'all')));
+    $where = '';
+    if ($filter === 'open' || $filter === 'pending') {
+        $where = " WHERE `status` = '0'";
+    } elseif ($filter === 'resolved' || $filter === 'done') {
+        $where = " WHERE `status` = '1'";
+    }
+    $rows = $pdo->query("SELECT * FROM `queries`" . $where . " ORDER BY `status` ASC, `id` DESC")->fetchAll();
+    out(['ok' => true, 'queries' => $rows]);
+}
+
+if ($action === 'query_reply') {
+    if ($method !== 'POST') fail('POST required', 405);
+    $b = body();
+    $id = (int) ($b['id'] ?? 0);
+    $reply = trim((string) ($b['reply'] ?? ''));
+    if ($id <= 0 || $reply === '') fail('id and reply are required');
+
+    $st = $pdo->prepare('SELECT * FROM `queries` WHERE `id` = :id LIMIT 1');
+    $st->execute([':id' => $id]);
+    $row = $st->fetch();
+    if (!$row) fail('Query not found', 404);
+
+    $cols = array_column($pdo->query('SHOW COLUMNS FROM `queries`')->fetchAll(), 'Field');
+    $sets = ["`status` = '1'"];
+    $params = [':id' => $id];
+    if (in_array('reply_text', $cols, true)) {
+        $sets[] = '`reply_text` = :rt';
+        $params[':rt'] = $reply;
+    }
+    if (in_array('replied_at', $cols, true)) {
+        $sets[] = '`replied_at` = NOW()';
+    }
+    $pdo->prepare('UPDATE `queries` SET ' . implode(', ', $sets) . ' WHERE `id` = :id LIMIT 1')->execute($params);
+
+    $emailSent = false;
+    $to = trim((string) ($row['email'] ?? ''));
+    if ($to !== '' && is_file(dirname(__DIR__) . '/phpmailer/src/PHPMailer.php')) {
+        require_once dirname(__DIR__) . '/phpmailer/src/Exception.php';
+        require_once dirname(__DIR__) . '/phpmailer/src/PHPMailer.php';
+        require_once dirname(__DIR__) . '/phpmailer/src/SMTP.php';
+        try {
+            $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+            $mail->isSMTP();
+            $mail->SMTPAuth = true;
+            $mail->SMTPSecure = 'tls';
+            $mail->Port = 587;
+            if (strpos($to, '@gmrit.edu.in') !== false && !empty($CFG['smtp_outlook_user'])) {
+                $mail->Host = 'smtp-mail.outlook.com';
+                $mail->Username = $CFG['smtp_outlook_user'];
+                $mail->Password = $CFG['smtp_outlook_pass'] ?? '';
+                $mail->setFrom('stepcone@gmrit.edu.in', 'StepCone Team');
+            } else {
+                $mail->Host = $CFG['smtp_host'] ?? 'smtp.gmail.com';
+                if (!empty($CFG['smtp_port'])) {
+                    $mail->Port = (int) $CFG['smtp_port'];
+                    $mail->SMTPAuth = false;
+                    $mail->SMTPSecure = '';
+                    $mail->SMTPAutoTLS = false;
+                }
+                $mail->Username = $CFG['smtp_user'] ?? '';
+                $mail->Password = $CFG['smtp_pass'] ?? '';
+                $mail->setFrom($CFG['smtp_from'] ?? ($CFG['smtp_user'] ?? ''), 'StepCone Team');
+            }
+            $mail->addAddress($to);
+            $mail->isHTML(true);
+            $mail->Subject = 'Response from STEPCONE Team';
+            $uHtml = htmlspecialchars((string) ($row['username'] ?? 'Participant'), ENT_QUOTES, 'UTF-8');
+            $qHtml = htmlspecialchars((string) ($row['query'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $rHtml = nl2br(htmlspecialchars($reply, ENT_QUOTES, 'UTF-8'));
+            $mail->Body = "<p>Dear <strong>$uHtml</strong>,</p><p><strong>Your Query:</strong> $qHtml</p><p><strong>Our Reply:</strong> $rHtml</p><p>Best regards,<br><strong>StepCone Team</strong></p>";
+            $emailSent = $mail->send();
+        } catch (Throwable $e) {
+            error_log('admin_api query_reply mail: ' . $e->getMessage());
+        }
+    }
+
+    audit("QUERY_REPLY id=$id mail=" . ($emailSent ? 'sent' : 'skipped'));
+    out(['ok' => true, 'emailSent' => $emailSent]);
+}
+
 // Event-wise, team and bulk-registration actions
 require __DIR__ . '/events.php';
 if (handle_events_actions($action, $method, $pdo)) exit;

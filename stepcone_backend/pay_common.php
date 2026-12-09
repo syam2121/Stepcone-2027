@@ -153,6 +153,28 @@ function sc_is_success(array $f): bool
 
 // ---- Events and prices ---------------------------------------------------
 
+/** Site-wide config (theme, registration gates, popup config). */
+function sc_site_config(): array
+{
+    static $cfg = null;
+    if ($cfg !== null) return $cfg;
+    $candidates = [
+        __DIR__ . '/admin_api/content/siteConfig.json',
+        __DIR__ . '/../Assets/siteConfig.json',
+        __DIR__ . '/../public/Assets/siteConfig.json',
+    ];
+    foreach ($candidates as $file) {
+        if (!is_file($file)) continue;
+        $data = json_decode((string) file_get_contents($file), true);
+        if (is_array($data)) {
+            $cfg = $data;
+            return $cfg;
+        }
+    }
+    $cfg = [];
+    return $cfg;
+}
+
 /** All events keyed by exact name. Uses the admin editor's saved copy when there is one. */
 function sc_events(): array
 {
@@ -168,12 +190,16 @@ function sc_events(): array
         if (!is_file($file)) continue;
         $data = json_decode((string) file_get_contents($file), true);
         if (!is_array($data)) continue;
-        $walk = function ($node) use (&$walk, &$byName) {
+        $walk = function ($node, string $cat = '', string $dept = '') use (&$walk, &$byName) {
             if (!is_array($node)) return;
+            $nextCat = isset($node['eventType']) && is_string($node['eventType']) ? $node['eventType'] : $cat;
+            $nextDept = isset($node['dept']) && is_string($node['dept']) ? $node['dept'] : $dept;
             if (isset($node['name'], $node['registrationFee']) && is_string($node['name'])) {
+                if ($nextCat !== '' && !isset($node['_category'])) $node['_category'] = $nextCat;
+                if ($nextDept !== '' && !isset($node['_dept'])) $node['_dept'] = $nextDept;
                 $byName[trim($node['name'])] = $node;
             }
-            foreach ($node as $child) $walk($child);
+            foreach ($node as $child) $walk($child, $nextCat, $nextDept);
         };
         $walk($data);
         if ($byName) break;
@@ -187,15 +213,51 @@ function sc_find_event(string $name): ?array
     return $all[trim($name)] ?? null;
 }
 
-/** Fee for one team, or null when registration is closed or the fee is not a number. */
+/** Fee for one team, or null when registration is closed or the fee is invalid. (0 is preserved as 0.0.) */
 function sc_event_fee(array $event): ?float
 {
-    // the admin's "registrations closed" switch (the fee itself is kept): no new payment can start
     if (($event['registrationClosed'] ?? false) === true) return null;
+    if (($event['registrationOpen'] ?? true) === false) return null;
     $fee = $event['registrationFee'] ?? null;
-    if (is_string($fee)) $fee = trim($fee);
-    if (!is_numeric($fee) || (float) $fee <= 0) return null;
+    if (is_string($fee)) {
+        $fee = trim($fee);
+        if (strtolower($fee) === 'closed') return null;
+    }
+    if (!is_numeric($fee) || (float) $fee < 0) return null;
     return (float) $fee;
+}
+
+/** Checks event-level, central-level, and department-level registration toggles from siteConfig. */
+function sc_is_registration_open(array $event): bool
+{
+    if (sc_event_fee($event) === null) return false;
+    $regs = sc_site_config()['registrations'] ?? [];
+    if (!is_array($regs)) return true;
+
+    $cat = strtolower(trim((string) ($event['_category'] ?? '')));
+    if ($cat === 'central' && ($regs['centralOpen'] ?? true) === false) {
+        return false;
+    }
+
+    $deptRaw = strtoupper(trim((string) ($event['dept'] ?? ($event['_dept'] ?? ''))));
+    $deptsOpen = $regs['departmentsOpen'] ?? null;
+    if ($deptRaw !== '' && is_array($deptsOpen)) {
+        // Handle clusters like "CSE/IT/AI&ML/AI&DS" as well as single codes like "MECH"
+        $aliases = ['AI&ML' => 'AIML', 'AI&DS' => 'AIDS', 'MECHANICAL' => 'MECH'];
+        $tokens = preg_split('/[\s\/,|]+/', $deptRaw) ?: [];
+        $matched = [];
+        foreach ($tokens as $tok) {
+            $tok = $aliases[$tok] ?? $tok;
+            if ($tok !== '' && array_key_exists($tok, $deptsOpen)) {
+                $matched[] = (bool) $deptsOpen[$tok];
+            }
+        }
+        if ($matched && !in_array(true, $matched, true)) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 // ---- Output helpers ------------------------------------------------------

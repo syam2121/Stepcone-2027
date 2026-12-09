@@ -30,11 +30,31 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
     $term = isset($data->term) ? $data->term : null;
 
     try {
+        // Resolve schema differences safely (`jntu` vs `jntuno`, optional `section`)
+        $gmritCols = [];
+        try {
+            $gmritCols = $db_conn->query("SHOW COLUMNS FROM gmrit")->fetchAll(PDO::FETCH_COLUMN);
+        } catch (PDOException $e) {
+            $gmritCols = [];
+        }
+        $hasJntu = in_array('jntu', $gmritCols, true);
+        $hasJntuno = in_array('jntuno', $gmritCols, true);
+        if ($hasJntu && $hasJntuno) {
+            $jntuCol = "COALESCE(NULLIF(jntu, ''), jntuno) AS jntuno";
+        } elseif ($hasJntuno) {
+            $jntuCol = 'jntuno';
+        } elseif ($hasJntu) {
+            $jntuCol = 'jntu AS jntuno';
+        } else {
+            $jntuCol = "'' AS jntuno";
+        }
+        $sectionCol = in_array('section', $gmritCols, true) ? 'section' : "'' AS section";
+
         // Get non-registered students details
         if ($eventName === 'Global') {
             // Check if student has registered for ANY event
             $query = "
-                SELECT username, COALESCE(NULLIF(jntu, ''), jntuno) AS jntuno, branch, term, section, mobile, email, gender
+                SELECT username, $jntuCol, branch, term, $sectionCol, mobile, email, gender
                 FROM gmrit 
                 WHERE email NOT IN (
                     SELECT email FROM events 
@@ -45,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         } else {
             // Check specific event in events table
             $query = "
-                SELECT username, COALESCE(NULLIF(jntu, ''), jntuno) AS jntuno, branch, term, section, mobile, email, gender
+                SELECT username, $jntuCol, branch, term, $sectionCol, mobile, email, gender
                 FROM gmrit 
                 WHERE email NOT IN (
                     SELECT email FROM events 

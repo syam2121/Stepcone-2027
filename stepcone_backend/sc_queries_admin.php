@@ -98,44 +98,67 @@ if ($method === "POST") {
 
         $queryId = (int) ($userQueryData['id'] ?? 0);
         $replyText = trim((string) $userQueryData['reply']);
-
         $sent = false;
-        try { $sent = $mail->send(); } catch (Exception $e) { error_log('queries mail: ' . $e->getMessage()); }
-        if ($sent) {
-            // mark this one question answered and keep the reply (older pages send no id: match email + question)
-            if ($queryId > 0) {
-                $stmt = $db_conn->prepare("UPDATE queries SET status = '1', reply = :reply WHERE id = :id");
-                $stmt->execute([':reply' => $replyText, ':id' => $queryId]);
-            } else {
-                $stmt = $db_conn->prepare("UPDATE queries SET status = '1', reply = :reply WHERE email = :email AND query = :raisedQuery");
-                $stmt->execute([':reply' => $replyText, ':email' => $email, ':raisedQuery' => $raisedQuery]);
-            }
+        try {
+            $sent = $mail->send();
+        } catch (Exception $e) {
+            error_log('queries mail: ' . $e->getMessage());
         }
-        $GLOBALS['sc_reply_sent'] = $sent;
-        // echo json_encode(["status" => "error", "message" => "Invalid data received."]);
-        // exit();
+
+        if ($sent) {
+            // Persist reply in whichever column exists (`reply` from publish schema or `reply_text`)
+            $cols = [];
+            try {
+                $cols = $db_conn->query("SHOW COLUMNS FROM queries")->fetchAll(PDO::FETCH_COLUMN);
+            } catch (PDOException $e) {
+                $cols = [];
+            }
+
+            $setParts = ["status = '1'"];
+            $params = [];
+            if (in_array('reply', $cols, true)) {
+                $setParts[] = "reply = :reply";
+                $params[':reply'] = $replyText;
+            } elseif (in_array('reply_text', $cols, true)) {
+                $setParts[] = "reply_text = :reply";
+                $params[':reply'] = $replyText;
+            }
+            if (in_array('replied_at', $cols, true)) {
+                $setParts[] = "replied_at = NOW()";
+            }
+
+            if ($queryId > 0) {
+                $stmt = $db_conn->prepare("UPDATE queries SET " . implode(', ', $setParts) . " WHERE id = :id LIMIT 1");
+                $params[':id'] = $queryId;
+            } else {
+                $stmt = $db_conn->prepare("UPDATE queries SET " . implode(', ', $setParts) . " WHERE email = :email AND query = :raisedQuery LIMIT 1");
+                $params[':email'] = $email;
+                $params[':raisedQuery'] = $raisedQuery;
+            }
+            $stmt->execute($params);
+        }
     }
 
-    // Function to check the event in the database
-    function getQueries($db_conn)
-    {
-        $query = "SELECT * FROM queries ORDER BY status ASC, id DESC"; // open questions first, newest first
-        $stmt = $db_conn->prepare($query);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Answered questions are kept (status = '1'); support optional status filtering.
+    $filter = is_array($userQueryData) ? strtolower(trim((string) ($userQueryData['filter'] ?? 'all'))) : 'all';
+    $where = '';
+    if ($filter === 'open' || $filter === 'pending') {
+        $where = " WHERE status = '0'";
+    } elseif ($filter === 'resolved' || $filter === 'done') {
+        $where = " WHERE status = '1'";
     }
 
-    // answered questions are kept (status 1, with the reply) so there is a record; nothing is deleted
-    $allQueriesData = getQueries($db_conn);
-
+    $stmt = $db_conn->prepare("SELECT * FROM queries" . $where . " ORDER BY status ASC, id DESC");
+    $stmt->execute();
+    $allQueriesData = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if ($allQueriesData) {
-        // If data is found, return success with event data
         $out = ["status" => "success", "allQueriesData" => $allQueriesData];
-        if (isset($GLOBALS['sc_reply_sent'])) $out['replySent'] = (bool) $GLOBALS['sc_reply_sent'];
+        if ($replyRequested) $out['replySent'] = (bool) $sent;
         echo json_encode($out);
     } else {
-        // If no data is found, return an error message
-        echo json_encode(["status" => "error", "message" => "No Active Queries Found"]);
+        $out = ["status" => "success", "allQueriesData" => [], "message" => "No Active Queries Found"];
+        if ($replyRequested) $out['replySent'] = (bool) $sent;
+        echo json_encode($out);
     }
 }

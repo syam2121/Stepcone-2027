@@ -91,8 +91,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     if (!$event) {
         sc_alert_exit('This event could not be found. Please start again from the event page.');
     }
+    if (!sc_is_registration_open($event)) {
+        sc_alert_exit('Registrations for this event or department are currently closed.');
+    }
     $fee = sc_event_fee($event);
-    if ($fee === null) {
+    if ($fee === null || $fee <= 0) {
         sc_alert_exit('Registrations for this event are closed.');
     }
     $emails = array_merge([$teamLeadEmail], $teamMembers);

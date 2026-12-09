@@ -23,11 +23,17 @@ if ($email === '') {
 try {
     $db = sc_pdo();
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $st = $db->prepare("SELECT Eventname, teamId, TransStatus FROM events WHERE email = :e AND TransId != '0' AND TransId != ''");
+    $st = $db->prepare("SELECT Eventname, Teamname, teamId, TransStatus, amount FROM events WHERE email = :e AND TransId != '0' AND TransId != '' ORDER BY id DESC");
     $st->execute([':e' => $email]);
     $events = [];
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $events[] = ["eventName" => $row['Eventname'], "teamId" => $row['teamId'], "TransStatus" => $row['TransStatus']];
+        $events[] = [
+            "eventName" => $row['Eventname'],
+            "teamName" => $row['Teamname'],
+            "teamId" => $row['teamId'],
+            "TransStatus" => $row['TransStatus'],
+            "amount" => $row['amount'],
+        ];
     }
     if ($events) {
         echo json_encode(["status" => "success", "events" => $events]);
