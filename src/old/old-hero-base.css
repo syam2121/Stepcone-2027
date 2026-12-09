@@ -150,9 +150,9 @@
 .old-home .hero2-stats li { padding: 14px 16px; }
 .old-home .hero2-stats b { font-size: 1.2rem; }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
 .old-home .hero2-word,
-.old-home .hero2-year { font-size: clamp(2.5rem, 13.5vw, 3.4rem); }
+.old-home .hero2-year { font-size: clamp(1.85rem, 9.5vw, 2.7rem); letter-spacing: .02em; white-space: nowrap; }
 .old-home .hero2-year { -webkit-text-stroke-width: 1.5px; }
 .old-home .hero2-btn { height: 48px; padding: 0 14px; font-size: .95rem; }
 .old-home .hero2-cta { width: 100%; }

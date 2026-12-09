@@ -322,7 +322,24 @@ body.nav-hide .ae-toolbar { top: 12px; }
 .ae-empty { text-align: center; padding: 48px 16px; color: #475569; }
 .ae-empty p { margin-bottom: 14px; }
 
+@media (max-width: 1080px) {
+  .ae-toolbar {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .ae-search {
+    flex: 1 1 220px;
+    max-width: none;
+  }
+  .ae-filter-capsule {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
+  .all-events { padding: 0 12px; }
   .ae-toolbar {
     top: 64px;
     width: 100%;
@@ -332,6 +349,7 @@ body.nav-hide .ae-toolbar { top: 12px; }
   }
   .ae-search { max-width: none; width: 100%; flex: 1 1 100%; }
   .ae-filter-capsule { flex: 1 1 100%; max-width: 100%; }
+  .ae-dept-pop { max-width: calc(100vw - 44px); }
   .ae-meta { width: 100%; justify-content: flex-end; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

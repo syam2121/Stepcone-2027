@@ -10,7 +10,6 @@ import { PATHS } from '../utils/paths.js';
 
 const REG_PATH = '/events?view=all';
 
-// Indian mobile number: 10 digits starting 6-9 (a leading +91 or 0 is dropped)
 const cleanPhone = (v) => {
     let d = String(v || '').replace(/\D+/g, '');
     if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
@@ -20,7 +19,7 @@ const cleanPhone = (v) => {
 const phoneOk = (v) => /^[6-9]\d{9}$/.test(cleanPhone(v));
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
 
-// Simple, constraint-aware team registration form.
+// Clean, compact event registration form for mobile, tablet, and desktop.
 const EventRegisterForm = () => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -38,14 +37,13 @@ const EventRegisterForm = () => {
     const [teamName, setTeamName] = useState('');
     const [leadEmail, setLeadEmail] = useState('');
     const [leadLocked, setLeadLocked] = useState(false);
-    const [size, setSize] = useState(max);              // total people, including you
+    const [size, setSize] = useState(max);
     const [members, setMembers] = useState(Array(Math.max(0, max - 1)).fill(''));
     const [leadPhone, setLeadPhone] = useState('');
     const [phones, setPhones] = useState(Array(Math.max(0, max - 1)).fill(''));
     const [agree, setAgree] = useState(false);
     const [error, setError] = useState('');
 
-    // Pre-fill signed-in student email & mobile from active session
     useEffect(() => {
         let cancelled = false;
         axios.get('/stepcone/stepcone_backend/userdata.php')
@@ -55,7 +53,7 @@ const EventRegisterForm = () => {
                 const mob = cleanPhone(res.data?.user?.mobile || res.data?.session?.mobile);
                 if (!cancelled && phoneOk(mob)) setLeadPhone((p) => p || mob);
             })
-            .catch(() => { /* field stays editable if not logged in */ });
+            .catch(() => { /* keep editable if not logged in */ });
         return () => { cancelled = true; };
     }, []);
 
@@ -63,11 +61,11 @@ const EventRegisterForm = () => {
         return (
             <>
                 <Navbar />
-                <main className="rf-page"><div className="rf-card">
+                <main className="rf-page"><div className="rf-card rf-card--sm">
                     <p className="rf-eyebrow">Registration</p>
                     <h1>Pick an event first</h1>
-                    <p className="rf-sub">Choose the event you want to join, then press Register.</p>
-                    <Link className="rf-btn" to={REG_PATH}>Go to events</Link>
+                    <p className="rf-sub">Choose an event you want to join, then tap Register.</p>
+                    <Link className="rf-btn" to={REG_PATH}>Browse events</Link>
                 </div></main>
             </>
         );
@@ -79,14 +77,14 @@ const EventRegisterForm = () => {
         return (
             <>
                 <Navbar />
-                <main className="rf-page"><div className="rf-card">
+                <main className="rf-page"><div className="rf-card rf-card--sm">
                     <p className="rf-eyebrow">Registration</p>
-                    <h1>{slotInfo.full ? 'Event slots are full' : 'Registrations closed'}</h1>
+                    <h1>{slotInfo.full ? 'Event slots filled' : 'Registrations closed'}</h1>
                     <p className="rf-sub">
                         {slotInfo.full
-                            ? `All ${slotInfo.target} team slots for ${event.name} have been filled.`
-                            : `Registrations for ${event.name} are currently closed.`}
-                        {recs.length > 0 ? ` Consider these open events in ${event.dept || 'the same department'} with lower registrations:` : ''}
+                            ? `All ${slotInfo.target} team slots for ${event.name} are filled.`
+                            : `Registrations for ${event.name} are closed.`}
+                        {recs.length > 0 ? ` Open ${event.dept || 'department'} events you can join:` : ''}
                     </p>
                     {recs.length > 0 && (
                         <div className="rf-recs">
@@ -95,7 +93,7 @@ const EventRegisterForm = () => {
                                     <div>
                                         <strong>{rec.event.name}</strong>
                                         <div className="rf-rec-meta">
-                                            ₹{rec.event.registrationFee ?? 0} · {rec.slots.filled} team{rec.slots.filled === 1 ? '' : 's'} registered
+                                            ₹{rec.event.registrationFee ?? 0} · {rec.slots.filled} registered
                                             {rec.slots.target > 0 ? ` (${rec.slots.remaining} left)` : ''}
                                         </div>
                                     </div>
@@ -104,7 +102,7 @@ const EventRegisterForm = () => {
                                         className="rf-rec-btn"
                                         onClick={() => navigate(PATHS.eventDetails, { state: { event: rec.event, fromCategory: rec.category, fromDepartment: rec.dept } })}
                                     >
-                                        View Event
+                                        View
                                     </button>
                                 </div>
                             ))}
@@ -135,32 +133,32 @@ const EventRegisterForm = () => {
         setError('');
 
         if (!teamName.trim()) {
-            setError(max === 1 ? 'Please enter your name or team name.' : 'Please enter your team name.');
+            setError(max === 1 ? 'Enter your name or participant tag.' : 'Enter your team name.');
             return;
         }
         if (!emailOk(leadEmail)) {
-            setError('Please enter a valid STEPCONE registered email for yourself.');
+            setError('Enter a valid STEPCONE registered email for yourself.');
             return;
         }
         for (let i = 0; i < shownMembers.length; i += 1) {
             if (!emailOk(shownMembers[i])) {
-                setError(`Please enter a valid registered email for Member ${i + 1}.`);
+                setError(`Enter a valid registered email for Member ${i + 2}.`);
                 return;
             }
         }
         const all = [leadEmail.trim().toLowerCase(), ...shownMembers.map((m) => m.trim().toLowerCase())];
         if (new Set(all).size !== all.length) {
-            setError('Each team member needs a different registered email address.');
+            setError('Each member must use a different email.');
             return;
         }
         const allPhones = [leadPhone, ...shownPhones];
         const badAt = allPhones.findIndex((p) => !phoneOk(p));
         if (badAt !== -1) {
-            setError(`Please enter a valid 10-digit Indian mobile number for ${badAt === 0 ? 'yourself' : `Member ${badAt}`}.`);
+            setError(`Enter a valid 10-digit mobile number for ${badAt === 0 ? 'yourself' : `Member ${badAt + 1}`}.`);
             return;
         }
         if (!agree) {
-            setError('Please accept the event rule book and terms to continue.');
+            setError('Please accept the rule book and terms to continue.');
             return;
         }
 
@@ -178,8 +176,8 @@ const EventRegisterForm = () => {
         navigate('/checkout', { state: { formDataValue } });
     };
 
-    const teamRuleText = min === max
-        ? (max === 1 ? 'Individual (1)' : `Exact team of ${max}`)
+    const teamRule = min === max
+        ? (max === 1 ? 'Solo (1)' : `Team of ${max}`)
         : `${min}–${max} members`;
 
     return (
@@ -187,159 +185,146 @@ const EventRegisterForm = () => {
             <Navbar />
             <main className="rf-page">
                 <form className="rf-card" onSubmit={submit} noValidate>
-                    <div className="rf-head">
-                        <p className="rf-eyebrow">Event Registration{event.dept ? ` · ${event.dept}` : ''}</p>
+                    <header className="rf-head">
+                        <div className="rf-head-top">
+                            <span className="rf-eyebrow">Registration{event.dept ? ` · ${event.dept}` : ''}</span>
+                            {!leadLocked && (
+                                <Link className="rf-signin-link" to={PATHS.login} state={{ redirectTo: PATHS.eventForm, redirectState: { event } }}>
+                                    Sign in to auto-fill
+                                </Link>
+                            )}
+                        </div>
                         <h1>{event.name}</h1>
-                    </div>
-
-                    <div className="rf-specs" aria-label="Registration constraints">
-                        <div className="rf-spec">
-                            <span>Fee</span>
-                            <strong>{fee !== null ? `₹${fee}` : 'Closed'}</strong>
-                            {event.feeUnit && <small>{event.feeUnit}</small>}
+                        <div className="rf-meta-row" aria-label="Event summary">
+                            <span className="rf-pill rf-pill--accent">{fee !== null ? `₹${fee}${event.feeUnit ? ` ${event.feeUnit}` : ''}` : 'Closed'}</span>
+                            <span className="rf-pill">{teamRule}</span>
+                            <span className="rf-pill">{slotInfo.target > 0 ? `${slotInfo.remaining}/${slotInfo.target} slots left` : `${slotInfo.filled} joined`}</span>
                         </div>
-                        <div className="rf-spec">
-                            <span>Team Size</span>
-                            <strong>{teamRuleText}</strong>
-                            <small>{max > 1 ? 'Per team' : 'Solo entry'}</small>
-                        </div>
-                        <div className="rf-spec">
-                            <span>Availability</span>
-                            <strong>{slotInfo.target > 0 ? `${slotInfo.remaining}/${slotInfo.target} left` : 'Open'}</strong>
-                            <small>{slotInfo.filled} team{slotInfo.filled === 1 ? '' : 's'} joined</small>
-                        </div>
-                    </div>
-
-                    {max > 1 ? (
-                        <div className="rf-callout rf-callout--jntu" role="note">
-                            <strong>Team Profile Sync — Use Friends&apos; JNTU Mails</strong>
-                            <p>
-                                Enter each teammate&apos;s GMRIT JNTU mail (<code>jntu_no@gmrit.edu.in</code>) or their registered STEPCONE account email.
-                                Only listed emails will see this registration, payment status, and WhatsApp group link in their Student Profile.
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="rf-callout" role="note">
-                            <strong>Account Check</strong>
-                            <p>
-                                Use your registered STEPCONE email (GMRIT JNTU mail for GMRIT students). External students need General Registration (min ₹500).
-                            </p>
-                        </div>
-                    )}
-
-                    <ul className="rf-rules-list" aria-label="Key requirements">
-                        <li>Every member must already have an active STEPCONE 2027 account.</li>
-                        <li>Duplicate emails are blocked; each member needs a valid 10-digit mobile number.</li>
-                        {event.teamSize > 1 && <li>External participants must complete the ₹500+ General Pass before joining a team.</li>}
-                    </ul>
-
-                    {!leadLocked && (
-                        <p className="rf-signin-hint">
-                            Not signed in yet? <Link to={PATHS.login} state={{ redirectTo: PATHS.eventForm, redirectState: { event } }}>Sign in first</Link> to auto-fill your details.
+                        <p className="rf-tip">
+                            {max > 1
+                                ? <>Use friends&apos; <strong>GMRIT JNTU mails</strong> (<code>@gmrit.edu.in</code>) or STEPCONE emails so it shows in their profile too.</>
+                                : <>Use your registered STEPCONE / GMRIT JNTU email (external students need ₹500+ General Pass).</>}
                         </p>
-                    )}
+                    </header>
 
-                    <label htmlFor="rf-team">{max === 1 ? 'Your name or participant tag' : 'Team name'}</label>
-                    <input
-                        id="rf-team"
-                        required
-                        maxLength={60}
-                        placeholder={max === 1 ? 'e.g. Karthikeya Rao' : 'e.g. Circuit Breakers'}
-                        value={teamName}
-                        onChange={(e) => { if (error) setError(''); setTeamName(e.target.value); }}
-                        autoComplete="off"
-                    />
-
-                    <div className="rf-member rf-member--lead">
-                        <div className="rf-member-head">
-                            <span>{max > 1 ? 'Team Lead (You)' : 'Participant'}</span>
-                            {leadLocked && <span className="rf-badge">Signed-in account</span>}
+                    <div className={min < max ? 'rf-row rf-row--top' : 'rf-row rf-row--single'}>
+                        <div className="rf-field">
+                            <label htmlFor="rf-team">{max === 1 ? 'Your name' : 'Team name'}</label>
+                            <input
+                                id="rf-team"
+                                required
+                                maxLength={60}
+                                placeholder={max === 1 ? 'Full name' : 'e.g. Circuit Breakers'}
+                                value={teamName}
+                                onChange={(e) => { if (error) setError(''); setTeamName(e.target.value); }}
+                                autoComplete="off"
+                            />
                         </div>
-                        <label htmlFor="rf-lead">Registered STEPCONE / JNTU email</label>
-                        <input
-                            id="rf-lead"
-                            type="email"
-                            required
-                            value={leadEmail}
-                            readOnly={leadLocked}
-                            placeholder="e.g. 24341a0501@gmrit.edu.in"
-                            onChange={(e) => { if (error) setError(''); setLeadEmail(e.target.value); }}
-                        />
-
-                        <label htmlFor="rf-lead-ph">Your 10-digit mobile number</label>
-                        <input
-                            id="rf-lead-ph"
-                            type="tel"
-                            inputMode="numeric"
-                            autoComplete="tel"
-                            required
-                            maxLength={16}
-                            placeholder="10-digit mobile number"
-                            value={leadPhone}
-                            onChange={(e) => { if (error) setError(''); setLeadPhone(e.target.value); }}
-                        />
+                        {min < max && (
+                            <div className="rf-field">
+                                <label htmlFor="rf-size">Team size</label>
+                                <select id="rf-size" value={people} onChange={(e) => setSize(Number(e.target.value))}>
+                                    {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => (
+                                        <option key={n} value={n}>{n} member{n === 1 ? '' : 's'}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                     </div>
 
-                    {min < max && (
-                        <>
-                            <label htmlFor="rf-size">People in your team (including you)</label>
-                            <select id="rf-size" value={people} onChange={(e) => setSize(Number(e.target.value))}>
-                                {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => (
-                                    <option key={n} value={n}>{n} member{n === 1 ? '' : 's'}</option>
-                                ))}
-                            </select>
-                        </>
-                    )}
+                    <div className="rf-member">
+                        <div className="rf-member-title">
+                            <span>{max > 1 ? '1. Team Lead (You)' : 'Participant'}</span>
+                            {leadLocked && <span className="rf-badge">Signed in</span>}
+                        </div>
+                        <div className="rf-row">
+                            <div className="rf-field">
+                                <label htmlFor="rf-lead">Email</label>
+                                <input
+                                    id="rf-lead"
+                                    type="email"
+                                    required
+                                    value={leadEmail}
+                                    readOnly={leadLocked}
+                                    placeholder="24341a0501@gmrit.edu.in"
+                                    onChange={(e) => { if (error) setError(''); setLeadEmail(e.target.value); }}
+                                />
+                            </div>
+                            <div className="rf-field">
+                                <label htmlFor="rf-lead-ph">Mobile number</label>
+                                <input
+                                    id="rf-lead-ph"
+                                    type="tel"
+                                    inputMode="numeric"
+                                    autoComplete="tel"
+                                    required
+                                    maxLength={16}
+                                    placeholder="10-digit mobile"
+                                    value={leadPhone}
+                                    onChange={(e) => { if (error) setError(''); setLeadPhone(e.target.value); }}
+                                />
+                            </div>
+                        </div>
+                    </div>
 
                     {shownMembers.map((m, i) => (
                         <div key={i} className="rf-member">
-                            <div className="rf-member-head">
-                                <span>Teammate {i + 2}</span>
-                                <span className="rf-member-tip">Reflects on their Profile</span>
+                            <div className="rf-member-title">
+                                <span>{i + 2}. Member {i + 2}</span>
+                                <span className="rf-member-hint">Syncs to friend&apos;s profile</span>
                             </div>
-                            <label htmlFor={`rf-m${i}`}>Friend&apos;s GMRIT JNTU mail (or registered email)</label>
-                            <input
-                                id={`rf-m${i}`}
-                                type="email"
-                                required
-                                placeholder="e.g. 24341a0502@gmrit.edu.in"
-                                value={m}
-                                onChange={(e) => setMember(i, e.target.value)}
-                            />
-                            <label htmlFor={`rf-p${i}`}>Teammate {i + 2} mobile number</label>
-                            <input
-                                id={`rf-p${i}`}
-                                type="tel"
-                                inputMode="numeric"
-                                autoComplete="off"
-                                required
-                                maxLength={16}
-                                placeholder="10-digit mobile number"
-                                value={shownPhones[i] || ''}
-                                onChange={(e) => setPhone(i, e.target.value)}
-                            />
+                            <div className="rf-row">
+                                <div className="rf-field">
+                                    <label htmlFor={`rf-m${i}`}>JNTU / STEPCONE email</label>
+                                    <input
+                                        id={`rf-m${i}`}
+                                        type="email"
+                                        required
+                                        placeholder="friend_jntu@gmrit.edu.in"
+                                        value={m}
+                                        onChange={(e) => setMember(i, e.target.value)}
+                                    />
+                                </div>
+                                <div className="rf-field">
+                                    <label htmlFor={`rf-p${i}`}>Mobile number</label>
+                                    <input
+                                        id={`rf-p${i}`}
+                                        type="tel"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                        required
+                                        maxLength={16}
+                                        placeholder="10-digit mobile"
+                                        value={shownPhones[i] || ''}
+                                        onChange={(e) => setPhone(i, e.target.value)}
+                                    />
+                                </div>
+                            </div>
                         </div>
                     ))}
 
                     <label className="rf-check">
                         <input type="checkbox" checked={agree} onChange={(e) => { if (error) setError(''); setAgree(e.target.checked); }} />
                         <span>
-                            I have read the{' '}
+                            I agree to the{' '}
                             {event.ruleBook ? (
                                 <a href={`/stepcone/Assets/events_info${event.ruleBook}`} target="_blank" rel="noopener noreferrer">event rule book</a>
                             ) : (
                                 <span>event guidelines</span>
                             )}
-                            {' '}and agree to the{' '}
-                            <Link to="/termsconditions" target="_blank" rel="noopener noreferrer">terms and conditions</Link>.
+                            {' '}&amp;{' '}
+                            <Link to="/termsconditions" target="_blank" rel="noopener noreferrer">terms</Link>.
                         </span>
                     </label>
 
                     {error && <p className="rf-error" role="alert">{error}</p>}
-                    <button type="submit" className="rf-btn" disabled={fee === null}>
-                        {fee !== null ? `Review & pay ₹${fee}` : 'Registration closed'}
-                    </button>
-                    <Link className="rf-back" to={REG_PATH}>← Back to events</Link>
+
+                    <div className="rf-actions">
+                        <button type="submit" className="rf-btn" disabled={fee === null}>
+                            {fee !== null ? `Continue to checkout · ₹${fee}` : 'Registration closed'}
+                        </button>
+                        <Link className="rf-back" to={REG_PATH}>← Back to events</Link>
+                    </div>
                 </form>
             </main>
         </>

@@ -1,21 +1,171 @@
-/* General registration: two package cards */
-.gr-page { min-height: 100vh; padding: 96px 16px 56px; color: var(--m-text, #0f172a); }
-.gr-head { max-width: 760px; margin: 0 auto 26px; text-align: center; }
-.gr-eyebrow { margin: 0; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #4f5625; }
-.gr-head h1 { font-size: 1.8rem; margin: 4px 0 8px; }
-.gr-sub { margin: 0; color: var(--m-muted, #64748b); }
-.gr-grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-.gr-card { display: flex; flex-direction: column; padding: 26px 24px; border-radius: 18px; background: #ffffff; border: 1px solid rgba(15, 23, 42, .12); }
-.gr-card h2 { font-size: 1.1rem; margin: 0; color: #0f172a; }
-.gr-price { font-size: 2.2rem; font-weight: 700; margin: 4px 0 14px; }
-.gr-card ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; flex: 1; }
-.gr-card li { position: relative; padding-left: 24px; line-height: 1.45; }
-.gr-card li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 10px; height: 6px; border-left: 2px solid #34d399; border-bottom: 2px solid #34d399; transform: rotate(-45deg); }
-.gr-note { font-size: .8rem; color: var(--m-muted, #64748b); margin: 0 0 14px; }
-.gr-btn { padding: 13px 16px; border: 0; border-radius: 12px; background: #636b2f; color: #ffffff; font-weight: 700; font-size: 1rem; cursor: pointer; }
-.gr-btn:disabled { opacity: .6; cursor: wait; }
-.gr-foot { max-width: 900px; margin: 26px auto 0; display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: flex-start; }
-.gr-later { padding: 11px 20px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, .08); color: inherit; text-decoration: none; font-weight: 600; }
-.gr-contact h3 { font-size: .95rem; margin: 0 0 6px; }
-.gr-contact p { margin: 0 0 4px; font-size: .9rem; color: var(--m-muted, #64748b); }
-.gr-contact a { color: #4f5625; }
+/* General registration: clean, compact 2-card grid for phone, tablet, and desktop */
+.gr-page {
+  min-height: 100vh;
+  padding: 88px 14px 44px;
+  color: var(--t-ink, #0f172a);
+}
+
+.gr-head {
+  max-width: 720px;
+  margin: 0 auto 20px;
+  text-align: center;
+}
+
+.gr-eyebrow {
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--t-olive, #1a7a34);
+}
+
+.gr-head h1 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  margin: 4px 0 6px;
+  color: var(--t-ink, #0f172a);
+}
+
+.gr-sub {
+  margin: 0;
+  color: var(--t-text-2, #475569);
+  font-size: .95rem;
+}
+
+.gr-grid {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gr-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px;
+  border-radius: 18px;
+  background: var(--t-surface, #ffffff);
+  border: 1px solid var(--t-line, rgba(15, 23, 42, .12));
+  box-shadow: var(--t-shadow, 0 12px 28px rgba(15, 23, 42, .06));
+}
+
+.gr-card h2 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--t-ink, #0f172a);
+}
+
+.gr-price {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 4px 0 12px;
+  color: var(--t-ink, #0f172a);
+}
+
+.gr-card ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  font-size: .92rem;
+}
+
+.gr-card li {
+  position: relative;
+  padding-left: 22px;
+  line-height: 1.42;
+  color: var(--t-text, #1e293b);
+}
+
+.gr-card li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .45em;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #22c55e;
+  border-bottom: 2px solid #22c55e;
+  transform: rotate(-45deg);
+}
+
+.gr-note {
+  font-size: .8rem;
+  color: var(--t-text-2, #64748b);
+  margin: 0 0 12px;
+}
+
+.gr-btn {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 11px;
+  background: #1a7a34;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: .98rem;
+  cursor: pointer;
+}
+
+.gr-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.gr-foot {
+  max-width: 860px;
+  margin: 20px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gr-later {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--t-line, rgba(15, 23, 42, .16));
+  background: var(--t-surface, #ffffff);
+  color: var(--t-ink, #0f172a);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.gr-contact h3 {
+  font-size: .92rem;
+  margin: 0 0 4px;
+  color: var(--t-ink, #0f172a);
+}
+
+.gr-contact p {
+  margin: 0 0 2px;
+  font-size: .88rem;
+  color: var(--t-text-2, #475569);
+}
+
+.gr-contact a {
+  color: var(--t-olive, #1a7a34);
+  font-weight: 600;
+}
+
+html[data-theme="classic"]:not([data-mode="light"]) .gr-card li {
+  color: #d7e7e8;
+}
+
+@media (max-width: 680px) {
+  .gr-page {
+    padding: 78px 10px 36px;
+  }
+  .gr-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .gr-card {
+    padding: 18px 15px;
+  }
+}

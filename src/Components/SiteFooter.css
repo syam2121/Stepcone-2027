@@ -139,8 +139,11 @@ html[data-theme="classic"][data-mode="light"] body .sf svg[class*="sf-ico--"] * 
   .sf-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
-  .sf { margin-top: 32px; }
-  .sf-inner { grid-template-columns: 1fr; gap: 18px; padding-bottom: 20px; }
+  .sf { margin-top: 28px; }
+  .sf-inner { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 18px; }
+  .sf-counter { padding: 14px 16px 18px; }
+  .sf-digit { min-width: clamp(30px, 9vw, 48px); height: clamp(42px, 11vw, 58px); font-size: clamp(1.35rem, 6vw, 2rem); }
+  .sf-bar-inner { padding: 10px 16px; gap: 6px 16px; }
   .sf-devs { margin-left: 0 !important; }
 }
 

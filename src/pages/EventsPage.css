@@ -915,12 +915,18 @@
 }
 
 @media (max-width: 768px) {
+    .events-page-content { padding: 88px 12px 48px; }
+    .events-flow-wrapper { padding: .6rem 4px 0; gap: 1.4rem; }
     .dept-flowchart { margin-top: -.8rem; }
     .dept-fork-lines { height: 26px; }
     .dept-cat-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .dept-leaf-bridge { height: 18px; }
     .dept-bridge-stem, .dept-leaf-bridge::after { display: none; }
     .dept-bridge-bus { top: 0; height: 18px; }
+}
+@media (max-width: 480px) {
+    .flow-root-node { padding: 0.5rem 1.4rem; font-size: .8rem; letter-spacing: .12em; }
+    .dept-cat-nodes { grid-template-columns: 1fr; }
 }
 
 /* ---- Dual Always-Open Flowchart Layout (Central List + Departmental Flowchart) ---- */

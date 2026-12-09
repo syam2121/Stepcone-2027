@@ -126,9 +126,9 @@
 .lg-foot { margin: 22px 0 0; color: #6b7a93; font-size: .8rem; text-align: center; }
 
 @media (max-width: 480px) {
-  .lg-page { padding-top: 96px; }
-  .lg-card { padding: 42px 20px 24px; border-radius: 22px; }
-  .lg-title { font-size: 1.45rem; }
+  .lg-page { padding: 82px 12px 32px; justify-content: flex-start; }
+  .lg-card { padding: 38px 18px 22px; border-radius: 20px; margin-top: 22px; }
+  .lg-title { font-size: 1.4rem; }
 }
 
 /* Lite mode / reduced motion: no spinner rotation tricks beyond a still ring, no transitions */

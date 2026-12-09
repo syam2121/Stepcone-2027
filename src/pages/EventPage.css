@@ -515,10 +515,21 @@
   .ed-mobilebar-fee b { font-size: 1.1rem; color: #0f172a; font-variant-numeric: tabular-nums; }
   .ed-mobilebar-btn { flex: 1; min-width: 0; }
 }
+@media (max-width: 560px) {
+  .ed-shell { padding: 14px 12px 110px; }
+  .ed-title { font-size: clamp(1.55rem, 6vw, 2rem); margin-bottom: 16px; }
+  .ed-actions { flex-direction: column; align-items: stretch; }
+  .ed-btn { width: 100%; height: 46px; }
+  .ed-lightbox-foot { flex-direction: column; align-items: stretch; }
+  .ed-lightbox-actions { width: 100%; margin-left: 0; }
+  .ed-lightbox-actions > * { flex: 1 1 100%; }
+}
 @media (max-width: 420px) {
   .ed-facts { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .ed-fact { padding: 12px; }
-  .ed-fact dd { font-size: .95rem; }
+  .ed-fact { padding: 11px; }
+  .ed-fact dd { font-size: .92rem; }
+  .ed-mobilebar { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); gap: 10px; }
+  .ed-mobilebar-btn { height: 44px; min-width: 0; padding: 0 14px; font-size: .92rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ed-poster, .ed-main, .ed-side-panel, .ed-lightbox { animation: none; }
