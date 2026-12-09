@@ -50,7 +50,7 @@ const FooterAsk = () => {
       </div>
       <form className="sf-ask-form" onSubmit={send}>
         <label className="sf-sr" htmlFor="sf-ask-q">Your question</label>
-        <textarea id="sf-ask-q" required rows="2" placeholder="Type your question" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <textarea id="sf-ask-q" required rows="1" placeholder="Type your question" value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="sf-ask-row">
           <label className="sf-sr" htmlFor="sf-ask-m">Mobile number</label>
           <input id="sf-ask-m" required type="tel" inputMode="numeric" maxLength={10} pattern="[6-9][0-9]{9}" title="A 10-digit mobile number"
