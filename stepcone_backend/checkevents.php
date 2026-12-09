@@ -24,17 +24,54 @@ if ($email === '') {
 try {
     $db = sc_pdo();
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $st = $db->prepare("SELECT Eventname, Teamname, teamId, TransStatus, amount FROM events WHERE email = :e AND TransId != '0' AND TransId != '' ORDER BY id DESC");
+    sc_attendance_ensure_cols($db);
+
+    $hasCertsTable = false;
+    try {
+        $chkCert = $db->query("SHOW TABLES LIKE 'certificates'");
+        $hasCertsTable = (bool) ($chkCert && $chkCert->fetchColumn());
+    } catch (Throwable $e) {
+        $hasCertsTable = false;
+    }
+
+    if ($hasCertsTable) {
+        $sql = "
+            SELECT e.id, e.Eventname, e.Teamname, e.teamId, e.TransStatus, e.amount, e.attended,
+                   c.cert_id, c.status AS cert_status
+            FROM `events` e
+            LEFT JOIN `certificates` c ON c.event_row_id = e.id AND c.status = 'issued'
+            WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(:e))
+              AND (LOWER(TRIM(COALESCE(e.TransStatus, ''))) = 'success' OR (e.TransId IS NOT NULL AND e.TransId != '0' AND e.TransId != ''))
+            ORDER BY e.id DESC
+        ";
+    } else {
+        $sql = "
+            SELECT e.id, e.Eventname, e.Teamname, e.teamId, e.TransStatus, e.amount, e.attended,
+                   NULL AS cert_id, NULL AS cert_status
+            FROM `events` e
+            WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(:e))
+              AND (LOWER(TRIM(COALESCE(e.TransStatus, ''))) = 'success' OR (e.TransId IS NOT NULL AND e.TransId != '0' AND e.TransId != ''))
+            ORDER BY e.id DESC
+        ";
+    }
+
+    $st = $db->prepare($sql);
     $st->execute([':e' => $email]);
     $events = [];
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $confirmed = strtolower((string) ($row['TransStatus'] ?? '')) === 'success';
+        $txStatus = strtolower(trim((string) ($row['TransStatus'] ?? 'pending')));
+        $confirmed = $txStatus === 'success';
+        $attended = $confirmed && ((int) ($row['attended'] ?? 0) === 1);
         $events[] = [
+            "id" => (int) ($row['id'] ?? 0),
             "eventName" => $row['Eventname'],
             "teamName" => $row['Teamname'],
             "teamId" => $row['teamId'],
-            "TransStatus" => $row['TransStatus'],
+            "TransStatus" => $txStatus,
             "amount" => $row['amount'],
+            "attended" => $attended ? 1 : 0,
+            "certId" => ($attended && !empty($row['cert_id'])) ? (string) $row['cert_id'] : '',
+            // WhatsApp group link is strictly exposed ONLY after confirmed registration completion.
             "whatsappLink" => $confirmed ? sc_wa_get((string) ($row['Eventname'] ?? '')) : '',
         ];
     }

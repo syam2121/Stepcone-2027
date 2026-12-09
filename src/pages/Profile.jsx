@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { clearSignedInNote } from '../utils/session.js';
 import Navbar from '../components/Navbar';
@@ -115,6 +116,9 @@ const Profile = () => {
                                             <span className="pf-ev-name">{ev.eventName || 'Event'}</span>
                                             <span className="pf-ev-team">Team ID: {ev.teamId || '—'}</span>
                                             <span className={`pf-tag pf-tag--${ev.TransStatus}`}>{STATUS[ev.TransStatus]}</span>
+                                            {ev.TransStatus === 'success' && Number(ev.attended) === 1 && (
+                                                <span className="pf-tag pf-tag--attended">Attended ✓</span>
+                                            )}
                                             {ev.TransStatus === 'success' && ev.whatsappLink && (
                                                 <a
                                                     href={ev.whatsappLink}
@@ -124,6 +128,14 @@ const Profile = () => {
                                                 >
                                                     Join WhatsApp
                                                 </a>
+                                            )}
+                                            {ev.TransStatus === 'success' && ev.certId && (
+                                                <Link
+                                                    to={`/verify?id=${encodeURIComponent(ev.certId)}`}
+                                                    className="pf-cert-link"
+                                                >
+                                                    Certificate ({ev.certId})
+                                                </Link>
                                             )}
                                         </li>
                                     ))}

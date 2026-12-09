@@ -106,8 +106,6 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
 });
 
 const AdminSettings = () => {
-  const [siteOn, setSiteOn] = useState(true);
-  const [health, setHealth] = useState(null);
   const [cfg, setCfg] = useState(DEFAULT_CFG);
   const [cfgRev, setCfgRev] = useState('none');
   const [eventsData, setEventsData] = useState(null);
@@ -128,14 +126,12 @@ const AdminSettings = () => {
 
   const loadAll = useCallback(async () => {
     try {
-      const [statusRes, cfgRes, evRes, waRes] = await Promise.all([
-        axios.get(`${ADMIN_API}?action=status`),
+      const [cfgRes, evRes, waRes] = await Promise.all([
         axios.get(`${ADMIN_API}?action=content_get&name=siteConfig`),
         axios.get(`${ADMIN_API}?action=content_get&name=events`),
         axios.get('/stepcone/stepcone_backend/sc_whatsapp_links.php').catch(() => ({ data: { links: {} } })),
       ]);
-      if (waRes?.data?.links && typeof waRes.data.links === 'object') setWaLinks(waRes.data.links);
-      if (statusRes.data?.ok) setSiteOn(!!statusRes.data.site_on);
+      if (waRes?.data?.links && typeof waRes.data.links === 'object' && !Array.isArray(waRes.data.links)) setWaLinks(waRes.data.links);
 
       if (cfgRes.data?.data) {
         setCfg({
@@ -174,30 +170,6 @@ const AdminSettings = () => {
   }, []);
 
   useEffect(() => { loadAll(); }, [loadAll]);
-
-  const checkHealth = async () => {
-    try {
-      const token = localStorage.getItem('adminToken') || '';
-      const r = await axios.get('/stepcone/stepcone_backend/health.php', { headers: { 'X-Admin-Token': token } });
-      setHealth(r.data);
-    } catch (e) {
-      setHealth(e?.response?.data || { status: 'degraded' });
-    }
-  };
-
-  const toggleSite = async () => {
-    const next = !siteOn;
-    if (!next && !window.confirm('Switch the public website OFF (visitors will see HTTP 500 maintenance)? Admin API stays active.')) return;
-    try {
-      const r = await axios.post(`${ADMIN_API}?action=site`, { on: next });
-      if (r.data?.ok) {
-        setSiteOn(!!r.data.site_on);
-        notify(`Site is now ${r.data.site_on ? 'ONLINE' : 'OFFLINE'}.`, 'ok');
-      }
-    } catch {
-      notify('Could not change site status.', 'error');
-    }
-  };
 
   const saveSiteConfig = async () => {
     setSavingCfg(true);
@@ -504,36 +476,10 @@ const AdminSettings = () => {
         <div>
           <h1>Site Settings, Registration Gates &amp; Events</h1>
           <p className="ap-page-sub">
-            Central control for website availability, theme palette, registration gates (General / Central / Department / Event), event details, posters, coordinators, WhatsApp links, and SOPs.
+            Central control for theme palette, registration gates (General / Central / Department / Event), event details, posters, coordinators, WhatsApp links, and SOPs.
           </p>
         </div>
       </div>
-
-      {/* Site switch + Health */}
-      <section className="cd-card">
-        <div className="cd-head" style={{ marginBottom: 0 }}>
-          <div>
-            <h2>Website Availability &amp; System Health</h2>
-            <p className="cd-sub" style={{ marginBottom: 0 }}>
-              Current status: <span className={`cd-badge ${siteOn ? 'cd-badge--approved' : 'cd-badge--rejected'}`}>{siteOn ? 'ONLINE' : 'MAINTENANCE (OFFLINE)'}</span>
-            </p>
-          </div>
-          <div className="cd-actions">
-            <button type="button" className="cd-btn cd-btn--ghost" onClick={checkHealth}>Run Health Check</button>
-            <button type="button" className={`cd-btn ${siteOn ? 'cd-btn--danger' : 'cd-btn--green'}`} onClick={toggleSite}>
-              {siteOn ? 'Switch Site OFF' : 'Switch Site ON'}
-            </button>
-          </div>
-        </div>
-        {health && (
-          <div className="cd-sublist-box" style={{ fontSize: '.86rem' }}>
-            <strong>Health:</strong> {health.status} · PHP {health.php || '—'} · DB {health.checks?.database?.ok ? `OK (${health.checks.database.ms}ms)` : 'ERR'}
-            {Array.isArray(health.warnings) && health.warnings.length > 0 && (
-              <div style={{ color: '#b45309', marginTop: 4 }}>{health.warnings.join(' · ')}</div>
-            )}
-          </div>
-        )}
-      </section>
 
       {/* Registration Gates + Central Palette + Popup */}
       <section className="cd-card">

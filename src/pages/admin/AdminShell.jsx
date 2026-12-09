@@ -14,6 +14,7 @@ export const ADMIN_SECTIONS = [
     items: [
       { id: 'overview', label: 'Overview & Analytics', route: ADMIN_BASE_PATH },
       { id: 'registrations', label: 'Registrations & Attendance', route: `${ADMIN_BASE_PATH}?tab=registrations` },
+      { id: 'certificates', label: 'Certificates & Verify', route: `${ADMIN_BASE_PATH}?tab=certificates` },
     ],
   },
   {
@@ -25,15 +26,15 @@ export const ADMIN_SECTIONS = [
   {
     group: 'Event & Content Control',
     items: [
-      { id: 'settings', label: 'Gates, WhatsApp & Events', route: `${ADMIN_BASE_PATH}/settings` },
+      { id: 'settings', label: 'Gates, WhatsApp & Events', route: `${ADMIN_BASE_PATH}?tab=settings` },
       { id: 'people', label: 'Faculty, Team & Crew', route: `${ADMIN_BASE_PATH}?tab=people` },
     ],
   },
   {
     group: 'Operations & Support',
     items: [
-      { id: 'spocs', label: 'Department SPOCs', route: `${ADMIN_BASE_PATH}/spocs`, badgeKey: 'spocs' },
-      { id: 'queries', label: 'Help Desk Queries', route: `${ADMIN_BASE_PATH}/stepcone-queries`, badgeKey: 'queries' },
+      { id: 'spocs', label: 'Department SPOCs', route: `${ADMIN_BASE_PATH}?tab=spocs`, badgeKey: 'spocs' },
+      { id: 'queries', label: 'Help Desk Queries', route: `${ADMIN_BASE_PATH}?tab=queries`, badgeKey: 'queries' },
     ],
   },
   {

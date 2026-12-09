@@ -73,7 +73,7 @@ function sc_wa_save_map(array $map): void
     $dir = dirname($f);
     if (!is_dir($dir)) @mkdir($dir, 0750, true);
     $tmp = $f . '.tmp' . bin2hex(random_bytes(4));
-    $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    $json = $clean ? json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) : '{}';
     if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) === false) {
         throw new RuntimeException('Could not write WhatsApp links.');
     }

@@ -47,3 +47,5 @@ deployment/
 
 # student logins loaded on first run (names and hashed passwords)
 stepcone_backend/ops/data/
+stepcone_backend/upload/certificates/
+stepcone_backend/upload/cert_templates/

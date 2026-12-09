@@ -4,6 +4,7 @@ import AdminShell, { ADMIN_BASE_PATH } from './AdminShell';
 
 const AdminOverview = lazy(() => import('./components/AdminOverview'));
 const AdminRegistrations = lazy(() => import('./components/AdminRegistrations'));
+const AdminCertificates = lazy(() => import('./components/AdminCertificates'));
 const AdminFinance = lazy(() => import('./components/AdminFinance'));
 const AdminPeople = lazy(() => import('./components/AdminPeople'));
 const AdminSystem = lazy(() => import('./components/AdminSystem'));
@@ -14,6 +15,7 @@ const Queries = lazy(() => import('./Queries'));
 const VALID_SECTIONS = new Set([
   'overview',
   'registrations',
+  'certificates',
   'finance',
   'settings',
   'people',
@@ -25,12 +27,13 @@ const VALID_SECTIONS = new Set([
 const SECTION_META = {
   overview: ['Overview & Analytics', 'Central, department, and event metrics across STEPCONE 2027'],
   registrations: ['Registrations & Attendance', 'Filter participants, reset passwords, mark attendance, and export reports'],
+  certificates: ['Certificates & Verification', 'Design templates, generate verifiable SC27 IDs, and email attended participants'],
   finance: ['Finance & Treasurer', 'Revenue targets, external packages, pending approvals, and non-registered analytics'],
   settings: ['Gates, WhatsApp & Events', 'Control site gates, theme colors, registration popup, fees, SOPs, and invite links'],
   people: ['Faculty, Team & Crew', 'Manage faculty convenors, department reps, and tech crew'],
   spocs: ['Department SPOCs', 'Approve department leads, assign coverage slots, and monitor coordination'],
   queries: ['Help Desk Queries', 'Review incoming participant questions and reply by email'],
-  system: ['System Health & Recovery', 'Live SMTP diagnostics, config snapshot rollback, DB browser, and audit log'],
+  system: ['System Health & Recovery', 'Live SMTP diagnostics, site switch, config snapshots, DB browser, and audit log'],
 };
 
 function resolveInitialSection(initialSection, search) {
@@ -57,11 +60,7 @@ export default function StepconeAdmin({ initialSection }) {
     setSection(next);
     if (next !== 'registrations') setRegPreset(null);
 
-    if (next === 'settings') navigate(`${ADMIN_BASE_PATH}/settings`, { replace: true });
-    else if (next === 'spocs') navigate(`${ADMIN_BASE_PATH}/spocs`, { replace: true });
-    else if (next === 'queries') navigate(`${ADMIN_BASE_PATH}/stepcone-queries`, { replace: true });
-    else if (next === 'finance') navigate(`${ADMIN_BASE_PATH}?tab=finance`, { replace: true });
-    else if (next === 'overview') navigate(ADMIN_BASE_PATH, { replace: true });
+    if (next === 'overview') navigate(ADMIN_BASE_PATH, { replace: true });
     else navigate(`${ADMIN_BASE_PATH}?tab=${next}`, { replace: true });
   };
 
@@ -89,6 +88,7 @@ export default function StepconeAdmin({ initialSection }) {
           <AdminOverview onNavigate={selectSection} onInspectRegistrations={inspectRegistrations} />
         )}
         {section === 'registrations' && <AdminRegistrations preset={regPreset} />}
+        {section === 'certificates' && <AdminCertificates />}
         {section === 'finance' && <AdminFinance />}
         {section === 'settings' && <AdminSettings />}
         {section === 'people' && <AdminPeople />}
