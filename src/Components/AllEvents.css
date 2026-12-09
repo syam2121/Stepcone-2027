@@ -124,3 +124,7 @@ body.nav-hide .ae-toolbar { top: 12px; }
   .ae-chips::-webkit-scrollbar { display: none; }
   .ae-chip { flex: 0 0 auto; }
 }
+
+/* section headings in the event list (Signature 5, Frontline 7 ...) sit in the middle */
+.ae-group-title { justify-content: center; text-align: center; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; }
+.ae-group-title span { font-size: 1rem; }
