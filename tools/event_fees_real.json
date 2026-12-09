@@ -102,5 +102,57 @@
   "Spark Storm": {
     "registrationFee": "300",
     "feeUnit": null
+  },
+  "Hack-Regen 5D – The Multi-Domain Innovation Hackathon": {
+    "registrationFee": "1000",
+    "feeUnit": null
+  },
+  "WebNova – The AI × Web Innovation Hackathon": {
+    "registrationFee": "1000",
+    "feeUnit": null
+  },
+  "Pixel to Prediction – Computer Vision & Deep Learning Challenge": {
+    "registrationFee": "400",
+    "feeUnit": null
+  },
+  "Prompt Pilot – Prompt Engineering & 5-Level Password Challenge": {
+    "registrationFee": "400",
+    "feeUnit": null
+  },
+  "Generative AI & Enterprise RAG Workshop": {
+    "registrationFee": "200",
+    "feeUnit": null
+  },
+  "PredictX – Applied Data Science & ML Pipeline Workshop": {
+    "registrationFee": "200",
+    "feeUnit": null
+  },
+  "CyberNex – Ethical Hacking & Defensive Security Workshop": {
+    "registrationFee": "200",
+    "feeUnit": null
+  },
+  "Qubit Quest – Applied Quantum Computing Workshop": {
+    "registrationFee": "200",
+    "feeUnit": null
+  },
+  "AdZap Showdown": {
+    "registrationFee": "400",
+    "feeUnit": null
+  },
+  "Meme Mania": {
+    "registrationFee": "600",
+    "feeUnit": null
+  },
+  "Sink or Swim": {
+    "registrationFee": "600",
+    "feeUnit": null
+  },
+  "Esports Arena – BGMI Tournament": {
+    "registrationFee": "600",
+    "feeUnit": null
+  },
+  "Reels Challenge": {
+    "registrationFee": "600",
+    "feeUnit": null
   }
 }
