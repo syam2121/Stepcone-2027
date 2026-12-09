@@ -1,7 +1,7 @@
 /* Event Crew profile cards. Selectors start with .cc-grid so older page styles (p colours, section flex) cannot leak in. */
 .cc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 260px));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 260px));
   justify-content: center;
   gap: 24px;
   width: min(1180px, 100%);
@@ -10,7 +10,6 @@
   letter-spacing: 0;
 }
 .cc-grid + .cc-grid { margin-top: 26px; }
-.cc-grid--pair { max-width: 620px; }
 
 .cc-grid .cc-card {
   position: relative;

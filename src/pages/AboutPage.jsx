@@ -136,36 +136,32 @@ const AboutPage = () => {
                     </div>
                 )}
 
-                {Array.isArray(aboutTeam.facultyCoordinators) && aboutTeam.facultyCoordinators.length > 0 && (
-                    <div className='about-main' style={{ position: 'relative', zIndex: 1 }}>
-                        <div className='w-100 px-4 px-md-5 pb-4 pt-5'>
-                            <h1 className="about-title text-center fs-2 border-bottom pb-3">Faculty Coordinators</h1>
-                        </div>
-                        <div className="cc-grid cc-grid--pair" data-aos="fade-up" style={{ position: 'relative', zIndex: 1 }}>
-                            {aboutTeam.facultyCoordinators.map((person, index) => (
-                                <CrewCard
-                                    key={person.id ?? index}
-                                    name={person.name}
-                                    photo={photoFor(person.image)}
-                                    badge={person.designation}
-                                    lines={[person.role]}
-                                    email={person.mail}
-                                    showEmail
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
-
                 <div className='about-main crew-tech' style={{ position: 'relative', zIndex: 1 }}>
                     <div className='p-5'>
                         <h1 className="about-title text-center fs-2 border-bottom pb-3">Tech Team</h1>
                     </div>
-                    {(() => {
-                        const isSenior = (p) => /senior/i.test(p?.tech || '') || Boolean(p?.lead);
-                        const seniorDevs = aboutDev.filter(isSenior);
-                        const otherDevs = aboutDev.filter((p) => !isSenior(p));
-                        const renderDevCard = (person, index) => (
+                    <div className="cc-grid" data-aos="fade-up">
+                        <CrewCard
+                            name="Hari Prasad"
+                            photo={hariTechSupport}
+                            badge="Technical Support"
+                            email="hari_b_prasad@gmrit.edu.in"
+                            showEmail
+                        />
+                        {Array.isArray(aboutTeam.facultyCoordinators) && aboutTeam.facultyCoordinators.map((person, index) => (
+                            <CrewCard
+                                key={person.id ?? index}
+                                name={person.name}
+                                photo={photoFor(person.image)}
+                                badge={person.designation}
+                                lines={[person.role]}
+                                email={person.mail}
+                                showEmail
+                            />
+                        ))}
+                    </div>
+                    <div className="cc-grid" data-aos="fade-up">
+                        {aboutDev.map((person, index) => (
                             <CrewCard
                                 key={person.id ?? index}
                                 name={person.name}
@@ -178,27 +174,8 @@ const AboutPage = () => {
                                 website={person.website}
                                 lead={Boolean(person.lead)}
                             />
-                        );
-                        return (
-                            <>
-                                {seniorDevs.length > 0 && (
-                                    <div className="cc-grid cc-grid--pair" data-aos="fade-up">
-                                        {seniorDevs.map(renderDevCard)}
-                                    </div>
-                                )}
-                                <div className="cc-grid" data-aos="fade-up">
-                                    {otherDevs.map(renderDevCard)}
-                                    <CrewCard
-                                        name="Hari Prasad"
-                                        photo={hariTechSupport}
-                                        badge="Technical Support"
-                                        email="hari_b_prasad@gmrit.edu.in"
-                                        showEmail
-                                    />
-                                </div>
-                            </>
-                        );
-                    })()}
+                        ))}
+                    </div>
                 </div>
             </div>
 
