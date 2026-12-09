@@ -158,7 +158,9 @@ export default function AdminFinance() {
         TransId: approveModal.TransId,
       });
       if (res.data?.status === 'success') {
-        notify(`Approved transaction ${approveModal.TransId}`, 'ok');
+        const ms = res.data?.mailSummary;
+        const suffix = ms && ms.sent > 0 ? ` (${ms.sent} confirmation mail${ms.sent > 1 ? 's' : ''} sent)` : '';
+        notify(`Approved transaction ${approveModal.TransId}${suffix}`, 'ok');
         setApproveModal(null);
         await loadPending();
         loadFinancials();

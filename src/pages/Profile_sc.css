@@ -20,6 +20,8 @@
 .pf-tag--success { background: rgba(52, 211, 153, .18); color: #0f172a; }
 .pf-tag--pending { background: rgba(251, 191, 36, .18); color: #0f172a; }
 .pf-tag--failed { background: rgba(248, 113, 113, .18); color: #0f172a; }
+.pf-wa-link { display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 999px; font-size: .78rem; font-weight: 700; text-decoration: none; background: #dcfce7; color: #166534; border: 1px solid #86efac; white-space: nowrap; }
+.pf-wa-link:hover { background: #bbf7d0; color: #14532d; }
 .pf-muted { color: var(--m-muted, #64748b); text-align: center; }
 .pf-error { max-width: 960px; margin: 0 auto 14px; color: #0f172a; text-align: center; }
 @media (max-width: 760px) { .pf-grid { grid-template-columns: 1fr; } }

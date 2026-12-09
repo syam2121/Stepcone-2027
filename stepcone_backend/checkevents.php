@@ -2,6 +2,7 @@
 // The signed-in student's own event registrations (for the Profile page).
 // The email comes from the login session, never from the request, so nobody can look up another student.
 require_once __DIR__ . '/db_conn.php';
+require_once __DIR__ . '/utils/features.php';
 session_start();
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST");
@@ -27,12 +28,14 @@ try {
     $st->execute([':e' => $email]);
     $events = [];
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $confirmed = strtolower((string) ($row['TransStatus'] ?? '')) === 'success';
         $events[] = [
             "eventName" => $row['Eventname'],
             "teamName" => $row['Teamname'],
             "teamId" => $row['teamId'],
             "TransStatus" => $row['TransStatus'],
             "amount" => $row['amount'],
+            "whatsappLink" => $confirmed ? sc_wa_get((string) ($row['Eventname'] ?? '')) : '',
         ];
     }
     if ($events) {

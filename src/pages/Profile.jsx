@@ -115,6 +115,16 @@ const Profile = () => {
                                             <span className="pf-ev-name">{ev.eventName || 'Event'}</span>
                                             <span className="pf-ev-team">Team ID: {ev.teamId || '—'}</span>
                                             <span className={`pf-tag pf-tag--${ev.TransStatus}`}>{STATUS[ev.TransStatus]}</span>
+                                            {ev.TransStatus === 'success' && ev.whatsappLink && (
+                                                <a
+                                                    href={ev.whatsappLink}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="pf-wa-link"
+                                                >
+                                                    Join WhatsApp
+                                                </a>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>

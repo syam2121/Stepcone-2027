@@ -21,8 +21,31 @@ function sc_wa_load_all(): array
 
 function sc_wa_get(string $eventName): string
 {
+    $key = trim($eventName);
+    if ($key === '') return '';
     $all = sc_wa_load_all();
-    return trim((string) ($all[trim($eventName)] ?? ''));
+    $url = trim((string) ($all[$key] ?? ''));
+    if ($url !== '' && preg_match('#^https://#i', $url)) {
+        return $url;
+    }
+    // Optional fallback: whatsappLink inside events JSON override
+    foreach ([dirname(__DIR__) . '/admin_api/content/events.json', dirname(__DIR__, 2) . '/Assets/events.json'] as $evFile) {
+        if (!is_file($evFile)) continue;
+        $doc = json_decode((string) file_get_contents($evFile), true);
+        if (!is_array($doc)) continue;
+        foreach (($doc['events'] ?? []) as $cat) {
+            foreach (($cat['departments'] ?? []) as $dp) {
+                foreach (($dp['events'] ?? []) as $ev) {
+                    if (trim((string) ($ev['name'] ?? '')) === $key) {
+                        $fb = trim((string) ($ev['whatsappLink'] ?? ''));
+                        if ($fb !== '' && preg_match('#^https://#i', $fb)) return $fb;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    return '';
 }
 
 function sc_wa_valid_url(string $url): bool

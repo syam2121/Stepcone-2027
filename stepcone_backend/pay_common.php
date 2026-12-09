@@ -342,3 +342,23 @@ function sc_mailer(): PHPMailer
     $mail->CharSet = 'UTF-8';
     return $mail;
 }
+
+/**
+ * Sends team registration confirmation emails (including event WhatsApp group link if configured).
+ * Shared by Easebuzz callback and Admin manual payment approval so both stay 100% in sync.
+ */
+function sc_send_event_confirmation_mails(array $rows): array
+{
+    require_once __DIR__ . '/utils/event_mail.php';
+    $lead = $rows[0] ?? null;
+    if (!$lead) return ['sent' => 0, 'failed' => 0, 'wa_attached' => false];
+    $eventName = trim((string) ($lead['Eventname'] ?? ''));
+    $waLink = $eventName !== '' ? sc_wa_event_link($eventName) : '';
+    return sc_render_and_send_confirm_mails(
+        $rows,
+        $waLink,
+        sc_site_url() . '/profile',
+        fn() => sc_mailer(),
+        fn(PHPMailer $m) => sc_send_with_fallback($m)
+    );
+}

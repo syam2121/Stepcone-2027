@@ -35,59 +35,7 @@ if ($resp && $lead) {
         // Email every member in the team once, the first time this payment is recorded
         if ($changed > 0) {
             try {
-                $table = '';
-                $recipients = [];
-                foreach ($rows as $m) {
-                    $table .= '<tr><td style="border:1px solid #ddd;padding:8px;">' . sc_h($m['name']) . '</td><td style="border:1px solid #ddd;padding:8px;">' . sc_h($m['email']) . '</td><td style="border:1px solid #ddd;padding:8px;">' . sc_h($m['mobile']) . '</td></tr>';
-                    $em = strtolower(trim((string) ($m['email'] ?? '')));
-                    if ($em !== '' && filter_var($em, FILTER_VALIDATE_EMAIL)) {
-                        $recipients[$em] = $m['name'] ?: $lead['name'];
-                    }
-                }
-                $waSection = '';
-                if ($waLink !== '') {
-                    $waEsc = sc_h($waLink);
-                    $waSection = "
-                        <div style='margin: 22px 0; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; text-align: center;'>
-                            <p style='margin: 0 0 10px; font-weight: bold; color: #166534;'>Join the Official Event WhatsApp Group for updates &amp; schedules</p>
-                            <a href='$waEsc' style='display:inline-block;padding:10px 22px;background:#16a34a;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;'>Join WhatsApp Group</a>
-                            <p style='margin: 8px 0 0; font-size: 12px; color: #475569; word-break: break-all;'>$waEsc</p>
-                        </div>";
-                }
-                $profileUrl = sc_h(sc_site_url() . '/profile');
-
-                foreach ($recipients as $toEmail => $toName) {
-                    $mail = sc_mailer();
-                    $mail->addAddress($toEmail, (string) $toName);
-                    $mail->isHTML(true);
-                    $mail->Subject = 'STEPCONE 2027 Registration Confirmed: ' . $event_name;
-                    $mail->Body = "
-        <div style='font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 640px; margin: 0 auto;'>
-            <h2 style='color: #4f5625; text-align: center; margin-bottom: 6px;'>STEPCONE 2027 · Event Registration Confirmed</h2>
-            <p>Dear <strong>" . sc_h($toName) . "</strong>,</p>
-            <p>Your registration for <strong>" . sc_h($event_name) . "</strong> is confirmed (Team: <b style='color: #2563eb;'>" . sc_h($lead['Teamname']) . "</b>).</p>
-            <p style='font-size: 1.05em;'><strong>Team ID:</strong> <span style='color: #2563eb;'>" . sc_h($team_id) . "</span></p>
-            $waSection
-            <p>Team members registered:</p>
-            <table style='border-collapse: collapse; width: 100%; margin: 14px 0;'>
-                <thead>
-                    <tr style='background-color: #f1f5f9;'>
-                        <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Name</th>
-                        <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Email</th>
-                        <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Mobile</th>
-                    </tr>
-                </thead>
-                <tbody>$table</tbody>
-            </table>
-            <p>You can also view your registration status and WhatsApp group link anytime in your <a href='$profileUrl' style='color: #2563eb; font-weight: bold;'>Student Profile</a>.</p>
-            <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
-            <p style='text-align: center; font-size: 0.9em; color: #64748b;'>
-                <strong>STEPCONE 2027 Team · GMRIT</strong><br>
-                Email: <a href='mailto:stepcone@gmrit.edu.in' style='color: #2563eb;'>stepcone@gmrit.edu.in</a> · Help desk: +91 63000 74335
-            </p>
-        </div>";
-                    sc_send_with_fallback($mail);
-                }
+                sc_send_event_confirmation_mails($rows);
             } catch (Throwable $e) {
                 error_log('easebuzz_success: mail failed: ' . $e->getMessage());
             }
