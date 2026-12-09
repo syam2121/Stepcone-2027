@@ -57,7 +57,7 @@
 .hero2-sep { color: #5d6d88; margin: 0 .3em; }
 
 .hero2-title { margin: 0; display: flex; flex-direction: column; gap: .06em; line-height: .98; }
-.hero2-title, .hero2-title span { font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif !important; }
+.hero2-title, .hero2-title span { font-family: 'Orbitron', 'Poppins', sans-serif !important; }
 .hero2-word, .hero2-year {
   display: block;
   font-size: clamp(2.8rem, 5.6vw, 5.4rem);
@@ -109,8 +109,20 @@
 .hero2-btn--ghost { color: #eef3fb; background: rgba(255, 255, 255, .04); border: 1px solid rgba(226, 236, 255, .24); }
 .hero2-btn--ghost:hover { color: #fff; background: rgba(255, 255, 255, .09); border-color: rgba(226, 236, 255, .4); }
 
-/* countdown sits in a row under the buttons */
-.hero2-countdown { margin-top: 32px; }
+/* reserved announcement slot under hero CTA */
+.hero2-reserved {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px dashed rgba(125, 176, 255, .28);
+  background: rgba(11, 18, 33, .48);
+  color: #8b9ab3;
+  font-size: .82rem;
+}
+.hero2-countdown { margin-top: 20px; }
 .hero2 .countdown { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; margin-top: 0; }
 .hero2 .cd-label { font-size: .85rem; color: #8b9ab3; }
 .hero2 .cd-units { gap: 8px; }
@@ -174,6 +186,16 @@
   .hero2-cta { width: 100%; }
   .hero2-cta .hero2-btn { flex: 1 1 0; justify-content: center; }
 }
+
+.hero2--seen .hero2-eyebrow,
+.hero2--seen .hero2-word,
+.hero2--seen .hero2-year,
+.hero2--seen .hero2-theme,
+.hero2--seen .hero2-desc,
+.hero2--seen .hero2-cta,
+.hero2--seen .hero2-countdown,
+.hero2--seen .hero2-reserved,
+.hero2--seen .hero2-stats { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero2-eyebrow, .hero2-word, .hero2-year, .hero2-theme, .hero2-desc, .hero2-cta, .hero2-countdown, .hero2-stats { animation: none; }

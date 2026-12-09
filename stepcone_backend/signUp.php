@@ -73,6 +73,12 @@ if (!$useremail || strtolower(trim($useremail)) !== ($_SESSION['otp_ok_email'] ?
 if (!$username || !$useremail || !$mobile || !$password) {
     sendErrorResponse("Missing required fields.");
 }
+$allowedBranches = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'MECH', 'CIVIL', 'EEE', 'CHEM', 'OTHERS'];
+$branchNorm = strtoupper(trim((string) $branch));
+if (!in_array($branchNorm, $allowedBranches, true)) {
+    sendErrorResponse("Please select a valid department from the dropdown list.");
+}
+$branch = $branchNorm;
 
 $profilepic = null;
 

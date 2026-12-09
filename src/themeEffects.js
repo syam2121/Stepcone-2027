@@ -1,6 +1,5 @@
-// STEPCONE 2027 site-wide motion: scroll progress bar, reveal-on-scroll for cards and sections,
-// and a small blue/green/gold "spark" when buttons are pressed. Everything is skipped when the
-// visitor has asked for reduced motion.
+// STEPCONE 2027 site-wide motion: unified scroll progress, scroll-stage color shifts (#13),
+// section-active typography/highlight tracking (#12/#14/#15), first-open reveals (#2), tap sparks, and tilt.
 import './themeEffects.css';
 
 const REVEAL_SELECTORS = [
@@ -8,8 +7,10 @@ const REVEAL_SELECTORS = [
   '.media-partner-heading:not(.cultural-heading)', '.media-partner-card',
   '.studbodies-heading', '.circles-div > *',
   '.event-card-parent', '.events-help', '.flow-root-node', '.flow-node-button', '.department-row',
-  '.sc-card-wrapper', '.theme-divider',
+  '.sc-card-wrapper', '.dx-hi-card', '.dx-card', '.ed-section',
 ].join(',');
+
+const SECTION_SELECTORS = '.starting-page-main, .poster-section, .media-partner-main, .bodies-main, .footer-wrapper, .ed-section, .dx-card';
 
 const SPARK_TARGETS = 'button, .btn, a.nav-links, .event-details-btn, .department-chip, .social-link';
 const SPARK_COLORS = ['#19c3ff', '#7dff6b', '#ffc94a', '#ffffff'];
@@ -18,20 +19,83 @@ function reducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function setupProgressBar() {
+function setupScrollEffects(withParallax) {
   const bar = document.createElement('div');
   bar.className = 'scroll-progress';
   bar.setAttribute('aria-hidden', 'true');
   document.body.appendChild(bar);
+
+  const body = document.body;
+  const root = document.documentElement;
+  let lastY = window.scrollY;
   let ticking = false;
+
   const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
     ticking = false;
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+
+    bar.style.transform = `scaleX(${p})`;
+    root.style.setProperty('--scroll-p', p.toFixed(4));
+    body.dataset.scrollStage = p < 0.2 ? 'top' : p < 0.65 ? 'mid' : 'deep';
+    body.classList.toggle('has-scrolled', y > 40);
+
+    const menuOpen = document.querySelector('.menu--open');
+    if (y < 140 || menuOpen) {
+      body.classList.remove('nav-hide');
+      lastY = y;
+    } else if (y > lastY + 8) {
+      body.classList.add('nav-hide');
+      lastY = y;
+    } else if (y < lastY - 8) {
+      body.classList.remove('nav-hide');
+      lastY = y;
+    }
+
+    if (withParallax) {
+      root.style.setProperty('--hero-y', Math.min(y * 0.35, 400).toFixed(1));
+    }
   };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  window.addEventListener('resize', update);
+
+  const kick = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', kick, { passive: true });
   update();
+}
+
+function setupScrollSectionObserver() {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      entry.target.classList.toggle('is-scroll-active', entry.isIntersecting);
+    });
+  }, { rootMargin: '-18% 0px -32% 0px', threshold: 0.05 });
+
+  const attach = (node) => {
+    if (!(node instanceof Element)) return;
+    if (node.matches(SECTION_SELECTORS) && !node.dataset.scObs) {
+      node.dataset.scObs = '1';
+      io.observe(node);
+    }
+    node.querySelectorAll(SECTION_SELECTORS).forEach((el) => {
+      if (!el.dataset.scObs) {
+        el.dataset.scObs = '1';
+        io.observe(el);
+      }
+    });
+  };
+
+  new MutationObserver((muts) => {
+    muts.forEach((m) => m.addedNodes.forEach(attach));
+  }).observe(document.body, { childList: true, subtree: true });
+  attach(document.body);
 }
 
 function setupReveal() {
@@ -48,10 +112,13 @@ function setupReveal() {
     if (el.dataset.rvDone || el.hasAttribute('data-aos')) return;
     el.dataset.rvDone = '1';
     const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.92) return; // already on screen: never hide it
+    if (r.top < window.innerHeight * 0.92) {
+      el.classList.add('rv-in');
+      return;
+    }
     const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
     const idx = Math.max(0, siblings.indexOf(el));
-    const cap = el.parentElement && el.parentElement.matches('.circles-div') ? 10 : 6; // logos ripple in one by one
+    const cap = el.parentElement && el.parentElement.matches('.circles-div') ? 10 : 6;
     el.style.setProperty('--rv-delay', `${Math.min(idx, cap) * 70}ms`);
     el.classList.add('rv');
     io.observe(el);
@@ -97,39 +164,8 @@ function setupSparks() {
   }, { passive: true });
 }
 
-// Navbar hides while scrolling down and returns on scroll up; the hero text drifts and fades as you leave it.
-function setupScrollState(withParallax) {
-  const body = document.body;
-  const root = document.documentElement;
-  let lastY = window.scrollY;
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY;
-    body.classList.toggle('has-scrolled', y > 40);
-    const menuOpen = document.querySelector('.menu--open');
-    if (y < 140 || menuOpen) {
-      body.classList.remove('nav-hide');
-      lastY = y;
-    } else if (y > lastY + 8) {
-      body.classList.add('nav-hide');
-      lastY = y;
-    } else if (y < lastY - 8) {
-      body.classList.remove('nav-hide');
-      lastY = y;
-    }
-    if (withParallax) root.style.setProperty('--hero-y', Math.min(y * 0.35, 400).toFixed(1));
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-}
-
-// Gentle 3D tilt that follows the mouse on the poster and the partner card (mouse only).
 function setupTilt() {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  // The pointer is measured against a wrapper that never moves, not the tilted element itself.
-  // Measuring the tilted element made the edges flicker: the tilt pushed the edge out from under
-  // the cursor, the tilt reset, the edge came back, and so on with every mouse move.
   const PAIRS = [
     ['.poster-img-container', '.poster-img-frame'],
     ['.media-partner-link', '.media-partner-card'],
@@ -191,9 +227,9 @@ function setupTilt() {
 export function startThemeEffects() {
   if (typeof window === 'undefined' || window.__stepconeFx) return;
   window.__stepconeFx = true;
-  setupProgressBar();
   const calm = reducedMotion();
-  setupScrollState(!calm);
+  setupScrollEffects(!calm);
+  setupScrollSectionObserver();
   if (calm) return;
   setupReveal();
   setupSparks();

@@ -160,8 +160,6 @@ const EventsPage = () => {
                             activeDepartment={selectedDepartment}
                         />
                     </div>
-
-                    <div className="pt-5 event-footer-div"></div>
                 </div>
             </div>
             <FooterDetails />

@@ -153,7 +153,29 @@ function sc_is_success(array $f): bool
 
 // ---- Events and prices ---------------------------------------------------
 
-/** All events keyed by exact name. Uses the admin editor's saved copy when there is one. */
+/** Reads siteConfig.json (saved override first, then bundled copy). */
+function sc_site_config(): array
+{
+    static $cfg = null;
+    if ($cfg !== null) return $cfg;
+    $cfg = [];
+    $candidates = [
+        __DIR__ . '/admin_api/content/siteConfig.json',
+        __DIR__ . '/../Assets/siteConfig.json',
+        __DIR__ . '/../public/Assets/siteConfig.json',
+    ];
+    foreach ($candidates as $file) {
+        if (!is_file($file)) continue;
+        $data = json_decode((string) file_get_contents($file), true);
+        if (is_array($data)) {
+            $cfg = $data;
+            break;
+        }
+    }
+    return $cfg;
+}
+
+/** All events keyed by exact name, annotated with _cat and _dept. Uses the admin editor's saved copy when there is one. */
 function sc_events(): array
 {
     static $byName = null;
@@ -167,15 +189,21 @@ function sc_events(): array
     foreach ($candidates as $file) {
         if (!is_file($file)) continue;
         $data = json_decode((string) file_get_contents($file), true);
-        if (!is_array($data)) continue;
-        $walk = function ($node) use (&$walk, &$byName) {
-            if (!is_array($node)) return;
-            if (isset($node['name'], $node['registrationFee']) && is_string($node['name'])) {
-                $byName[trim($node['name'])] = $node;
+        if (!is_array($data) || !isset($data['events']) || !is_array($data['events'])) continue;
+        foreach ($data['events'] as $cat) {
+            if (!is_array($cat)) continue;
+            $catType = trim((string) ($cat['eventType'] ?? ''));
+            foreach ((array) ($cat['departments'] ?? []) as $deptObj) {
+                if (!is_array($deptObj)) continue;
+                $deptName = trim((string) ($deptObj['dept'] ?? ''));
+                foreach ((array) ($deptObj['events'] ?? []) as $ev) {
+                    if (!is_array($ev) || !isset($ev['name']) || !is_string($ev['name'])) continue;
+                    $ev['_cat'] = $catType;
+                    if (empty($ev['dept']) && $deptName !== '') $ev['dept'] = $deptName;
+                    $byName[trim($ev['name'])] = $ev;
+                }
             }
-            foreach ($node as $child) $walk($child);
-        };
-        $walk($data);
+        }
         if ($byName) break;
     }
     return $byName;
@@ -187,9 +215,28 @@ function sc_find_event(string $name): ?array
     return $all[trim($name)] ?? null;
 }
 
-/** Fee for one team, or null when registration is closed or the fee is not a number. */
+/** Checks admin registrationControls (Central-wise, Category-wise, Department-wise) + event fee. */
+function sc_is_event_registration_open(array $event): bool
+{
+    $controls = sc_site_config()['registrationControls'] ?? [];
+    $cat = strtolower(trim((string) ($event['_cat'] ?? '')));
+    $dept = strtoupper(trim((string) ($event['dept'] ?? '')));
+    if ($cat === 'central' && isset($controls['centralOpen']) && !$controls['centralOpen']) return false;
+    $closedCats = array_map('strtolower', array_map('strval', (array) ($controls['closedCategories'] ?? [])));
+    if ($cat !== '' && in_array($cat, $closedCats, true)) return false;
+    $closedDepts = array_map('strtoupper', array_map('strval', (array) ($controls['closedDepartments'] ?? [])));
+    foreach ($closedDepts as $cd) {
+        if ($cd !== '' && $dept !== '' && (strcasecmp($dept, $cd) === 0 || strpos($dept, $cd) !== false)) return false;
+    }
+    $fee = $event['registrationFee'] ?? null;
+    if (is_string($fee) && strtolower(trim($fee)) === 'closed') return false;
+    return true;
+}
+
+/** Fee for one team, or null when registration is closed or the fee is not a positive number. */
 function sc_event_fee(array $event): ?float
 {
+    if (!sc_is_event_registration_open($event)) return null;
     $fee = $event['registrationFee'] ?? null;
     if (is_string($fee)) $fee = trim($fee);
     if (!is_numeric($fee) || (float) $fee <= 0) return null;

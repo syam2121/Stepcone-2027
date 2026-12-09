@@ -1,0 +1,20 @@
+{
+  "theme": {
+    "primary": "#2563eb",
+    "secondary": "#10b981",
+    "accent": "#f5c04a"
+  },
+  "registrationControls": {
+    "generalRegistrationOpen": true,
+    "centralOpen": true,
+    "closedCategories": [],
+    "closedDepartments": []
+  },
+  "registrationPopup": {
+    "enabled": true,
+    "title": "Registrations Open",
+    "subtitle": "STEPCONE 2027 · Register early to confirm your slot",
+    "showGeneralRegistration": true,
+    "featuredEvents": []
+  }
+}

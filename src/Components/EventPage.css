@@ -22,6 +22,18 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
 }
+.ed-color-wash {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 520px;
+  background: radial-gradient(ellipse 70% 60% at 30% 10%, var(--poster-color), transparent 70%);
+  opacity: .24;
+  pointer-events: none;
+}
+.ed-page--tinted .ed-poster {
+  border-color: var(--poster-color, rgba(226, 236, 255, .14));
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .45), 0 0 36px color-mix(in srgb, var(--poster-color, #2563eb) 28%, transparent);
+}
 
 .ed-shell { position: relative; z-index: 1; width: min(1200px, 100%); margin: 0 auto; padding: 28px 32px 96px; }
 
@@ -168,6 +180,18 @@
   color: #fff;
 }
 .ed-about { margin: 0; color: #c9d5ea; font-size: 1.02rem; line-height: 1.75; max-width: 68ch; }
+.ed-desc-toggle {
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 176, 255, .32);
+  background: rgba(37, 99, 235, .12);
+  color: #93c5fd;
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ed-desc-toggle:hover { background: rgba(37, 99, 235, .24); color: #fff; }
 
 .ed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ed-list li {

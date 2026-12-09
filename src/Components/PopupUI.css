@@ -1,0 +1,227 @@
+/* Shared Modal, Toast, and 3D Circular PDF Loader primitives */
+
+.sc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 6, 14, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: scFadeIn 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sc-modal {
+  width: min(560px, 100%);
+  max-height: min(86vh, 720px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid rgba(125, 176, 255, 0.28);
+  background: linear-gradient(180deg, rgba(16, 26, 48, 0.98), rgba(9, 15, 29, 0.98));
+  color: var(--m-text, #eef3fb);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(226, 236, 255, 0.06) inset;
+  overflow: hidden;
+  animation: scPopUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sc-modal--sm { width: min(440px, 100%); }
+.sc-modal--lg { width: min(720px, 100%); }
+
+.sc-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(226, 236, 255, 0.12);
+}
+
+.sc-modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.sc-modal-sub {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--m-text-2, #a9b6cc);
+}
+
+.sc-modal-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 236, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef3fb;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sc-modal-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(125, 176, 255, 0.5);
+}
+
+.sc-modal-body {
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+}
+
+/* Toasts */
+.sc-toast-stack {
+  position: fixed;
+  top: 78px;
+  right: 18px;
+  z-index: 10080;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.sc-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(125, 176, 255, 0.3);
+  background: rgba(11, 18, 33, 0.96);
+  color: #eef3fb;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  animation: scPopUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sc-toast-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: #60a5fa;
+}
+
+.sc-toast--success { border-color: rgba(52, 211, 153, 0.45); }
+.sc-toast--success .sc-toast-dot { background: #34d399; }
+.sc-toast--error { border-color: rgba(248, 113, 113, 0.5); }
+.sc-toast--error .sc-toast-dot { background: #f87171; }
+.sc-toast--warning { border-color: rgba(245, 192, 74, 0.5); }
+.sc-toast--warning .sc-toast-dot { background: #f5c04a; }
+
+.sc-toast-msg { flex: 1; min-width: 0; }
+
+.sc-toast-close {
+  border: 0;
+  background: transparent;
+  color: #a9b6cc;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.sc-toast-close:hover { color: #fff; }
+
+/* 3D Circular PDF Generation Loader */
+.sc-pdf-loader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10090;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 18, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: scFadeIn 0.18s ease;
+}
+
+.sc-pdf-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 34px;
+  border-radius: 18px;
+  border: 1px solid rgba(125, 176, 255, 0.3);
+  background: rgba(11, 18, 33, 0.96);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.sc-pdf-ring-3d {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  perspective: 400px;
+}
+
+.sc-pdf-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+
+.sc-pdf-ring--outer {
+  border-top-color: #60a5fa;
+  border-right-color: #34d399;
+  animation: scPdfSpin3D 1.15s linear infinite;
+}
+
+.sc-pdf-ring--inner {
+  inset: 10px;
+  border-bottom-color: #f5c04a;
+  border-left-color: #7db0ff;
+  animation: scPdfSpinReverse 0.9s linear infinite;
+}
+
+.sc-pdf-ring-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #eef3fb;
+}
+
+.sc-pdf-loader-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #eef3fb;
+}
+
+@keyframes scFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scPopUp { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes scPdfSpin3D {
+  0% { transform: rotateX(24deg) rotateY(-12deg) rotateZ(0deg); }
+  50% { transform: rotateX(24deg) rotateY(12deg) rotateZ(180deg); }
+  100% { transform: rotateX(24deg) rotateY(-12deg) rotateZ(360deg); }
+}
+@keyframes scPdfSpinReverse {
+  from { transform: rotateZ(360deg); }
+  to { transform: rotateZ(0deg); }
+}
+
+@media (max-width: 576px) {
+  .sc-modal-backdrop { padding: 12px; align-items: end; }
+  .sc-modal { max-height: 88vh; border-radius: 16px; }
+  .sc-toast-stack { top: auto; bottom: 76px; right: 16px; left: 16px; width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-modal-backdrop, .sc-modal, .sc-toast, .sc-pdf-loader-backdrop, .sc-pdf-ring--outer, .sc-pdf-ring--inner {
+    animation: none !important;
+  }
+}

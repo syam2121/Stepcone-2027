@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+/* eslint-disable react/prop-types */
+import { useMemo, useState } from 'react';
 import EventCard from './EventCard';
 import eventsData from '../../public/Assets/events.json';
+import { EVENT_DEPARTMENT_OPTIONS, matchesDepartmentFilter } from '../departments.js';
 import './AllEvents.css';
 
-// Every event on one page: search by name or department, filter by category.
+// Every event on one page: search by name or department, filter by category and department dropdown.
 const CATEGORIES = [
   { key: 'central', label: 'Central' },
   { key: 'signature', label: 'Signature' },
@@ -12,23 +14,26 @@ const CATEGORIES = [
   { key: 'workshops', label: 'Workshops' },
 ];
 
-const AllEvents = () => {
-  const [query, setQuery] = useState('');
+const AllEvents = ({ initialQuery = '', initialDept = 'all' }) => {
+  const [query, setQuery] = useState(initialQuery);
   const [cat, setCat] = useState('all');
+  const [dept, setDept] = useState(initialDept);
 
   const groups = useMemo(() => CATEGORIES.map((c) => ({
     ...c,
     events: (eventsData.events || [])
       .filter((ec) => ec.eventType === c.key)
-      // keep each event's department group too: some events only have the department on their group
       .flatMap((ec) => (ec.departments || []).flatMap((d) => (d.events || []).map((ev) => ({ ev, dept: ev.dept || d.dept || '' })))),
   })), []);
 
   const q = query.trim().toLowerCase();
-  const matches = (item) => !q || `${item.ev.name} ${item.dept}`.toLowerCase().includes(q);
+  const matches = (item, categoryKey) =>
+    (!q || `${item.ev.name} ${item.dept}`.toLowerCase().includes(q)) &&
+    matchesDepartmentFilter(item.dept, dept, categoryKey);
+
   const visible = groups
     .filter((g) => cat === 'all' || g.key === cat)
-    .map((g) => ({ ...g, shown: g.events.filter(matches) }))
+    .map((g) => ({ ...g, shown: g.events.filter((item) => matches(item, g.key)) }))
     .filter((g) => g.shown.length > 0);
   const total = groups.reduce((n, g) => n + g.events.length, 0);
   const shownCount = visible.reduce((n, g) => n + g.shown.length, 0);
@@ -45,15 +50,37 @@ const AllEvents = () => {
     <div className="all-events">
       <div className="ae-toolbar">
         <label className="ae-search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search events or departments"
+            placeholder="Search events by name or topic..."
             aria-label="Search events"
           />
+          {query && (
+            <button
+              type="button"
+              className="ae-search-clear"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
         </label>
+
+        <select
+          className="ae-dept-select"
+          value={dept}
+          onChange={(e) => setDept(e.target.value)}
+          aria-label="Filter by department"
+        >
+          {EVENT_DEPARTMENT_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+
         <div className="ae-chips" role="group" aria-label="Filter by category">
           <button type="button" className={`ae-chip ${cat === 'all' ? 'on' : ''}`} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
             All <span>{total}</span>
@@ -71,8 +98,8 @@ const AllEvents = () => {
 
       {visible.length === 0 && (
         <div className="ae-empty">
-          <p>No events match “{query}”.</p>
-          <button type="button" className="ae-chip" onClick={() => { setQuery(''); setCat('all'); }}>Clear search</button>
+          <p>No events match your current search or department filter.</p>
+          <button type="button" className="ae-chip" onClick={() => { setQuery(''); setCat('all'); setDept('all'); }}>Reset filters</button>
         </div>
       )}
 

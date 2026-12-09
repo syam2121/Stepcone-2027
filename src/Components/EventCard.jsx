@@ -113,9 +113,16 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
 
 
 
+    const posterTint = event?.posterColor || event?.accentColor || '';
+
     return (
         <div className="event-card-parent" >
-            <div id="card" className="event-card p-3" data-aos="fade-up-down">
+            <div
+                id="card"
+                className={`event-card p-3${posterTint ? ' event-card--tinted' : ''}`}
+                style={posterTint ? { '--poster-color': posterTint } : undefined}
+                data-aos="fade-up"
+            >
                 <div
                     id="card-content"
                     ref={cardContentRef}

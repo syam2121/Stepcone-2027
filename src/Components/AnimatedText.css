@@ -32,14 +32,14 @@ section div h1:nth-child(4) {
     color: transparent;
     font-size: 60px;
     letter-spacing: 5px;
-    font-family: "Mulish", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-optical-sizing: auto;
     font-weight: 300;
     font-style: normal;
 }
 
 .text2 {
-    font-family: "Mulish", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-optical-sizing: auto;
     font-weight: 300;
     font-style: normal;
@@ -55,9 +55,9 @@ section div h1:nth-child(4) {
 .G-letter,
 .I-letter,
 .T-letter {
-    color: rgb(45, 94, 191) !important;
+    color: var(--poster-accent, #3b82f6) !important;
 }
 
 .M-letter {
-    color: rgba(255, 174, 0, 0.775) !important;
+    color: var(--poster-accent-2, #34d399) !important;
 }

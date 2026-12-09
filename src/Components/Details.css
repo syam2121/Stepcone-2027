@@ -18,7 +18,7 @@
     rgba(10, 70, 60, 0.4),
     rgba(4, 12, 24, 0.4));
     background-color: #000000;
-    font-family: "Mulish", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 300;
     overflow: hidden;
 }
@@ -79,12 +79,47 @@
     justify-content: center;
 }
 
-.details-text {
-    word-spacing: 5px;
-    font-size: 17px;
-    line-height: 30px;
-    text-align: justify;
-    color: #ffffff;
+.dx-divider {
+  width: 98%;
+  margin: 0 auto;
+  border-color: rgba(226, 236, 255, 0.14);
+}
+
+.dx-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: min(1200px, 100%);
+  margin: 16px auto 0;
+  text-align: left;
+}
+.dx-hi-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(11, 18, 33, 0.82);
+  border: 1px solid rgba(226, 236, 255, 0.12);
+}
+.dx-hi-kicker {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #7db0ff;
+  margin-bottom: 4px;
+}
+.dx-hi-card strong {
+  display: block;
+  font-size: 1.08rem;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.dx-hi-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #a9b6cc;
+}
+@media (max-width: 820px) {
+  .dx-highlights { grid-template-columns: 1fr; }
 }
 
 
@@ -206,8 +241,15 @@
 .dx-row .dx-form { display: flex; flex-direction: column; gap: 6px; }
 .dx-row .dx-form label { margin-top: 10px; font-size: .85rem; font-weight: 600; color: #c9d5ea; }
 .dx-row .dx-form label:first-child { margin-top: 0; }
+.dx-mail-link { color: #7db0ff; text-decoration: underline; }
+.dx-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
 .dx-row .dx-form textarea,
-.dx-row .dx-form input {
+.dx-row .dx-form input,
+.dx-row .dx-form select {
   width: 100%;
   padding: 11px 14px;
   border-radius: 10px;
@@ -219,6 +261,8 @@
   resize: vertical;
   transition: border-color .16s ease, box-shadow .16s ease;
 }
+.dx-row .dx-form select option { background: #0b1221; color: #fff; }
+@media (max-width: 560px) { .dx-form-grid { grid-template-columns: 1fr; } }
 .dx-row .dx-form textarea::placeholder, .dx-row .dx-form input::placeholder { color: #6b7b95; }
 .dx-row .dx-form textarea:focus, .dx-row .dx-form input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .25); }
 .dx-row .dx-submit {

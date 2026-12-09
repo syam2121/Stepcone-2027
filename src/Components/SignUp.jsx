@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Auth.css";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import StepConeImg from '/Assets/STEPCONE[1].webp';
 import LoadingAnimation from "./LoadingAnimation";
 import InfinityHero from "./InfinityHero.jsx";
+import { SIGNUP_BRANCHES } from "../departments.js";
 
 const encodePath = (path) => btoa(path);
 const LOGIN_PATH = () => `/${encodePath("/stepcone_$_@&&& 530$215 && --login")}`;
@@ -283,8 +284,8 @@ const SignUp = () => {
                                             <label htmlFor="su-branch">Branch</label>
                                             <select id="su-branch" name="branch" className="auth-select" value={formvalue.branch} onChange={handleInput} required>
                                                 <option value="">Select</option>
-                                                {["CSE", "IT", "AIML", "AIDS", "ECE", "MECH", "CIVIL", "EEE", "CHEM", "OTHERS"].map((b) => (
-                                                    <option key={b} value={b}>{b}</option>
+                                                {SIGNUP_BRANCHES.map((b) => (
+                                                    <option key={b.value} value={b.value}>{b.label}</option>
                                                 ))}
                                             </select>
                                         </div>

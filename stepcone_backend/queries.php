@@ -14,32 +14,45 @@ try {
     die(json_encode(["status" => "error", "message" => "Could not connect to the database."]));
 }
 
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $inputData = file_get_contents("php://input");
     $queryRaisedData = json_decode($inputData);
 
-    if (json_last_error() !== JSON_ERROR_NONE) {
+    if (json_last_error() !== JSON_ERROR_NONE || !is_object($queryRaisedData)) {
         echo json_encode(["status" => "error", "message" => "Invalid JSON data."]);
         exit();
     }
 
-    $q_mail = $queryRaisedData->email;
-    $q_query = $queryRaisedData->query;
-    $q_name = $queryRaisedData->name;
-    $q_mobile = $queryRaisedData->mobile;
-    $query = "INSERT into queries (username, query, email,mobile) values (:username,:query,:email,:mobile)";
+    $q_mail = trim((string) ($queryRaisedData->email ?? ''));
+    $q_query = trim((string) ($queryRaisedData->query ?? ''));
+    $q_name = trim((string) ($queryRaisedData->name ?? 'Guest User'));
+    $q_mobile = trim((string) ($queryRaisedData->mobile ?? ''));
+
+    if ($q_name === '') $q_name = 'Guest User';
+    if ($q_mail === '' || !filter_var($q_mail, FILTER_VALIDATE_EMAIL)) {
+        echo json_encode(["status" => "error", "message" => "Please enter a valid email address."]);
+        exit();
+    }
+    if ($q_query === '') {
+        echo json_encode(["status" => "error", "message" => "Please enter your question."]);
+        exit();
+    }
+
+    $query = "INSERT INTO queries (username, query, email, mobile) VALUES (:username, :query, :email, :mobile)";
     $stmt = $db_conn->prepare($query);
-    // $stmt = $db_conn->prepare("INSERT into queries (username, query, email, mobile) values (:name, :query, :email, :mobile)");
     $stmt->bindParam(':username', $q_name);
     $stmt->bindParam(':query', $q_query);
     $stmt->bindParam(':email', $q_mail);
     $stmt->bindParam(':mobile', $q_mobile);
     $result = $stmt->execute();
 
-
     if ($result) {
-        echo json_encode(["status" => "success", "message" => "Query Raised Successfully."]);
+        $ticketId = (int) $db_conn->lastInsertId();
+        echo json_encode([
+            "status" => "success",
+            "ticketId" => $ticketId,
+            "message" => $ticketId > 0 ? "Ticket #$ticketId raised successfully." : "Query raised successfully."
+        ]);
     } else {
         echo json_encode(["status" => "error", "message" => "Failed to raise query."]);
     }

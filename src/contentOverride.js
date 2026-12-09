@@ -1,14 +1,11 @@
-// Applies content saved from the admin editor (events, prices, about pages) on top of the data bundled in the build.
-// If the server has no edits, is unreachable, or answers with anything unexpected, the bundled data is used unchanged.
-//
-// One request fetches everything (content_public.php?name=all) instead of one request per set. The server marks
-// the answer as fresh for a minute, so reloading or moving around the site costs it nothing in between.
+// Applies content saved from the admin editor (events, prices, about pages, siteConfig) on top of bundled data.
 const ENDPOINT = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}stepcone_backend/content_public.php`;
 
 const SOURCES = {
   events: { load: () => import('../public/Assets/events.json'), valid: (v) => Array.isArray(v?.events) },
   aboutTeam: { load: () => import('../public/Assets/aboutTeam.json'), valid: (v) => Array.isArray(v?.facultyConvenors) },
   aboutDev: { load: () => import('../public/Assets/aboutDev.json'), valid: (v) => Array.isArray(v) },
+  siteConfig: { load: () => import('../public/Assets/siteConfig.json'), valid: (v) => Boolean(v && typeof v === 'object' && !Array.isArray(v)) },
 };
 
 function replaceInPlace(target, next) {
@@ -21,9 +18,26 @@ function replaceInPlace(target, next) {
   }
 }
 
+function applyThemeTokens(theme) {
+  if (!theme || typeof theme !== 'object' || typeof document === 'undefined') return;
+  const root = document.documentElement.style;
+  if (typeof theme.primary === 'string' && /^#[0-9a-f]{3,8}$/i.test(theme.primary.trim())) {
+    root.setProperty('--primary', theme.primary.trim());
+    root.setProperty('--m-accent', theme.primary.trim());
+  }
+  if (typeof theme.secondary === 'string' && /^#[0-9a-f]{3,8}$/i.test(theme.secondary.trim())) {
+    root.setProperty('--secondary', theme.secondary.trim());
+    root.setProperty('--m-green', theme.secondary.trim());
+  }
+  if (typeof theme.accent === 'string' && /^#[0-9a-f]{3,8}$/i.test(theme.accent.trim())) {
+    root.setProperty('--accent', theme.accent.trim());
+    root.setProperty('--m-gold', theme.accent.trim());
+  }
+}
+
 async function fetchAndApply() {
   const res = await fetch(`${ENDPOINT}?name=all`);
-  if (res.status !== 200) return; // 204 = nothing saved yet, 404 = old server without this feature
+  if (res.status !== 200) return;
   const saved = await res.json();
   if (!saved || typeof saved !== 'object') return;
   await Promise.all(Object.keys(SOURCES).map(async (name) => {
@@ -31,6 +45,9 @@ async function fetchAndApply() {
     if (!valid(saved[name])) return;
     const mod = await load();
     replaceInPlace(mod.default, saved[name]);
+    if (name === 'siteConfig' && saved[name]?.theme) {
+      applyThemeTokens(saved[name].theme);
+    }
   }));
 }
 

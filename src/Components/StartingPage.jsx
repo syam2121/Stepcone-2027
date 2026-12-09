@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./StartingPage.css";
 import "./Hero.css";
@@ -9,8 +9,18 @@ import eventsData from '../../public/Assets/events.json';
 const encodePath = (path) => btoa(path);
 const REGISTER_PATH = `/${encodePath("/stepcone_$_**23209@&***)(714)530$2-++ && --registrations")}`;
 
+const HERO_SEEN_KEY = 'sc_hero_opened_v1';
+
 // Home hero: the message and actions on the left, the Genesis-to-Regenesis loop as the visual on the right.
 const StartingPage = () => {
+    const [seenBefore] = useState(() => {
+        try { return sessionStorage.getItem(HERO_SEEN_KEY) === '1'; } catch { return false; }
+    });
+
+    useEffect(() => {
+        try { sessionStorage.setItem(HERO_SEEN_KEY, '1'); } catch { /* ignore */ }
+    }, []);
+
     // counted from the live events data, so it stays right when events are added in the content editor
     const eventCount = useMemo(
         () => (eventsData?.events || []).reduce(
@@ -20,7 +30,7 @@ const StartingPage = () => {
 
     return (
         <div className="position">
-            <div className="starting-page-main hero2">
+            <div className={`starting-page-main hero2${seenBefore ? ' hero2--seen' : ''}`}>
                 <div className="landing-box hero2-bg">
                     <InfinityHero backdrop={false} />
                     <div className="hero2-shade" aria-hidden="true" />
@@ -54,8 +64,14 @@ const StartingPage = () => {
                             <Link to="/events" className="hero2-btn hero2-btn--ghost">Explore events</Link>
                         </div>
 
-                        <div className="hero2-countdown">
-                        </div>
+                        <button
+                            type="button"
+                            className="hero2-reserved"
+                            onClick={() => window.dispatchEvent(new CustomEvent('stepcone:open-reg-popup'))}
+                            aria-label="Show available open registrations"
+                        >
+                            <span>Registrations Open · View available events</span>
+                        </button>
                     </div>
                 </div>
 

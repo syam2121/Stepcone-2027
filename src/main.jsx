@@ -1,11 +1,19 @@
 import { createRoot } from 'react-dom/client'
-import React, { Suspense, lazy } from 'react'
+import { Suspense, lazy } from 'react'
+import '@fontsource/poppins/latin-400.css'
+import '@fontsource/poppins/latin-500.css'
+import '@fontsource/poppins/latin-600.css'
+import '@fontsource/poppins/latin-700.css'
+import '@fontsource/poppins/latin-800.css'
+import '@fontsource/orbitron/latin-700.css'
+import '@fontsource/orbitron/latin-800.css'
 import './index.css'
 import App from './App.jsx'
 import './bootstrap-lite.css';
-import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import ScrollToTop from './Components/ScrollToTop.jsx';
+import RouteEntrance from './Components/RouteEntrance.jsx';
 import { applyContentOverrides } from './contentOverride.js';
 import { startThemeEffects } from './themeEffects.js';
 import { isAdmin } from './adminAuth.js';
@@ -38,9 +46,9 @@ const CheckoutEvent = lazy(() => import('./Components/CheckoutEvent.jsx'));
 const SoveniourBook = lazy(() => import('./Components/SoveniourBook.jsx'));
 
 const encodePath = (path) => btoa(path); // Encode using Base64
-const decodePath = (encodedPath) => atob(encodedPath); // 
 
 // Admin and treasurer pages: checked every time the route renders, so signing in or out takes effect at once.
+// eslint-disable-next-line react/prop-types
 const RequireAdmin = ({ children, from }) => (isAdmin() ? children : <Navigate to="/admin" replace state={{ from }} />);
 
 
@@ -48,8 +56,13 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
   <>
     <HashRouter >
       <ScrollToTop />
-      <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#000' }}><div style={{ color: '#fff' }}>Loading...</div></div>}>
-        <Routes>
+      <Suspense fallback={
+        <div className="sc-route-suspense" role="status" aria-label="Loading page">
+          <span className="sc-route-spinner" aria-hidden="true" />
+        </div>
+      }>
+        <RouteEntrance>
+          <Routes>
           <Route path="/" element={<MainPage />} />
           <Route path="/events" element={<EventsLanding />} />
           <Route path="/events/:category" element={<EventsPage />} />
@@ -76,7 +89,8 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
           <Route path="/admin" element={<Admin_Login />} />
           <Route path="/souvenir" element={<SoveniourBook />} />
           <Route path='*' element={<InvalidPage />} />
-        </Routes>
+          </Routes>
+        </RouteEntrance>
       </Suspense>
       <App />
     </HashRouter>

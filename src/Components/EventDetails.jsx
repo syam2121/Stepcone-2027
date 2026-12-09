@@ -1,7 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+/* eslint-disable react/prop-types */
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../session.js';
+import { PdfLoader } from './PopupUI.jsx';
+import { showToast } from '../toast.js';
+import { isEventRegistrationOpen } from '../registrationStatus.js';
+import { generateEventSummaryPdf } from '../pdfHelper.js';
 import './EventPage.css';
 import { posterFor } from './eventPosters.js';
 
@@ -112,6 +117,8 @@ const EventDetails = () => {
   const navigate = useNavigate();
   const { event, fromCategory, fromDepartment } = location.state || {};
   const [loggedIn, setLoggedIn] = useState(false);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [showFullDesc, setShowFullDesc] = useState(false);
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
 
@@ -134,7 +141,7 @@ const EventDetails = () => {
   const view = useMemo(() => {
     if (!event) return null;
     const fee = String(event.registrationFee ?? '').trim();
-    const closed = /closed/i.test(fee);
+    const closed = /closed/i.test(fee) || !isEventRegistrationOpen(event, fromCategory);
     const feeText = closed ? 'Registrations closed' : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
     const ts = Number(event.teamSize);
     const mn = Number(event.minTeamSize);
@@ -182,7 +189,7 @@ const EventDetails = () => {
       students: (event.studentCoordinators || []).filter((p) => p && p.name),
       judges: (event.externalJudges || []).filter((p) => p && p.name),
     };
-  }, [event]);
+  }, [event, fromCategory]);
 
   if (!event || !view) {
     return (
@@ -195,6 +202,25 @@ const EventDetails = () => {
 
   const poster = posterFor(event);
   const categoryLabel = CATEGORY_LABELS[fromCategory] || '';
+  const posterColor = event.posterColor || event.accentColor || '';
+  const cleanDescription = event.description ? event.description.replace(/\.(?=[A-Z])/g, '. ').trim() : '';
+  const isLongDesc = cleanDescription.length > 220;
+  const shownDescription = isLongDesc && !showFullDesc
+    ? `${cleanDescription.slice(0, 220).trimEnd()}…`
+    : cleanDescription;
+
+  const handleDownloadSummaryPdf = async () => {
+    try {
+      setPdfGenerating(true);
+      await generateEventSummaryPdf(event, categoryLabel);
+      showToast('Event summary PDF downloaded.', 'success');
+    } catch (err) {
+      console.error('PDF generation failed:', err);
+      showToast('Could not generate PDF. Please try again.', 'error');
+    } finally {
+      setPdfGenerating(false);
+    }
+  };
 
   const goBack = () => {
     if (location.key !== 'default') { navigate(-1); return; }
@@ -220,8 +246,13 @@ const EventDetails = () => {
   );
 
   return (
-    <div className="ed-page">
+    <div
+      className={`ed-page${posterColor ? ' ed-page--tinted' : ''}`}
+      style={posterColor ? { '--poster-color': posterColor } : undefined}
+    >
+      <PdfLoader active={pdfGenerating} label="Generating PDF..." />
       <div className="ed-backdrop" style={{ backgroundImage: `url("${poster}")` }} aria-hidden="true" />
+      {posterColor && <div className="ed-color-wash" aria-hidden="true" />}
 
       <div className="ed-shell">
         <button type="button" className="ed-back" onClick={goBack}>
@@ -292,12 +323,33 @@ const EventDetails = () => {
                   <Icon d={I.file} /> Problem statements
                 </a>
               )}
+              <button type="button" className="ed-btn ed-btn--ghost" onClick={handleDownloadSummaryPdf} disabled={pdfGenerating}>
+                <Icon d={I.file} /> {pdfGenerating ? 'Generating PDF…' : 'Download PDF'}
+              </button>
             </div>
             {view.registrationNote && <p className="ed-note"><Icon d={I.info} size={16} /> {view.registrationNote}</p>}
 
-            {event.description && (
+            {(event.facultySpoc || view.faculty.length > 0 || view.students.length > 0 || view.judges.length > 0) && (
+              <Section title="Key Contacts & Coordinators" id="ed-coord">
+                {event.facultySpoc && <p className="ed-spoc">Faculty SPOC: <b>{event.facultySpoc}</b></p>}
+                {view.faculty.length > 0 && (<><h3 className="ed-sub">Faculty Representatives</h3><People people={view.faculty} kind="faculty" /></>)}
+                {view.students.length > 0 && (<><h3 className="ed-sub">Student Representatives</h3><People people={view.students} kind="student" /></>)}
+                {view.judges.length > 0 && (<><h3 className="ed-sub">External judges</h3><People people={view.judges} kind="faculty" /></>)}
+              </Section>
+            )}
+
+            {cleanDescription && (
               <Section title="About the event" id="ed-about">
-                <p className="ed-about">{event.description.replace(/\.(?=[A-Z])/g, '. ')}</p>
+                <p className="ed-about">{shownDescription}</p>
+                {isLongDesc && (
+                  <button
+                    type="button"
+                    className="ed-desc-toggle"
+                    onClick={() => setShowFullDesc((s) => !s)}
+                  >
+                    {showFullDesc ? 'Show less' : 'Read more'}
+                  </button>
+                )}
               </Section>
             )}
 
@@ -326,15 +378,6 @@ const EventDetails = () => {
             {view.extra.map((x, i) => (
               <Section key={x.title} title={x.title} id={`ed-x${i}`}><List items={x.items} /></Section>
             ))}
-
-            {(view.faculty.length > 0 || view.students.length > 0 || view.judges.length > 0) && (
-              <Section title="Coordinators" id="ed-coord">
-                {event.facultySpoc && <p className="ed-spoc">Faculty SPOC: <b>{event.facultySpoc}</b></p>}
-                {view.faculty.length > 0 && (<><h3 className="ed-sub">Faculty</h3><People people={view.faculty} kind="faculty" /></>)}
-                {view.students.length > 0 && (<><h3 className="ed-sub">Students</h3><People people={view.students} kind="student" /></>)}
-                {view.judges.length > 0 && (<><h3 className="ed-sub">External judges</h3><People people={view.judges} kind="faculty" /></>)}
-              </Section>
-            )}
           </main>
         </div>
       </div>

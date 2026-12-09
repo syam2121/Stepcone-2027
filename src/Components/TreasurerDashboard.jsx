@@ -10,7 +10,10 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import eventsData from '../../public/Assets/events.json';
 import { FontAwesomeIcon, faListCheck } from './FaIcon.jsx';
-import * as XLSX from 'xlsx'; // Ensure xlsx is imported if not already, or use existing logic if present but hidden in imports
+import * as XLSX from 'xlsx';
+import { PdfLoader } from './PopupUI.jsx';
+import { showToast } from '../toast.js';
+import { generateTablePdf } from '../pdfHelper.js';
 
 // Chart.js from the CDN, pinned, loaded once when the dashboard first draws a chart.
 let chartJsPromise = null;
@@ -68,6 +71,7 @@ const TreasurerDashboard = () => {
     const [deptEventData, setDeptEventData] = useState([]);
     const [showDeptCount, setShowDeptCount] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [pdfBusy, setPdfBusy] = useState(false);
 
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
@@ -712,70 +716,37 @@ const TreasurerDashboard = () => {
         }
     }, [showNonReg, selectedNonRegEvent, selectedNonRegDept, selectedNonRegYear]);
 
-    const handlePdfDownload = () => {
+    const handlePdfDownload = async () => {
         const pdfContainer = document.getElementById("adm-table-div");
+        const table = pdfContainer?.querySelector("table");
 
-        if (!pdfContainer) {
-            alert("No data available to print");
+        if (!table) {
+            showToast("No table data available to export as PDF.", "warning");
             return;
         }
 
-        const printWindow = window.open("", "", "height=600,width=800");
+        const columns = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+        const rows = Array.from(table.querySelectorAll("tbody tr")).map((tr) =>
+            Array.from(tr.querySelectorAll("th, td")).map((cell) => cell.textContent.trim())
+        );
 
-        printWindow.document.write(`
-            <html>
-                <head>
-                    <title>Print Data</title>
-                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-                    <style>
-                        body {
-                            font-family: "Mulish", sans-serif;
-                            padding: 20px;
-                        }
-                        .header {
-                            text-align: center;
-                            margin-bottom: 20px;
-                        }
-                        table {
-                            width: 100%;
-                            border-collapse: collapse;
-                        }
-                        th, td {
-                            border: 1px solid #ddd;
-                            padding: 8px;
-                            text-align: left;
-                        }
-                        th {
-                            background-color: #4CAF50 !important;
-                            color: white !important;
-                            -webkit-print-color-adjust: exact;
-                        }
-                        tr:nth-child(even) {
-                            background-color: #f2f2f2 !important;
-                            -webkit-print-color-adjust: exact;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <h1>GMR INSTITUTE OF TECHNOLOGY</h1>
-                        <h2>STEPCONE 2027</h2>
-                    </div>
-                    ${pdfContainer.innerHTML}
-                    <footer style="text-align: center; margin-top: 20px; font-size: 12px; color: #666;">
-                        Generated on ${new Date().toLocaleString()}
-                    </footer>
-                </body>
-            </html>
-        `);
+        if (rows.length === 0) {
+            showToast("No rows available to export.", "warning");
+            return;
+        }
 
-        printWindow.document.close();
-        printWindow.focus();
-
-        // Wait for resources to load before printing
-        setTimeout(() => {
-            printWindow.print();
-        }, 1000);
+        try {
+            setPdfBusy(true);
+            const title = `STEPCONE 2027 — ${currEvent || 'Treasurer Report'}`;
+            const fileName = `${String(currEvent || 'treasurer_report').replace(/[^a-z0-9]+/gi, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+            await generateTablePdf({ title, columns, rows, fileName });
+            showToast("PDF downloaded.", "success");
+        } catch (err) {
+            console.error("Treasurer PDF error:", err);
+            showToast("Failed to generate PDF.", "error");
+        } finally {
+            setPdfBusy(false);
+        }
     };
 
     const handleExcelDownload = () => {
@@ -1101,6 +1072,7 @@ const TreasurerDashboard = () => {
 
     return (
         <div className='sc-adm-main adm-shell'>
+            <PdfLoader active={pdfBusy} label="Generating PDF..." />
             <header className='adm-top'>
                 <button type="button" className="adm-burger" aria-label="Open menu" onClick={() => setNavOpen((o) => !o)}>
                     <span /><span /><span />
@@ -1349,6 +1321,8 @@ const TreasurerDashboard = () => {
                                             <option value="MECH">MECH</option>
                                             <option value="CIVIL">CIVIL</option>
                                             <option value="EEE">EEE</option>
+                                            <option value="CHEM">CHEM</option>
+                                            <option value="OTHERS">OTHERS</option>
                                         </select>
                                     </div>
                                     <div className="col-md-5">
