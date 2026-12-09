@@ -92,10 +92,13 @@ const People = ({ people, kind }) => (
       const { dept, phone } = parseDetails(p.details);
       return (
         <li key={`${p.name}-${i}`} className={`ed-person ed-person--${kind}`}>
-          <span className="ed-avatar" aria-hidden="true">{initials(p.name)}</span>
+          {p.photo
+            ? <img className="ed-avatar ed-avatar--photo" src={`/stepcone${p.photo}`} alt="" width="56" height="70" loading="lazy" decoding="async" />
+            : <span className="ed-avatar" aria-hidden="true">{initials(p.name)}</span>}
           <span className="ed-person-text">
             <span className="ed-person-name">{p.name.trim()}</span>
             <span className="ed-person-meta">
+              {p.designation && <span className="ed-person-dept">{p.designation}</span>}
               {dept && <span className="ed-person-dept">{dept}</span>}
               {phone && (
                 <a className="ed-call" href={`tel:${phone}`} aria-label={`Call ${p.name.trim()}, ${phone}`}>

@@ -316,3 +316,6 @@
 
 /* "About the event" text: justified on every event page */
 .ed-about { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+
+/* faculty coordinator photos */
+.ed-avatar--photo { width: 56px; height: 70px; border-radius: 12px; object-fit: cover; object-position: center 25%; background: rgba(255, 255, 255, .08); box-shadow: 0 0 0 2px rgba(255, 255, 255, .14); }

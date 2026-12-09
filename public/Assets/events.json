@@ -103,16 +103,22 @@
                             "description": "Design Forge: CAD to CNC is an overnight mechanical design challenge that tests participants' knowledge of CAD modelling, CNC programming and manufacturing processes.\n\nIt has three rounds: a technical quiz on mechanical engineering and CAD, a CAD modelling round where teams design a given component using software such as AutoCAD, IronCAD or CATIA, and a final round where teams generate and simulate CNC code for that component (AI tools are allowed in this round).\n\nSet in an industry-like environment with tight deadlines, the event rewards creativity, accuracy, teamwork and problem-solving, and bridges the gap between design and manufacturing.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. GVSS Sharma",
-                                    "details": "ph: 9949617264"
+                                    "name": "Dr. G.V.S.S. Sharma",
+                                    "details": "ph: 9949617264",
+                                    "photo": "/Assets/faculty/50336.webp",
+                                    "designation": "Professor"
                                 },
                                 {
                                     "name": "Dr. Bappa Mondal",
-                                    "details": "ph: 9475019618"
+                                    "details": "ph: 9475019618",
+                                    "photo": "/Assets/faculty/52055.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Dr. G. Sasidhar",
-                                    "details": "ph: 8978998539"
+                                    "details": "ph: 8978998539",
+                                    "photo": "/Assets/faculty/51742.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -188,12 +194,16 @@
                             "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge that tests participants' knowledge of digital logic design, Verilog programming and semiconductor design methodologies.\n\nThe event has three challenging rounds: Verilog coding, then gate-level design, and finally a complete RTL-to-GDS implementation challenge. Teams must show problem-solving ability, logical thinking, technical knowledge and practical design skills within a limited time, while gaining hands-on exposure to real-world VLSI design practices.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. PV Murali Krishna",
-                                    "details": "ph: 9014389158"
+                                    "name": "Mr. P.V. Murali Krishna",
+                                    "details": "ph: 9014389158",
+                                    "photo": "/Assets/faculty/51159.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. B Vasudeva",
-                                    "details": "ph: 8885684828"
+                                    "name": "Dr. B. Vasudeva",
+                                    "details": "ph: 8885684828",
+                                    "photo": "/Assets/faculty/52298.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -274,11 +284,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. K. Karthick",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51693.webp",
+                                    "designation": "Professor"
                                 },
                                 {
                                     "name": "Dr. Ch. Hemanth Kumar",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50583.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -368,11 +382,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. S.P. Mishra",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51821.webp",
+                                    "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. M. Rambabu",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50243.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -612,11 +630,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. U. Sudhakar",
-                                    "details": "ph: 9494473969"
+                                    "details": "ph: 9494473969",
+                                    "photo": "/Assets/faculty/50984.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. S. Ravibabu",
-                                    "details": "ph: 9179637829"
+                                    "name": "Dr. S. Ravi Babu",
+                                    "details": "ph: 9179637829",
+                                    "photo": "/Assets/faculty/50729.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -690,11 +712,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Ch. Vinod Babu",
-                                    "details": "ph: 9490202448"
+                                    "details": "ph: 9490202448",
+                                    "photo": "/Assets/faculty/51070.webp",
+                                    "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. Y. Shireesha",
-                                    "details": "ph: 7382072136"
+                                    "details": "ph: 7382072136",
+                                    "photo": "/Assets/faculty/51165.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -766,7 +792,9 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. T. Anil Kumar",
-                                    "details": "ph: 9492298254"
+                                    "details": "ph: 9492298254",
+                                    "photo": "/Assets/faculty/52202.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -840,12 +868,16 @@
                             "description": "Circuit Auction is a three-round technical event that tests your knowledge of Electrical and Electronics Engineering, strategic bidding, circuit solving and programming.\n\nTeams first race to answer technical questions in an online buzzer challenge. The top teams then receive a virtual wallet of ₹1,00,000 and bid in a live auction to buy exactly three circuits.\n\nIn the final round, teams solve all three purchased circuits on paper and write working programs for any two of them in a language of their choice. The event is open to students from all branches.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T.S.L.V. Ayya Rao",
-                                    "details": ""
+                                    "name": "Dr. T.S.L.V. Ayyarao",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50223.webp",
+                                    "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. G. Indira Kishore",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50244.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -982,8 +1014,10 @@
                             "description": "This workshop introduces students to Additive Manufacturing (AM), also known as 3D printing. Participants will learn how digital 3D models are converted into physical components by building parts layer by layer. The session highlights major AM processes, materials, design considerations, and applications in automotive, aerospace, medical, and product development. It also demonstrates how rapid prototyping and complex geometries can reduce material waste, shorten development time, and support innovative engineering design.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. A L Naidu",
-                                    "details": "ph: 9100488679"
+                                    "name": "Dr. A.L. Naidu",
+                                    "details": "ph: 9100488679",
+                                    "photo": "/Assets/faculty/51446.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1021,11 +1055,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Pankaj Kumar",
-                                    "details": "ph: 6372737462"
+                                    "details": "ph: 6372737462",
+                                    "photo": "/Assets/faculty/51852.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. Prashant Kumar",
-                                    "details": ""
+                                    "name": "Dr. Prashant Kumar Choudhary",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/52128.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1067,8 +1105,10 @@
                             "description": "A hands-on workshop on embedded systems with the AVR ATmega8 microcontroller, covering its architecture, programming, hardware interfacing and simulation of real-time applications.\n\nParticipants write, compile and debug Embedded C programs in Microchip (Atmel) Studio, starting with LED blinking, input/output operations, conditional statements and simple control applications. They then connect and control LEDs, switches, buzzers and other basic I/O devices, learning pin configuration and circuit connections.\n\nFinally, participants use SimulIDE to build circuits, load program files and observe the output in simulation before moving to real hardware.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Y. Yogesh Mishra",
-                                    "details": "ph: 9950511025"
+                                    "name": "Dr. Yogesh Misra",
+                                    "details": "ph: 9950511025",
+                                    "photo": "/Assets/faculty/51774.webp",
+                                    "designation": "Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1115,7 +1155,9 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. D. Suresh",
-                                    "details": "ph: 9494011543"
+                                    "details": "ph: 9494011543",
+                                    "photo": "/Assets/faculty/50596.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1189,12 +1231,16 @@
                             "description": "A hands-on workshop on embedded systems: the basics and objectives, safety guidelines, the development boards with their pins and key peripherals, connecting components safely with the power off, uploading code with Arduino IDE / Python / PlatformIO and reading the outputs, then testing and fixing wiring and code.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. B.M.S. Sreeneevasa Rao",
-                                    "details": "ph: 9441353765"
+                                    "name": "Mr. B.M.S. Sreenivasa Rao",
+                                    "details": "ph: 9441353765",
+                                    "photo": "/Assets/faculty/50902.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. N. Chandra Shekhar",
-                                    "details": "ph: 9494589236"
+                                    "name": "Dr. N. Chandrasekhar",
+                                    "details": "ph: 9494589236",
+                                    "photo": "/Assets/faculty/52272.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1239,12 +1285,16 @@
                             "description": "Quantum Nexus is a three-hour introductory workshop on quantum technology and how it may shape the future.\n\nYou will learn how quantum computers differ from classical ones, the basics of qubits, superposition, entanglement and quantum gates, and simple quantum circuits and algorithms. The session also covers applications in healthcare, drug discovery, material science and secure communication.\n\nA hands-on session uses beginner-friendly simulation tools to build and observe a basic quantum circuit, followed by a look at current challenges and future career opportunities.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. P. Upendra",
-                                    "details": ""
+                                    "name": "Dr. P. Upendra Kumar",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51273.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Dr. M. Rambabu",
-                                    "details": ""
+                                    "details": "",
+                                    "photo": "/Assets/faculty/50243.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1414,11 +1464,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. G. Janardhan",
-                                    "details": "ph: 8725953524"
+                                    "details": "ph: 8725953524",
+                                    "photo": "/Assets/faculty/52052.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Mr. N. Govind Rao",
-                                    "details": "ph: 8403978868"
+                                    "name": "Mr. N. Govinda Rao",
+                                    "details": "ph: 8403978868",
+                                    "photo": "/Assets/faculty/51990.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1492,7 +1546,9 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. P. Ravi Kumar",
-                                    "details": "ph: 8522800544"
+                                    "details": "ph: 8522800544",
+                                    "photo": "/Assets/faculty/50594.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1562,8 +1618,10 @@
                             "description": "PARADOX is an exciting technical challenge that tests logical thinking, technical knowledge, memory and problem-solving skills.\n\nFrom solving mysterious cases using technical clues and completing famous movie dialogues to a QR-based treasure hunt, the event combines technical knowledge, creativity, teamwork and quick thinking.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T.V.S. Diwakar",
-                                    "details": "ph: 9440878379"
+                                    "name": "Dr. T.V.S. Divakar",
+                                    "details": "ph: 9440878379",
+                                    "photo": "/Assets/faculty/51487.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1644,11 +1702,15 @@
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. R. Ramakrishna",
-                                    "details": "ph: 9701588889"
+                                    "details": "ph: 9701588889",
+                                    "photo": "/Assets/faculty/50903.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "M. Santhosh Kumar",
-                                    "details": "ph: 7702401817"
+                                    "name": "Mr. M. Santhosh Kumar",
+                                    "details": "ph: 7702401817",
+                                    "photo": "/Assets/faculty/80409.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1724,8 +1786,10 @@
                             "description": "Spark Storm is a quick-fire technical spot event for individual participants from all branches. It tests your knowledge of electrical and electronic components, logical thinking, observation and quick decision-making.\n\nIn Level 1, Odd One Out, you spot the item that does not belong in a group of four electrical terms, components or symbols and explain why. In Level 2, Rapid Fire, you answer as many electrical questions as you can within a time limit.\n\nNo advanced technical knowledge is needed. The participant with the highest combined score wins.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. R. Vijayakrishna",
-                                    "details": ""
+                                    "name": "Dr. R. Vijaya Krishna",
+                                    "details": "",
+                                    "photo": "/Assets/faculty/51267.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
