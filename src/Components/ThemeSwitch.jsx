@@ -1,4 +1,4 @@
-import { setTheme, useTheme } from '../theme.js';
+import { setTheme, useTheme } from '../utils/theme.js';
 import './ThemeSwitch.css';
 
 // Light / dark toggle with a sun and a moon. Light = the new look, dark = the earlier (classic) site.

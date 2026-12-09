@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { isLiteChosen } from '../lite.js';
+import { isLiteChosen } from '../utils/lite.js';
 import './StudentBodies.css';
 
 const ISTE = 'https://www.instagram.com/_iste_gmrit?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==';

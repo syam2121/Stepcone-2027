@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { useLocation } from 'react-router-dom';
-import { APP_BASE } from '../paths.js';
+import { APP_BASE } from '../utils/paths.js';
 
 // If a page crashes, show a message with a way out instead of a blank screen. Moving to another page clears it.
 class Boundary extends Component {

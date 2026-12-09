@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useTheme } from '../theme.js';
+import { useTheme } from '../utils/theme.js';
 import './LivingCircuit.css';
 
 // "Genesis to Regenesis" backdrop: faint circuit traces with small chips, light pulses running along

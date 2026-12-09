@@ -18,7 +18,7 @@ from make_classic_css import parse_rules, split_top, kind_of, COLOR, rgba_parts,
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
-OUT = os.path.join(SRC, 'light.css')
+OUT = os.path.join(SRC, 'styles', 'light.css')
 BASE = os.path.join(ROOT, 'tools', 'light_base.css')
 OVERRIDES = os.path.join(ROOT, 'tools', 'light_overrides.css')
 MODE = 'html[data-mode="light"]'
@@ -287,7 +287,7 @@ def main():
             parts.append('/* palette: %s */\n%s' % (rel, conv))
             total += conv.count('{')
     # 2) the dark design, turned light
-    files = [os.path.join(SRC, 'classic.css')] + sorted(glob.glob(os.path.join(SRC, 'old', '*.css')))
+    files = [os.path.join(SRC, 'styles', 'classic.css')] + sorted(glob.glob(os.path.join(SRC, 'old', '*.css')))
     for p in files:
         css = re.sub(r'/\*.*?\*/', '', open(p, encoding='utf-8').read(), flags=re.S)
         conv = convert(css)

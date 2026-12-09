@@ -1,52 +1,52 @@
 import { createRoot } from 'react-dom/client'
 import React, { Suspense, lazy } from 'react'
-import './index.css'
+import './styles/index.css'
 import App from './App.jsx'
-import './bootstrap-lite.css';
+import './styles/bootstrap-lite.css';
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { PATHS, LEGACY_ROUTES, APP_BASE } from './paths.js';
+import { PATHS, LEGACY_ROUTES, APP_BASE } from './utils/paths.js';
 
-import ScrollToTop from './Components/ScrollToTop.jsx';
-import RouteTitle from './Components/RouteTitle.jsx';
-import OfflineBar from './Components/OfflineBar.jsx';
-import SiteBackground from './Components/SiteBackground.jsx';
-import './network.js';
-import RouteErrorBoundary from './Components/RouteErrorBoundary.jsx';
-import RouteLoading from './Components/RouteLoading.jsx';
-import { applyContentOverrides } from './contentOverride.js';
-import { startThemeEffects } from './themeEffects.js';
-import { isAdmin } from './adminAuth.js';
-import { isLite } from './lite.js';
-import './modern.css';
-import './theme2027.css';
-import './classic.css';
-import './light.css';
+import ScrollToTop from './components/ScrollToTop.jsx';
+import RouteTitle from './components/RouteTitle.jsx';
+import OfflineBar from './components/OfflineBar.jsx';
+import SiteBackground from './components/SiteBackground.jsx';
+import './utils/network.js';
+import RouteErrorBoundary from './components/RouteErrorBoundary.jsx';
+import RouteLoading from './components/RouteLoading.jsx';
+import { applyContentOverrides } from './utils/contentOverride.js';
+import { startThemeEffects } from './utils/themeEffects.js';
+import { isAdmin } from './utils/adminAuth.js';
+import { isLite } from './utils/lite.js';
+import './styles/modern.css';
+import './styles/theme2027.css';
+import './styles/classic.css';
+import './styles/light.css';
 
 startThemeEffects();
 if (isLite()) document.body.classList.add('lite');
 
-const MainPage = lazy(() => import('./Components/MainPage.jsx'));
-const EventsPage = lazy(() => import('./Components/EventsPage.jsx'));
-const EventsLanding = lazy(() => import('./Components/EventsLanding.jsx'));
-const EventDetails = lazy(() => import('./Components/EventDetails.jsx'));
-const SignUp = lazy(() => import('./Components/SignUp.jsx'));
-const AboutPage = lazy(() => import('./Components/AboutPage.jsx'));
-const Login = lazy(() => import('./Components/Login.jsx'));
-const Profile = lazy(() => import('./Components/Profile.jsx'));
-const ResetPassword = lazy(() => import('./Components/ResetPassword.jsx'));
-const CoordinatorDashboard = lazy(() => import('./Components/CoordinatorDashboard.jsx'));
-const AdminCoordinators = lazy(() => import('./Components/AdminCoordinators.jsx'));
-const EventRegisterForm = lazy(() => import('./Components/EventRegisterForm.jsx'));
-const InvalidPage = lazy(() => import('./Components/InvalidPage.jsx'));
-const GeneralRegistration = lazy(() => import('./Components/GeneralRegistration.jsx'));
-const StepconeAdmin = lazy(() => import('./Components/StepconeAdmin.jsx'));
-const TreasurerDashboard = lazy(() => import('./Components/TreasurerDashboard.jsx'));
-const Details = lazy(() => import('./Components/Details.jsx'));
-const Queries = lazy(() => import('./Components/Queries.jsx'));
-const Privacy_policy = lazy(() => import('./Components/Privacy_policy.jsx'));
-const Terms_conditions = lazy(() => import('./Components/Terms_conditions.jsx'));
-const Admin_Login = lazy(() => import('./Components/Admin_Login.jsx'));
-const CheckoutEvent = lazy(() => import('./Components/CheckoutEvent.jsx'));
+const MainPage = lazy(() => import('./pages/MainPage.jsx'));
+const EventsPage = lazy(() => import('./pages/EventsPage.jsx'));
+const EventsLanding = lazy(() => import('./pages/EventsLanding.jsx'));
+const EventDetails = lazy(() => import('./pages/EventDetails.jsx'));
+const SignUp = lazy(() => import('./pages/SignUp.jsx'));
+const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'));
+const SpocDashboard = lazy(() => import('./pages/admin/SpocDashboard.jsx'));
+const AdminSpocs = lazy(() => import('./pages/admin/AdminSpocs.jsx'));
+const EventRegisterForm = lazy(() => import('./pages/EventRegisterForm.jsx'));
+const InvalidPage = lazy(() => import('./pages/InvalidPage.jsx'));
+const GeneralRegistration = lazy(() => import('./pages/GeneralRegistration.jsx'));
+const StepconeAdmin = lazy(() => import('./pages/admin/StepconeAdmin.jsx'));
+const TreasurerDashboard = lazy(() => import('./pages/admin/TreasurerDashboard.jsx'));
+const Details = lazy(() => import('./pages/Details.jsx'));
+const Queries = lazy(() => import('./pages/admin/Queries.jsx'));
+const Privacy_policy = lazy(() => import('./pages/Privacy_policy.jsx'));
+const Terms_conditions = lazy(() => import('./pages/Terms_conditions.jsx'));
+const Admin_Login = lazy(() => import('./pages/admin/Admin_Login.jsx'));
+const CheckoutEvent = lazy(() => import('./pages/CheckoutEvent.jsx'));
 
 
 // Admin and treasurer pages: checked every time the route renders, so signing in or out takes effect at once.
@@ -89,8 +89,11 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
           <Route path="/90sc86-2025-adm-g19M98R/stepcone-queries" element={<RequireAdmin from="/90sc86-2025-adm-g19M98R/stepcone-queries"><Queries /></RequireAdmin>} />
           <Route path="/B90sc86-2025-adm-g19M98R/stepcone-queries" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/stepcone-queries"><Queries /></RequireAdmin>} />
           <Route path="/treasurer-dashboard/stepcone-queries" element={<RequireAdmin from="/treasurer-dashboard/stepcone-queries"><Queries /></RequireAdmin>} />
-          <Route path="/coordinator" element={<CoordinatorDashboard />} />
-          <Route path="/B90sc86-2025-adm-g19M98R/coordinators" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/coordinators"><AdminCoordinators /></RequireAdmin>} />
+          <Route path="/spocs" element={<SpocDashboard />} />
+          <Route path="/spoc" element={<Navigate to="/spocs" replace />} />
+          <Route path="/coordinator" element={<Navigate to="/spocs" replace />} />
+          <Route path="/B90sc86-2025-adm-g19M98R/spocs" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/spocs"><AdminSpocs /></RequireAdmin>} />
+          <Route path="/B90sc86-2025-adm-g19M98R/coordinators" element={<Navigate to="/B90sc86-2025-adm-g19M98R/spocs" replace />} />
           <Route path="/aboutTeam" element={<AboutPage />} />
           <Route path="/privacypolicy" element={<Privacy_policy />} />
           <Route path="/termsconditions" element={<Terms_conditions />} />

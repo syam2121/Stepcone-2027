@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import { posterFor } from './eventPosters.js';
+import { posterFor } from '../utils/eventPosters.js';
 import { Link } from "react-router-dom";  // Import Link from react-router-dom
 import "./EventCard.css";
 import AOS from 'aos';
 import { useNavigate } from "react-router-dom";
-import { PATHS } from '../paths.js';
+import { PATHS } from '../utils/paths.js';
 
 
 // CENTRAL IMPORTS

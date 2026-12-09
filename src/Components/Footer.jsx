@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import './Footer.css';
 import FooterDetails from './FooterDetails.jsx'
 import axios from 'axios';
-import { getSessionVisits, setSessionVisits } from '../session.js';
+import { getSessionVisits, setSessionVisits } from '../utils/session.js';
 
 const Footer = () => {
     const [hitCount, setHitCount] = useState(0);

@@ -11,7 +11,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
-OUT = os.path.join(SRC, 'classic.css')
+OUT = os.path.join(SRC, 'styles', 'classic.css')
 BASE = os.path.join(ROOT, 'tools', 'classic_base.css')
 PREFIX = 'html[data-theme="classic"]'
 

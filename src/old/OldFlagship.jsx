@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import './OldFlagship.css';
-import { APP_BASE } from '../paths.js';
+import { APP_BASE } from '../utils/paths.js';
 
 // The 5D theme (Discover, Design, Develop, Decarbonise, Deliver) on the Genesis-to-Regenesis infinity loop.
 // While this section is pinned, scrolling draws the loop; each word pops out as the drawing reaches it.

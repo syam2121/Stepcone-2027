@@ -36,7 +36,7 @@ try {
         $st = $db->prepare('DELETE FROM coordinators WHERE id = :id');
         $st->execute([':id' => (int) ($in['id'] ?? 0)]);
         sc_pw_audit('COORDINATOR_DELETED id=' . (int) ($in['id'] ?? 0));
-        Response::success('Coordinator removed.');
+        Response::success('SPOC removed.');
     }
 
     if ($action === 'save') {

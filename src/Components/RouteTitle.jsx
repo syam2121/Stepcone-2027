@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { PATHS, IS_LITE_PATH } from '../paths.js';
+import { PATHS, IS_LITE_PATH } from '../utils/paths.js';
 
 const SITE = 'STEPCONE 2027';
 const PAGES = {
@@ -16,12 +16,14 @@ const PAGES = {
   [PATHS.login]: ['Sign in', 'Sign in to your STEPCONE 2027 account.'],
   [PATHS.resetPassword]: ['Reset password', 'Choose a new STEPCONE 2027 password.'],
   [PATHS.profile]: ['Your profile', 'Your STEPCONE 2027 profile and registered events.'],
-  '/coordinator': ['Coordinator', 'Event coordinator sign-in for STEPCONE 2027.'],
+  '/spocs': ['SPOCs Dashboard', 'Event SPOC sign-in for STEPCONE 2027.'],
+  '/spoc': ['SPOCs Dashboard', 'Event SPOC sign-in for STEPCONE 2027.'],
+  '/coordinator': ['SPOCs Dashboard', 'Event SPOC sign-in for STEPCONE 2027.'],
   '/checkout': ['Checkout', 'Review your registration and pay.'],
   '/privacypolicy': ['Privacy policy', 'How STEPCONE 2027 handles your personal data.'],
   '/termsconditions': ['Terms and conditions', 'Terms and conditions for STEPCONE 2027.'],
 };
-const PRIVATE = /^\/(admin|treasurer|B90sc86|90sc86|checkout|profile|reset-password|coordinator)/;
+const PRIVATE = /^\/(admin|treasurer|B90sc86|90sc86|checkout|profile|reset-password|coordinator|spocs?)/;
 
 function setMeta(name, content) {
   let el = document.head.querySelector(`meta[name="${name}"]`);

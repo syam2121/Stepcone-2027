@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './SiteFooter.css';
 import stepconeLogo from '/Assets/STEPCONE[1].webp';
-import { PATHS, BASE, IS_LITE_PATH } from '../paths.js';
+import { PATHS, BASE, IS_LITE_PATH } from '../utils/paths.js';
 
 const DETAILS_PATH = PATHS.about;
 const MAP_URL = 'https://www.google.co.in/maps/place/GMR+Institute+of+Technology/@18.4621944,83.6675039,14.77z/data=!4m6!3m5!1s0x3a3c772724754cc9:0xcf876cd74c2b6b01!8m2!3d18.4664551!4d83.6607752!16s%2Fm%2F02qh6jk';

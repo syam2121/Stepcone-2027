@@ -44,7 +44,7 @@ if (($row['status'] ?? 'approved') === 'pending') {
     Response::error('Your request is waiting for an admin to approve it. You can sign in once it is approved.', ['pending' => true]);
 }
 if (($row['status'] ?? 'approved') === 'rejected') {
-    Response::error('This coordinator request was not approved. Please contact the STEPCONE team.');
+    Response::error('This SPOC request was not approved. Please contact the STEPCONE team.');
 }
 sc_pw_audit('COORDINATOR_LOGIN ' . $row['username']);
 Response::success('Signed in.', [

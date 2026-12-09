@@ -4,8 +4,8 @@ import axios from "axios";
 import StepconeLogoImg from "/Assets/STEPCONE[1].webp";
 import "./Navbar.css";
 import ThemeSwitch from "./ThemeSwitch.jsx";
-import { mayBeSignedIn, clearSignedInNote } from "../session.js";
-import { PATHS } from '../paths.js';
+import { mayBeSignedIn, clearSignedInNote } from "../utils/session.js";
+import { PATHS } from '../utils/paths.js';
 
 const ABOUT = PATHS.about;
 const GENERAL = PATHS.general;

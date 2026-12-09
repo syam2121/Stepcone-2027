@@ -74,7 +74,7 @@ function sc_coord_require(): array
     };
     $secret = (string) (sc_conf()['secret'] ?? '');
     if ($secret === '') {
-        $deny('Coordinator login is not configured on the server.', 503);
+        $deny('SPOC login is not configured on the server.', 503);
     }
     $parts = explode('.', (string) ($_SERVER['HTTP_X_COORD_TOKEN'] ?? ''));
     if (count($parts) !== 2 || !hash_equals(sc_coord_b64u(hash_hmac('sha256', $parts[0], $secret, true)), $parts[1])) {
