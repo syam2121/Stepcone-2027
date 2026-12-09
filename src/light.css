@@ -3290,6 +3290,9 @@ html[data-mode="light"] .old-home .poster-image-overlay {
             transparent,
             rgba(26, 122, 52, 0.055));
 }
+html[data-mode="light"]:not([data-mode="light"]) .poster-text p.text-secondary {
+  color: #0b1f29 !important;
+}
 
 /* old/ThemeDivider.css */
 html[data-mode="light"] .old-home .theme-divider {

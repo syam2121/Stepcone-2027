@@ -520,3 +520,6 @@
         height: 20px;
     }
 }
+
+/* intro paragraph under the poster: white in the dark theme */
+html:not([data-mode="light"]) .poster-text p.text-secondary { color: #ffffff !important; }
