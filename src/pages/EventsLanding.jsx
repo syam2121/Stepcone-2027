@@ -127,34 +127,45 @@ const EventsLanding = () => {
         }
     }, [selectedCategory, isMobile]);
 
-    const currentDeptCategory = isMobile
-        ? (departmentalCategories.includes(selectedCategory) ? selectedCategory : null)
-        : (hoveredCategory || (departmentalCategories.includes(selectedCategory) ? selectedCategory : null));
+    const currentDeptCategory = useMemo(() => {
+        if (!isMobile && hoveredCategory && departmentalCategories.includes(hoveredCategory)) {
+            return hoveredCategory;
+        }
+        return departmentalCategories.includes(selectedCategory) ? selectedCategory : 'signature';
+    }, [isMobile, hoveredCategory, selectedCategory]);
 
     const getDepartmentOptions = (category) => {
         if (!category) return [];
         const eventsForCategory = eventsByType[category] || [];
-        return departmentClusters.filter(cluster =>
-            eventsForCategory.some(event =>
-                cluster.normalizedKeys.includes(normalizeDept(event.dept))
-            )
-        );
+        return departmentClusters
+            .map(cluster => ({
+                ...cluster,
+                count: eventsForCategory.filter(event =>
+                    cluster.normalizedKeys.includes(normalizeDept(event.dept))
+                ).length,
+            }))
+            .filter(cluster => cluster.count > 0);
     };
 
     const departmentOptions = getDepartmentOptions(currentDeptCategory);
 
     const handleCentralSelect = () => {
-        // Central has no departmental split – go directly to list page
         navigate('/events/central');
     };
 
+    const toggleDepartmental = () => {
+        setDeptOpen((prev) => {
+            const next = !prev;
+            if (next && !departmentalCategories.includes(selectedCategory)) {
+                setSelectedCategory('signature');
+            }
+            return next;
+        });
+    };
+
     const handleCategoryClick = (category) => {
-        // On both desktop and mobile: select category first,
-        // actual navigation happens when a department is chosen
         setSelectedCategory(category);
-        if (!isMobile) {
-            setHoveredCategory(category);
-        }
+        if (!isMobile) setHoveredCategory(category);
     };
 
     const handleDepartmentSelect = (departmentLabel, category) => {
@@ -178,8 +189,10 @@ const EventsLanding = () => {
         hoverTimeoutRef.current = setTimeout(() => {
             setHoveredCategory(null);
             hoverTimeoutRef.current = null;
-        }, 200); // slight delay so cards don't vanish instantly
+        }, 160);
     };
+
+    const activeColIndex = Math.max(0, departmentalCategories.indexOf(currentDeptCategory));
 
     return (
         <>
@@ -213,35 +226,12 @@ const EventsLanding = () => {
                         <div className="flow-branches">
                             <div className="central-branch">
                                 <button
-                                    className={`flow-node-button central ${selectedCategory === 'central' ? 'active' : ''}`}
+                                    className={`flow-node-button central ${selectedCategory === 'central' && !deptOpen ? 'active' : ''}`}
                                     onClick={handleCentralSelect}
                                 >
                                     <span>{categoryMeta.central.label}</span>
                                     <small>{categoryMeta.central.helper}</small>
                                 </button>
-
-                                {isMobile && currentDeptCategory && departmentOptions.length > 0 && (
-                                    <div className="department-panel mobile">
-                                        <p className="panel-title">
-                                            {categoryMeta[currentDeptCategory].label} Events
-                                        </p>
-                                        <p className="mobile-dept-desc">
-                                            {categoryDescriptions[currentDeptCategory]}
-                                        </p>
-                                        <div className="department-chip-grid">
-                                            {departmentOptions.map((cluster, ci) => (
-                                                <button
-                                                    key={cluster.label}
-                                                    className="department-chip"
-                                                    style={{ '--ci': ci }}
-                                                    onClick={() => handleDepartmentSelect(cluster.label, currentDeptCategory)}
-                                                >
-                                                    {cluster.label}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
                             </div>
 
                             <div className="departmental-branch">
@@ -250,7 +240,7 @@ const EventsLanding = () => {
                                     className={`flow-node-button central dept-toggle ${deptOpen ? 'open' : ''}`}
                                     aria-expanded={deptOpen}
                                     aria-controls="dept-dropdown"
-                                    onClick={() => setDeptOpen(o => !o)}
+                                    onClick={toggleDepartmental}
                                 >
                                     <span>Departmental</span>
                                     <small>
@@ -258,64 +248,93 @@ const EventsLanding = () => {
                                         <svg className="dept-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                                     </small>
                                 </button>
-                                {deptOpen && (
-                                <div className="departmental-chain dept-dropdown" id="dept-dropdown">
+                            </div>
+                        </div>
+
+                        {deptOpen && (
+                            <div
+                                className="dept-flowchart"
+                                id="dept-dropdown"
+                                onMouseLeave={resetHover}
+                            >
+                                {/* Level 2 SVG Flowchart Fork: Departmental -> 4 categories */}
+                                <div className="dept-fork-lines" aria-hidden="true">
+                                    <svg viewBox="0 0 800 44" preserveAspectRatio="none">
+                                        <path className="df-path" d="M400 0 L400 14 Q400 22 390 22 L110 22 Q100 22 100 32 L100 44" />
+                                        <path className="df-path" d="M400 0 L400 14 Q400 22 390 22 L310 22 Q300 22 300 32 L300 44" />
+                                        <path className="df-path" d="M400 0 L400 14 Q400 22 410 22 L490 22 Q500 22 500 32 L500 44" />
+                                        <path className="df-path" d="M400 0 L400 14 Q400 22 410 22 L690 22 Q700 22 700 32 L700 44" />
+                                        <path className="df-pulse" d="M400 0 L400 14 Q400 22 390 22 L110 22 Q100 22 100 32 L100 44" />
+                                        <path className="df-pulse df-pulse--d1" d="M400 0 L400 14 Q400 22 390 22 L310 22 Q300 22 300 32 L300 44" />
+                                        <path className="df-pulse df-pulse--d2" d="M400 0 L400 14 Q400 22 410 22 L490 22 Q500 22 500 32 L500 44" />
+                                        <path className="df-pulse df-pulse--d3" d="M400 0 L400 14 Q400 22 410 22 L690 22 Q700 22 700 32 L700 44" />
+                                    </svg>
+                                </div>
+
+                                <div className="dept-cat-nodes">
                                     {departmentalCategories.map((category, k) => {
-                                        const inlineDeptOptions = !isMobile ? getDepartmentOptions(category) : [];
-                                        const isHovered = hoveredCategory === category;
+                                        const isActive = currentDeptCategory === category;
+                                        const count = (eventsByType[category] || []).length;
                                         return (
-                                            <div
+                                            <button
                                                 key={category}
-                                                className="department-row d-flex align-items-center gap-2"
+                                                type="button"
                                                 style={{ '--k': k }}
-                                                onMouseLeave={resetHover}
+                                                className={`flow-node-button dept-cat-node ${isActive ? 'active hovered' : ''}`}
+                                                onMouseEnter={() => handleCategoryHover(category)}
+                                                onFocus={() => handleCategoryHover(category)}
+                                                onClick={() => handleCategoryClick(category)}
                                             >
-                                                <button
-                                                    className={`flow-node-button ${selectedCategory === category ? 'active' : ''} ${isHovered ? 'hovered' : ''}`}
-                                                    onMouseEnter={() => handleCategoryHover(category)}
-                                                    onFocus={() => handleCategoryHover(category)}
-                                                    onClick={() => handleCategoryClick(category)}
-                                                >
+                                                <div className="dept-node-top">
                                                     <span>{categoryMeta[category].label}</span>
-                                                    <small>{categoryMeta[category].helper}</small>
-                                                </button>
-                                                {!isMobile && isHovered && inlineDeptOptions.length > 0 && (
-                                                    <>
-                                                        <div
-                                                            className="hover-dept-box hover-dept-box-left"
-                                                            onMouseEnter={() => handleCategoryHover(category)}
-                                                        >
-                                                            <p className="hover-dept-title">Departments</p>
-                                                            <div className="hover-dept-chip-grid">
-                                                                {inlineDeptOptions.map((cluster, ci) => (
-                                                                    <button
-                                                                        key={cluster.label}
-                                                                        className="department-chip"
-                                                                        style={{ '--ci': ci }}
-                                                                        onClick={() => handleDepartmentSelect(cluster.label, category)}
-                                                                    >
-                                                                        {cluster.label}
-                                                                    </button>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                        <div
-                                                            className="hover-dept-box hover-dept-box-right"
-                                                            onMouseEnter={() => handleCategoryHover(category)}
-                                                        >
-                                                            <p className="hover-dept-desc">
-                                                                {categoryDescriptions[category]}
-                                                            </p>
-                                                        </div>
-                                                    </>
-                                                )}
-                                            </div>
+                                                    <em className="dept-node-count">{count}</em>
+                                                </div>
+                                                <small>{categoryMeta[category].helper}</small>
+                                            </button>
                                         );
                                     })}
                                 </div>
+
+                                {/* Level 2 -> Level 3 animated drop connector aligned to the active Category column */}
+                                <div className="dept-leaf-bridge" style={{ '--active-col': activeColIndex }} aria-hidden="true">
+                                    <span className="dept-bridge-stem" />
+                                    <span className="dept-bridge-bus" />
+                                </div>
+
+                                {/* Level 3 Flowchart Leaf Nodes: Departments inside the selected Category */}
+                                {departmentOptions.length > 0 && (
+                                    <div className="dept-leaf-stage" key={currentDeptCategory}>
+                                        <div className="dept-leaf-head">
+                                            <div>
+                                                <p className="hover-dept-title">{categoryMeta[currentDeptCategory].label} → Departments</p>
+                                                <p className="dept-leaf-desc">{categoryDescriptions[currentDeptCategory]}</p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="dept-all-cat-btn"
+                                                onClick={() => navigate(`/events/${currentDeptCategory}`)}
+                                            >
+                                                View all {categoryMeta[currentDeptCategory].label} →
+                                            </button>
+                                        </div>
+                                        <div className="dept-leaf-grid">
+                                            {departmentOptions.map((cluster, ci) => (
+                                                <button
+                                                    key={cluster.label}
+                                                    type="button"
+                                                    className="dept-leaf-node"
+                                                    style={{ '--ci': ci }}
+                                                    onClick={() => handleDepartmentSelect(cluster.label, currentDeptCategory)}
+                                                >
+                                                    <span className="dept-leaf-name">{cluster.label}</span>
+                                                    <span className="dept-leaf-count">{cluster.count}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
                                 )}
                             </div>
-                        </div>
+                        )}
 
                     </div>
 
