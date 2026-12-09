@@ -1686,8 +1686,8 @@ html[data-theme="classic"][data-mode="light"] .co-btn {
   color: #ffffff;
 }
 html[data-theme="classic"][data-mode="light"] .co-btn:disabled {
-  background: #ffffff;
-  color: #3d5961;
+  background: #e2e8f0;
+  color: #475569;
 }
 html[data-theme="classic"][data-mode="light"] .co-back {
   color: var(--m-muted, #3d5961);
@@ -2014,8 +2014,8 @@ html[data-theme="classic"][data-mode="light"] .ed-btn--primary {
   color: #ffffff;
 }
 html[data-theme="classic"][data-mode="light"] .ed-btn--primary:hover {
-  background: #1a7a34;
-  color: #0b1f29;
+  background: #15803d;
+  color: #ffffff;
 }
 html[data-theme="classic"][data-mode="light"] .ed-btn--primary:disabled {
   background: #eaf3f2;
@@ -2164,15 +2164,15 @@ html[data-theme="classic"][data-mode="light"] .rf-check a {
   color: #1a7a34;
 }
 html[data-theme="classic"][data-mode="light"] .rf-error {
-  color: #0b1f29;
+  color: #991b1b;
 }
 html[data-theme="classic"][data-mode="light"] .rf-btn {
   background: #1a7a34;
   color: #ffffff;
 }
 html[data-theme="classic"][data-mode="light"] .rf-btn:disabled {
-  background: #ffffff;
-  color: #3d5961;
+  background: #e2e8f0;
+  color: #475569;
 }
 html[data-theme="classic"][data-mode="light"] .rf-back {
   color: var(--m-muted, #3d5961);
@@ -2402,15 +2402,15 @@ html[data-theme="classic"][data-mode="light"] .lg-btn {
   box-shadow: 0 10px 24px rgba(26, 122, 52, 0.21), inset 0 1px 0 rgba(15, 40, 50, 0.112);
 }
 html[data-theme="classic"][data-mode="light"] .lg-spin {
-  border: 2px solid rgba(6, 21, 28, 0.076);
-  border-top-color: rgba(6, 21, 28, 0.19);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
 }
 html[data-theme="classic"][data-mode="light"] .lg-or {
   color: #3d5961;
 }
 html[data-theme="classic"][data-mode="light"] .lg-or::before,
 html[data-theme="classic"][data-mode="light"] .lg-or::after {
-  background: #ffffff;
+  background: rgba(6, 21, 28, 0.16);
 }
 html[data-theme="classic"][data-mode="light"] .lg-alt {
   border: 1px solid rgba(6, 21, 28, 0.19);
@@ -2421,10 +2421,10 @@ html[data-theme="classic"][data-mode="light"] .lg-alt:hover {
   border-color: rgba(6, 21, 28, 0.332);
 }
 html[data-theme="classic"][data-mode="light"] .lg-notice--error {
-  color: #0b1f29;
+  color: #991b1b;
 }
 html[data-theme="classic"][data-mode="light"] .lg-notice--ok {
-  color: #0b1f29;
+  color: #065f46;
 }
 html[data-theme="classic"][data-mode="light"] .page-2-main {
   background: linear-gradient(180deg, #f3f8f8 15%, #ffffff 48%, #f3f8f8 100%);
@@ -2699,7 +2699,7 @@ html[data-theme="classic"][data-mode="light"] .pf-muted {
   color: var(--m-muted, #3d5961);
 }
 html[data-theme="classic"][data-mode="light"] .pf-error {
-  color: #0b1f29;
+  color: #991b1b;
 }
 html[data-theme="classic"][data-mode="light"] .pf-pw summary {
   color: #1a7a34;
@@ -2748,7 +2748,7 @@ html[data-theme="classic"][data-mode="light"] .send-query-reply-btn {
   background: #1a7a34 !important;
 }
 html[data-theme="classic"][data-mode="light"] .su-bar {
-  background: #ffffff;
+  background: rgba(6, 21, 28, 0.12);
 }
 html[data-theme="classic"][data-mode="light"] .su-name {
   color: #3d5961;

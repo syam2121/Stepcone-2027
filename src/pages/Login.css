@@ -103,8 +103,8 @@
 .lg-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(15, 23, 42, .08); border-top-color: #fff; animation: lg-rot .7s linear infinite; }
 @keyframes lg-rot { to { transform: rotate(360deg); } }
 
-.lg-or { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #64748b; font-size: .82rem; }
-.lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: #ffffff; }
+.lg-or { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #475569; font-size: .82rem; }
+.lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: rgba(15, 23, 42, .16); }
 
 .lg-alt {
   display: flex; align-items: center; justify-content: center;
@@ -120,8 +120,8 @@
 .lg-alt--btn { margin-top: 12px; }
 
 .lg-notice { margin: 0 0 16px; padding: 11px 14px; border-radius: 12px; font-size: .9rem; line-height: 1.45; }
-.lg-notice--error { color: #0f172a; background: rgba(248, 113, 113, .12); border: 1px solid rgba(248, 113, 113, .4); }
-.lg-notice--ok { color: #0f172a; background: rgba(52, 211, 153, .12); border: 1px solid rgba(52, 211, 153, .4); }
+.lg-notice--error { color: #991b1b; background: rgba(248, 113, 113, .14); border: 1px solid rgba(239, 68, 68, .42); }
+.lg-notice--ok { color: #065f46; background: rgba(16, 185, 129, .14); border: 1px solid rgba(16, 185, 129, .42); }
 
 .lg-foot { margin: 22px 0 0; color: #6b7a93; font-size: .8rem; text-align: center; }
 

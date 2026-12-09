@@ -434,8 +434,9 @@ html[data-theme="classic"] .co-btn {
   color: #04130c;
 }
 html[data-theme="classic"] .co-btn:disabled {
-  background: #0b1f29;
-  color: #7b979c;
+  background: #132c38;
+  color: #9ab5b9;
+  border: 1px solid rgba(214, 238, 236, 0.16);
 }
 html[data-theme="classic"] .co-back {
   color: var(--m-muted, #7b979c);
@@ -773,7 +774,7 @@ html[data-theme="classic"] .ed-btn--primary {
 }
 html[data-theme="classic"] .ed-btn--primary:hover {
   background: #5ccb69;
-  color: #e9f3f1;
+  color: #04130c;
 }
 html[data-theme="classic"] .ed-btn--primary:disabled {
   background: #2b434d;
@@ -909,6 +910,7 @@ html[data-theme="classic"] .rf-card select {
 }
 html[data-theme="classic"] .rf-card select option {
   color: #e9f3f1;
+  background: #0b1f29;
 }
 html[data-theme="classic"] .rf-card input:focus,
 html[data-theme="classic"] .rf-card select:focus {
@@ -924,15 +926,15 @@ html[data-theme="classic"] .rf-check a {
   color: #8fe3a0;
 }
 html[data-theme="classic"] .rf-error {
-  color: #e9f3f1;
+  color: #fecaca;
 }
 html[data-theme="classic"] .rf-btn {
   background: #6fdc7a;
   color: #04130c;
 }
 html[data-theme="classic"] .rf-btn:disabled {
-  background: #0b1f29;
-  color: #7b979c;
+  background: #132c38;
+  color: #9ab5b9;
 }
 html[data-theme="classic"] .rf-back {
   color: var(--m-muted, #7b979c);
@@ -1175,15 +1177,15 @@ html[data-theme="classic"] .lg-btn {
   box-shadow: 0 10px 24px rgba(111, 220, 122, 0.35), inset 0 1px 0 rgba(0, 0, 0, 0.28);
 }
 html[data-theme="classic"] .lg-spin {
-  border: 2px solid rgba(214, 238, 236, 0.08);
-  border-top-color: rgba(214, 238, 236, .2);
+  border: 2px solid rgba(4, 19, 12, 0.22);
+  border-top-color: #04130c;
 }
 html[data-theme="classic"] .lg-or {
-  color: #7b979c;
+  color: #9ab5b9;
 }
 html[data-theme="classic"] .lg-or::before,
 html[data-theme="classic"] .lg-or::after {
-  background: #0b1f29;
+  background: rgba(214, 238, 236, 0.18);
 }
 html[data-theme="classic"] .lg-alt {
   border: 1px solid rgba(214, 238, 236, 0.2);
@@ -1194,10 +1196,10 @@ html[data-theme="classic"] .lg-alt:hover {
   border-color: rgba(214, 238, 236, 0.35);
 }
 html[data-theme="classic"] .lg-notice--error {
-  color: #e9f3f1;
+  color: #fecaca;
 }
 html[data-theme="classic"] .lg-notice--ok {
-  color: #e9f3f1;
+  color: #bbf7d0;
 }
 
 /* Components/MainPage.css */
@@ -1484,7 +1486,7 @@ html[data-theme="classic"] .pf-muted {
   color: var(--m-muted, #7b979c);
 }
 html[data-theme="classic"] .pf-error {
-  color: #e9f3f1;
+  color: #fecaca;
 }
 html[data-theme="classic"] .pf-pw summary {
   color: #8fe3a0;
@@ -1542,7 +1544,7 @@ html[data-theme="classic"] .send-query-reply-btn {
 
 /* Components/SignUp.css */
 html[data-theme="classic"] .su-bar {
-  background: #0b1f29;
+  background: rgba(214, 238, 236, 0.18);
 }
 html[data-theme="classic"] .su-name {
   color: #7b979c;
@@ -1570,6 +1572,7 @@ html[data-theme="classic"] .su-input {
 }
 html[data-theme="classic"] select.su-input option {
   color: #e9f3f1;
+  background: #0b1f29;
 }
 html[data-theme="classic"] .su-input:hover {
   border-color: rgba(214, 238, 236, 0.3);

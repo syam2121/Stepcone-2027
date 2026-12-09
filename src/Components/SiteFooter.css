@@ -17,23 +17,93 @@
 .sf-social a { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; transition: transform .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease; border: 1px solid transparent; }
 .sf-social a:hover { transform: translateY(-2px); }
 
-/* Vibrant brand colors on social links & contact/map symbols (beat light.css/classic.css defaults) */
-html body .sf .sf-social a.sf-social-a--ig { color: #e1306c !important; background: rgba(225, 48, 108, .12) !important; border-color: rgba(225, 48, 108, .28) !important; }
-html body .sf .sf-social a.sf-social-a--ig:hover { color: #ffffff !important; background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af) !important; border-color: transparent !important; }
-html body .sf .sf-social a.sf-social-a--x { color: #0f172a !important; background: rgba(15, 23, 42, .1) !important; border-color: rgba(15, 23, 42, .22) !important; }
-html[data-theme="classic"]:not([data-mode="light"]) body .sf .sf-social a.sf-social-a--x { color: #e2e8f0 !important; background: rgba(226, 232, 240, .12) !important; border-color: rgba(226, 232, 240, .25) !important; }
-html body .sf .sf-social a.sf-social-a--x:hover { color: #ffffff !important; background: #0f172a !important; border-color: transparent !important; }
-html body .sf .sf-social a.sf-social-a--in { color: #0a66c2 !important; background: rgba(10, 102, 194, .12) !important; border-color: rgba(10, 102, 194, .28) !important; }
-html body .sf .sf-social a.sf-social-a--in:hover { color: #ffffff !important; background: #0a66c2 !important; border-color: transparent !important; }
-html body .sf .sf-social a.sf-social-a--fb { color: #1877f2 !important; background: rgba(24, 119, 242, .12) !important; border-color: rgba(24, 119, 242, .28) !important; }
-html body .sf .sf-social a.sf-social-a--fb:hover { color: #ffffff !important; background: #1877f2 !important; border-color: transparent !important; }
+/* Vibrant original app brand colors at rest on social links & contact/map symbols */
+html body .sf .sf-social a svg,
+html body .sf .sf-social a svg *,
+html[data-theme="classic"] body .sf .sf-social a svg,
+html[data-theme="classic"] body .sf .sf-social a svg *,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a svg,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a svg * {
+  color: #ffffff !important;
+  fill: currentColor !important;
+}
+html body .sf .sf-social a.sf-social-a--ig,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--ig,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--ig {
+  color: #ffffff !important;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(214, 36, 159, .28) !important;
+}
+html body .sf .sf-social a.sf-social-a--ig:hover,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--ig:hover,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--ig:hover {
+  color: #ffffff !important;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%) !important;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(214, 36, 159, .42) !important;
+}
+html body .sf .sf-social a.sf-social-a--x,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--x,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--x {
+  color: #ffffff !important;
+  background: #0f1419 !important;
+  border-color: rgba(255, 255, 255, .24) !important;
+  box-shadow: 0 4px 12px rgba(15, 20, 25, .24) !important;
+}
+html body .sf .sf-social a.sf-social-a--x:hover,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--x:hover,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--x:hover {
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.06);
+  background: #000000 !important;
+  box-shadow: 0 6px 16px rgba(15, 20, 25, .38) !important;
+}
+html body .sf .sf-social a.sf-social-a--in,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--in,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--in {
+  color: #ffffff !important;
+  background: #0a66c2 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(10, 102, 194, .28) !important;
+}
+html body .sf .sf-social a.sf-social-a--in:hover,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--in:hover,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--in:hover {
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.06);
+  background: #004182 !important;
+  box-shadow: 0 6px 16px rgba(10, 102, 194, .42) !important;
+}
+html body .sf .sf-social a.sf-social-a--fb,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--fb,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--fb {
+  color: #ffffff !important;
+  background: #1877f2 !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(24, 119, 242, .28) !important;
+}
+html body .sf .sf-social a.sf-social-a--fb:hover,
+html[data-theme="classic"] body .sf .sf-social a.sf-social-a--fb:hover,
+html[data-theme="classic"][data-mode="light"] body .sf .sf-social a.sf-social-a--fb:hover {
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.06);
+  background: #0d65d9 !important;
+  box-shadow: 0 6px 16px rgba(24, 119, 242, .42) !important;
+}
 
-.sf-ico--mail { color: #2563eb !important; }
-.sf-ico--phone { color: #16a34a !important; }
-.sf-ico--pin { color: #dc2626 !important; }
-html[data-theme="classic"]:not([data-mode="light"]) .sf-ico--mail { color: #60a5fa !important; }
-html[data-theme="classic"]:not([data-mode="light"]) .sf-ico--phone { color: #4ade80 !important; }
-html[data-theme="classic"]:not([data-mode="light"]) .sf-ico--pin { color: #f87171 !important; }
+html body .sf svg.sf-ico--mail,
+html[data-theme="classic"][data-mode="light"] body .sf svg.sf-ico--mail { color: #2563eb !important; }
+html body .sf svg.sf-ico--phone,
+html[data-theme="classic"][data-mode="light"] body .sf svg.sf-ico--phone { color: #16a34a !important; }
+html body .sf svg.sf-ico--pin,
+html[data-theme="classic"][data-mode="light"] body .sf svg.sf-ico--pin { color: #dc2626 !important; }
+html[data-theme="classic"]:not([data-mode="light"]) body .sf svg.sf-ico--mail { color: #60a5fa !important; }
+html[data-theme="classic"]:not([data-mode="light"]) body .sf svg.sf-ico--phone { color: #4ade80 !important; }
+html[data-theme="classic"]:not([data-mode="light"]) body .sf svg.sf-ico--pin { color: #f87171 !important; }
+html body .sf svg[class*="sf-ico--"] *,
+html[data-theme="classic"] body .sf svg[class*="sf-ico--"] *,
+html[data-theme="classic"][data-mode="light"] body .sf svg[class*="sf-ico--"] * { color: inherit !important; stroke: currentColor !important; }
 .sf-map:hover .sf-ico--pin { color: currentColor !important; }
 
 .sf-col h2 { margin: 0 0 10px; font-size: .98rem !important; font-weight: 800 !important; color: #fff !important; }

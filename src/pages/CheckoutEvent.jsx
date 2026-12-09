@@ -55,6 +55,9 @@ const CheckoutEvent = () => {
               </li>
             ))}
           </ol>
+          <p className="co-sync-note">
+            Once payment succeeds, this registration and WhatsApp group link will appear in each listed member&apos;s Student Profile.
+          </p>
 
           <div className="co-total"><span>Total to pay</span><b>{total === null ? '—' : `₹${total}`}</b></div>
 
