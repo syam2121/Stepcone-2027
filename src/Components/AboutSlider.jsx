@@ -3,12 +3,12 @@ import React, { useState, useEffect } from 'react';
 import './AboutSlider.css';
 
 // Import images
-import slide1 from '/Assets/about_slider/slide1.jpg';
-import slide2 from '/Assets/about_slider/slide2.jpg';
-import slide3 from '/Assets/about_slider/slide3.jpg';
-import slide4 from '/Assets/about_slider/slide4.jpg';
-import slide5 from '/Assets/about_slider/slide5.jpg';
-import slide6 from '/Assets/about_slider/slide6.jpg';
+import slide1 from '/Assets/about_slider/slide1.webp';
+import slide2 from '/Assets/about_slider/slide2.webp';
+import slide3 from '/Assets/about_slider/slide3.webp';
+import slide4 from '/Assets/about_slider/slide4.webp';
+import slide5 from '/Assets/about_slider/slide5.webp';
+import slide6 from '/Assets/about_slider/slide6.webp';
 import { FontAwesomeIcon, faAnglesRight } from './FaIcon.jsx';
 
 const AboutSlider = () => {

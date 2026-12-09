@@ -6,6 +6,7 @@ import FooterDetails from './FooterDetails';
 import eventsData from '../../public/Assets/events.json';
 import SpecificEventPage from './SpecificEventPage';
 import { useLocation, useParams } from 'react-router-dom';
+import { APP_BASE } from '../paths.js';
 
 const normalizeDept = (value = '') => value.replace(/\s+/g, '').toLowerCase();
 
@@ -149,7 +150,7 @@ const EventsPage = () => {
                 <div className="events-page-content">
                     <div className="events-data d-flex flex-column flex-wrap justify-content-center align-items-center">
                         <div className="w-100 d-flex justify-content-start mb-3 px-3">
-                            <a href="#/events" className="btn btn-outline-light">
+                            <a href={`${APP_BASE}events`} className="btn btn-outline-light">
                                 ← Back to Events
                             </a>
                         </div>

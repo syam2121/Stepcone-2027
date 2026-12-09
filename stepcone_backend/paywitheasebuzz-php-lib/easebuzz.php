@@ -52,8 +52,8 @@
         /*
         * Based on API call change the Merchant key and salt key for testing(initiate payment).
         */
-        $MERCHANT_KEY = "A9FGYFYG39";
-        $SALT = "65VJKZZ3EN";
+        $MERCHANT_KEY = ""; // real key lives only in admin_api/config.php
+        $SALT = ""; // real salt lives only in admin_api/config.php
         //$ENV = "test";    // setup test enviroment (testpay.easebuzz.in).
         $ENV = "prod";   // setup production enviroment (pay.easebuzz.in).
        

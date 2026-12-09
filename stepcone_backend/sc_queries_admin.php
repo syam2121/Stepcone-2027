@@ -96,29 +96,22 @@ if ($method === "POST") {
 ";
 
 
-        // Find the user in the database using their email
-        $query = "SELECT status FROM queries WHERE email = :email";
-        $stmt = $db_conn->prepare($query);
-        $stmt->bindParam(':email', $email);
-        $stmt->execute();
-        $userStatus = $stmt->fetchColumn();
-
-        $updateQuery = "UPDATE queries SET status = '1' WHERE email = :email AND raisedQuery = :raisedQuery";
-
-
+        $queryId = (int) ($userQueryData['id'] ?? 0);
+        $replyText = trim((string) $userQueryData['reply']);
 
         $sent = false;
         try { $sent = $mail->send(); } catch (Exception $e) { error_log('queries mail: ' . $e->getMessage()); }
         if ($sent) {
-            // Update the status value to 1
-
-            $updateQuery = "UPDATE queries SET status = '1' WHERE email = :email and query = :raisedQuery";
-
-            $stmt = $db_conn->prepare($updateQuery);
-            $stmt->bindParam(':raisedQuery', $raisedQuery);
-            $stmt->bindParam(':email', $email);
-            $stmt->execute();
+            // mark this one question answered and keep the reply (older pages send no id: match email + question)
+            if ($queryId > 0) {
+                $stmt = $db_conn->prepare("UPDATE queries SET status = '1', reply = :reply WHERE id = :id");
+                $stmt->execute([':reply' => $replyText, ':id' => $queryId]);
+            } else {
+                $stmt = $db_conn->prepare("UPDATE queries SET status = '1', reply = :reply WHERE email = :email AND query = :raisedQuery");
+                $stmt->execute([':reply' => $replyText, ':email' => $email, ':raisedQuery' => $raisedQuery]);
+            }
         }
+        $GLOBALS['sc_reply_sent'] = $sent;
         // echo json_encode(["status" => "error", "message" => "Invalid data received."]);
         // exit();
     }
@@ -126,21 +119,21 @@ if ($method === "POST") {
     // Function to check the event in the database
     function getQueries($db_conn)
     {
-        $query = "SELECT * FROM queries";
+        $query = "SELECT * FROM queries ORDER BY status ASC, id DESC"; // open questions first, newest first
         $stmt = $db_conn->prepare($query);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // answered questions are kept (status 1, with the reply) so there is a record; nothing is deleted
     $allQueriesData = getQueries($db_conn);
-    $deleteResolvedQuery = "DELETE FROM queries WHERE status = '1' ";
-    $stmt = $db_conn->prepare($deleteResolvedQuery);
-    $stmt->execute();
 
 
     if ($allQueriesData) {
         // If data is found, return success with event data
-        echo json_encode(["status" => "success", "allQueriesData" => $allQueriesData]);
+        $out = ["status" => "success", "allQueriesData" => $allQueriesData];
+        if (isset($GLOBALS['sc_reply_sent'])) $out['replySent'] = (bool) $GLOBALS['sc_reply_sent'];
+        echo json_encode($out);
     } else {
         // If no data is found, return an error message
         echo json_encode(["status" => "error", "message" => "No Active Queries Found"]);

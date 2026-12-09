@@ -1,22 +1,31 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import StepconeLogoImg from "/Assets/STEPCONE[1].webp";
 import "./Navbar.css";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 import { mayBeSignedIn, clearSignedInNote } from "../session.js";
+import { PATHS } from '../paths.js';
 
-const encodePath = (path) => btoa(path); // Encode using Base64
+const ABOUT = PATHS.about;
+const GENERAL = PATHS.general;
+const PROFILE = PATHS.profile;
+const LOGIN = PATHS.login;
 
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
+);
+
+// Top navigation: the logo on the left, a white pill of links in the middle, the sign-in or profile button on the right.
+// On phones the links fold into a menu.
 const Navbar = () => {
   const [checkLoggedIn, setCheckLoggedIn] = useState("0");
-  const [checkAccom, setCheckAccom] = useState("0");
   const [currentStudData, setCurrentStudData] = useState(null);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
   // Visitors who have not signed in on this browser never reach the server for this: no PHP session, no database.
-  // For people who have, the login check comes first and their details are only fetched if it says "signed in".
   useEffect(() => {
     if (!mayBeSignedIn()) return undefined;
     let cancelled = false;
@@ -27,7 +36,6 @@ const Navbar = () => {
         if (cancelled) return;
         if (data && data.isLoggedIn === "1") {
           setCheckLoggedIn(data.isLoggedIn);
-          setCheckAccom(data.accomodation);
           const userRes = await axios.get("/stepcone/stepcone_backend/userdata.php");
           if (!cancelled) setCurrentStudData(userRes.data);
         } else if (data && data.isLoggedIn === "0") {
@@ -40,127 +48,74 @@ const Navbar = () => {
     return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location.pathname]);
+  useEffect(() => { setIsMenuOpen(false); }, [location.pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const showGeneral = currentStudData && checkLoggedIn === "1"
+    && currentStudData.user.affiliated === "0" && currentStudData.user.accomodation === "0";
+
+  const links = [
+    { to: "/", label: "Home", match: (p) => p === "/" },
+    { to: ABOUT, label: "About", match: (p) => p === ABOUT },
+    { to: "/events", label: "Events", match: (p) => p.startsWith("/events") },
+    { to: "/aboutTeam", label: "Event Crew", match: (p) => p === "/aboutTeam" },
+    showGeneral && { to: GENERAL, label: "General Reg.", match: (p) => p === GENERAL },
+  ].filter(Boolean);
+  const account = checkLoggedIn === "1"
+    ? { to: PROFILE, label: "Profile", active: location.pathname === PROFILE }
+    : { to: LOGIN, label: "Sign in", active: location.pathname === LOGIN };
 
   return (
     <>
-      <div className={`nav-main position-fixed ${isScrolled ? "nav-main--scrolled" : ""}`}>
-
-        {/* Animated Background Elements */}
-        <div className="nav-bg-elements">
-          <div className="nav-orb nav-orb-1"></div>
-          <div className="nav-orb nav-orb-2"></div>
-          <div className="nav-energy-line nav-line-1"></div>
-          <div className="nav-energy-line nav-line-2"></div>
-          <div className="nav-energy-line nav-line-3"></div>
-        </div>
-
-        {/* Grid Pattern Overlay */}
-        <div className="nav-grid-overlay"></div>
-
-        <div className="nav px-4 px-md-5 text-white">
-
-          {/* Logo Section */}
-          <Link to="/" className="nav-logo-wrapper">
-            <div className="nav-logo-glow"></div>
-            <img className="stepcone-text" src={StepconeLogoImg} alt="Logo" />
-            <div className="nav-logo-pulse"></div>
+      <a className="skip-link" href="#content" onClick={(e) => { const t = document.getElementById("content"); if (t) { e.preventDefault(); t.focus(); t.scrollIntoView(); } }}>Skip to content</a>
+      <header className={`nb nav-main${scrolled ? " is-scrolled" : ""}${isMenuOpen ? " is-open" : ""}`}>
+        <div className="nb-in">
+          <Link to="/" className="nb-logo" aria-label="STEPCONE home">
+            <img src={StepconeLogoImg} alt="" />
           </Link>
 
-          {/* Desktop Menu */}
-          <div id="primary-navigation" className={`menu ${isMenuOpen ? "menu--open" : ""}`}>
-            <div className="sub-menu">
+          <nav className="nb-pill" aria-label="Main">
+            {links.map((l) => {
+              const active = l.match(location.pathname);
+              return (
+                <Link key={l.label} to={l.to} className={`nb-link${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>{l.label}</Link>
+              );
+            })}
+          </nav>
 
-              <Link className="nav-links" to="/">
-                <h4 className="text-white">Home</h4>
-                <div className="nav-link-underline"></div>
-              </Link>
-
-              <Link
-                className="nav-links text-white"
-                to={`/${encodePath("/stepcone_$_@*502378r 34374 #$%3$%245 details")}`}
-              >
-                <h4>About</h4>
-                <div className="nav-link-underline"></div>
-              </Link>
-
-              <Link className="nav-links text-white" to="/events">
-                <h4>Events</h4>
-                <div className="nav-link-underline"></div>
-              </Link>
-
-
-
-              <Link className="nav-links text-white" to="/aboutTeam">
-                <h4>Event Crew</h4>
-                <div className="nav-link-underline"></div>
-              </Link>
-
-              {currentStudData &&
-                checkLoggedIn === "1" &&
-                currentStudData.user.affiliated === "0" &&
-                currentStudData.user.accomodation === "0" && (
-                  <Link
-                    className="nav-links text-white"
-                    to={`/${encodePath("/stepcone_$_**23209@&***(072462)8''8&#%$@^#@#%$^&*^&%^$%#$@#General-Registration")}`}
-                  >
-                    <h4>General Reg.</h4>
-                    <div className="nav-link-underline"></div>
-                  </Link>
-                )}
-
-              {checkLoggedIn === "1" && (
-                <Link
-                  className="nav-links text-white"
-                  to={`/${encodePath("/stepcone_$_@*502&502##$ -++==002) && --profile")}`}
-                >
-                  <h4>Profile</h4>
-                  <div className="nav-link-underline"></div>
-                </Link>
-              )}
-
-              {checkLoggedIn === "0" && (
-                <Link
-                  className="nav-links text-white"
-                  to={`/${encodePath("/stepcone_$_@&&& 530$215 && --login")}`}
-                >
-                  <h4>Sign-in</h4>
-                  <div className="nav-link-underline"></div>
-                </Link>
-              )}
-            </div>
+          <div className="nb-right">
+            <ThemeSwitch className="nb-ts" />
+            <Link to={account.to} className={`nb-account${account.active ? " is-active" : ""}`}>
+              {account.label}<span className="nb-account-ico"><Arrow /></span>
+            </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
-            className="nav-menu-toggle"
+            className="nb-toggle"
             aria-label="Toggle navigation menu"
             aria-expanded={isMenuOpen}
             aria-controls="primary-navigation"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
+            onClick={() => setIsMenuOpen((o) => !o)}
           >
-            <span className={isMenuOpen ? "active" : ""} />
-            <span className={isMenuOpen ? "active" : ""} />
-            <span className={isMenuOpen ? "active" : ""} />
-            <div className="nav-toggle-glow"></div>
+            <i /><i /><i />
           </button>
         </div>
 
-        <div className="nav-border-animation"></div>
-      </div>
-
+        <nav id="primary-navigation" className="nb-sheet" aria-label="Menu">
+          {links.map((l) => {
+            const active = l.match(location.pathname);
+            return <Link key={l.label} to={l.to} className={`nb-sheet-link${active ? " is-active" : ""}`}>{l.label}</Link>;
+          })}
+          <Link to={account.to} className="nb-sheet-cta">{account.label}</Link>
+        </nav>
+      </header>
       <Outlet />
     </>
   );

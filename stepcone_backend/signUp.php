@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+require_once __DIR__ . '/pw_common.php';
 session_start();
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST");
@@ -168,7 +169,8 @@ $stmt->bindParam(':mobile', $mobile);
 $stmt->bindParam(':term', $year);
 $stmt->bindParam(':branch', $branch);
 $stmt->bindParam(':gender', $gender);
-$stmt->bindParam(':pass', $password);
+$storedPass = sc_pw_for_storage($db_conn, $affiliated === "1" ? 'gmrit' : 'non_gmrit', (string) $password);   // bcrypt hash
+$stmt->bindParam(':pass', $storedPass);
 
 if ($stmt->execute()) {
     $mail->addAddress($useremail);

@@ -6,10 +6,11 @@ import FooterDetails from './FooterDetails.jsx';
 import eventsData from '../../public/Assets/events.json';
 import './Registrations.css';
 import Navbar from './Navbar.jsx';
+import { PATHS } from '../paths.js';
+import { isEventClosed } from '../eventStatus.js';
 
-const encodePath = (path) => btoa(path);
-const FORM_PATH = `/${encodePath("/stepcone_$_**23209@&***)(714)530$2-++ && --eventRegsitrationForm")}`;
-const LOGIN_PATH = `/${encodePath("/stepcone_$_@&&& 530$215 && --login")}`;
+const FORM_PATH = PATHS.eventForm;
+const LOGIN_PATH = PATHS.login;
 
 const TABS = [
     ['all', 'All'], ['central', 'Central'], ['signature', 'Flagship'],
@@ -21,7 +22,7 @@ const ALL = (eventsData?.events || []).flatMap((cat) =>
     (cat.departments || []).flatMap((d) => (d.events || []).map((ev) => ({ ...ev, _cat: cat.eventType })))
 );
 
-const isClosed = (ev) => String(ev.registrationFee).toLowerCase() === 'closed';
+const isClosed = isEventClosed;
 
 // Registration list: pick an event, press Register. Signed-in visitors go to the form, others to sign in first.
 const Registrations = () => {

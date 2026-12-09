@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import './Footer.css';
 import FooterDetails from './FooterDetails.jsx'
-import FlagshipLoop from './FlagshipLoop.jsx'
 import axios from 'axios';
 import { getSessionVisits, setSessionVisits } from '../session.js';
 
@@ -34,7 +33,6 @@ const Footer = () => {
 
     return (
         <div className='footer-wrapper'>
-            <FlagshipLoop />
             <FooterDetails visits={hitCount} />
         </div>
     );

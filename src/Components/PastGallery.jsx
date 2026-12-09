@@ -6,7 +6,10 @@ import './PastGallery.css';
 // entry to EDITIONS (newest first); year buttons appear once there is more than one.
 // Width and height keep the layout from jumping while photos load.
 const BASE = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}Assets/details_info/`;
-const url = (file) => BASE + encodeURIComponent(file);
+// photos are WebP: a small thumbnail in the grid and a larger copy when one is opened (saves data on slow connections)
+const stem = (file) => file.replace(/\.(jpe?g|png)$/i, '');
+const url = (file) => BASE + encodeURIComponent(stem(file) + '.webp');
+const thumb = (file) => BASE + 'thumb/' + encodeURIComponent(stem(file) + '.webp');
 
 const CATS = ['Ceremony', 'Projects & expo', 'Culturals', 'Prizes'];
 
@@ -78,7 +81,7 @@ const PastGallery = () => {
 
   // one list for the grid and the viewer
   const items = useMemo(() => {
-    const photos = ed.photos.map(([file, w, h, c, alt]) => ({ src: url(file), w, h, cat: c, alt }));
+    const photos = ed.photos.map(([file, w, h, c, alt]) => ({ src: url(file), thumb: thumb(file), w, h, cat: c, alt }));
     // "All" deals the categories out in turn so every column of the wall gets a mix
     return cat === 'All' ? interleave(photos) : photos.filter((p) => p.cat === cat);
   }, [ed, cat]);
@@ -178,7 +181,7 @@ const PastGallery = () => {
             onClick={(e) => openAt(i, e)}
             aria-label={`Open photo: ${it.alt}`}
           >
-            <img src={it.src} width={it.w} height={it.h} alt="" loading="lazy" decoding="async" />
+            <img src={it.thumb} width={it.w} height={it.h} alt="" loading="lazy" decoding="async" />
             <span className="pg-cap" aria-hidden="true">
               <span className="pg-cap-cat">{it.cat}</span>
               <span className="pg-cap-text">{it.alt}</span>

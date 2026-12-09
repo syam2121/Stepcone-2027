@@ -81,12 +81,32 @@
       S.rev = j.rev; S.custom = j.custom;
       if (j.data) return j.data;
       return bundled(SETS[name].file); // no edits yet: start from what the site ships with
-    }).then(function (d) { S.data = d; render(); }).catch(function (e) { toast(e.message); S.data = false; render(); });
+    }).then(function (d) { S.data = d; S.fees = feeMap(d); render(); }).catch(function (e) { toast(e.message); S.data = false; render(); });
+  }
+  // name -> fee for every event in the data (to show what changed before publishing)
+  function feeMap(d) {
+    var m = {};
+    (function walk(o) {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (o.name && 'registrationFee' in o) m[o.name] = String(o.registrationFee);
+      Object.keys(o).forEach(function (k) { walk(o[k]); });
+    })(d);
+    return m;
   }
   function doSave() {
     if (!S.data) return;
+    // every save goes live for all students at once, so show the price changes and ask first
+    var before = S.fees || {}, now = feeMap(S.data), lines = [];
+    Object.keys(now).forEach(function (n) {
+      if (n in before && before[n] !== now[n]) lines.push(n + ':  ' + before[n] + '  ->  ' + now[n]);
+      else if (!(n in before) && S.set === 'events') lines.push(n + ':  new, fee ' + now[n]);
+    });
+    var msg = 'Publish these changes to the live website now? Students will see them right away.';
+    if (lines.length) msg += '\n\nFee changes (' + lines.length + '):\n' + lines.slice(0, 15).join('\n') + (lines.length > 15 ? '\n... and ' + (lines.length - 15) + ' more' : '');
+    if (!confirm(msg)) return;
     api('content_save', { body: { name: S.set, data: S.data, rev: S.rev } }).then(function (j) {
-      S.rev = j.rev; S.custom = true; S.dirty = false; toast('Saved. The website shows this on its next page load.'); render();
+      S.rev = j.rev; S.custom = true; S.dirty = false; S.fees = feeMap(S.data); toast('Saved. The website shows this on its next page load.'); render();
     }).catch(function (e) { toast(e.message); });
   }
   function doReset() {
@@ -207,7 +227,7 @@
     var tabs = h('div', { class: 'tabs' }, [
       ['events', 'Events'], ['prices', 'Prices'], ['aboutTeam', 'Faculty team'], ['aboutDev', 'Developers'], ['raw', 'Raw JSON']
     ].map(function (t) {
-      return h('button', { class: 'btn light' + (S.tab === t[0] ? ' active' : ''), style: S.tab === t[0] ? 'background:#000;color:#fff' : '', onclick: function () {
+      return h('button', { class: 'btn light' + (S.tab === t[0] ? ' active' : ''), onclick: function () {
         if (S.dirty && !confirm('You have unsaved changes. Leave without saving?')) return;
         S.tab = t[0];
         var set = t[0] === 'raw' ? S.set : (t[0] === 'prices' ? 'events' : t[0]);
@@ -323,47 +343,78 @@
     x.dept.events.splice(x.i, 1); S.sel = null; touch(); render();
   }
 
+  // An event is closed when its "registrationClosed" flag is on (the fee is kept), or, for older saved data, when its fee is the word "closed".
+  function evClosed(ev) { return ev.registrationClosed === true || String(ev.registrationFee).toLowerCase() === 'closed'; }
+
   function pricesView() {
     var list = allEvents();
     var tbody = h('tbody');
     var q = S.q.toLowerCase();
-    var inputs = [];
+    var rows = [];
+    var count = h('b', {}, '');
+    function updateCount() {
+      var n = list.filter(function (x) { return evClosed(x.ev); }).length;
+      count.textContent = n + ' of ' + list.length + ' events closed';
+    }
+    // one place that opens or closes an event, so the checkbox, the fee box and the buttons always agree
+    function setClosed(o, closed) {
+      var ev = o.x.ev, legacy = String(ev.registrationFee).toLowerCase() === 'closed';
+      S.lastFee = S.lastFee || {};
+      if (closed) {
+        ev.registrationClosed = true;
+      } else {
+        ev.registrationClosed = false;
+        if (legacy) { var back = S.lastFee[ev.name]; ev.registrationFee = back == null || String(back).toLowerCase() === 'closed' ? '0' : back; }
+      }
+      o.inp.value = ev.registrationFee == null ? '' : ev.registrationFee;
+      o.inp.disabled = String(ev.registrationFee).toLowerCase() === 'closed';
+      o.closed.checked = evClosed(ev);
+      o.tr.className = evClosed(ev) ? 'is-closed' : '';
+      o.state.textContent = evClosed(ev) ? 'Closed' : 'Open';
+      updateCount();
+    }
     list.filter(function (x) { return !q || (x.ev.name + ' ' + x.dept.dept).toLowerCase().indexOf(q) >= 0; }).forEach(function (x) {
       var inp = h('input', { class: 'price-in', type: 'text', inputmode: 'decimal', 'aria-label': 'Fee for ' + x.ev.name });
-      var isClosed = function () { return String(x.ev.registrationFee).toLowerCase() === 'closed'; };
       inp.value = x.ev.registrationFee == null ? '' : x.ev.registrationFee;
-      inp.disabled = isClosed();
+      inp.disabled = String(x.ev.registrationFee).toLowerCase() === 'closed';
       inp.addEventListener('input', function () {
         var asNum = typeof x.ev.registrationFee === 'number';
         x.ev.registrationFee = asNum && /^\d+(\.\d+)?$/.test(inp.value) ? Number(inp.value) : String(inp.value === '' ? '0' : inp.value.trim()); touch();
       });
-      var closed = h('input', { type: 'checkbox', 'aria-label': 'Registration closed for ' + x.ev.name });
-      closed.checked = isClosed();
+      var closed = h('input', { type: 'checkbox', 'aria-label': 'Registrations closed for ' + x.ev.name });
+      var state = h('span', { class: 'reg-state' }, '');
+      var tr = h('tr', {}, [h('td', { class: 'wrap' }, x.ev.name), h('td', {}, x.cat.eventType), h('td', { class: 'wrap' }, x.dept.dept), h('td', {}, inp), h('td', { style: 'text-align:center' }, [closed, h('div', {}, state)])]);
+      var o = { x: x, inp: inp, closed: closed, tr: tr, state: state };
       closed.addEventListener('change', function () {
-        S.lastFee = S.lastFee || {};
-        if (closed.checked) {
-          if (!isClosed()) S.lastFee[x.ev.name] = x.ev.registrationFee;
-          x.ev.registrationFee = 'closed'; inp.value = 'closed'; inp.disabled = true;
-        } else {
-          var back = S.lastFee[x.ev.name];
-          x.ev.registrationFee = back == null || String(back).toLowerCase() === 'closed' ? '0' : back;
-          inp.value = x.ev.registrationFee; inp.disabled = false;
-        }
-        touch();
+        if (closed.checked && !confirm('Close registrations for "' + x.ev.name + '"? New registrations will be refused as soon as you press Save to website. Teams that already paid keep their registration.')) { closed.checked = false; return; }
+        if (String(x.ev.registrationFee).toLowerCase() !== 'closed') { S.lastFee = S.lastFee || {}; S.lastFee[x.ev.name] = x.ev.registrationFee; }
+        setClosed(o, closed.checked); touch();
       });
-      inputs.push({ x: x, inp: inp, closed: closed });
-      tbody.appendChild(h('tr', {}, [h('td', { class: 'wrap' }, x.ev.name), h('td', {}, x.cat.eventType), h('td', { class: 'wrap' }, x.dept.dept), h('td', {}, inp), h('td', { style: 'text-align:center' }, closed)]));
+      rows.push(o);
+      tbody.appendChild(tr);
+      o.tr.className = evClosed(x.ev) ? 'is-closed' : '';
+      o.state.textContent = evClosed(x.ev) ? 'Closed' : 'Open';
+      closed.checked = evClosed(x.ev);
     });
+    updateCount();
     var search = h('input', { type: 'search', placeholder: 'Filter by event or department…', value: S.q, 'aria-label': 'Filter prices' });
     search.addEventListener('input', function () { S.q = search.value; var pos = search.selectionStart; render(); var n = document.querySelector('input[type=search]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } });
     var all = h('input', { type: 'number', min: '0', placeholder: 'Set all shown to…', style: 'width:150px', 'aria-label': 'Set every shown fee' });
     var setAll = h('button', { class: 'btn gold sm', onclick: function () {
-      if (all.value === '') return; inputs.forEach(function (o) { if (o.closed.checked) return; o.inp.value = all.value; o.inp.dispatchEvent(new Event('input')); });
+      if (all.value === '') return; rows.forEach(function (o) { if (o.inp.disabled) return; o.inp.value = all.value; o.inp.dispatchEvent(new Event('input')); });
     } }, 'Apply to shown');
+    function bulk(closing) {
+      if (!rows.length) return;
+      if (!confirm((closing ? 'Close' : 'Open') + ' registrations for all ' + rows.length + ' events shown? You still need to press Save to website for it to take effect.')) return;
+      rows.forEach(function (o) { if (evClosed(o.x.ev) !== closing) { if (closing && String(o.x.ev.registrationFee).toLowerCase() !== 'closed') { S.lastFee = S.lastFee || {}; S.lastFee[o.x.ev.name] = o.x.ev.registrationFee; } setClosed(o, closing); } });
+      touch();
+    }
+    var closeAll = h('button', { class: 'btn red sm', onclick: function () { bulk(true); } }, 'Close all shown');
+    var openAll = h('button', { class: 'btn green sm', onclick: function () { bulk(false); } }, 'Open all shown');
     return h('div', {}, [
-      h('div', { class: 'toolbar' }, [search, all, setAll]),
-      h('div', { class: 'note' }, 'Fees are in rupees. The registration form and the payment gateway use the fee saved here. Tick Closed to shut registration for an event (the website then shows it as closed and the payment is refused); untick to reopen it with its old fee.'),
-      h('div', { class: 'tablewrap' }, h('table', { class: 'price-table' }, [h('thead', {}, h('tr', {}, ['Event', 'Category', 'Department', 'Fee (₹)', 'Closed'].map(function (t) { return h('th', {}, t); }))), tbody]))
+      h('div', { class: 'toolbar' }, [search, all, setAll, closeAll, openAll]),
+      h('div', { class: 'note' }, [count, ' · Fees are in rupees. Tick Closed to stop new registrations for an event: the website shows it as closed and the payment page refuses it. The fee is kept, so unticking reopens it as before. Teams that already paid are not affected. Press Save to website to apply.']),
+      h('div', { class: 'tablewrap' }, h('table', { class: 'price-table' }, [h('thead', {}, h('tr', {}, ['Event', 'Category', 'Department', 'Fee (₹)', 'Registrations'].map(function (t) { return h('th', {}, t); }))), tbody]))
     ]);
   }
 

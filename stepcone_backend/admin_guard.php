@@ -36,4 +36,8 @@
     if (!is_array($payload) || ($payload['exp'] ?? 0) < time()) {
         $deny('Session expired. Please sign in again.');
     }
+    // event coordinators have their own token type; it must never open admin or treasurer endpoints
+    if (($payload['sub'] ?? '') !== 'admin') {
+        $deny('Not authorised');
+    }
 })();

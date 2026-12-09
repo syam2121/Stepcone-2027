@@ -3,7 +3,7 @@
     include_once('easebuzz-lib/easebuzz_payment_gateway.php');
 
     // salt for testing env
-    $SALT = "65VJKZZ3EN";
+    $SALT = ""; // real salt lives only in admin_api/config.php
 
     /*
     * Get the API response and verify response is correct or not.

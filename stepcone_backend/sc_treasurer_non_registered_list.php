@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         if ($eventName === 'Global') {
             // Check if student has registered for ANY event
             $query = "
-                SELECT username, jntuno, branch, term, section, mobile, email, gender
+                SELECT username, COALESCE(NULLIF(jntu, ''), jntuno) AS jntuno, branch, term, section, mobile, email, gender
                 FROM gmrit 
                 WHERE email NOT IN (
                     SELECT email FROM events 
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         } else {
             // Check specific event in events table
             $query = "
-                SELECT username, jntuno, branch, term, section, mobile, email, gender
+                SELECT username, COALESCE(NULLIF(jntu, ''), jntuno) AS jntuno, branch, term, section, mobile, email, gender
                 FROM gmrit 
                 WHERE email NOT IN (
                     SELECT email FROM events 

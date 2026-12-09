@@ -2,9 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './SiteFooter.css';
 import stepconeLogo from '/Assets/STEPCONE[1].webp';
+import { PATHS, BASE, IS_LITE_PATH } from '../paths.js';
 
-const encodePath = (path) => btoa(path);
-const DETAILS_PATH = `/${encodePath("/stepcone_$_@*502378r 34374 #$%3$%245 details")}`;
+const DETAILS_PATH = PATHS.about;
 const MAP_URL = 'https://www.google.co.in/maps/place/GMR+Institute+of+Technology/@18.4621944,83.6675039,14.77z/data=!4m6!3m5!1s0x3a3c772724754cc9:0xcf876cd74c2b6b01!8m2!3d18.4664551!4d83.6607752!16s%2Fm%2F02qh6jk';
 
 const SOCIAL = [
@@ -58,8 +58,8 @@ const Footer = ({ visits }) => (
         <h2>Contact</h2>
         <ul>
           <li><a href="mailto:stepcone@gmrit.edu.in"><Ico><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></Ico>stepcone@gmrit.edu.in</a></li>
-          <li><a href="mailto:stepcone2026@gmail.com"><Ico><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></Ico>stepcone2026@gmail.com</a></li>
-          <li><a href="tel:+919963151128"><Ico><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></Ico>Help desk +91 99631 51128</a></li>
+          <li><a href="mailto:stepcone2027@gmail.com"><Ico><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></Ico>stepcone2027@gmail.com</a></li>
+          <li><a href="tel:+916300074335"><Ico><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></Ico>Help desk +91 63000 74335</a></li>
         </ul>
       </div>
 
@@ -77,6 +77,16 @@ const Footer = ({ visits }) => (
       </div>
     </div>
 
+    {visits ? (
+      <div className="sf-counter" role="status" aria-label={`${Number(visits).toLocaleString('en-IN')} visits so far`}>
+        <p className="sf-counter-label">Visitors so far</p>
+        <div className="sf-counter-digits" aria-hidden="true">
+          {String(Math.max(0, Math.floor(Number(visits)))).padStart(6, '0').split('').map((d, i) => <span key={i} className="sf-digit">{d}</span>)}
+        </div>
+        <p className="sf-counter-note">Thank you for being part of STEPCONE 2027</p>
+      </div>
+    ) : null}
+
     <div className="sf-bar">
       <div className="sf-bar-inner">
         <p className="sf-copy">© 2027 STEPCONE, GMRIT</p>
@@ -93,7 +103,11 @@ const Footer = ({ visits }) => (
             </React.Fragment>
           ))}
         </p>
-        {visits ? <p className="sf-visits">{Number(visits).toLocaleString('en-IN')} visits</p> : null}
+        <p className="sf-lite">
+          {IS_LITE_PATH
+            ? <a href={BASE}>Switch to full version</a>
+            : <a href={`${BASE}lite/`}>Lite version (faster on slow phones)</a>}
+        </p>
       </div>
     </div>
   </footer>

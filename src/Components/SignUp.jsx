@@ -1,16 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
-import "./Auth.css";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
+import Navbar from "./Navbar.jsx";
 import StepConeImg from '/Assets/STEPCONE[1].webp';
-import LoadingAnimation from "./LoadingAnimation";
-import InfinityHero from "./InfinityHero.jsx";
-
-const encodePath = (path) => btoa(path);
-const LOGIN_PATH = () => `/${encodePath("/stepcone_$_@&&& 530$215 && --login")}`;
+import { PATHS } from '../paths.js';
+import "./Login.css";
+import "./SignUp.css";
 
 const STEPS = ["About you", "Verify email", "Finish"];
 
+// Create an account in three short steps: about you, verify your email, finish.
 const SignUp = () => {
     const [clgBelongs, setClgBelongs] = useState("");
     const [loading, setLoading] = useState(false);
@@ -63,10 +62,10 @@ const SignUp = () => {
         setNotice(null);
         setIsHidden(true);
 
-        let time = 30;
+        let time = 60;      // the server allows one code per email per minute
         clearInterval(timerRef.current);
         timerRef.current = setInterval(() => {
-            setMessage(`You can request another code in ${time}s`);
+            setMessage(`You can ask for another code in ${time}s`);
             time--;
             if (time < 0) {
                 setIsHidden(false);
@@ -85,7 +84,10 @@ const SignUp = () => {
             if (responseData.status === 'error') throw new Error(responseData.message);
             setNotice({ type: "info", text: responseData.message });
         } catch (err) {
-            setNotice({ type: "error", text: (err && err.message && !/status code|Network/.test(err.message)) ? err.message : "Could not send the code. Try again in a moment." });
+            // the server explains itself (wait a minute, already registered, ...) even when it answers 429
+            const serverText = err?.response?.data?.message;
+            const own = err && err.message && !/status code|Network/.test(err.message) ? err.message : '';
+            setNotice({ type: "error", text: serverText || own || "Could not send the code. Try again in a moment." });
             clearInterval(timerRef.current);
             setIsHidden(false);
             setMessage("");
@@ -133,18 +135,13 @@ const SignUp = () => {
         formData.append('gender', formvalue.gender);
         formData.append('password', formvalue.password);
 
-        const profilePicInput = document.querySelector('input[name="profilepic"]');
-        if (profilePicInput && profilePicInput.files.length > 0) {
-            formData.append('profilepic', profilePicInput.files[0]);
-        }
-
         try {
             const response = await axios.post("/stepcone/stepcone_backend/signUp.php", formData);
             const { status, message: serverMessage } = response.data;
 
             if (status === 1) {
                 setNotice({ type: "ok", text: serverMessage || "Account created. Taking you to sign in…" });
-                setTimeout(() => navigate(LOGIN_PATH()), 1400);
+                setTimeout(() => navigate(PATHS.login), 1400);
             } else {
                 setNotice({ type: "error", text: serverMessage || "Could not create the account." });
             }
@@ -160,47 +157,32 @@ const SignUp = () => {
     const created = notice && notice.type === "ok";
 
     return (
-        <main className="auth-page auth-page--solo">
-            <LoadingAnimation loading={loading} />
+        <>
+            <Navbar />
+            <main className="lg-page">
+                <div className="lg-card su-card">
+                    <div className="lg-mark" aria-hidden="true"><img src={StepConeImg} alt="" /></div>
 
-            <div className="auth-topbar">
-                <Link to="/" aria-label="STEPCONE home"><img src={StepConeImg} alt="STEPCONE" /></Link>
-                <Link to={LOGIN_PATH()} className="auth-topbar-link">Already registered? <b>Sign in</b></Link>
-            </div>
+                    <h1 className="lg-title">Create your account</h1>
+                    <p className="lg-sub">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
 
-            <div className="auth-card auth-card--wide">
-                <aside className="auth-brand">
-                    <InfinityHero />
-                    <div className="auth-brand-inner">
-                        <img src={StepConeImg} alt="" />
-                        <p className="auth-brand-title">STEPCONE 2027</p>
-                        <p className="auth-brand-theme"><b className="g">Genesis</b> to <b className="r">Regenesis</b></p>
-                        <p className="auth-brand-meta">19th edition · 29th &amp; 30th January</p>
-                    </div>
-                </aside>
-
-                <div className="auth-form-wrap">
-                    <h1 className="auth-title">Create your account</h1>
-                    <p className="auth-sub">Step {step + 1} of {STEPS.length}</p>
-
-                    <ol className="auth-steps" aria-label="Progress">
+                    <ol className="su-steps" aria-label="Progress">
                         {STEPS.map((label, i) => (
                             <li key={label} className={i < step ? "is-done" : i === step ? "is-current" : ""} aria-current={i === step ? "step" : undefined}>
-                                <div className="auth-step-bar" />
-                                <div className="auth-step-label">{label}</div>
+                                <span className="su-bar" /><span className="su-name">{label}</span>
                             </li>
                         ))}
                     </ol>
 
-                    {notice && <p className={`auth-notice auth-notice--${notice.type}`} role={notice.type === "error" ? "alert" : "status"}>{notice.text}</p>}
+                    {notice && <p className={`lg-notice lg-notice--${notice.type === "info" ? "ok" : notice.type}`} role={notice.type === "error" ? "alert" : "status"}>{notice.text}</p>}
 
-                    <form onSubmit={handleSubmit} encType="multipart/form-data" noValidate>
+                    <form onSubmit={handleSubmit} noValidate>
                         <div ref={stepRef} key={step}>
                             {step === 0 && (
                                 <>
-                                    <div className="auth-field">
-                                        <span className="auth-label" id="aff-label">I study at</span>
-                                        <div className="auth-seg" role="radiogroup" aria-labelledby="aff-label">
+                                    <div className="lg-field">
+                                        <span className="su-label" id="aff-label">I study at</span>
+                                        <div className="su-seg" role="radiogroup" aria-labelledby="aff-label">
                                             <label>
                                                 <input type="radio" name="affiliation" value="1" checked={clgBelongs === "1"} onChange={handleCollegeChange} required />
                                                 <span>GMRIT</span>
@@ -212,30 +194,30 @@ const SignUp = () => {
                                         </div>
                                     </div>
 
-                                    <div className="auth-field">
+                                    <div className="lg-field">
                                         <label htmlFor="su-username">Full name</label>
-                                        <input id="su-username" type="text" name="username" className="auth-input" autoComplete="name"
+                                        <input id="su-username" type="text" name="username" className="su-input" autoComplete="name"
                                             value={myEmail.username} onChange={handleOTP} required placeholder="As it should appear on your certificate" />
                                     </div>
 
                                     {clgBelongs === "1" && (
-                                        <div className="auth-field" id="gmrit">
+                                        <div className="lg-field" id="gmrit">
                                             <label htmlFor="su-jntu">JNTU number</label>
-                                            <input id="su-jntu" type="text" name="jntu" className="auth-input" autoComplete="off"
+                                            <input id="su-jntu" type="text" name="jntu" className="su-input" autoComplete="off"
                                                 value={formvalue.jntu} onChange={handleInput} required placeholder="e.g. 24341A1234" />
                                         </div>
                                     )}
                                     {clgBelongs === "0" && (
-                                        <div className="auth-field" id="nongmrit">
+                                        <div className="lg-field" id="nongmrit">
                                             <label htmlFor="su-college">College name</label>
-                                            <input id="su-college" type="text" name="nongmrit_clg" className="auth-input" autoComplete="organization"
+                                            <input id="su-college" type="text" name="nongmrit_clg" className="su-input" autoComplete="organization"
                                                 value={formvalue.nongmrit_clg} onChange={handleInput} required placeholder="Your college" />
                                         </div>
                                     )}
 
-                                    <div className="auth-field">
+                                    <div className="lg-field">
                                         <label htmlFor="su-mobile">Mobile number</label>
-                                        <input id="su-mobile" type="tel" name="mobile" className="auth-input" autoComplete="tel" inputMode="numeric"
+                                        <input id="su-mobile" type="tel" name="mobile" className="su-input" autoComplete="tel" inputMode="numeric"
                                             value={formvalue.mobile} onChange={handleInput} required placeholder="10-digit number" />
                                     </div>
                                 </>
@@ -243,35 +225,35 @@ const SignUp = () => {
 
                             {step === 1 && (
                                 <>
-                                    <div className="auth-field">
+                                    <div className="lg-field">
                                         <label htmlFor="su-email">{emailLabel}</label>
-                                        <input id="su-email" type="email" name="email" className="auth-input" autoComplete="email"
+                                        <input id="su-email" type="email" name="email" className="su-input" autoComplete="email"
                                             value={myEmail.email} onChange={handleOTP} required placeholder={clgBelongs === "1" ? "your JNTU mail" : "you@gmail.com"} />
-                                        <p className="auth-hint">We send a one-time code to this address to confirm it is yours</p>
+                                        <p className="su-hint">We send a one-time code to this address to confirm it is yours.</p>
                                     </div>
 
-                                    <div className="auth-field">
+                                    <div className="lg-field">
                                         <label htmlFor="su-otp">One-time code</label>
-                                        <div className="auth-otp">
-                                            <input id="su-otp" type="number" name="otp" className="auth-input" inputMode="numeric" autoComplete="one-time-code"
+                                        <div className="su-otp">
+                                            <input id="su-otp" type="number" name="otp" className="su-input" inputMode="numeric" autoComplete="one-time-code"
                                                 value={formvalue.otp} onChange={handleInput} required placeholder="Enter the code" />
                                             {!isHidden && (
-                                                <button type="button" className="auth-btn auth-btn--ghost auth-btn--sm" onClick={handleEmail}>
-                                                    {message === "" && notice && notice.type === "info" ? "Resend code" : "Send code"}
+                                                <button type="button" className="su-ghost" onClick={handleEmail}>
+                                                    {message === "" && notice && notice.type === "info" ? "Resend" : "Send code"}
                                                 </button>
                                             )}
                                         </div>
-                                        {message && <p className="auth-timer" role="status">{message}</p>}
+                                        {message && <p className="su-hint" role="status">{message}</p>}
                                     </div>
                                 </>
                             )}
 
                             {step === 2 && (
                                 <>
-                                    <div className="auth-row">
-                                        <div className="auth-field">
+                                    <div className="su-row">
+                                        <div className="lg-field">
                                             <label htmlFor="su-year">Year</label>
-                                            <select id="su-year" name="year" className="auth-select" value={formvalue.year} onChange={handleInput} required>
+                                            <select id="su-year" name="year" className="su-input" value={formvalue.year} onChange={handleInput} required>
                                                 <option value="">Select</option>
                                                 <option value="1">First</option>
                                                 <option value="2">Second</option>
@@ -279,9 +261,9 @@ const SignUp = () => {
                                                 <option value="4">Fourth</option>
                                             </select>
                                         </div>
-                                        <div className="auth-field">
+                                        <div className="lg-field">
                                             <label htmlFor="su-branch">Branch</label>
-                                            <select id="su-branch" name="branch" className="auth-select" value={formvalue.branch} onChange={handleInput} required>
+                                            <select id="su-branch" name="branch" className="su-input" value={formvalue.branch} onChange={handleInput} required>
                                                 <option value="">Select</option>
                                                 {["CSE", "IT", "AIML", "AIDS", "ECE", "MECH", "CIVIL", "EEE", "CHEM", "OTHERS"].map((b) => (
                                                     <option key={b} value={b}>{b}</option>
@@ -290,42 +272,44 @@ const SignUp = () => {
                                         </div>
                                     </div>
 
-                                    <div className="auth-field">
+                                    <div className="lg-field">
                                         <label htmlFor="su-gender">Gender</label>
-                                        <select id="su-gender" name="gender" className="auth-select" value={formvalue.gender} onChange={handleInput} required>
+                                        <select id="su-gender" name="gender" className="su-input" value={formvalue.gender} onChange={handleInput} required>
                                             <option value="">Select</option>
                                             <option value="M">Male</option>
                                             <option value="F">Female</option>
                                         </select>
                                     </div>
 
-                                    <div className="auth-field">
+                                    <div className="lg-field">
                                         <label htmlFor="su-password">Password</label>
-                                        <div className="auth-pass">
-                                            <input id="su-password" type={showPass ? "text" : "password"} name="password" className="auth-input" autoComplete="new-password"
-                                                value={formvalue.password} onChange={handleInput} required placeholder="Create a password" />
-                                            <button type="button" className="auth-pass-toggle" onClick={() => setShowPass((s) => !s)} aria-pressed={showPass}>
+                                        <div className="su-otp">
+                                            <input id="su-password" type={showPass ? "text" : "password"} name="password" className="su-input" autoComplete="new-password"
+                                                value={formvalue.password} onChange={handleInput} required minLength={6} placeholder="At least 6 characters" />
+                                            <button type="button" className="su-ghost" onClick={() => setShowPass((s) => !s)} aria-pressed={showPass}>
                                                 {showPass ? "Hide" : "Show"}
                                             </button>
                                         </div>
-                                        <p className="auth-hint">Use letters and numbers. You will sign in with this and your email</p>
                                     </div>
                                 </>
                             )}
                         </div>
 
-                        <div className="auth-actions">
-                            {step > 0 && <button type="button" className="auth-btn auth-btn--ghost" onClick={goBack} disabled={loading || created}>Back</button>}
-                            {step < STEPS.length - 1 ? (
-                                <button type="submit" className="auth-btn" disabled={loading}>Continue</button>
-                            ) : (
-                                <button type="submit" className="auth-btn" disabled={loading || created}>{loading ? "Creating account…" : "Create account"}</button>
-                            )}
+                        <div className="su-actions">
+                            {step > 0 && <button type="button" className="lg-alt su-back" onClick={goBack} disabled={loading || created}>Back</button>}
+                            <button type="submit" className="lg-btn su-next" disabled={loading || (step === STEPS.length - 1 && created)}>
+                                {loading ? <span className="lg-spin" aria-hidden="true" /> : null}
+                                {step < STEPS.length - 1 ? (loading ? "Checking…" : "Continue") : (loading ? "Creating account…" : "Create account")}
+                            </button>
                         </div>
                     </form>
+
+                    <div className="lg-or"><span>Already registered?</span></div>
+                    <Link className="lg-alt" to={PATHS.login}>Sign in</Link>
                 </div>
-            </div>
-        </main>
+                <p className="lg-foot">STEPCONE 2027 · 29 &amp; 30 January · GMRIT, Rajam</p>
+            </main>
+        </>
     );
 };
 

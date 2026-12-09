@@ -1,82 +1,86 @@
-import React, { useState } from "react";
-import axios from "axios";
-import "./Auth.css";
-import stepConeLogo from "/Assets/STEPCONE[1].webp";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import Navbar from "./Navbar.jsx";
-import InfinityHero from "./InfinityHero.jsx";
-import LoadingAnimation from './LoadingAnimation.jsx';
+import { useState } from 'react';
+import axios from 'axios';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Navbar from './Navbar.jsx';
+import stepConeLogo from '/Assets/STEPCONE[1].webp';
+import { PATHS, APP_BASE } from '../paths.js';
+import './Login.css';
 
-const encodePath = (path) => btoa(path);
+const Icon = ({ children }) => (
+    <svg className="lg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const MailIcon = () => <Icon><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></Icon>;
+const LockIcon = () => <Icon><rect x="4" y="10.5" width="16" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></Icon>;
+const EyeIcon = ({ off }) => (
+    <Icon>
+        <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="2.8" />
+        {off && <path d="m4 4 16 16" />}
+    </Icon>
+);
 
+// Sign in. A second view in the same card handles "forgot password" (an emailed reset link).
 const Login = () => {
     const navigate = useNavigate();
     // Pages that send a visitor here (for example "Register") pass where to go back to after signing in.
     const location = useLocation();
+
+    const [view, setView] = useState('signin');           // 'signin' | 'reset'
     const [loading, setLoading] = useState(false);
-    const [formValue, setFormValue] = useState({ email: "", password: "" });
+    const [form, setForm] = useState({ email: '', password: '' });
     const [showPass, setShowPass] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
+    const [error, setError] = useState('');
+    const [resetEmail, setResetEmail] = useState('');
+    const [notice, setNotice] = useState(null);           // { type: 'ok' | 'error', text }
 
-    // forgot password, shown inline instead of a browser prompt
-    const [resetOpen, setResetOpen] = useState(false);
-    const [resetEmail, setResetEmail] = useState("");
-    const [resetNotice, setResetNotice] = useState(null);
-
-    const handleInput = (e) => {
-        setFormValue({ ...formValue, [e.target.name]: e.target.value });
-        if (errorMessage) setErrorMessage("");
+    const onInput = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+        if (error) setError('');
     };
 
-    const handleSubmit = async (e) => {
+    const signIn = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setErrorMessage("");
-
+        setError('');
         try {
-            const response = await axios.post("/stepcone/stepcone_backend/login.php", {
-                email: formValue.email,
-                password: formValue.password,
-            });
-            const responseData = response.data;
-            if (responseData.status === "success") {
-                localStorage.setItem("stepconeUser", JSON.stringify({ user: { email: formValue.email } }));
+            const { data } = await axios.post('/stepcone/stepcone_backend/login.php', { email: form.email, password: form.password });
+            if (data.status === 'success') {
+                localStorage.setItem('stepconeUser', JSON.stringify({ user: { email: form.email } }));
 
                 if (location.state && location.state.redirectTo) {
                     navigate(location.state.redirectTo, { state: location.state.redirectState });
                     return;
                 }
-
-                if (responseData.affiliated === "1") {
-                    window.location.href = "/stepcone/";
-                } else if (responseData.nongmruser.accomodation === "0" && responseData.nongmruser.paid_amount == 0) {
-                    navigate(`/${encodePath("/stepcone_$_**23209@&***(072462)8''8&#%$@^#@#%$^&*^&%^$%#$@#General-Registration")}`);
+                if (data.affiliated === '1') {
+                    window.location.href = APP_BASE;
+                } else if (data.nongmruser.accomodation === '0' && data.nongmruser.paid_amount == 0) {
+                    navigate(PATHS.general);
                 } else {
-                    window.location.href = "/stepcone/";
+                    window.location.href = APP_BASE;
                 }
             } else {
-                setErrorMessage(responseData.message || "Email or password is incorrect.");
+                setError(data.message || 'Email or password is incorrect.');
             }
-        } catch (error) {
-            console.error("Error during login:", error);
-            setErrorMessage("Could not reach the server. Check your connection and try again.");
+        } catch (err) {
+            console.error('Error during login:', err);
+            setError('Could not reach the server. Check your connection and try again.');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleGetPassword = async (e) => {
+    const openReset = () => { setResetEmail(form.email); setNotice(null); setView('reset'); };
+
+    const sendLink = async (e) => {
         e.preventDefault();
         if (!resetEmail) return;
         setLoading(true);
-        setResetNotice(null);
+        setNotice(null);
         try {
-            const response = await axios.post("/stepcone/stepcone_backend/get_mail_password.php", { email: resetEmail });
-            if (response.data) {
-                setResetNotice({ type: "info", text: response.data.message });
-            }
-        } catch (error) {
-            setResetNotice({ type: "error", text: "Could not send the password. Try again in a moment." });
+            const { data } = await axios.post('/stepcone/stepcone_backend/get_mail_password.php', { email: resetEmail });
+            setNotice({ type: data?.status === 'success' ? 'ok' : 'error', text: data?.message || 'Done.' });
+        } catch {
+            setNotice({ type: 'error', text: 'Could not send the reset link. Try again in a moment.' });
         } finally {
             setLoading(false);
         }
@@ -85,96 +89,75 @@ const Login = () => {
     return (
         <>
             <Navbar />
-            <main className="auth-page" id="login-main">
-                <LoadingAnimation loading={loading} />
-                <div className="auth-card">
-                    <aside className="auth-brand">
-                        <InfinityHero />
-                        <div className="auth-brand-inner">
-                            <img src={stepConeLogo} alt="" />
-                            <p className="auth-brand-title">STEPCONE 2027</p>
-                            <p className="auth-brand-theme"><b className="g">Genesis</b> to <b className="r">Regenesis</b></p>
-                            <p className="auth-brand-meta">19th edition · 29th &amp; 30th January</p>
-                        </div>
-                    </aside>
+            <main className="lg-page">
+                <div className="lg-card">
+                    <div className="lg-mark" aria-hidden="true"><img src={stepConeLogo} alt="" /></div>
 
-                    <div className="auth-form-wrap">
-                        <h1 className="auth-title">Sign in</h1>
-                        <p className="auth-sub">Use the email you registered with</p>
+                    {view === 'signin' ? (
+                        <form onSubmit={signIn}>
+                            <h1 className="lg-title">Welcome back</h1>
+                            <p className="lg-sub">Sign in to register for events and manage your team.</p>
 
-                        {errorMessage && <p className="auth-notice auth-notice--error" role="alert">{errorMessage}</p>}
+                            {error && <p className="lg-notice lg-notice--error" role="alert">{error}</p>}
 
-                        <form onSubmit={handleSubmit} noValidate={false}>
-                            <div className="auth-field">
-                                <label htmlFor="login-email">Email</label>
-                                <input
-                                    id="login-email"
-                                    type="email"
-                                    name="email"
-                                    placeholder="you@example.com"
-                                    className="auth-input"
-                                    autoComplete="email"
-                                    value={formValue.email}
-                                    onChange={handleInput}
-                                    required
-                                />
+                            <div className="lg-field">
+                                <label htmlFor="lg-email">Email</label>
+                                <div className="lg-wrap">
+                                    <MailIcon />
+                                    <input id="lg-email" name="email" type="email" placeholder="you@example.com" autoComplete="email"
+                                        value={form.email} onChange={onInput} required />
+                                </div>
                             </div>
-                            <div className="auth-field">
-                                <label htmlFor="login-password">Password</label>
-                                <div className="auth-pass">
-                                    <input
-                                        id="login-password"
-                                        type={showPass ? "text" : "password"}
-                                        name="password"
-                                        placeholder="Your password"
-                                        className="auth-input"
-                                        autoComplete="current-password"
-                                        value={formValue.password}
-                                        onChange={handleInput}
-                                        required
-                                    />
-                                    <button type="button" className="auth-pass-toggle" onClick={() => setShowPass((s) => !s)} aria-pressed={showPass}>
-                                        {showPass ? "Hide" : "Show"}
+
+                            <div className="lg-field">
+                                <div className="lg-label-row">
+                                    <label htmlFor="lg-pass">Password</label>
+                                    <button type="button" className="lg-link" onClick={openReset}>Forgot password?</button>
+                                </div>
+                                <div className="lg-wrap">
+                                    <LockIcon />
+                                    <input id="lg-pass" name="password" type={showPass ? 'text' : 'password'} placeholder="Your password" autoComplete="current-password"
+                                        value={form.password} onChange={onInput} required />
+                                    <button type="button" className="lg-eye" onClick={() => setShowPass((s) => !s)}
+                                        aria-label={showPass ? 'Hide password' : 'Show password'} aria-pressed={showPass}>
+                                        <EyeIcon off={showPass} />
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="auth-between">
-                                <span />
-                                <button type="button" className="auth-link" onClick={() => { setResetOpen((o) => !o); setResetEmail(formValue.email); setResetNotice(null); }} aria-expanded={resetOpen}>
-                                    Forgot password?
-                                </button>
-                            </div>
-
-                            {resetOpen && (
-                                <div className="auth-reset">
-                                    <div className="auth-field">
-                                        <label htmlFor="reset-email">Registered email</label>
-                                        <input id="reset-email" type="email" className="auth-input" autoComplete="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="you@example.com" />
-                                    </div>
-                                    {resetNotice && <p className={`auth-notice auth-notice--${resetNotice.type}`} role="status">{resetNotice.text}</p>}
-                                    <button type="button" className="auth-btn auth-btn--ghost auth-btn--sm" onClick={handleGetPassword} disabled={!resetEmail || loading}>
-                                        Email me my password
-                                    </button>
-                                </div>
-                            )}
-
-                            <button type="submit" className="auth-btn" disabled={loading}>
-                                {loading ? "Signing in…" : "Sign in"}
+                            <button type="submit" className="lg-btn" disabled={loading}>
+                                {loading ? <span className="lg-spin" aria-hidden="true" /> : null}
+                                {loading ? 'Signing in…' : 'Sign in'}
                             </button>
-                        </form>
 
-                        <p className="auth-foot">
-                            New to STEPCONE?{" "}
-                            <Link
-                                to={`/${encodePath("/stepcone_$_@&&& 530$215 3478rg3 fv348r34 && --signup")}`}
-                                className="auth-link"
-                            >
-                                Create an account
-                            </Link>
-                        </p>
-                    </div>
+                            <div className="lg-or"><span>New to STEPCONE?</span></div>
+                            <Link className="lg-alt" to={PATHS.signup}>Create an account</Link>
+                        </form>
+                    ) : (
+                        <form onSubmit={sendLink}>
+                            <h1 className="lg-title">Reset your password</h1>
+                            <p className="lg-sub">Enter your registered email. We will send you a link to choose a new password.</p>
+
+                            {notice && <p className={`lg-notice lg-notice--${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.text}</p>}
+
+                            <div className="lg-field">
+                                <label htmlFor="lg-reset">Registered email</label>
+                                <div className="lg-wrap">
+                                    <MailIcon />
+                                    <input id="lg-reset" type="email" placeholder="you@example.com" autoComplete="email"
+                                        value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required />
+                                </div>
+                            </div>
+
+                            <button type="submit" className="lg-btn" disabled={loading || !resetEmail}>
+                                {loading ? <span className="lg-spin" aria-hidden="true" /> : null}
+                                {loading ? 'Sending…' : 'Send reset link'}
+                            </button>
+                            <button type="button" className="lg-alt lg-alt--btn" onClick={() => { setView('signin'); setNotice(null); }}>Back to sign in</button>
+                        </form>
+                    )}
                 </div>
+                <p className="lg-foot">STEPCONE 2027 · 29 &amp; 30 January · GMRIT, Rajam</p>
             </main>
         </>
     );

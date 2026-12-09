@@ -11,14 +11,14 @@ p {
 }
 
 .footer-wrapper {
-    background: #01040e;
+    background: #04101a;
 }
 
 .footer-quantum-shell {
     position: relative;
     min-height: 60vh;
     overflow: hidden;
-    background: #01040e;
+    background: #04101a;
 }
 
 .footer-quantum-shell__nebula {
@@ -49,7 +49,7 @@ p {
     text-align: center;
     color: white;
     overflow: hidden;
-    background: rgba(3, 8, 24, 0.7);
+    background: rgba(255, 255, 255, 0.7);
     border: 1px solid rgba(17, 230, 255, 0.12);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(17, 230, 255, 0.08);
     border-radius: 32px;
@@ -127,7 +127,7 @@ p {
     /* Slightly larger */
     height: clamp(50px, 10vw, 70px);
     border-radius: 50%;
-    background: rgba(0, 10, 20, 0.6);
+    background: rgba(255, 255, 255, 0.6);
     /* Darker background for contrast */
     backdrop-filter: blur(5px);
     border: 1px solid rgba(17, 230, 255, 0.8);
@@ -172,11 +172,11 @@ p {
     border-radius: 999px;
     white-space: nowrap;
     text-align: center;
-    color: #00ffff;
+    color: #0f172a;
     font-weight: 700;
     font-family: "Rajdhani", sans-serif;
     font-size: clamp(10px, 2vw, 14px);
-    background: rgba(0, 10, 20, 0.85);
+    background: rgba(255, 255, 255, 0.85);
     border: 1px solid rgba(0, 255, 255, 0.35);
     backdrop-filter: blur(6px);
     text-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
@@ -558,8 +558,8 @@ p {
 
 .hitcount {
     background: linear-gradient(135deg,
-            rgba(15, 15, 35, 0.95),
-            rgba(17, 44, 28, 0.95)) !important;
+            rgba(255, 255, 255, 0.95),
+            rgba(255, 255, 255, 0.95)) !important;
     padding: 1rem 0 !important;
     margin: 0;
     border-top: 1px solid rgba(61, 220, 132, 0.2);

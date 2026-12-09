@@ -1,3 +1,20 @@
-/* Treasurer dashboard shares the admin layout (see StepconeAdmin.css). */
+/* Treasurer dashboard shares the admin layout (see StepconeAdmin.css).
+   The money panels used dark Bootstrap tables; here they follow the same light look as the rest. */
 @import './StepconeAdmin.css';
-.adm-shell .adm-dark { background: #111a2e; border-radius: 14px; padding: 20px !important; margin-bottom: 16px; }
+
+.adm-shell .adm-dark, .adm-shell .adm-dark.text-light { background: #fff; color: var(--a-ink) !important; border: 1px solid var(--a-line); border-radius: 14px; padding: 22px !important; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(23, 32, 51, .04); }
+.adm-shell .adm-dark h1, .adm-shell .adm-dark .text-warning { color: var(--a-ink) !important; font-weight: 800; font-size: 1.35rem; text-align: left !important; margin-bottom: 14px !important; }
+.adm-shell .adm-dark .text-light, .adm-shell .adm-dark .text-white, .adm-shell .adm-dark .text-info { color: var(--a-ink) !important; }
+.adm-shell .adm-dark .text-success { color: #0c8a5e !important; }
+.adm-shell .adm-dark .text-danger { color: #c0334a !important; }
+.adm-shell .adm-dark .table, .adm-shell .adm-dark .table-dark {
+  --bs-table-bg: #fff; --bs-table-color: #172033; --bs-table-border-color: #e3e8f1; --bs-table-hover-bg: #f8faff; --bs-table-hover-color: #172033;
+  background: #fff !important; color: var(--a-ink) !important; border-color: var(--a-line) !important; font-size: .85rem;
+}
+.adm-shell .adm-dark .table > :not(caption) > * > *, .adm-shell .adm-dark .table-dark > :not(caption) > * > * { background-color: #fff !important; color: var(--a-ink) !important; border-color: var(--a-line) !important; box-shadow: none !important; }
+.adm-shell .adm-dark .table thead th { background-color: #f4f6fb !important; color: #4a5875 !important; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+.adm-shell .adm-dark .table-hover > tbody > tr:hover > * { background-color: #f8faff !important; }
+.adm-shell .adm-dark .table td.text-success { color: #0c8a5e !important; }
+.adm-shell .adm-dark .form-control, .adm-shell .adm-dark .form-select { background: #fff; color: var(--a-ink); border: 1px solid #d3dbe8; border-radius: 10px; }
+.adm-shell .adm-dark .btn-outline-light { color: var(--a-accent-ink); border-color: #cbd4a8; }
+.adm-shell .adm-dark .bg-secondary, .adm-shell .adm-dark .bg-dark { background: #f4f6fb !important; color: var(--a-ink) !important; border: 1px solid var(--a-line); }

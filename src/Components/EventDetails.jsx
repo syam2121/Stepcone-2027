@@ -4,10 +4,11 @@ import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../session.js';
 import './EventPage.css';
 import { posterFor } from './eventPosters.js';
+import { PATHS } from '../paths.js';
+import { isEventClosed } from '../eventStatus.js';
 
-const encodePath = (path) => btoa(path);
-const REG_FORM_PATH = `/${encodePath("/stepcone_$_**23209@&***)(714)530$2-++ && --eventRegsitrationForm")}`;
-const LOGIN_PATH = `/${encodePath("/stepcone_$_@&&& 530$215 && --login")}`;
+const REG_FORM_PATH = PATHS.eventForm;
+const LOGIN_PATH = PATHS.login;
 const PDF_BASE = '/stepcone/Assets/events_info';
 
 const CATEGORY_LABELS = { central: 'Central', signature: 'Signature', frontline: 'Frontline', onsite: 'On-site', workshops: 'Workshops' };
@@ -18,7 +19,9 @@ const HANDLED = new Set(['id', 'name', 'dept', 'image', 'ruleBook', 'description
   'externalJudges', 'teamTarget', 'externalTeamsTarget', 'internalTeamsTarget', 'registrationFee', 'teamSize', 'firstPrize',
   'secondPrize', 'date', 'problemStatements', 'expectedNoOfParticipants', 'facultySpoc', 'schedule', 'rounds', 'agenda',
   'evaluationAndResult', 'planOfAction', 'guidelines', 'eventGuidelines', 'requirements', 'judgingCriteria', 'highlights',
-  'registration', 'prizes', 'poster', 'feeUnit', 'totalPrize', 'thirdPrize', 'minTeamSize', 'overnight', 'time', 'duration', 'venue']);
+  'registration', 'prizes', 'poster', 'feeUnit', 'totalPrize', 'thirdPrize', 'minTeamSize', 'overnight', 'time', 'duration', 'venue',
+  'note', 'notes']);
+// Guidelines, judging criteria and notes are in each event's rule book (SOP), so the page does not repeat them.
 
 const humanize = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const asList = (v) => (Array.isArray(v) ? v : typeof v === 'string' && !TBA.test(v) ? [v] : []).filter((x) => typeof x === 'string' && x.trim());
@@ -134,7 +137,7 @@ const EventDetails = () => {
   const view = useMemo(() => {
     if (!event) return null;
     const fee = String(event.registrationFee ?? '').trim();
-    const closed = /closed/i.test(fee);
+    const closed = isEventClosed(event);
     const feeText = closed ? 'Registrations closed' : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
     const ts = Number(event.teamSize);
     const mn = Number(event.minTeamSize);
@@ -171,9 +174,7 @@ const EventDetails = () => {
 
     return {
       fee, closed, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
-      guidelines: [...asList(event.eventGuidelines), ...asList(event.guidelines)],
       requirements: asList(event.requirements),
-      judging: asList(event.judgingCriteria),
       highlights: asList(event.highlights),
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
@@ -318,9 +319,7 @@ const EventDetails = () => {
             )}
 
             {view.plan.length > 0 && <Section title="Plan of the day" id="ed-plan"><List items={view.plan} /></Section>}
-            {view.guidelines.length > 0 && <Section title="Guidelines" id="ed-guide"><List items={view.guidelines} tick /></Section>}
             {view.requirements.length > 0 && <Section title="What you need" id="ed-req"><List items={view.requirements} tick /></Section>}
-            {view.judging.length > 0 && <Section title="Judging criteria" id="ed-judge"><List items={view.judging} /></Section>}
             {view.highlights.length > 0 && <Section title="Highlights" id="ed-high"><List items={view.highlights} /></Section>}
             {view.rewards.length > 0 && <Section title="Certificates and rewards" id="ed-rew"><List items={view.rewards} /></Section>}
             {view.extra.map((x, i) => (

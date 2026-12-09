@@ -3,6 +3,7 @@
 // server knows and expires after 7 days. It is attached to every call to the admin/treasurer endpoints
 // (stepcone_backend/sc_*.php), which refuse requests without it.
 import axios from 'axios';
+import { APP_BASE } from './paths.js';
 
 const KEY = 'adminToken';
 const LOGIN_URL = '/stepcone/stepcone_backend/admin_api/index.php?action=login';
@@ -66,7 +67,7 @@ axios.interceptors.response.use(
   (err) => {
     if (err?.response?.status === 401 && ADMIN_API.test(err?.config?.url || '')) {
       adminLogout();
-      if (!window.location.hash.startsWith('#/admin')) window.location.hash = '#/admin';
+      if (!window.location.pathname.endsWith('/admin')) window.location.href = APP_BASE + 'admin';
     }
     return Promise.reject(err);
   }

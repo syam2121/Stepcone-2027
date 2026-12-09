@@ -1,0 +1,441 @@
+/* Light mode: hand-tuned details. Loaded after the generated rules so these win. */
+html[data-theme="classic"][data-mode="light"] .nb-toggle i { background: #0b1f29; }
+html[data-theme="classic"][data-mode="light"] .nb-toggle { background: #ffffff; border-color: rgba(6, 21, 28, .2); }
+html[data-theme="classic"][data-mode="light"] .nb-link { color: #0b1f29; }
+html[data-theme="classic"][data-mode="light"] .nb-link.is-active, html[data-theme="classic"][data-mode="light"] .nb-sheet-link.is-active { background: #e4f4e8; color: #1f7a35; }
+
+/* ---- hand-tuned details (the generated rules below cover the rest) ---- */
+
+/* ---- calm accents: no neon on white ----
+   One muted line palette for every loop and divider: slate blue -> teal -> sage green -> soft gold,
+   solid strokes, no blurred halos, small quiet dots. */
+
+/* hero infinity loop */
+html[data-mode="light"] #infGrad stop:nth-child(1) { stop-color: #3f6aa3; }
+html[data-mode="light"] #infGrad stop:nth-child(2) { stop-color: #3a7fae; }
+html[data-mode="light"] #infGrad stop:nth-child(3) { stop-color: #2f8686; }
+html[data-mode="light"] #infGrad stop:nth-child(4) { stop-color: #3f8a55; }
+html[data-mode="light"] #infGrad stop:nth-child(5) { stop-color: #b37f2e; }
+html[data-mode="light"] #infCore stop:nth-child(1) { stop-color: #ffffff; }
+html[data-mode="light"] #infCore stop:nth-child(2) { stop-color: #d7e9ea; }
+html[data-mode="light"] #infCore stop:nth-child(3) { stop-color: #d7e9ea; stop-opacity: 0; }
+html[data-mode="light"] .old-home .inf-glow { display: none; }
+html[data-mode="light"] .old-home .inf-line { stroke-width: 6; }
+html[data-mode="light"] .old-home .inf-loop { filter: drop-shadow(0 10px 18px rgba(15, 40, 50, .10)); }
+html[data-mode="light"] .old-home .inf-flow { stroke: #ffffff; opacity: .55; }
+html[data-mode="light"] .old-home .inf-flow-2 { opacity: .45; }
+html[data-mode="light"] .old-home .inf-dot { filter: none; opacity: .55; }
+html[data-mode="light"] .old-home .inf-dot-blue { fill: #3f6aa3; }
+html[data-mode="light"] .old-home .inf-dot-green { fill: #3f8a55; }
+html[data-mode="light"] .old-home .inf-core path { fill: #2f8686; opacity: .7; }
+html[data-mode="light"] .old-home .inf-dawn { opacity: .45 !important; animation: none; }
+/* the city at dawn: a soft, pale skyline */
+html[data-mode="light"] #infCityGrad stop:nth-child(1) { stop-color: #dbe7ea; }
+html[data-mode="light"] #infCityGrad stop:nth-child(2) { stop-color: #c7d8dc; }
+html[data-mode="light"] .old-home .inf-city { opacity: .8; }
+html[data-mode="light"] .old-home .inf-win { fill: #d9b46a; }
+html[data-mode="light"] .old-home .inf-turbine > rect { fill: #aebfc4; }
+html[data-mode="light"] .old-home .inf-blades path { fill: #8ea3aa; }
+
+/* thin divider loops between sections: a warm gold ribbon */
+html[data-mode="light"] #tdGrad stop:nth-child(1) { stop-color: #9a7424; }
+html[data-mode="light"] #tdGrad stop:nth-child(2) { stop-color: #b8892f; }
+html[data-mode="light"] #tdGrad stop:nth-child(3) { stop-color: #d6a945; }
+html[data-mode="light"] #tdGrad stop:nth-child(4) { stop-color: #b8892f; }
+html[data-mode="light"] #tdGrad stop:nth-child(5) { stop-color: #9a7424; }
+html[data-mode="light"] .old-home .theme-divider { background: transparent; }
+html[data-mode="light"] .old-home .td-line { filter: drop-shadow(0 1px 2px rgba(154, 116, 36, .18)); opacity: .85; stroke-width: 1.8; }
+html[data-mode="light"] .old-home .td-line-2 { opacity: .45; }
+html[data-mode="light"] .old-home .td-spark { fill: #c99a3a; filter: none; opacity: .9; }
+html[data-mode="light"] .old-home .td-spark-2 { fill: #b8892f; }
+html[data-mode="light"] .old-home .td-core { fill: #fffaf0; stroke: #b8892f; stroke-width: 1.6; filter: drop-shadow(0 0 4px rgba(214, 169, 69, .45)); }
+
+/* 5D flagship loop: same calm line, white nodes with fine coloured rings */
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(1) { stop-color: #3f6aa3; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(2) { stop-color: #3a7fae; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(3) { stop-color: #2f8686; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(4) { stop-color: #3f8a55; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(5) { stop-color: #b37f2e; }
+html[data-mode="light"] .old-home .fl-track { stroke: rgba(6, 21, 28, .07); }
+html[data-mode="light"] .old-home .fl-path-glow { display: none; }
+html[data-mode="light"] .old-home .fl-ring { fill: #ffffff; filter: drop-shadow(0 3px 8px rgba(15, 40, 50, .1)); }
+html[data-mode="light"] .old-home .fl-g .fl-ring { stroke: #3f6aa3; }
+html[data-mode="light"] .old-home .fl-r .fl-ring { stroke: #3f8a55; }
+html[data-mode="light"] .old-home .fl-c .fl-ring { stroke: #3d5961; }
+html[data-mode="light"] .old-home .fl-node:hover .fl-ring,
+html[data-mode="light"] .old-home .fl-node:focus-visible .fl-ring { fill: #f1f7f6; }
+html[data-mode="light"] .old-home .fl-icon { stroke: #0b1f29; }
+html[data-mode="light"] .old-home .fl-label { fill: #0b1f29; }
+html[data-mode="light"] .old-home .fl-g:hover .fl-label { fill: #3f6aa3; }
+html[data-mode="light"] .old-home .fl-r:hover .fl-label { fill: #3f8a55; }
+html[data-mode="light"] .old-home .fl-g .fl-link { stroke: rgba(74, 116, 168, .5); }
+html[data-mode="light"] .old-home .fl-r .fl-link { stroke: rgba(79, 143, 95, .5); }
+html[data-mode="light"] .old-home .fl-core { fill: #ffffff; stroke: #2f8686; stroke-width: 2; filter: drop-shadow(0 2px 6px rgba(15, 40, 50, .15)); }
+html[data-mode="light"] .old-home .fl-comet { fill: #ffffff; stroke: #3f6aa3; stroke-width: 2; filter: none; }
+
+/* page glows: barely-there tints */
+html[data-mode="light"] .old-home .lc-glow { opacity: .5 !important; }
+
+/* footer: its own pale band so the page has a clear end */
+html[data-theme="classic"][data-mode="light"] .sf { background: #e7f0ef; border-top: 1px solid rgba(6, 21, 28, .08); }
+html[data-theme="classic"][data-mode="light"] .sf-bar { background: #dbe8e6; }
+
+/* text selection and focus in the brand colour */
+html[data-mode="light"] ::selection { background: rgba(46, 158, 69, .22); color: #0b1f29; }
+
+/* icons inside filled buttons follow the button text */
+html[data-mode="light"] .hero2-btn--primary svg, html[data-mode="light"] .flagship-cta svg { color: inherit; stroke: currentColor; }
+
+/* counts on filled chips, and the footer's small print on its darker band */
+html[data-mode="light"] .pg-chip.is-on .pg-count { color: #ffffff; }
+html[data-theme="classic"][data-mode="light"] .sf-bar-inner, html[data-theme="classic"][data-mode="light"] .sf-bar-inner p,
+html[data-theme="classic"][data-mode="light"] .sf-copy, html[data-theme="classic"][data-mode="light"] .sf-devs { color: #3d5961; }
+
+/* the selected event category is a filled green tile: white text on it */
+html[data-theme="classic"][data-mode="light"] .flow-node-button.central, html[data-theme="classic"][data-mode="light"] .flow-node-button.central * { color: #ffffff !important; }
+
+/* very thin type glows on dark but looks faint on white: one step heavier in light mode */
+html[data-mode="light"] .details-title { font-weight: 300; color: #0b1f29; }
+html[data-mode="light"] .details-text p { font-weight: 400; color: #2c454c; }
+
+/* ---- forms: clear fields on white cards ---- */
+html[data-mode="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
+  background-color: #ffffff;
+  border-color: rgba(6, 21, 28, .2);
+  color: #0b1f29;
+}
+html[data-mode="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):hover { border-color: rgba(6, 21, 28, .34); }
+html[data-mode="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus {
+  border-color: #1a7a34;
+  box-shadow: 0 0 0 3px rgba(26, 122, 52, .16);
+  outline: none;
+}
+html[data-mode="light"] :is(input, textarea)::placeholder { color: #6b8389; opacity: 1; }
+html[data-mode="light"] :is(input, select, textarea):disabled, html[data-mode="light"] input[readonly] { background-color: #eef4f3; color: #3d5961; }
+html[data-mode="light"] :is(input[type="checkbox"], input[type="radio"]) { accent-color: #1a7a34; }
+
+/* ---- cards without a shadow of their own: a soft lift so they stand off the pale page ---- */
+html[data-mode="light"] :is(.rg-row, .gr-card, .ae-search, .event-card, .co-card) {
+  box-shadow: 0 1px 2px rgba(15, 40, 50, .05), 0 6px 18px rgba(15, 40, 50, .06);
+}
+
+/* ---- keyboard focus in the brand green ---- */
+html[data-mode="light"] :is(a, button, [role="switch"], summary):focus-visible { outline: 2px solid #1a7a34; outline-offset: 2px; }
+
+/* ---- scrollbar and page details ---- */
+html[data-mode="light"] { scrollbar-color: #b7cbcf #eef4f3; }
+html[data-mode="light"] ::-webkit-scrollbar { width: 11px; height: 11px; }
+html[data-mode="light"] ::-webkit-scrollbar-track { background: #eef4f3; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb { background: #b7cbcf; border-radius: 999px; border: 3px solid #eef4f3; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb:hover { background: #93adb3; }
+
+/* 404 page: its top bar is a white strip in light mode */
+html[data-mode="light"] .bg-dark:has(.invalid-heading) { background-color: #ffffff !important; border-bottom: 1px solid rgba(6, 21, 28, .1); }
+html[data-mode="light"] .invalid-heading, html[data-mode="light"] .invalid-heading * { color: #0b1f29 !important; }
+
+html[data-mode="light"] .old-home .fl-path { stroke-width: 5; }
+html[data-mode="light"] .old-home .fl-svg-d { filter: drop-shadow(0 10px 18px rgba(15, 40, 50, .08)); }
+
+/* "You are offline" strip: a light amber notice in light mode (inline styles need !important) */
+html[data-mode="light"] .offline-bar { background: #fbf1d9 !important; color: #6b4a06 !important; border-top: 1px solid rgba(168, 115, 10, .3); }
+
+/* ---- light background: a soft wash with a fine dot grid instead of the circuit board ---- */
+html[data-mode="light"] .old-home .lc--fixed {
+  background:
+    radial-gradient(900px 600px at 6% -8%, rgba(63, 106, 163, .10), transparent 62%),
+    radial-gradient(900px 650px at 104% 108%, rgba(63, 138, 85, .10), transparent 62%),
+    radial-gradient(700px 500px at 96% 6%, rgba(179, 127, 46, .05), transparent 60%),
+    radial-gradient(circle, rgba(11, 31, 41, .07) 1px, transparent 1.3px) 0 0 / 22px 22px,
+    #f5f8f7;
+}
+html[data-mode="light"] .old-home .lc-glow { display: none; }
+/* the hero sits on the same wash: no skyline or dawn haze */
+html[data-mode="light"] .old-home .inf-city,
+html[data-mode="light"] .old-home .inf-dawn { display: none; }
+html[data-mode="light"] body.lc-on .hero2 .inf-hero { background: transparent !important; }
+
+/* GMRIT-DU letters stay blue, orange and red on white too (a slightly deeper orange so it reads on white) */
+html[data-mode="light"] .old-home .gmr-word .ltr-blue { color: #2d5ebf !important; }
+html[data-mode="light"] .old-home .gmr-word .ltr-orange { color: #e07b0c !important; }
+html[data-mode="light"] .old-home .gmr-word .ltr-red { color: #e03131 !important; }
+
+/* =====================================================================
+   COLOUR LAYER for light mode: lively but not neon.
+   Brand colours: blue #2563eb, sky #0ea5e9, teal #14b8a6, green #16a34a, amber #f59e0b.
+   ===================================================================== */
+
+/* hero: a soft aurora that drifts slowly behind the loop */
+html[data-mode="light"] .old-home .inf-dawn {
+  display: block !important;
+  inset: -10% -5% -10% -5%;
+  height: auto;
+  opacity: 1 !important;
+  background:
+    radial-gradient(38% 46% at 70% 38%, rgba(37, 99, 235, .16), transparent 70%),
+    radial-gradient(34% 42% at 90% 62%, rgba(22, 163, 74, .15), transparent 70%),
+    radial-gradient(28% 36% at 80% 85%, rgba(245, 158, 11, .14), transparent 70%),
+    radial-gradient(30% 40% at 55% 70%, rgba(20, 184, 166, .12), transparent 70%),
+    radial-gradient(40% 50% at 8% 12%, rgba(14, 165, 233, .10), transparent 70%);
+  filter: blur(6px);
+  animation: lmAurora 18s ease-in-out infinite alternate !important;
+}
+@keyframes lmAurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-2%, 2%, 0) scale(1.04); }
+  100% { transform: translate3d(2%, -1%, 0) scale(1.02); }
+}
+
+/* the infinity loop: richer colours, thicker, with a soft coloured shadow instead of a glow */
+html[data-mode="light"] #infGrad stop:nth-child(1) { stop-color: #2563eb; }
+html[data-mode="light"] #infGrad stop:nth-child(2) { stop-color: #0ea5e9; }
+html[data-mode="light"] #infGrad stop:nth-child(3) { stop-color: #14b8a6; }
+html[data-mode="light"] #infGrad stop:nth-child(4) { stop-color: #16a34a; }
+html[data-mode="light"] #infGrad stop:nth-child(5) { stop-color: #f59e0b; }
+html[data-mode="light"] .old-home .inf-line { stroke-width: 7; }
+html[data-mode="light"] .old-home .inf-glow { display: inline; opacity: .14; }
+html[data-mode="light"] .old-home .inf-loop { filter: drop-shadow(0 14px 26px rgba(37, 99, 235, .16)); }
+html[data-mode="light"] .old-home .inf-flow { stroke: #ffffff; opacity: .8; }
+html[data-mode="light"] .old-home .inf-dot { opacity: .9; }
+html[data-mode="light"] .old-home .inf-dot-blue { fill: #2563eb; }
+html[data-mode="light"] .old-home .inf-dot-green { fill: #16a34a; }
+html[data-mode="light"] #infCore stop:nth-child(2) { stop-color: #bae6fd; }
+html[data-mode="light"] #infCore stop:nth-child(3) { stop-color: #bbf7d0; stop-opacity: 0; }
+html[data-mode="light"] .old-home .inf-core path { fill: #ffffff; opacity: 1; filter: drop-shadow(0 0 3px rgba(14, 165, 233, .8)); }
+
+/* headline: STEPCONE in deep ink, 2027 filled with the Genesis -> Regenesis gradient */
+html[data-mode="light"] .old-home .hero2-word { color: #0b1f29; }
+html[data-mode="light"] .old-home .hero2-year {
+  -webkit-text-stroke: 0;
+  background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 35%, #14b8a6 60%, #16a34a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+html[data-mode="light"] .old-home .hero2-theme .g { color: #2563eb; }
+html[data-mode="light"] .old-home .hero2-theme .r { color: #16a34a; }
+
+/* eyebrow pill: white with a fine gradient edge */
+html[data-mode="light"] .old-home .hero2-eyebrow {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(90deg, rgba(37, 99, 235, .45), rgba(22, 163, 74, .45)) border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 14px rgba(15, 40, 50, .06);
+}
+
+/* buttons */
+html[data-mode="light"] .old-home .hero2-btn--primary {
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, .28);
+}
+html[data-mode="light"] .old-home .hero2-btn--primary:hover { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); box-shadow: 0 12px 28px rgba(37, 99, 235, .34); }
+html[data-mode="light"] .old-home .hero2-btn--ghost { background: #ffffff; color: #0b1f29; border: 1px solid rgba(6, 21, 28, .14); box-shadow: 0 4px 14px rgba(15, 40, 50, .06); }
+html[data-mode="light"] .old-home .hero2-btn--ghost:hover { border-color: rgba(22, 163, 74, .5); color: #15803d; }
+
+/* stats strip: white cards with a coloured accent bar and coloured numbers */
+html[data-mode="light"] .old-home .hero2-stats {
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(6, 21, 28, .08);
+  box-shadow: 0 18px 40px rgba(15, 40, 50, .08);
+  overflow: hidden;
+}
+html[data-mode="light"] .old-home .hero2-stats li { position: relative; }
+html[data-mode="light"] .old-home .hero2-stats li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(1)::before { background: #2563eb; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(2)::before { background: #0ea5e9; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(3)::before { background: #16a34a; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(4)::before { background: #f59e0b; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(1) b { color: #1d4ed8; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(2) b { color: #0369a1; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(3) b { color: #15803d; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(4) b { color: #b45309; }
+html[data-mode="light"] .old-home .hero2-stats span { color: #3d5961; }
+
+/* the 5D loop below uses the same lively gradient */
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(1) { stop-color: #2563eb; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(2) { stop-color: #0ea5e9; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(3) { stop-color: #14b8a6; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(4) { stop-color: #16a34a; }
+html[data-mode="light"] .old-home .fl-svg linearGradient stop:nth-child(5) { stop-color: #f59e0b; }
+html[data-mode="light"] .old-home .fl-g .fl-ring { stroke: #2563eb; }
+html[data-mode="light"] .old-home .fl-r .fl-ring { stroke: #16a34a; }
+html[data-mode="light"] .old-home .fl-svg-d { filter: drop-shadow(0 14px 26px rgba(37, 99, 235, .12)); }
+
+/* page wash: a touch more colour so the whole page is not flat */
+html[data-mode="light"] .old-home .lc--fixed {
+  background:
+    radial-gradient(900px 600px at 4% -6%, rgba(37, 99, 235, .10), transparent 62%),
+    radial-gradient(900px 650px at 104% 108%, rgba(22, 163, 74, .10), transparent 62%),
+    radial-gradient(700px 500px at 98% 4%, rgba(245, 158, 11, .07), transparent 60%),
+    #f6f9fb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mode="light"] .old-home .inf-dawn { animation: none !important; }
+}
+html[data-mode="light"] .old-home .hero2-btn--primary svg { color: #ffffff !important; stroke: #ffffff !important; }
+
+/* the circuit board is back behind everything: soft slate traces, brand-coloured pulses */
+html[data-mode="light"] .old-home .lc-canvas { display: block; opacity: .9; }
+/* hero veil: just enough behind the text to keep it readable, so the circuit shows elsewhere */
+html[data-mode="light"] body.lc-on .hero2-shade {
+  background: linear-gradient(90deg, rgba(246, 249, 251, .82) 0%, rgba(246, 249, 251, .5) 34%, rgba(246, 249, 251, 0) 58%) !important;
+}
+@media (max-width: 991px) {
+  html[data-mode="light"] body.lc-on .hero2-shade { background: linear-gradient(to bottom, rgba(246, 249, 251, .35), rgba(246, 249, 251, .7) 55%, rgba(246, 249, 251, .7)) !important; }
+}
+
+/* =====================================================================
+   SOFT GLOW on white: the neon feel of the dark theme, tuned for a light page.
+   Glows are coloured (never white), blurred and fairly transparent.
+   ===================================================================== */
+
+/* hero loop: coloured halo + glowing line */
+html[data-mode="light"] .old-home .inf-glow { display: inline; opacity: .45; stroke-width: 30; }
+html[data-mode="light"] .old-home .inf-loop {
+  filter: drop-shadow(0 0 6px rgba(14, 165, 233, .45)) drop-shadow(0 0 18px rgba(37, 99, 235, .22)) drop-shadow(0 0 34px rgba(22, 163, 74, .16));
+}
+html[data-mode="light"] .old-home .inf-flow { stroke: #ffffff; opacity: .95; }
+html[data-mode="light"] .old-home .inf-dot { opacity: 1; filter: url(#infDot); }
+html[data-mode="light"] .old-home .inf-dot-blue { fill: #0ea5e9; }
+html[data-mode="light"] .old-home .inf-dot-green { fill: #22c55e; }
+html[data-mode="light"] #infCore stop:nth-child(1) { stop-color: #ffffff; }
+html[data-mode="light"] #infCore stop:nth-child(2) { stop-color: #67e8f9; stop-opacity: .8; }
+html[data-mode="light"] #infCore stop:nth-child(3) { stop-color: #86efac; stop-opacity: 0; }
+html[data-mode="light"] .old-home .inf-core path { fill: #ffffff; filter: drop-shadow(0 0 4px #22d3ee) drop-shadow(0 0 10px rgba(34, 197, 94, .7)); }
+
+/* 5D loop: same glow */
+html[data-mode="light"] .old-home .fl-path-glow { display: inline; opacity: .35; }
+html[data-mode="light"] .old-home .fl-svg-d { filter: drop-shadow(0 0 6px rgba(14, 165, 233, .35)) drop-shadow(0 0 20px rgba(22, 163, 74, .16)); }
+html[data-mode="light"] .old-home .fl-core { fill: #ffffff; stroke: #14b8a6; filter: drop-shadow(0 0 5px rgba(34, 211, 238, .9)) drop-shadow(0 0 12px rgba(34, 197, 94, .6)); }
+html[data-mode="light"] .old-home .fl-comet { fill: #ffffff; stroke: #0ea5e9; filter: drop-shadow(0 0 5px rgba(14, 165, 233, .9)) drop-shadow(0 0 12px rgba(37, 99, 235, .5)); }
+html[data-mode="light"] .old-home .fl-ring { filter: drop-shadow(0 0 8px rgba(14, 165, 233, .18)) drop-shadow(0 4px 10px rgba(15, 40, 50, .1)); }
+
+/* gold dividers: a warm glow */
+html[data-mode="light"] .old-home .td-line { filter: drop-shadow(0 0 4px rgba(214, 169, 69, .55)); opacity: .95; stroke-width: 2; }
+html[data-mode="light"] .old-home .td-spark { fill: #fbbf24; filter: drop-shadow(0 0 4px rgba(245, 158, 11, .9)); }
+html[data-mode="light"] .old-home .td-core { filter: drop-shadow(0 0 6px rgba(245, 158, 11, .7)); }
+
+/* headline year and theme words glow faintly in their own colours */
+html[data-mode="light"] .old-home .hero2-year { filter: drop-shadow(0 0 14px rgba(14, 165, 233, .35)); }
+html[data-mode="light"] .old-home .hero2-theme .g { text-shadow: 0 0 14px rgba(37, 99, 235, .3); }
+html[data-mode="light"] .old-home .hero2-theme .r { text-shadow: 0 0 14px rgba(22, 163, 74, .3); }
+
+/* buttons glow */
+html[data-mode="light"] .old-home .hero2-btn--primary { box-shadow: 0 8px 22px rgba(37, 99, 235, .32), 0 0 22px rgba(14, 165, 233, .35); }
+html[data-mode="light"] .old-home .hero2-btn--primary:hover { box-shadow: 0 10px 26px rgba(37, 99, 235, .38), 0 0 30px rgba(14, 165, 233, .5); }
+
+/* stats strip: a faint coloured glow under each accent bar */
+html[data-mode="light"] .old-home .hero2-stats li::before { box-shadow: 0 0 12px currentColor; }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(1)::before { color: rgba(37, 99, 235, .7); }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(2)::before { color: rgba(14, 165, 233, .7); }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(3)::before { color: rgba(22, 163, 74, .7); }
+html[data-mode="light"] .old-home .hero2-stats li:nth-child(4)::before { color: rgba(245, 158, 11, .7); }
+html[data-mode="light"] .old-home .flagship-cta { background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%) !important; color: #ffffff !important; border: 0 !important; box-shadow: 0 8px 22px rgba(37, 99, 235, .3), 0 0 22px rgba(14, 165, 233, .35) !important; }
+
+/* =====================================================================
+   POLISH LAYER 2 (light mode): gradient edges, glowing hovers, lively details.
+   Gradient = Genesis blue -> sky -> Regenesis green.
+   ===================================================================== */
+html[data-mode="light"] { --lm-grad: linear-gradient(90deg, #2563eb, #0ea5e9 45%, #16a34a); --lm-grad-d: linear-gradient(135deg, #2563eb, #0ea5e9 45%, #16a34a); }
+
+/* section headings: a short glowing gradient bar under each title */
+html[data-mode="light"] .mp-heading h2, html[data-mode="light"] .sx-head h2, html[data-mode="light"] .flagship-title { position: relative; }
+html[data-mode="light"] .sx-head h2::after, html[data-mode="light"] .old-home .flagship-title::after {
+  content: ""; display: block; width: 72px; height: 4px; margin: 14px auto 0; border-radius: 999px;
+  background: var(--lm-grad); box-shadow: 0 0 14px rgba(14, 165, 233, .45);
+}
+
+/* media partner cards: gradient edge, lift and glow on hover */
+html[data-mode="light"] .mp-card {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--lm-grad-d) border-box !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: 0 14px 34px rgba(15, 40, 50, .08), 0 0 0 rgba(14, 165, 233, 0) !important;
+  transition: transform .25s ease, box-shadow .25s ease !important;
+}
+html[data-mode="light"] .mp-card:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(15, 40, 50, .12), 0 0 26px rgba(14, 165, 233, .25) !important; }
+
+/* student body logos: gradient ring that lights up on hover */
+html[data-mode="light"] body .bodies-main .circle {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, rgba(37, 99, 235, .35), rgba(22, 163, 74, .35)) border-box !important;
+  border: 2px solid transparent !important;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease !important;
+}
+html[data-mode="light"] body .bodies-main .circle:hover {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--lm-grad-d) border-box !important;
+  box-shadow: 0 10px 26px rgba(15, 40, 50, .12), 0 0 22px rgba(14, 165, 233, .35) !important;
+}
+
+/* poster block: the GMRIT-DU card and the poster get gradient edges and a soft coloured glow */
+html[data-mode="light"] .old-home .poster-text-wrapper {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--lm-grad-d) border-box !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: 0 18px 40px rgba(15, 40, 50, .08), 0 0 30px rgba(14, 165, 233, .12) !important;
+}
+html[data-mode="light"] .old-home .poster-image { border-radius: 14px; box-shadow: 0 22px 50px rgba(37, 99, 235, .22), 0 0 40px rgba(22, 163, 74, .18); }
+
+/* navigation: glassy pill, gradient active tab, glowing sign-in on hover */
+html[data-mode="light"] .nb-pill { background: rgba(255, 255, 255, .82) !important; box-shadow: 0 8px 24px rgba(15, 40, 50, .08) !important; border-color: rgba(6, 21, 28, .06) !important; }
+html[data-mode="light"] .nb-link.is-active { background: var(--lm-grad-d) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(14, 165, 233, .35); }
+html[data-mode="light"] .nb-link:not(.is-active):hover { background: #eef6ff !important; color: #1d4ed8 !important; }
+html[data-mode="light"] .nb-account:hover { border-color: transparent !important; background: linear-gradient(#ffffff, #ffffff) padding-box, var(--lm-grad-d) border-box !important; box-shadow: 0 0 18px rgba(14, 165, 233, .3) !important; }
+html[data-mode="light"] .nb-account:hover .nb-account-ico { background: var(--lm-grad-d) !important; color: #ffffff !important; }
+html[data-mode="light"] .nb-sheet-link.is-active { background: var(--lm-grad-d) !important; color: #ffffff !important; }
+
+/* reading-progress line at the top: glowing gradient */
+html[data-mode="light"] .scroll-progress { background: linear-gradient(90deg, #2563eb, #0ea5e9, #16a34a, #f59e0b) !important; height: 3px !important; box-shadow: 0 0 10px rgba(14, 165, 233, .6) !important; }
+
+/* floating help button */
+html[data-mode="light"] .faqmsgicon > * { filter: drop-shadow(0 6px 14px rgba(37, 99, 235, .3)); }
+
+/* footer: a glowing gradient edge on top, coloured social hovers */
+html[data-theme="classic"][data-mode="light"] .sf { border-top: 0; position: relative; }
+html[data-theme="classic"][data-mode="light"] .sf::before { content: ""; display: block !important; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #2563eb, #0ea5e9, #16a34a, #f59e0b); box-shadow: 0 0 12px rgba(14, 165, 233, .45); }
+html[data-theme="classic"][data-mode="light"] .sf-col h2 { color: #0b1f29 !important; }
+html[data-theme="classic"][data-mode="light"] .sf-social a:hover { background: var(--lm-grad-d); color: #ffffff; box-shadow: 0 0 16px rgba(14, 165, 233, .45); }
+html[data-theme="classic"][data-mode="light"] .sf-logo b, html[data-theme="classic"][data-mode="light"] .sf .r { color: #16a34a; }
+html[data-theme="classic"][data-mode="light"] .sf .g { color: #2563eb; }
+
+/* events: cards lift with a gradient edge, filled tiles and chips use the gradient */
+html[data-mode="light"] .event-card { transition: transform .25s ease, box-shadow .25s ease !important; }
+html[data-mode="light"] .event-card:hover {
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--lm-grad-d) border-box !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: 0 18px 40px rgba(15, 40, 50, .1), 0 0 26px rgba(14, 165, 233, .22) !important;
+}
+html[data-theme="classic"][data-mode="light"] .flow-node-button.central { background: linear-gradient(135deg, #16a34a, #0ea5e9) !important; box-shadow: 0 10px 24px rgba(22, 163, 74, .3), 0 0 20px rgba(14, 165, 233, .25) !important; border: 0 !important; }
+html[data-mode="light"] .pg-chip.is-on { background: var(--lm-grad-d) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 4px 14px rgba(14, 165, 233, .3); }
+html[data-mode="light"] .department-chip.selected { background: var(--lm-grad-d) !important; color: #ffffff !important; }
+
+/* sign-in, sign-up, registration and profile cards: a gradient accent bar on top */
+html[data-mode="light"] :is(.rf-card, .co-card, .gr-card) { position: relative; overflow: hidden; }
+html[data-mode="light"] :is(.rf-card, .co-card, .gr-card)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--lm-grad); }
+html[data-mode="light"] .rf-btn:not(:disabled), html[data-mode="light"] .co-btn:not(:disabled), html[data-mode="light"] .lg-btn:not(:disabled) {
+  background: linear-gradient(135deg, #16a34a, #0ea5e9) !important; color: #ffffff !important; border: 0 !important;
+  box-shadow: 0 10px 22px rgba(22, 163, 74, .25), 0 0 18px rgba(14, 165, 233, .25) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-mode="light"] .mp-card:hover, html[data-mode="light"] .event-card:hover { transform: none; }
+}
+
+/* every page gets the same soft colour wash (the home page draws it behind its circuit board) */
+html[data-theme="classic"][data-mode="light"] body {
+  background:
+    radial-gradient(900px 600px at 4% -6%, rgba(37, 99, 235, .09), transparent 62%),
+    radial-gradient(900px 650px at 104% 108%, rgba(22, 163, 74, .09), transparent 62%),
+    radial-gradient(700px 500px at 98% 4%, rgba(245, 158, 11, .06), transparent 60%),
+    #f6f9fb fixed;
+  background-attachment: fixed;
+}
+/* pressed toggles and the active filter chip use the gradient */
+html[data-mode="light"] [role="group"] > button[aria-pressed="true"],
+html[data-mode="light"] .ae-chip.on {
+  background: var(--lm-grad-d) !important; color: #ffffff !important; border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, .3);
+}
+html[data-mode="light"] .ae-chip.on span { color: rgba(255, 255, 255, .85) !important; }
+/* page wrappers let the colour wash show through */
+html[data-theme="classic"][data-mode="light"] :is(.details-main, .events-page, .about-page-shell, .lg-page, .co-page, .al-page, .page-not-found, .ed-page, .rf-page, .pf-page, .gr-page, .cd-page, .rg-page, .terms-container, .privacy-container) { background-color: transparent !important; }
+html[data-theme="classic"][data-mode="light"] .sf-logo b, html[data-theme="classic"][data-mode="light"] .sf .r { color: #15803d; }
+html[data-theme="classic"][data-mode="light"] .flow-node-button.central { background: linear-gradient(135deg, #15803d, #0369a1) !important; }

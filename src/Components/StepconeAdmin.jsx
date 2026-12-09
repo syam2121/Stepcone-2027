@@ -11,7 +11,11 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import eventsData from '../../public/Assets/events.json';
 import { FontAwesomeIcon, faListCheck } from './FaIcon.jsx';
 import * as XLSX from 'xlsx';
+import { notify } from '../notify.js';
+import { resetStudentPassword } from '../adminTools.js';
 const TITLES = { allevents: 'All events', six: '₹700 general package', four: '₹500 general package', bulk_students: 'Bulk student list', External: 'External students', Internal: 'Internal students' };
+// A bulk (college group) registration: saved with discount = 'Yes'; older ones were stored as the discounted 375 / 525.
+const isBulk = (stud) => stud && (stud.discount === 'Yes' || stud.paid_amount == 375 || stud.paid_amount == 525);
 const StepconeAdmin = () => {
 
     const centralEvents = (eventsData?.events || [])
@@ -131,7 +135,7 @@ const StepconeAdmin = () => {
         setCurrentPage(1);
         setSelectedDept(null);
         setSelectedCategory(null);
-        if (item == 'allevents' || item == 'bulk_students') {
+        if (item == 'allevents') {
             setLoading(true);
             try {
                 const eventNameData = {
@@ -147,7 +151,7 @@ const StepconeAdmin = () => {
             } catch (error) {
                 console.error("Error fetching all events:", error);
                 setEventFetchedData([]);
-                alert("Error loading data. Please try again.");
+                notify("Error loading data. Please try again.");
             } finally {
                 setLoading(false);
             }
@@ -161,7 +165,7 @@ const StepconeAdmin = () => {
                 const eventName = item.name || item;
                 setCurrEvent(eventName);
 
-                if (eventName !== "Internal" && eventName !== "External" && eventName !== "six" && eventName !== "four") {
+                if (eventName !== "Internal" && eventName !== "External" && eventName !== "six" && eventName !== "four" && eventName !== "bulk_students") {
                     // setEventCount(0);
                     const eventNameData = {
                         "event": item.name
@@ -196,7 +200,7 @@ const StepconeAdmin = () => {
             catch (error) {
                 console.error("Error in handleEventClick:", error);
                 setEventFetchedData([]);
-                alert("No data found, Try again");
+                notify("No data found, Try again");
             } finally {
                 setLoading(false);
             }
@@ -283,7 +287,7 @@ const StepconeAdmin = () => {
             setDeptEventData(Object.values(deptEventMap));
         } catch (error) {
             console.error("Error fetching departmental event data:", error);
-            alert("Error fetching departmental event data");
+            notify("Error fetching departmental event data");
         } finally {
             setLoading(false);
         }
@@ -293,7 +297,7 @@ const StepconeAdmin = () => {
         const pdfContainer = document.getElementById("adm-table-div");
 
         if (!pdfContainer) {
-            alert("No data available to print");
+            notify("No data available to print");
             return;
         }
 
@@ -357,7 +361,7 @@ const StepconeAdmin = () => {
 
     const handleExcelDownload = () => {
         if (!eventFetchedData || eventFetchedData.length === 0) {
-            alert("No data available to export");
+            notify("No data available to export");
             return;
         }
 
@@ -498,7 +502,7 @@ const StepconeAdmin = () => {
             return;
         } else if (currEvent === "bulk_students") {
             // Bulk Students
-            const filteredData = eventFetchedData.filter(stud => stud.discount === 'Yes' || stud.paid_amount == 375 || stud.paid_amount == 525); // bulk payments store 700/500 with discount = 'Yes'
+            const filteredData = eventFetchedData.filter(isBulk);
             dataToExport = filteredData.map((stud, index) => [
                 index + 1,
                 stud.username || 'N/A',
@@ -542,7 +546,7 @@ const StepconeAdmin = () => {
                 index + 1,
                 dept.department || 'N/A',
                 dept.eventName || 'N/A',
-                dept.teamCount || 0
+                dept.totalTeams || 0
             ]);
             const headers = ["S.No", "Department", "Event Name", "Team Count"];
             fileName = `Departmental_Event_Count_${new Date().toISOString().split('T')[0]}.csv`;
@@ -607,7 +611,7 @@ const StepconeAdmin = () => {
 
     const downloadEventExcel = (eventName, data) => {
         if (!data || data.length === 0) {
-            alert("No data available to export");
+            notify("No data available to export");
             return;
         }
 
@@ -696,6 +700,7 @@ const StepconeAdmin = () => {
                 <a className="adm-top-link" href='/stepcone/admin-control/' target='_blank' rel='noopener noreferrer'>Control Centre</a>
                 <a className="adm-top-link" href='/stepcone/admin-control/content.html' target='_blank' rel='noopener noreferrer'>Content Editor</a>
                 <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/stepcone-queries'>Queries</Link>
+                <Link className="adm-top-link" to='/B90sc86-2025-adm-g19M98R/coordinators'>Coordinators</Link>
             </header>
 
             <div className="adm-body">
@@ -827,6 +832,7 @@ const StepconeAdmin = () => {
                                             <th scope="col">Branch</th>
                                             <th scope="col">Gender</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -848,11 +854,12 @@ const StepconeAdmin = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString() : 'N/A'}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
                                                         </tr>
                                                     ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan="9" className="text-center text-danger">No data found</td>
+                                                    <td colSpan="10" className="text-center text-danger">No data found</td>
                                                 </tr>
                                             )
                                         }
@@ -902,6 +909,7 @@ const StepconeAdmin = () => {
                                             <th scope="col">Trans. Status</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
 
                                         </tr>
                                     </thead>
@@ -940,6 +948,7 @@ const StepconeAdmin = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
 
                                                         </tr>
                                                     ))
@@ -1044,6 +1053,7 @@ const StepconeAdmin = () => {
                                             <th scope="col">Trans. Status</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
 
                                         </tr>
                                     </thead>
@@ -1083,6 +1093,7 @@ const StepconeAdmin = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
 
                                                         </tr>
                                                     ))
@@ -1135,8 +1146,8 @@ const StepconeAdmin = () => {
                                 {selectedCategory && (
                                     <div className="row p-3">
                                         <div className="col-12 text-end mb-3">
-                                            <button className="btn btn-success" onClick={() => {
-                                                // Logic to download entire category for this department
+                                            <button className="btn btn-success" onClick={async () => {
+                                                // Download every event of this category in this department as one file
                                                 // Filter events for this dept & category
                                                 const eventsInCat = (eventsData?.events.find(e => e.eventType === selectedCategory)?.departments || [])
                                                     .filter(d => {
@@ -1150,13 +1161,25 @@ const StepconeAdmin = () => {
                                                     .flatMap(d => d.events);
 
                                                 if (eventsInCat.length === 0) {
-                                                    alert("No events found for this category in this department.");
+                                                    notify("No events found for this category in this department.");
                                                     return;
                                                 }
-                                                alert("Logic to download all " + eventsInCat.length + " events in one excel coming soon (requires chaining backend calls or handling bulk data).");
-                                                // For now, implementing individual download is priority as requested per event row below.
+                                                // one request for every paid registration, then keep the rows of these events
+                                                const names = new Set(eventsInCat.map(ev => String(ev.name).trim()));
+                                                try {
+                                                    const response = await axios.post('/stepcone/stepcone_backend/sc_admin.php', { event: 'allevents' });
+                                                    const rows = (response.data?.EventData || []).filter(r => r && names.has(String(r.Eventname).trim()));
+                                                    if (rows.length === 0) {
+                                                        notify(`No participants yet in ${selectedDept} ${selectedCategory} events.`);
+                                                        return;
+                                                    }
+                                                    downloadEventExcel(`${selectedDept} ${selectedCategory} (all events)`, rows);
+                                                } catch (err) {
+                                                    console.error('Download all failed:', err);
+                                                    notify('Could not download the list. Please try again.');
+                                                }
                                             }}>
-                                                Download All {selectedCategory} (Bulk logic placeholder)
+                                                Download all {selectedCategory} events
                                             </button>
                                         </div>
                                         {
@@ -1200,7 +1223,7 @@ const StepconeAdmin = () => {
                                                                             const response = await axios.post('/stepcone/stepcone_backend/sc_admin.php', eventNameData);
                                                                             const specificEventData = response.data?.EventData || [];
                                                                             if (specificEventData.length === 0) {
-                                                                                alert(`No participants for ${event.name}`);
+                                                                                notify(`No participants for ${event.name}`);
                                                                                 return;
                                                                             }
 
@@ -1215,7 +1238,7 @@ const StepconeAdmin = () => {
 
                                                                         } catch (e) {
                                                                             console.error(e);
-                                                                            alert("Error downloading " + event.name);
+                                                                            notify("Error downloading " + event.name);
                                                                         }
                                                                     }}
                                                                 >
@@ -1257,6 +1280,7 @@ const StepconeAdmin = () => {
                                             <th scope="col">Trans. Status</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
 
                                         </tr>
                                     </thead>
@@ -1296,6 +1320,7 @@ const StepconeAdmin = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
 
                                                         </tr>
                                                     ))
@@ -1326,7 +1351,7 @@ const StepconeAdmin = () => {
                             <div className='adm-panel' id='adm-table-div'>
                                 <div className="adm-event-hdng text-center d-flex flex-column justify-content-center">
                                     <h1 className='text-secondary sc-adm-curr-event fs-2 py-4 border-bottom'>Bulk Discount Students</h1>
-                                    <h4 className='text-dark'>Total Students: {eventFetchedData ? eventFetchedData.filter(stud => stud.paid_amount == 375 || stud.paid_amount == 525).length : "N/A"}</h4>
+                                    <h4 className='text-dark'>Total Students: {eventFetchedData ? eventFetchedData.filter(isBulk).length : "N/A"}</h4>
                                 </div>
                                 <table className="adm-data-table table table-striped">
                                     <thead>
@@ -1342,13 +1367,14 @@ const StepconeAdmin = () => {
                                             <th scope="col">Amount Paid (Pkg)</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {
                                             eventFetchedData && (
                                                 eventFetchedData
-                                                    .filter(stud => stud.paid_amount == 375 || stud.paid_amount == 525)
+                                                    .filter(isBulk)
                                                     .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
                                                     .map((stud, index) => (
                                                         <tr key={index}>
@@ -1362,12 +1388,13 @@ const StepconeAdmin = () => {
                                                             <td>
                                                                 {stud.accomodation == 1 ? "Registered" : "not Registered"}
                                                             </td>
-                                                            <td>{stud.paid_amount} ({stud.paid_amount == 525 ? '700' : '500'})</td>
+                                                            <td>{stud.paid_amount}{stud.paid_amount == 525 ? ' (700 pkg)' : stud.paid_amount == 375 ? ' (500 pkg)' : ''}</td>
                                                             <td>{stud.TransId}</td>
                                                             <td>{new Date(new Date(stud.live_timestamp).setHours(
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
                                                         </tr>
                                                     ))
                                             )
@@ -1413,6 +1440,7 @@ const StepconeAdmin = () => {
                                             <th scope="col">trans Id</th>
                                             <th scope="col">Participant</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1450,6 +1478,7 @@ const StepconeAdmin = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
                                                         </tr>
                                                     ))
                                             )

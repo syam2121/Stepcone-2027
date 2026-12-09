@@ -93,6 +93,9 @@ function require_auth(array $cfg): void
     if (!is_array($p) || ($p['exp'] ?? 0) < time()) {
         fail('Session expired', 401);
     }
+    if (($p['sub'] ?? '') !== 'admin') {
+        fail('Not authorised', 401);   // coordinator tokens are not admin tokens
+    }
 }
 
 // ---- Login throttling (5 failures / 15 min per IP) ----------------------
@@ -156,6 +159,8 @@ function db(array $cfg): PDO
             error_log('admin_api db connect failed: ' . $e->getMessage());
             fail('Database unavailable', 503);
         }
+        require_once dirname(__DIR__) . '/config/install.php';
+        sc_install_once($pdo);   // a brand-new database gets its tables even if the admin opens first
     }
     return $pdo;
 }

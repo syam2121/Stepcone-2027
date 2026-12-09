@@ -1,114 +1,71 @@
-import React, { useEffect, useState } from 'react'
-import { posterForName } from './eventPosters.js';
-import { useLocation } from "react-router-dom";
-import axios from 'axios';
+import { useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
 import Navbar from './Navbar';
+import { posterForName } from './eventPosters.js';
 import './CheckoutEvent.css';
 
-
-// CENTRAL IMPORTS
-
-
-// CIVIL IMPORTS
-
-// MECH IMPORTS
-
-
-
-//ECE IMPORTS
-
-
-// EEE IMPORTS  
-
-
-// CSE IMPORTS
-
-
-
+// Last step before payment: check the event, the team and the amount.
 const CheckoutEvent = () => {
-
-
-
-
   const location = useLocation();
+  // a refresh drops the page state, so fall back to the copy saved when the form was submitted
+  const saved = () => { try { return JSON.parse(sessionStorage.getItem('sc-checkout') || 'null') || undefined; } catch { return undefined; } };
+  const data = location.state?.formDataValue || saved();
   const [loading, setLoading] = useState(false);
-  const [FormDataValue, setFormDataValue] = useState({});
-  const formDataValue = location.state?.formDataValue ?? {};
-  const [total, setTotal] = useState(null);
-  const [gst, setGst] = useState(null);
 
-  useEffect(() => {
-    if (formDataValue) {
-      setFormDataValue(formDataValue);
-
-      console.log("Form Data Value:", formDataValue);
-    }
-  }, [formDataValue]);
-
-  const calculateTotal = () => {
-    if (!FormDataValue.amount || isNaN(FormDataValue.amount) || FormDataValue.amount <= 0) return;
-    const x = parseFloat(FormDataValue.amount);
-    // const totalAmount = x / 0.9764;
-    const totalAmount = x;
-    const totalCeiled = Math.ceil(totalAmount * 100) / 100;
-    const gstAmount = totalCeiled - x;
-    setTotal(totalCeiled);
-    setGst(Math.ceil(gstAmount * 100) / 100);
-  };
-
-  useEffect(() => { calculateTotal(); }, [FormDataValue, FormDataValue.amount, formDataValue]);
-
-  const handleCheckout = async () => {
-    try {
-      setLoading(true);
-      const encodeData = encodeURIComponent(JSON.stringify(FormDataValue));
-      const url = `/stepcone/stepcone_backend/paymentgateway.php?formdata=${encodeData}`;
-      window.location.href = url;
-      setLoading(false);
-    } catch (error) {
-      console.log("Error initiating payment:", error);
-      setLoading(false);
-    }
+  if (!data) {
+    return (
+      <>
+        <Navbar />
+        <main className="co-page"><div className="co-card">
+          <h1>Nothing to pay for yet</h1>
+          <p className="co-sub">Choose an event and fill in its registration form first.</p>
+          <Link className="co-btn" to="/">Back to home</Link>
+        </div></main>
+      </>
+    );
   }
+
+  const amount = Number(data.amount);
+  const total = Number.isFinite(amount) && amount > 0 ? amount : null;
+  const poster = data.eventName ? posterForName(data.eventName) : '';
+  const team = [data.teamLead, ...(Array.isArray(data.members) ? data.members : [])].filter(Boolean);
+
+  const pay = () => {
+    setLoading(true);
+    window.location.href = `/stepcone/stepcone_backend/paymentgateway.php?formdata=${encodeURIComponent(JSON.stringify(data))}`;
+  };
 
   return (
     <>
-      <div className='position-absolute checkout-nav top-0'><Navbar /></div>
-      <div className='checkout-main'>
-        <div className="container-fluid">
-          <div className="checkout-details row">
-            <div className="checkout-left col-12 col-md-6 col-lg-4 my-2 text-center">
-              <div className='p-2 rounded fs-5 event-checkout-hdng'>Event</div>
-              <div className='p-2 fs-5 border-bottom'>{FormDataValue.eventName}</div>
-              <div className='p-2'>
-                <img className='checkout-event-img col-10 col-md-8 rounded'
-                  src={FormDataValue.eventName ? posterForName(FormDataValue.eventName) : ''} alt="" />
-              </div>
-            </div>
-            <div className="checkout-mid col-12 col-md-6 col-lg-4 my-2 text-center">
-              <div className='p-2 rounded fs-5 event-checkout-hdng'>Team Mails</div>
-              <div className="team-members">
-                <p className="checkout-teamlead p-2 text-wrap">1. {FormDataValue.teamLead}</p>
-                {FormDataValue.members && FormDataValue.members.map((teamMember, index) => (
-                  <div className='p-2' key={index}><p className='checkout-team-member text-wrap'>{index + 2}. {teamMember}</p></div>
-                ))}
-              </div>
-            </div>
-            <div className="checkout-right col-12 col-md-6 col-lg-4 my-2 text-center">
-              <div className="checkout-amount">
-                <div className='p-2 rounded fs-5 event-checkout-hdng'>Payment Details</div>
-                {/* <div className='p-2 my-2'>Amount - ₹{FormDataValue.amount}</div> */}
-                {/* <div className='p-2 my-2'>GST - ₹{gst ? gst : 'Unknown'}</div> */}
-                <div className='p-2 my-2'>TotalAmount - ₹{total ?? ''}</div>
-                <button className='my-3 check-proceed-pay' onClick={handleCheckout} disabled={loading}>
-                  {loading ? 'Opening payment...' : 'Proceed to Payment'}
-                </button>
-              </div>
-            </div>
-          </div>
+      <Navbar />
+      <main className="co-page">
+        <div className="co-card">
+          <p className="co-eyebrow">Checkout</p>
+          <h1>{data.eventName}</h1>
+          {data.teamName && <p className="co-sub">Team: {data.teamName}</p>}
+
+          {poster && <img className="co-poster" src={poster} alt="" />}
+
+          <h2>Team members</h2>
+          <ol className="co-team">
+            {team.map((m, i) => (
+              <li key={`${m}-${i}`}>
+                {m}{i === 0 ? ' (you)' : ''}
+                {Array.isArray(data.phones) && data.phones[i] ? <span className="co-phone"> · {data.phones[i]}</span> : null}
+              </li>
+            ))}
+          </ol>
+
+          <div className="co-total"><span>Total to pay</span><b>{total === null ? '—' : `₹${total}`}</b></div>
+
+          <button type="button" className="co-btn" onClick={pay} disabled={loading || total === null}>
+            {loading ? 'Opening payment…' : 'Proceed to payment'}
+          </button>
+          <Link className="co-back" to={-1}>← Go back and edit</Link>
         </div>
-      </div>
+      </main>
     </>
-  )
-}
+  );
+};
+
 export default CheckoutEvent;

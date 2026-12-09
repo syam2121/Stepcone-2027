@@ -11,6 +11,8 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import eventsData from '../../public/Assets/events.json';
 import { FontAwesomeIcon, faListCheck } from './FaIcon.jsx';
 import * as XLSX from 'xlsx'; // Ensure xlsx is imported if not already, or use existing logic if present but hidden in imports
+import { notify } from '../notify.js';
+import { resetStudentPassword } from '../adminTools.js';
 
 // Chart.js from the CDN, pinned, loaded once when the dashboard first draws a chart.
 let chartJsPromise = null;
@@ -203,7 +205,7 @@ const TreasurerDashboard = () => {
             setEventFetchedData([]); // Clear other data
         } catch (error) {
             console.error("Error fetching bulk data:", error);
-            alert("Error fetching bulk data. Please try again.");
+            notify("Error fetching bulk data. Please try again.");
         } finally {
             setLoading(false);
         }
@@ -212,7 +214,7 @@ const TreasurerDashboard = () => {
     // Function to download Bulk Excel
     const handleBulkExcelDownload = () => {
         if (bulkData.length === 0) {
-            alert("No bulk registration data to download.");
+            notify("No bulk registration data to download.");
             return;
         }
         const wb = XLSX.utils.book_new();
@@ -254,7 +256,7 @@ const TreasurerDashboard = () => {
             } catch (error) {
                 console.error("Error fetching all events:", error);
                 setEventFetchedData([]);
-                alert("Error loading data. Please try again.");
+                notify("Error loading data. Please try again.");
             } finally {
                 setLoading(false);
             }
@@ -303,7 +305,7 @@ const TreasurerDashboard = () => {
             catch (error) {
                 console.error("Error in handleEventClick:", error);
                 setEventFetchedData([]);
-                alert("No data found, Try again");
+                notify("No data found, Try again");
             } finally {
                 setLoading(false);
             }
@@ -395,7 +397,7 @@ const TreasurerDashboard = () => {
             setDeptEventData(Object.values(deptEventMap));
         } catch (error) {
             console.error("Error fetching departmental event data:", error);
-            alert("Error fetching departmental event data");
+            notify("Error fetching departmental event data");
         } finally {
             setLoading(false);
         }
@@ -617,14 +619,14 @@ const TreasurerDashboard = () => {
         try {
             const response = await axios.post('/stepcone/stepcone_backend/sc_treasurer_update_status.php', { TransId: transId });
             if (response.data.status === 'success') {
-                alert("Transaction updated successfully!");
+                notify("Transaction updated successfully!");
                 fetchPendingTransactions(); // Refresh
             } else {
-                alert("Failed: " + response.data.message);
+                notify("Failed: " + response.data.message);
             }
         } catch (error) {
             console.error("Update failed:", error);
-            alert("Update failed. Check console.");
+            notify("Update failed. Check console.");
         }
     };
 
@@ -654,7 +656,7 @@ const TreasurerDashboard = () => {
             }
         } catch (error) {
             console.error(error);
-            alert("Error fetching stats");
+            notify("Error fetching stats");
         } finally {
             setLoading(false);
         }
@@ -662,7 +664,7 @@ const TreasurerDashboard = () => {
 
     const handleNonRegExcelDownload = async () => {
         if (!selectedNonRegEvent) {
-            alert("Select an event first");
+            notify("Select an event first");
             return;
         }
         try {
@@ -675,7 +677,7 @@ const TreasurerDashboard = () => {
             if (response.data?.status === 'success') {
                 const list = response.data.data;
                 if (list.length === 0) {
-                    alert("No data to download");
+                    notify("No data to download");
                     return;
                 }
 
@@ -716,7 +718,7 @@ const TreasurerDashboard = () => {
         const pdfContainer = document.getElementById("adm-table-div");
 
         if (!pdfContainer) {
-            alert("No data available to print");
+            notify("No data available to print");
             return;
         }
 
@@ -780,7 +782,7 @@ const TreasurerDashboard = () => {
 
     const handleExcelDownload = () => {
         if ((!eventFetchedData || eventFetchedData.length === 0) && currEvent !== 'Financial Statistics') {
-            alert("No data available to export");
+            notify("No data available to export");
             return;
         }
 
@@ -1024,7 +1026,7 @@ const TreasurerDashboard = () => {
 
     const downloadEventExcel = (eventName, data) => {
         if (!data || data.length === 0) {
-            alert("No data available to export");
+            notify("No data available to export");
             return;
         }
 
@@ -1493,6 +1495,7 @@ const TreasurerDashboard = () => {
                                             <th scope="col">Branch</th>
                                             <th scope="col">Gender</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1514,11 +1517,12 @@ const TreasurerDashboard = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString() : 'N/A'}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
                                                         </tr>
                                                     ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan="9" className="text-center text-danger">No data found</td>
+                                                    <td colSpan="10" className="text-center text-danger">No data found</td>
                                                 </tr>
                                             )
                                         }
@@ -1568,6 +1572,7 @@ const TreasurerDashboard = () => {
                                             <th scope="col">Trans. Status</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
 
                                         </tr>
                                     </thead>
@@ -1606,6 +1611,7 @@ const TreasurerDashboard = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
 
                                                         </tr>
                                                     ))
@@ -1699,6 +1705,7 @@ const TreasurerDashboard = () => {
                                             <th scope="col">Trans. Status</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
 
                                         </tr>
                                     </thead>
@@ -1738,6 +1745,7 @@ const TreasurerDashboard = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
 
                                                         </tr>
                                                     ))
@@ -1805,10 +1813,10 @@ const TreasurerDashboard = () => {
                                                     .flatMap(d => d.events);
 
                                                 if (eventsInCat.length === 0) {
-                                                    alert("No events found for this category in this department.");
+                                                    notify("No events found for this category in this department.");
                                                     return;
                                                 }
-                                                alert("Logic to download all " + eventsInCat.length + " events in one excel coming soon (requires chaining backend calls or handling bulk data).");
+                                                notify("Logic to download all " + eventsInCat.length + " events in one excel coming soon (requires chaining backend calls or handling bulk data).");
                                                 // For now, implementing individual download is priority as requested per event row below.
                                             }}>
                                                 Download All {selectedCategory} (Bulk logic placeholder)
@@ -1855,7 +1863,7 @@ const TreasurerDashboard = () => {
                                                                             const response = await axios.post('/stepcone/stepcone_backend/sc_admin.php', eventNameData);
                                                                             const specificEventData = response.data?.EventData || [];
                                                                             if (specificEventData.length === 0) {
-                                                                                alert(`No participants for ${event.name}`);
+                                                                                notify(`No participants for ${event.name}`);
                                                                                 return;
                                                                             }
 
@@ -1870,7 +1878,7 @@ const TreasurerDashboard = () => {
 
                                                                         } catch (e) {
                                                                             console.error(e);
-                                                                            alert("Error downloading " + event.name);
+                                                                            notify("Error downloading " + event.name);
                                                                         }
                                                                     }}
                                                                 >
@@ -1912,6 +1920,7 @@ const TreasurerDashboard = () => {
                                             <th scope="col">Trans. Status</th>
                                             <th scope="col">Trans. Id</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
 
                                         </tr>
                                     </thead>
@@ -1951,6 +1960,7 @@ const TreasurerDashboard = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
 
                                                         </tr>
                                                     ))
@@ -2000,6 +2010,7 @@ const TreasurerDashboard = () => {
                                             <th scope="col">trans Id</th>
                                             <th scope="col">Participant</th>
                                             <th scope="col">Time Stamp</th>
+<th scope="col">Password</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -2037,6 +2048,7 @@ const TreasurerDashboard = () => {
                                                                 new Date(stud.live_timestamp).getHours() + 5,
                                                                 new Date(stud.live_timestamp).getMinutes() + 30
                                                             )).toLocaleString()}</td>
+<td><button type="button" className="btn btn-sm btn-outline-light" onClick={() => resetStudentPassword(stud?.email)}>Reset</button></td>
                                                         </tr>
                                                     ))
                                             )

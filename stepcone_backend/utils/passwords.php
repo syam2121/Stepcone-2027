@@ -1,0 +1,127 @@
+<?php
+// Student password helpers. Passwords are stored as bcrypt hashes.
+// Accounts made before hashing was added still hold plain text; they keep working and each one is converted
+// to a hash the first time that student signs in (or when an admin resets it).
+
+const SC_PW_TABLES = ['gmrit', 'non_gmrit'];
+
+function sc_pw_is_hash(string $s): bool
+{
+    return (bool) preg_match('/^\$2[aby]\$\d{2}\$.{53}$/', $s);
+}
+
+function sc_pw_hash(string $plain): string
+{
+    return password_hash($plain, PASSWORD_BCRYPT, ['cost' => 10]);
+}
+
+/** True when $plain is the password stored in $stored (a hash, or an old plain-text value). */
+function sc_pw_check(string $plain, string $stored): bool
+{
+    if ($stored === '') {
+        return false;
+    }
+    return sc_pw_is_hash($stored) ? password_verify($plain, $stored) : hash_equals($stored, $plain);
+}
+
+/** The `pass` column must hold 60+ characters for a hash. Widens it once if the live table is narrower. */
+function sc_pw_column_ready(PDO $db, string $table): bool
+{
+    static $ready = [];
+    if (!in_array($table, SC_PW_TABLES, true)) {
+        return false;
+    }
+    if (isset($ready[$table])) {
+        return $ready[$table];
+    }
+    try {
+        $q = $db->prepare("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = 'pass'");
+        $q->execute([':t' => $table]);
+        $len = $q->fetchColumn();
+        if ($len === false) {
+            return $ready[$table] = false;       // no such column
+        }
+        if ($len !== null && (int) $len < 60) {
+            $db->exec("ALTER TABLE `$table` MODIFY `pass` VARCHAR(255)");
+        }
+        return $ready[$table] = true;
+    } catch (Throwable $e) {
+        error_log('[password] cannot widen ' . $table . '.pass: ' . $e->getMessage());
+        return $ready[$table] = false;
+    }
+}
+
+/** What to put in the `pass` column: a hash when the column can hold it, otherwise the plain text (as before). */
+function sc_pw_for_storage(PDO $db, string $table, string $plain): string
+{
+    return sc_pw_column_ready($db, $table) ? sc_pw_hash($plain) : $plain;
+}
+
+/** Save a new password for the student with this email. Returns true if a row was updated. */
+function sc_pw_set(PDO $db, string $table, string $email, string $plain): bool
+{
+    if (!in_array($table, SC_PW_TABLES, true)) {
+        return false;
+    }
+    $st = $db->prepare("UPDATE `$table` SET pass = :p WHERE email = :e");
+    $st->execute([':p' => sc_pw_for_storage($db, $table, $plain), ':e' => $email]);
+    return $st->rowCount() > 0;
+}
+
+/** Find a student by email. Returns [table, row] or null. */
+function sc_pw_find(PDO $db, string $email): ?array
+{
+    foreach (SC_PW_TABLES as $t) {
+        $st = $db->prepare("SELECT * FROM `$t` WHERE email = :e LIMIT 1");
+        $st->execute([':e' => $email]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            return [$t, $row];
+        }
+    }
+    return null;
+}
+
+/** A readable temporary password (no 0/O/1/l/I). */
+function sc_pw_temp(int $len = 10): string
+{
+    $chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $out = '';
+    for ($i = 0; $i < $len; $i++) {
+        $out .= $chars[random_int(0, strlen($chars) - 1)];
+    }
+    return $out;
+}
+
+/** The public address of the site, e.g. https://gmrit.edu.in/stepcone */
+function sc_pw_site_url(): string
+{
+    $c = function_exists('sc_conf') ? sc_conf() : [];
+    if (!empty($c['site_url'])) {
+        return rtrim((string) $c['site_url'], '/');
+    }
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/stepcone';
+}
+
+/** Small JSON file in admin_api/state used for reset links and rate limits (no database change needed). */
+function sc_pw_state_file(): string
+{
+    return dirname(__DIR__) . '/admin_api/state/pw_reset.json';
+}
+
+function sc_pw_state_read(): array
+{
+    $d = json_decode((string) @file_get_contents(sc_pw_state_file()), true);
+    return is_array($d) ? $d : ['tokens' => [], 'last' => []];
+}
+
+function sc_pw_state_write(array $d): void
+{
+    @file_put_contents(sc_pw_state_file(), json_encode($d), LOCK_EX);
+}
+
+function sc_pw_audit(string $line): void
+{
+    @file_put_contents(dirname(__DIR__) . '/admin_api/state/audit.log', date('c') . ' ' . ($_SERVER['REMOTE_ADDR'] ?? '-') . ' ' . $line . "\n", FILE_APPEND | LOCK_EX);
+}

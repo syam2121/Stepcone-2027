@@ -20,3 +20,19 @@
 @media (max-width: 576px) {
   .bodies-main .sb-set { gap: 28px; padding-right: 28px; }
 }
+
+/* phones: smaller logos, tighter rows */
+@media (max-width: 576px) {
+  .bodies-main .sb-marquee { gap: 10px; margin-top: 20px; }
+  .bodies-main .sb-row { padding: 8px 0 12px; }
+  .bodies-main .sb-set { gap: 18px; padding-right: 18px; }
+  .bodies-main .sb-set .circle { width: 84px; height: 84px; }
+  .bodies-main .sb-set .incircle { width: 66px; height: 66px; }
+  .bodies-main .studbodies-heading h1 { font-size: 1.4rem !important; }
+}
+
+/* light section: white band, round logos with a hairline ring */
+html body .bodies-main { background: #fff !important; min-height: 0 !important; padding: clamp(64px, 9vw, 112px) 0 !important; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; overflow: hidden; align-content: initial; }
+.bodies-main .sb-marquee { margin-top: 0; }
+html body .bodies-main .circle { background: #fff !important; box-shadow: 0 0 0 1px #e2e8f0, 0 8px 22px rgba(15, 23, 42, .08) !important; }
+html body .bodies-main .circle:hover { box-shadow: 0 0 0 1.5px #636b2f, 0 12px 28px rgba(15, 23, 42, .12) !important; transform: translateY(-4px); }

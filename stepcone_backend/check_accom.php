@@ -22,7 +22,12 @@ if ($method === "POST") {
         exit();
     }
 
-    $email = $userpostdata->email;
+    // only the signed-in student's own account; the email in the request is ignored
+    $email = (string) ($_SESSION['myemail'] ?? '');
+    if ($email === '') {
+        echo json_encode(["status" => "error", "message" => "Please sign in first."]);
+        exit();
+    }
 
     try {
         $db_conn = sc_pdo();

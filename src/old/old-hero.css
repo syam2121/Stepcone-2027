@@ -1,0 +1,287 @@
+/* the original (earlier) site design, scoped to .old-home; shown only in the classic theme */
+.old-home * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+.old-home .starting-page-main {
+    height: 100vh;
+    background: #000;
+    position: relative;
+    overflow: hidden;
+
+}
+.old-home .earth-box {
+    width: 100%;
+    position: absolute;
+    top: 400px;
+    will-change: transform;
+    filter: hue-rotate(25deg);
+}
+.old-home .stepcone-title-img {
+    margin: 10px;
+    height: 130px;
+    width: 180px;
+}
+.old-home .stepcone-title-div {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 400;
+    font-size: 65px;
+    color: aliceblue;
+    letter-spacing: 4.2px;
+    font-optical-sizing: auto;
+    font-style: normal;
+
+}
+.old-home .hero-follow {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+.old-home .hero-follow-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
+    color: rgba(255, 255, 255, 0.8);
+}
+.old-home .stepcone-title {
+    font-weight: 400;
+    font-size: 65px;
+    color: aliceblue;
+    letter-spacing: 4.2px;
+
+    text-align: center;
+    -webkit-animation: glow 4s ease-in-out infinite alternate;
+    -moz-animation: glow 4s ease-in-out infinite alternate;
+    animation: glow 2s ease-in-out infinite reverse;
+
+}
+@-webkit-keyframes glow {
+    from {
+        text-shadow: none;
+    }
+
+    to {
+        text-shadow: 0 0 5px var(--q-text), 0 0 15px rgba(0, 90, 226, 0.54), 0 0 20px rgba(53, 150, 253, 0.63), 0 0 25px var(--q-glow), 0 0 40px #5667ff, 0 0 50px #59ed97, 0 0 60px #446dff;
+    }
+}
+.old-home .landing-box {
+    
+    position: relative;
+
+    background-repeat: no-repeat;
+    background-size: 160vh;
+    background-position: center;
+    height: 100%;
+
+}
+.old-home .atom-bg {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+.old-home .stars,
+.old-home .stars::before,
+.old-home .stars::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.7), transparent 40%),
+        radial-gradient(1px 1px at 70% 40%, rgba(255, 255, 255, 0.6), transparent 40%),
+        radial-gradient(1.5px 1.5px at 45% 80%, rgba(17, 230, 255, 0.8), transparent 40%),
+        radial-gradient(1px 1px at 80% 20%, rgba(86, 246, 153, 0.9), transparent 40%);
+    opacity: .35;
+    animation: starDrift 60s linear infinite;
+}
+.old-home .stars::before {
+    opacity: .35;
+    filter: blur(0.4px);
+    animation-duration: 90s;
+}
+.old-home .stars::after {
+    opacity: .28;
+    filter: blur(1px);
+    animation-duration: 120s;
+}
+.old-home .nucleus {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--q-violet), rgba(125, 255, 107, 0.2) 60%, transparent 70%);
+    box-shadow: 0 0 80px 26px var(--q-glow), inset 0 0 28px rgba(255, 255, 255, 0.22);
+    filter: blur(0.2px);
+    animation: pulse 4s ease-in-out infinite;
+}
+.old-home .nucleus::before {
+    content: "";
+    display: none;
+}
+.old-home .orbit {
+    position: absolute;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    border: 2px solid rgba(17, 230, 255, 0.45);
+    box-shadow: 0 0 20px rgba(17, 230, 255, 0.35);
+    transform-style: preserve-3d;
+}
+.old-home .o1 {
+    transform: rotateX(65deg);
+    animation: spin1 16s linear infinite;
+}
+.old-home .o2 {
+    transform: rotateY(65deg);
+    animation: spin2 20s linear infinite;
+}
+.old-home .o3 {
+    transform: rotateZ(0deg);
+    animation: spin3 24s linear infinite;
+}
+.old-home .o4 {
+    transform: rotateX(35deg) rotateY(25deg);
+    animation: spin4 28s linear infinite;
+}
+.old-home .electron {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--q-cyan));
+    box-shadow: 0 0 14px var(--q-cyan), 0 0 36px var(--q-cyan);
+}
+.old-home .electron::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(17, 230, 255, 0.25), transparent 60%);
+    filter: blur(6px);
+}
+.old-home .e2 {
+    top: -4px;
+    width: 10px;
+    height: 10px;
+}
+.old-home .e3 {
+    top: -8px;
+    width: 14px;
+    height: 14px;
+}
+.old-home .e4 {
+    top: -5px;
+    width: 11px;
+    height: 11px;
+}
+@keyframes spin1 {
+    to {
+        transform: rotateX(65deg) rotate(360deg);
+    }
+}
+@keyframes spin2 {
+    to {
+        transform: rotateY(65deg) rotate(360deg);
+    }
+}
+@keyframes spin3 {
+    to {
+        transform: rotateZ(0deg) rotate(360deg);
+    }
+}
+@keyframes spin4 {
+    to {
+        transform: rotateX(35deg) rotateY(25deg) rotate(360deg);
+    }
+}
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+}
+@keyframes starDrift {
+    to {
+        transform: translate3d(-60px, -20px, 0);
+    }
+}
+@keyframes haloSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+.old-home .orbit,
+.old-home .nucleus,
+.old-home .stars {
+        animation: none !important;
+    }
+}
+@media screen and (max-width: 768px) {
+.old-home .orbit {
+        width: 400px;
+        height: 400px;
+    }
+.old-home .nucleus {
+        width: 150px;
+        height: 150px;
+    }
+}
+@media screen and (max-width: 480px) {
+.old-home .orbit {
+        width: 300px;
+        height: 300px;
+    }
+.old-home .nucleus {
+        width: 110px;
+        height: 110px;
+    }
+}
+.old-home .shadow {
+    height: 100vh;
+    width: 100%;
+    padding: 0;
+    color: aliceblue;
+    position: absolute;
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.282), rgba(0, 0, 0, 0.603) 80%);
+
+}
+@media screen and (max-width:550px) {
+.old-home .stepcone-title {
+        font-size: 40px;
+    }
+.old-home .stepcone-title-img {
+        height: 100px;
+        width: 130px;
+    }
+.old-home .landing-box {
+        background-size: cover;
+
+    }
+}
+@media screen and (max-width:450px) {
+.old-home .earth-box {
+        width: 850px;
+        top: 70%;
+    }
+}
+@media (min-width: 451px) and (max-width:1270px) {
+.old-home .earth-box {
+        display: none;
+    }
+}

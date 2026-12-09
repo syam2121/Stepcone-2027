@@ -22,13 +22,13 @@ body {
    Variable names are kept from the 2026 theme so every component picks the new colours up:
    --q-cyan is the technology blue, --q-violet is now the regenesis green. */
 :root{
-    --q-bg-deep: #050d1f; /* night-sky navy */
-    --q-bg-alt: #0b1d3a; /* deep blue */
-    --q-violet: #7dff6b; /* regenesis green */
-    --q-cyan: #19c3ff; /* genesis blue */
+    --q-bg-deep: #06151c; /* night-sky navy */
+    --q-bg-alt: #0b1f29; /* deep blue */
+    --q-violet: #6fdc7a; /* regenesis green */
+    --q-cyan: #4db6ff; /* genesis blue */
     --q-glow: rgba(47, 139, 255, 0.35);
-    --q-gold: #f4c542; /* accent gold */
-    --q-text: #e8f0ff; /* light text */
+    --q-gold: #f2c14e; /* accent gold */
+    --q-text: #e9f3f1; /* light text */
 }
 
 code {
