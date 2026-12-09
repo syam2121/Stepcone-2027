@@ -11,7 +11,6 @@ const Faq = lazy(() => import('./Faq.jsx'));
 const OldTop = lazy(() => import('../old/OldTop.jsx'));
 const OldDivider = lazy(() => import('../old/OldDivider.jsx'));
 const OldBottom = lazy(() => import('../old/OldBottom.jsx'));
-const OldBackground = lazy(() => import('../old/OldBackground.jsx'));
 import { isLite, looksWeak, probePerformance } from '../lite.js';
 import { isSlowConnection } from '../network.js';
 import { BASE } from '../paths.js';
@@ -56,7 +55,6 @@ const MainPage = () => {
           </span>
         </div>
       )}
-      {!isLite() && <Suspense fallback={null}><OldBackground /></Suspense>}
       <Navbar />
       <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
         <OldTop />

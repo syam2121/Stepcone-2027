@@ -29,7 +29,7 @@ const PosterPage_pg3 = () => {
               >
                 <div className='poster-text-glow'></div>
                 <p className='m-2 text-secondary mt-5'>
-                  GMRIT proudly announces the 19th edition of STEPCONE 2027, the national level Student Technical Project And Paper Contest Exhibition, on 29th &amp; 30th January. With the theme &quot;Genesis to Regenesis&quot;, the event celebrates the journey from the birth of an idea to the renewal of our world through technology, with motivational talks, cutting-edge workshops, competitive events, and thrilling flagship activities such as GMR Premier League, Hack Regenesis, Silicon Innovators, Drone Aero Rush, Design Forge and Intra X. STEPCONE 2027 aims to inspire young minds to transform ideas into impactful solutions, driving societal progress and shaping the nation's future.
+                  GMRIT-DU proudly announces the 19th edition of STEPCONE 2027, the national level Student Technical Project And Paper Contest Exhibition, on 29th &amp; 30th January. With the theme &quot;Genesis to Regenesis&quot;, the event celebrates the journey from the birth of an idea to the renewal of our world through technology, with motivational talks, cutting-edge workshops, competitive events, and thrilling flagship activities such as GMR Premier League, Hack Regenesis, Silicon Innovators, Drone Aero Rush, Design Forge and Intra X. STEPCONE 2027 aims to inspire young minds to transform ideas into impactful solutions, driving societal progress and shaping the nation's future.
                 </p>
                 <div className='poster-text-underline'></div>
               </div>

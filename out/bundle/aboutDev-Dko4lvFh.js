@@ -1,0 +1,1 @@
+const a=[{id:1,name:"M. Syam Krishna Reddy",Branch:"IT",year:"3rd year",image:"syam",email:"syamkrishnareddy20@gmail.com",linkedin:"https://www.linkedin.com/in/syam-krishna-reddy-a8884b372",instagram:"https://www.instagram.com/_.syam_krishna_reddy._?igsh=MTRhaTd0a2Qxaml2bw==",tech:"Senior Developer",lead:!0}];export{a as default};

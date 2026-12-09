@@ -19,28 +19,5 @@
       "role": "Associate Professor- ECE"
     }
   ],
-  "culturalCoordinators": [
-    {
-      "id": 1,
-      "name": "B. Krishna Chaitanya Naidu",
-      "designation": "Cultural Coordinator"
-    },
-    {
-      "id": 2,
-      "name": "M. Syam Krishna Reddy",
-      "designation": "Cultural Coordinator",
-      "image": "syam",
-      "role": "IT · 3rd year"
-    },
-    {
-      "id": 3,
-      "name": "K. Thanmai",
-      "designation": "Cultural Coordinator"
-    },
-    {
-      "id": 4,
-      "name": "K.S.Y. Pallavi",
-      "designation": "Cultural Coordinator"
-    }
-  ]
+  "culturalCoordinators": []
 }

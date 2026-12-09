@@ -45,7 +45,7 @@ const AboutPage = () => {
                     <header className="crew-head">
                         <p className="crew-eyebrow">STEPCONE 2027 · Event crew</p>
                         <h1 className="crew-title">The people behind the fest</h1>
-                        <p className="crew-sub">Faculty convenors and cultural coordinators who lead STEPCONE, and the team that built this website.</p>
+                        <p className="crew-sub">Faculty convenors who lead STEPCONE, and the team that built this website.</p>
                     </header>
 
                     <div className='w-100 px-4 px-md-5 pb-4' style={{ position: 'relative', zIndex: 1 }}>

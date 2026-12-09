@@ -14,7 +14,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_classic_css import parse_rules, split_top, kind_of, COLOR, rgba_parts, norm_hex  # noqa: E402
+from make_classic_css import parse_rules, split_top, kind_of, COLOR, rgba_parts, norm_hex, SKIP  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -44,56 +44,121 @@ def with_alpha(h, l, s, a):
     return 'rgba(%d, %d, %d, %s)' % (r, g, b, fmt(a))
 
 
+# ---- the light palette: every generated colour lands on one of these ----
+INK, TEXT2, TEXT3 = (11, 31, 41), (61, 89, 97), (85, 110, 116)
+GREEN, BLUE, TEAL, GOLD = (26, 122, 52), (29, 111, 184), (15, 118, 110), (168, 115, 10)
+GREEN_SOFT = (228, 244, 232)
+PAGE, CARD, RAISED = (243, 248, 248), (255, 255, 255), (234, 243, 242)
+
+
+def col(rgb, a=1.0):
+    return '#%02x%02x%02x' % rgb if a >= 1 else 'rgba(%d, %d, %d, %s)' % (rgb[0], rgb[1], rgb[2], fmt(a))
+
+
+def family(h, s):
+    """grey / green / teal / blue / gold / other, by hue."""
+    if s < 0.22:
+        return 'grey'
+    if 0.17 <= h < 0.45:
+        return 'green'
+    if 0.45 <= h < 0.52:
+        return 'teal'
+    if 0.52 <= h < 0.8:
+        return 'blue'
+    if 0.06 <= h < 0.17:
+        return 'gold'
+    return 'other'
+
+
+def snap_ink(r, g, b, a):
+    """a text colour for a light page: one of the palette inks, by family and lightness."""
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    fam = family(h, s) if l > 0.12 else 'grey'
+    if fam == 'grey':
+        rgb = INK if l < 0.24 else TEXT2 if l < 0.42 else TEXT3
+    else:
+        rgb = {'green': GREEN, 'teal': TEAL, 'blue': BLUE, 'gold': GOLD}.get(fam)
+        if rgb is None:
+            return None
+    return col(rgb, a)
+
+
+def accent_rgb(h, s):
+    return {'green': GREEN, 'teal': TEAL, 'blue': BLUE, 'gold': GOLD}.get(family(h, s))
+
+
 def map_rgb(r, g, b, a, kind):
-    """A colour token for the light mode, or None to leave the colour alone."""
+    """Dark-design colour -> light-mode colour token, or None to leave it alone."""
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
     accent = s > 0.35 and 0.45 < l < 0.85
     if kind == 'bg':
         if accent:
-            nl = 0.45 if 0.5 < h < 0.75 else 0.28   # blues stay brighter than greens so buttons keep their punch
+            rgb = accent_rgb(h, s)
+            if rgb:
+                return col(rgb, 1 if a >= 0.5 else a * 0.55)
+            nl = 0.4
             return hexc(h, nl, min(s, 0.7)) if a >= 0.5 else with_alpha(h, nl, min(s, 0.7), a * 0.55)
         if l < 0.42:
-            # one consistent set of light surfaces, in the order of the dark ones:
-            # the darkest (page) -> pale page tint, cards -> white, raised/hover -> soft teal tint
-            if l < 0.09:
-                tok = (243, 248, 248)
-            elif l < 0.16:
-                tok = (255, 255, 255)
-            else:
-                tok = (234, 243, 242)
-            if a >= 1:
-                return '#%02x%02x%02x' % tok
-            return 'rgba(%d, %d, %d, %s)' % (tok[0], tok[1], tok[2], fmt(a))
+            # the dark surfaces, in order: page -> pale page tint, cards -> white, raised/hover -> soft teal tint
+            rgb = PAGE if l < 0.09 else CARD if l < 0.16 else RAISED
+            return col(rgb, a)
+        if l > 0.85 and a < 0.5:                        # pale veils over dark -> faint ink veils over light
+            return 'rgba(6, 21, 28, %s)' % fmt(a * 0.7)
         return None
     if kind == 'border':
-        if l > 0.8 and s < 0.35:
+        if l > 0.75:                                    # pale lines on dark -> ink lines on light
             return 'rgba(6, 21, 28, %s)' % fmt(min(1, a * 0.95))
         if accent:
+            rgb = accent_rgb(h, s)
+            if rgb:
+                return col(rgb, min(1, a * 1.1)) if a < 1 else col(rgb)
             return with_alpha(h, 0.34, min(s, 0.62), min(1, a * 1.1))
         return None
     if kind == 'shadow':
         if r < 30 and g < 30 and b < 30:
             return 'rgba(15, 40, 50, %s)' % fmt(min(0.28, a * 0.4))
+        if family(h, s) == 'green' and s > 0.15 and l < 0.45:      # old olive rings and glows
+            return 'rgba(26, 122, 52, %s)' % fmt(min(0.6, a))
         if accent:
-            return with_alpha(h, 0.36, min(s, 0.62), a * 0.6)
+            rgb = accent_rgb(h, s) or tuple(rgb_of(h, 0.36, min(s, 0.62)))
+            return 'rgba(%d, %d, %d, %s)' % (rgb[0], rgb[1], rgb[2], fmt(a * 0.6))
         return None
     if kind == 'fill':                                  # SVG shapes: dark fills are surfaces, light fills are ink
         if l < 0.42 and not accent:
             return map_rgb(r, g, b, a, 'bg')
         return map_rgb(r, g, b, a, 'text')
-    # text
+    # text: light text on dark -> palette ink
     if l > 0.5:
-        if s < 0.35:
-            nl = 0.1 + (0.95 - l) * 0.78
-        else:
-            nl = min(0.36, 0.16 + (0.95 - l) * 0.6)   # coloured text: deep enough to read on white
-        nl = max(0.08, min(0.46, nl))
-        ns = s * 0.85
-        return hexc(h, nl, ns) if a >= 1 else with_alpha(h, nl, ns, a)
+        return snap_ink(*rgb_of(h, max(0.08, min(0.46, (0.1 + (0.95 - l) * 0.78) if s < 0.35 else min(0.36, 0.16 + (0.95 - l) * 0.6))), s * 0.85), a)
     return None
 
 
-def map_color(tok, kind):
+def base_rgb(r, g, b, a, kind):
+    """Colours in the original light stylesheets: keep the design, but put them on the same palette."""
+    h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+    fam = family(h, s)
+    if kind == 'text':
+        if l < 0.6 and a >= 0.5:
+            return snap_ink(r, g, b, a)
+        return None
+    if kind == 'bg':
+        if fam in ('green', 'blue', 'teal') and s > 0.25 and 0.2 < l < 0.6:     # filled buttons and chips
+            return col(accent_rgb(h, s), a)
+        if fam == 'green' and l > 0.85:                                           # soft green tints
+            return col(GREEN_SOFT, a)
+        return None
+    if kind == 'border':
+        if fam == 'green' and s > 0.15:
+            return col(GREEN, min(1, a)) if a >= 1 and l < 0.5 else 'rgba(26, 122, 52, %s)' % fmt(0.35 if a >= 1 else a)
+        return None
+    if kind == 'shadow':
+        if fam == 'green' and s > 0.15:
+            return 'rgba(26, 122, 52, %s)' % fmt(min(0.5, a))
+        return None
+    return None
+
+
+def map_color(tok, kind, base=False):
     t = tok.lower()
     if t == 'white':
         t = '#ffffff'
@@ -106,6 +171,9 @@ def map_color(tok, kind):
         if not p:
             return tok
         r, g, b, a = p
+    if base:
+        out = base_rgb(r, g, b, a, 'text' if kind == 'fill' else kind)
+        return out if out else tok
     if (r, g, b) == (255, 255, 255):
         if kind == 'fill':
             return tok
@@ -139,14 +207,14 @@ def has_accent(value):
     return False
 
 
-def convert_block(body):
+def convert_block(body, base=False):
     decls = []
     for d in split_top(body, ';'):
         if ':' not in d:
             continue
         prop, val = d.split(':', 1)
         decls.append([prop.strip(), val.strip()])
-    green_bg = any(p.lower().startswith('background') and (GREEN_BG.search(v) or has_accent(v)) for p, v in decls)
+    green_bg = not base and any(p.lower().startswith('background') and (GREEN_BG.search(v) or has_accent(v)) for p, v in decls)
     out = []
     for prop, val in decls:
         if prop.startswith('--'):
@@ -158,7 +226,7 @@ def convert_block(body):
         if m:
             important = ' !important'
             v = v[:m.start()]
-        new = COLOR.sub(lambda mm: map_color(mm.group(0), kind), v)
+        new = COLOR.sub(lambda mm: map_color(mm.group(0), kind, base), v)
         if green_bg and prop.lower() == 'color' and (DARK_TEXT.fullmatch(v) or re.fullmatch(r'\s*(#fff(?:fff)?|white)\s*', v, re.I)):
             new = '#ffffff'
         if new != v:
@@ -177,20 +245,29 @@ def sel_light(sel):
     return MODE + ' ' + sel
 
 
-def convert(css):
+def sel_base(sel):
+    sel = sel.strip()
+    if sel == 'html' or sel.startswith(':root'):
+        return CLASSIC_LIGHT + sel[len('html') if sel.startswith('html') else len(':root'):]
+    if sel.startswith('html ') or sel.startswith('html.') or sel.startswith('html:'):
+        return CLASSIC_LIGHT + sel[len('html'):]
+    return CLASSIC_LIGHT + ' ' + sel
+
+
+def convert(css, base=False):
     out = []
     for header, body in parse_rules(css):
         if header.startswith('@media') or header.startswith('@supports'):
-            inner = convert(body)
+            inner = convert(body, base)
             if inner.strip():
                 out.append('%s {\n%s\n}' % (header, inner))
             continue
         if header.startswith('@') or '{' in body:
             continue
-        conv = convert_block(body)
+        conv = convert_block(body, base)
         if not conv:
             continue
-        sels = [sel_light(s) for s in split_top(header, ',') if s.strip()]
+        sels = [(sel_base if base else sel_light)(s) for s in split_top(header, ',') if s.strip()]
         out.append('%s {\n  %s;\n}' % (',\n'.join(sels), conv))
     return '\n'.join(out)
 
@@ -198,8 +275,19 @@ def convert(css):
 def main():
     parts = ['/* GENERATED by tools/make_light_css.py. Do not edit by hand: edit tools/light_base.css or tools/light_overrides.css, then run the script again. */']
     parts.append(open(BASE, encoding='utf-8').read())
-    files = [os.path.join(SRC, 'classic.css')] + sorted(glob.glob(os.path.join(SRC, 'old', '*.css')))
     total = 0
+    # 1) the original light stylesheets: same design, colours put on the light palette (olive -> green etc.)
+    for p in sorted(glob.glob(os.path.join(SRC, '**', '*.css'), recursive=True)):
+        rel = os.path.relpath(p, SRC).replace(os.sep, '/')
+        if any(k in rel for k in SKIP):
+            continue
+        css = re.sub(r'/\*.*?\*/', '', open(p, encoding='utf-8').read(), flags=re.S)
+        conv = convert(css, base=True)
+        if conv.strip():
+            parts.append('/* palette: %s */\n%s' % (rel, conv))
+            total += conv.count('{')
+    # 2) the dark design, turned light
+    files = [os.path.join(SRC, 'classic.css')] + sorted(glob.glob(os.path.join(SRC, 'old', '*.css')))
     for p in files:
         css = re.sub(r'/\*.*?\*/', '', open(p, encoding='utf-8').read(), flags=re.S)
         conv = convert(css)

@@ -43,7 +43,7 @@ const StartingPage = () => {
                         </p>
 
                         <p className="hero2-desc">
-                            Student technical project and paper contest exhibition at GMRIT, Rajam. 29 &amp; 30 January 2027.
+                            Student technical project and paper contest exhibition at GMRIT-DU, Rajam. 29 &amp; 30 January 2027.
                         </p>
 
                         <div className="hero2-cta">

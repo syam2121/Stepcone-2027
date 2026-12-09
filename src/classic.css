@@ -79,6 +79,9 @@ html[data-theme="classic"] .lg-btn { background: #6fdc7a !important; color: #041
 html[data-theme="classic"] .lg-btn:hover:not(:disabled) { background: #8de896 !important; }
 html[data-theme="classic"] .lg-btn:disabled { opacity: .65; }
 
+/* the circuit background runs behind every public page: page wrappers stay see-through over it */
+html[data-theme="classic"] body.lc-on :is(.details-main, .events-page, .about-page-shell, .lg-page, .co-page, .page-not-found, .ed-page, .rf-page, .pf-page, .gr-page, .rg-page, .terms-container, .privacy-container, .privacy-policy-container, #root, #content) { background-color: transparent !important; background-image: none !important; }
+
 
 /* Components/AboutPage.css */
 html[data-theme="classic"] .m-syam-card .fa-stud-img img {

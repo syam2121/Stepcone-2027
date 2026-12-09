@@ -9,6 +9,7 @@ import { PATHS, LEGACY_ROUTES, APP_BASE } from './paths.js';
 import ScrollToTop from './Components/ScrollToTop.jsx';
 import RouteTitle from './Components/RouteTitle.jsx';
 import OfflineBar from './Components/OfflineBar.jsx';
+import SiteBackground from './Components/SiteBackground.jsx';
 import './network.js';
 import RouteErrorBoundary from './Components/RouteErrorBoundary.jsx';
 import RouteLoading from './Components/RouteLoading.jsx';
@@ -64,6 +65,7 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
       <ScrollToTop />
       <RouteTitle />
       <OfflineBar />
+      <SiteBackground />
       <Suspense fallback={<RouteLoading />}>
         <div id="content" tabIndex={-1} style={{ outline: 'none' }}>
         <RouteErrorBoundary>

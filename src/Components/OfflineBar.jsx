@@ -12,7 +12,7 @@ const OfflineBar = () => {
   }, []);
   if (!offline) return null;
   return (
-    <div role="status" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 3500, padding: '9px 14px', textAlign: 'center', background: '#3a2a05', color: '#ffe9a8', fontSize: '.88rem', fontWeight: 600 }}>
+    <div role="status" className="offline-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 3500, padding: '9px 14px', textAlign: 'center', background: '#3a2a05', color: '#ffe9a8', fontSize: '.88rem', fontWeight: 600 }}>
       You are offline. The page will continue when your connection is back.
     </div>
   );

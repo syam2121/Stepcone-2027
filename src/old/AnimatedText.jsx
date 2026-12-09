@@ -21,12 +21,15 @@ const AnimatedText = () => {
 
     return (
         <section>
-            <div>
-                <h1 className='text1 text-info G-letter'>G</h1>
-                <h1 className='text1 text-warning M-letter'>M</h1>
-                <h1 className='text1 text-danger R-letter'>R</h1>
-                <h1 className='text1 text-white I-letter'>I</h1>
-                <h1 className='text1 text-white T-letter'>T</h1>
+            <div className="gmr-word" aria-label="GMRIT-DU">
+                <h1 className='text1 ltr-blue' aria-hidden="true">G</h1>
+                <h1 className='text1 ltr-orange' aria-hidden="true">M</h1>
+                <h1 className='text1 ltr-red' aria-hidden="true">R</h1>
+                <h1 className='text1 ltr-blue' aria-hidden="true">I</h1>
+                <h1 className='text1 ltr-orange' aria-hidden="true">T</h1>
+                <h1 className='text1 ltr-red' aria-hidden="true">-</h1>
+                <h1 className='text1 ltr-blue' aria-hidden="true">D</h1>
+                <h1 className='text1 ltr-orange' aria-hidden="true">U</h1>
             </div>
             <div className="presents">
                 <h3 className='text2 fs-3 text-white'>P</h3>

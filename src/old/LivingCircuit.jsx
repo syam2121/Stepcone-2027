@@ -14,12 +14,12 @@ const RAMP = [
   [0.72, [52, 211, 153]],
   [1, [150, 255, 120]],
 ];
-// light mode: the same blue-to-green journey in deeper shades that read on a pale page
+// light mode: the same blue-to-green journey in the site's brand colours, drawn softly (no hot white cores, small halos)
 const RAMP_LIGHT = [
   [0, [37, 99, 235]],
-  [0.38, [8, 145, 178]],
-  [0.72, [5, 150, 105]],
-  [1, [77, 160, 30]],
+  [0.38, [6, 182, 212]],
+  [0.72, [16, 185, 129]],
+  [1, [34, 197, 94]],
 ];
 const SHADES = 8;
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
@@ -47,9 +47,9 @@ function makeGlow(rgb, r, light = false) {
   c.width = c.height = r * 2;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(r, r, 0, r, r, r);
-  grad.addColorStop(0, light ? `rgba(${rgb},1)` : 'rgba(255,255,255,1)');
-  grad.addColorStop(0.18, `rgba(${rgb},0.95)`);
-  grad.addColorStop(0.45, `rgba(${rgb},0.28)`);
+  grad.addColorStop(0, light ? `rgba(${rgb},0.95)` : 'rgba(255,255,255,1)');
+  grad.addColorStop(0.18, `rgba(${rgb},${light ? 0.7 : 0.95})`);
+  grad.addColorStop(0.45, `rgba(${rgb},${light ? 0.22 : 0.28})`);
   grad.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, r * 2, r * 2);
@@ -181,9 +181,9 @@ function buildBoard(W, TH, step) {
 
 function drawBoard(board, W, TH, dpr, light = false) {
   // dark mode: pale blue lines on the dark page; light mode: slate-teal lines on the pale page
-  const ink = light ? '45, 92, 110' : '150, 180, 230';
-  const chipFill = light ? '45, 92, 110' : '140, 170, 220';
-  const k = light ? 1.15 : 1;
+  const ink = light ? '60, 100, 140' : '150, 180, 230';
+  const chipFill = light ? '60, 100, 140' : '140, 170, 220';
+  const k = light ? 1.35 : 1;
   const tile = document.createElement('canvas');
   tile.width = Math.round(W * dpr);
   tile.height = Math.round(TH * dpr);
@@ -367,17 +367,18 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
         const rgb = shadeRgb[p.shade].join(',');
         const grad = ctx.createLinearGradient(fx, fy + shift, hx, hy + shift);
         grad.addColorStop(0, `rgba(${rgb},0)`);
-        grad.addColorStop(1, `rgba(${rgb},${0.85 * t.alpha + 0.1})`);
+        grad.addColorStop(1, `rgba(${rgb},${(light ? 0.9 : 0.85) * t.alpha + 0.1})`);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = light ? 1.8 : 1.7;
         ctx.beginPath();
         ctx.moveTo(fx, fy + shift);
         for (let j = fi; j < hi; j++) ctx.lineTo(t.pts[j][0], t.pts[j][1] + shift);
         ctx.lineTo(hx, hy + shift);
         ctx.stroke();
         if (p.s < t.len) {
-          ctx.globalAlpha = 0.55 + 0.45 * t.alpha;
-          ctx.drawImage(glows[p.shade], hx - 16, hy + shift - 16, 32, 32);
+          ctx.globalAlpha = light ? 0.35 + 0.45 * t.alpha : 0.55 + 0.45 * t.alpha;
+          if (light) ctx.drawImage(glows[p.shade], hx - 15, hy + shift - 15, 30, 30);
+          else ctx.drawImage(glows[p.shade], hx - 16, hy + shift - 16, 32, 32);
           ctx.globalAlpha = 1;
         }
       }
@@ -391,15 +392,15 @@ const LivingCircuit = ({ fixed = false, className = '' }) => {
         const [ex, ey] = t.pts[t.pts.length - 1];
         const a = t.glow;
         if (t.leaf) {
-          ctx.globalAlpha = a * 0.9;
-          ctx.fillStyle = light ? 'rgb(16, 160, 90)' : 'rgb(125, 255, 150)';
+          ctx.globalAlpha = a * (light ? 0.8 : 0.9);
+          ctx.fillStyle = light ? 'rgb(34, 197, 94)' : 'rgb(125, 255, 150)';
           ctx.beginPath();
           leafPath(ctx, ex, ey + shift, t.endAng - 0.5, 11, 4.6);
           ctx.fill();
-          ctx.globalAlpha = a * 0.8;
+          ctx.globalAlpha = a * (light ? 0.6 : 0.8);
           ctx.drawImage(glows[SHADES - 2], ex - 18, ey + shift - 18, 36, 36);
         } else {
-          ctx.globalAlpha = a * 0.7;
+          ctx.globalAlpha = a * (light ? 0.6 : 0.7);
           ctx.drawImage(glows[t.glowShade ?? 3], ex - 12, ey + shift - 12, 24, 24);
         }
         ctx.globalAlpha = 1;

@@ -10,13 +10,5 @@
     "instagram": "https://www.instagram.com/_.syam_krishna_reddy._?igsh=MTRhaTd0a2Qxaml2bw==",
     "tech": "Senior Developer",
     "lead": true
-  },
-  {
-    "id": 2,
-    "name": "Yusaf",
-    "tech": "Junior Developer",
-    "image": "/stepcone/Assets/about_info/yusaf.webp",
-    "Branch": "CSE",
-    "year": "2nd year"
   }
 ]

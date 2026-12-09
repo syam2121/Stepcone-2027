@@ -5,8 +5,8 @@
 
     class Easebuzz{
 
-        private $MERCHANT_KEY = "A9FGYFYG39";
-        private $SALT = "65VJKZZ3EN";
+        private $MERCHANT_KEY = ""; // set from admin_api/config.php, never hard-coded
+        private $SALT = ""; // set from admin_api/config.php, never hard-coded
         private $ENV = "prod";
 
         /*

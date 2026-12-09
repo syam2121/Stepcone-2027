@@ -23,7 +23,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "2000",
+                            "registrationFee": "1",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -98,9 +98,9 @@
                             "dept": "MECH",
                             "name": "Design Forge: CAD to CNC",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/MECH/Design_Forge_CAD_to_CNC.webp",
                             "ruleBook": "/EVENT_SOP/MECH/Design_Forge_CAD_to_CNC_SOP.pdf",
-                            "description": "Aimed at testing the technical knowledge and practical skills of students in the field of computer-aided design (CAD) and computer numerical control (CNC) programming. The event creates a platform where participants can showcase their ability to think critically, solve engineering problems, and apply theoretical concepts to practical design challenges. By participating in this event, students gain valuable exposure to the kind of work that mechanical engineers are expected to perform in industry, where both accuracy and creativity are equally important.\n\nThis overnight competition is designed to simulate an industry-like environment where deadlines are tight and pressure is high, thereby encouraging students to work as a team, manage their time effectively, and deliver precise outputs. Design Forge: CAD to CNC not only strengthens technical expertise but also enhances participants' teamwork, decision-making, and innovation skills. The event highlights the importance of integrating knowledge across domains, bridging the gap between design and manufacturing, and preparing students to face real-world engineering challenges. It consists of three rounds.",
+                            "description": "Design Forge: CAD to CNC is an overnight mechanical design challenge that tests participants' knowledge of CAD modelling, CNC programming and manufacturing processes.\n\nIt has three rounds: a technical quiz on mechanical engineering and CAD, a CAD modelling round where teams design a given component using software such as AutoCAD, IronCAD or CATIA, and a final round where teams generate and simulate CNC code for that component (AI tools are allowed in this round).\n\nSet in an industry-like environment with tight deadlines, the event rewards creativity, accuracy, teamwork and problem-solving, and bridges the gap between design and manufacturing.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. GVSS Sharma",
@@ -117,7 +117,7 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "K V Varisini Devi",
+                                    "name": "K V Varshini Devi",
                                     "details": "Roll no. 24341A0360, ph: 8555870869"
                                 },
                                 {
@@ -128,8 +128,8 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1500",
-                            "teamSize": 5,
+                            "registrationFee": "1",
+                            "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
                             "time": "10:00 pm to 6:00 am",
@@ -183,9 +183,9 @@
                             "dept": "ECE",
                             "name": "Silicon Innovatex",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Silicon_Innovatex.webp",
                             "ruleBook": "/EVENT_SOP/ECE/Silicon_Innovatex_SOP.pdf",
-                            "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge designed to test participants' knowledge of digital logic design, Verilog programming, and semiconductor design methodologies. The event consists of three challenging rounds, beginning with Verilog coding, followed by gate-level design and culminating in a complete RTL-to-GDS implementation challenge. Participants are required to demonstrate their problem-solving abilities, logical thinking, technical knowledge, and practical design skills within a limited time. The event aims to provide hands-on exposure to real-world VLSI design practices while encouraging teamwork, innovation, and technical excellence.",
+                            "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge that tests participants' knowledge of digital logic design, Verilog programming and semiconductor design methodologies.\n\nThe event has three challenging rounds: Verilog coding, then gate-level design, and finally a complete RTL-to-GDS implementation challenge. Teams must show problem-solving ability, logical thinking, technical knowledge and practical design skills within a limited time, while gaining hands-on exposure to real-world VLSI design practices.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Mr. PV Murali Krishna",
@@ -221,7 +221,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "750",
+                            "registrationFee": "1",
                             "teamSize": 3,
                             "firstPrize": "₹12,000",
                             "secondPrize": "₹8,000",
@@ -267,16 +267,38 @@
                             "id": 4,
                             "dept": "EEE",
                             "name": "Drone Aero Rush",
-                            "date": "Day 1",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/EEE/Drone_Aero_Rush_SOP.docx",
-                            "description": "Testing the design and pilot skills of the participants by controlling the drone in remote, passing their drones through various obstacles in rounds 1 and 3, and carrying the payload through various obstacles in round 2.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "date": "Day 1 (29 Jan 2027)",
+                            "poster": "/Assets/events_info/POSTERS/EEE/Drone_Aero_Rush.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/Drone_Aero_Rush_SOP.pdf",
+                            "description": "Drone Aero Rush is the EEE flagship event that tests how well teams design, build and pilot their own drones.\n\nAcross three rounds, teams fly a remote-controlled drone through obstacle tracks of rings, cubes and other hurdles, carry payloads supplied by the organisers, and finally race a track with static and dynamic obstacles.\n\nPoints are awarded for every hurdle cleared and the completion time is recorded. The team with the highest score and the best time wins.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. K. Karthick",
+                                    "details": ""
+                                },
+                                {
+                                    "name": "Dr. Ch. Hemanth Kumar",
+                                    "details": ""
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "M. Dharshini",
+                                    "details": "ph: 8519940243"
+                                },
+                                {
+                                    "name": "N. Sivamani",
+                                    "details": "ph: 9182774388"
+                                },
+                                {
+                                    "name": "P. Jithendra Kumar",
+                                    "details": "ph: 9347079907"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "",
+                            "registrationFee": "1",
                             "teamSize": 5,
                             "firstPrize": "₹10,000",
                             "secondPrize": "₹8,000",
@@ -285,50 +307,30 @@
                             "duration": "6 hours",
                             "rounds": [
                                 {
-                                    "name": "Round 1: The Race begins",
-                                    "details": "Round 1 is confined to a single track embedded with hurdles. Participants must cross as many hurdles as possible; each hurdle crossed earns individual points. Participants make 1 lap and the time is noted. Teams that achieve the highest score in the shortest amount of time qualify. Instructions: the drone has to fly through hurdles of variant shapes (rings, cubes, spirals etc.); the drone can be accompanied by its pilot; the team earns points when the drone passes each hurdle; if the drone falls at any instant it must be driven from the last checkpoint."
+                                    "name": "Round 1: The Race Begins",
+                                    "details": "Fly one lap of a track with hurdles of different shapes (rings, cubes, spirals and more). Each hurdle cleared earns points and the lap time is recorded. If the drone falls, it restarts from the last checkpoint. Teams with the highest score in the shortest time qualify."
                                 },
                                 {
-                                    "name": "Round 2: Strongest Handling capacity",
-                                    "details": "This round checks the payload capability of the drones: the drone has to lift the weights provided by the organizers and cross various hurdles, and the time is noted. Instructions: the team should complete the lap by navigating through the hurdles; the drone flies with the payload from the starting point to the ending point; teams have to design or bring their drones in order to hold the weights; the payload is kept in a cube-shaped box attached with a hook; if the drone falls at any instant it must be driven from the last checkpoint."
+                                    "name": "Round 2: Strongest Handling Capacity",
+                                    "details": "Carry a payload provided by the organisers (a cube-shaped box with a hook, about 50–600 g) from start to finish through the hurdles. There are three payloads in total. Points and time decide who qualifies."
                                 },
                                 {
-                                    "name": "Round 3: The final WAR",
-                                    "details": "The selected teams are put to the ultimate test. Participants pilot their drone for a given lap in the shortest time possible. The pilot stays in a fixed place while one of his teammates can accompany the drone as it navigates through the static/dynamic hurdles. Instructions: this round has various static/dynamic obstacles in the vertical direction and the pilot controls the drone from a fixed point; the team should complete the lap by navigating through the hurdles; negative points are awarded if the drone strikes the static/dynamic hurdles; if the drone falls at any instant it must be driven from the last checkpoint."
+                                    "name": "Round 3: The Final War",
+                                    "details": "Qualified teams fly a lap through static and dynamic obstacles in the shortest possible time. The pilot stays at a fixed point while one teammate may follow the drone. Striking an obstacle costs points."
                                 }
                             ],
                             "eventGuidelines": [
-                                "Rules: the pilot should come from an academic background and be pursuing a UG / PG degree.",
-                                "Rules: International participants should submit the document of Unique Identification Number (UIN) and Unmanned Aircraft Operator Permit (UAOP) from the Directorate General of Civil Aviation (DGCA).",
-                                "Rules: operating drones other than on the permitted premises is restricted.",
-                                "Rules: drones with PV (solar) charging are allowed.",
-                                "Rules: during demo / training / participation in the event, participants should respect the privacy of people.",
-                                "Rules: the pilot should operate the drone within the visual range.",
-                                "Rules: drones that exceed the specified measurements will be disqualified.",
-                                "Rules: fully autonomous / auto pilot / smart drones are not allowed.",
-                                "Rules: drones should not use the 2D or 3D image data of a vision system / camera to identify their environment and objects.",
-                                "Rules: Point of Views - Pilot FPV, Remote Control View, Drone View; 3rd person operation is not allowed.",
-                                "Rules: when operating a drone, the pilot should bear all responsibility for ensuring its security.",
-                                "Rules: the coordinators have the right to change the rules of rounds if required.",
-                                "Rules: at any point of time, the organizers' / coordinators' decision is final.",
-                                "Team: participation is open to any team; a team should consist of 3 to 5 members.",
-                                "Team: each team must have a distinct name. The organizers retain the right to disqualify any team with an improper, derogatory, or contradicting name. When a team's name is changed, organizers must be informed.",
-                                "Team: each team must indicate their team representative (leader) during online registration. All significant discussions between organizers and registered teams are conducted via the team's designated representative, who must provide valid contact information (phone no, email ID, etc.).",
-                                "Match frequency: a team is given 15 minutes to get ready for their next game, counted from when the drone leaves the area where it was set up after its last match.",
-                                "Match frequency: if the team does not have the drone ready in the pre-match staging area when called, they may have to lose the game. Routine maintenance such as charging the batteries should be doable within this time frame, or a backup should be kept.",
-                                "Match frequency: in extreme cases, the event organizers may decide to extend the time limit.",
-                                "A drone is allowed to participate only once in the event.",
-                                "A member who participated in one team cannot participate in another team for the same event.",
-                                "The drone pilot cannot be changed during the course of the event.",
-                                "In case of any discrepancies, the decision of the coordinator, technical deputies and the event head is final and no further arguments will be entertained.",
-                                "Participants should not assume anything without contacting the coordinators or technical deputies; contact the event organizers before assuming anything about the event and the rounds.",
-                                "The organizers are not responsible for any kind of damage to a team's drone.",
-                                "Safety: compliance with all event regulations is required; competitors are expected to follow the rules and procedures on their own without continual monitoring. Particular care must be taken to safeguard the batteries.",
-                                "Safety: a participant who does not comply with the rules of the event will be disqualified from the event.",
-                                "Safety: misbehavior of any kind will not be tolerated and the team will be subject to disqualification from STEPCONE.",
-                                "Safety: the drone should not harm the field; constantly harming the arena may lead to disqualification.",
-                                "Safety: event conveners reserve all rights to disqualify in case of any misbehaviour.",
-                                "Participants are requested to go through the rule book thoroughly; not a single point mentioned in the rule book will be compromised under any circumstances."
+                                "Teams of 3 to 5 members. Each team needs a distinct, appropriate name and a team leader who is the contact for the organisers.",
+                                "The pilot must be a UG or PG student. The pilot cannot be changed during the event.",
+                                "A drone may take part only once, and a participant may be in only one team.",
+                                "International participants must submit their DGCA Unique Identification Number (UIN) and Unmanned Aircraft Operator Permit (UAOP).",
+                                "Fly only within the permitted area and within the pilot's line of sight; respect people's privacy at all times.",
+                                "Fully autonomous, autopilot or smart drones are not allowed, and drones may not use camera or vision data to sense their surroundings. FPV and third-person piloting are not allowed.",
+                                "Drones that exceed the specified size or weight limits will be disqualified.",
+                                "Teams get 15 minutes between matches. A drone that is not ready in the staging area when called may forfeit the match, so keep spare batteries.",
+                                "Do not damage the arena. Misbehaviour or breaking the rules leads to disqualification.",
+                                "The pilot is responsible for the drone's safety. The organisers are not responsible for any damage to drones.",
+                                "Coordinators may change round rules if required, and their decision is final. Contact them if anything is unclear."
                             ],
                             "requirements": [
                                 "Drone type: Tricopters, Quadcopters, Hex copters, or Octocopters. Quadcopters can be of any shape (plus-shaped, cross-shaped or H-shaped).",
@@ -352,39 +354,45 @@
                                 "Round 3 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, or human interference occurs."
                             ],
                             "note": "All participants receive a certificate of participation.",
-                            "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email)."
+                            "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email).",
+                            "venue": "ECE Volleyball Ground"
                         },
                         {
                             "id": 5,
                             "dept": "EEE",
                             "name": "ORBIT (One Rhythm, Boundless Ideas and Talent)",
-                            "date": "",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent_SOP.docx",
-                            "description": "The event consists of three core phases where teams solve an industry-ready problem by applying research and problem-solving skills. It is designed to foster creativity, teamwork, and critical thinking. Teams will engage in flowchart creation, modeling, and presentation to develop and showcase innovative solutions.",
-                            "facultyCoordinators": [],
+                            "date": "Day 1 (29 Jan 2027), overnight",
+                            "poster": "/Assets/events_info/POSTERS/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent_SOP.pdf",
+                            "description": "ORBIT is an overnight electrical hackathon where teams of four solve industry-oriented electrical engineering problem statements using research, creativity and teamwork.\n\nAfter a briefing, teams present an idea, build a working prototype or simulation in tools such as MATLAB, Tinkercad, Falstad or PSpice with guidance from coordinators, and finish with a presentation of their research and results.\n\nLaptops, phones and the internet are allowed. Music breaks, snacks and mini-challenges keep everyone going through the night.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. S.P. Mishra",
+                                    "details": ""
+                                },
+                                {
+                                    "name": "Dr. M. Rambabu",
+                                    "details": ""
+                                }
+                            ],
                             "studentCoordinators": [
                                 {
-                                    "name": "K. Sai Manikanta",
-                                    "details": ""
-                                },
-                                {
                                     "name": "K. Monika",
-                                    "details": ""
+                                    "details": "ph: 7382796105"
                                 },
                                 {
-                                    "name": "G. Dileep",
-                                    "details": ""
+                                    "name": "G. Deelip",
+                                    "details": "ph: 9662460543"
                                 },
                                 {
                                     "name": "B. Lakshmi Narayana",
-                                    "details": ""
+                                    "details": "ph: 8686477994"
                                 }
                             ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1000",
+                            "registrationFee": "1",
                             "teamSize": 4,
                             "firstPrize": "₹6,000",
                             "secondPrize": "₹4,000",
@@ -394,19 +402,19 @@
                             "rounds": [
                                 {
                                     "name": "Round 1: Introduction",
-                                    "details": "Welcome and overview of the event. Explanation of rules and guidelines. Briefing on problem statements."
+                                    "details": "Welcome, overview of the event, rules and guidelines, and briefing on the problem statements."
                                 },
                                 {
                                     "name": "Round 2: Ideation & Concept Presentation",
-                                    "details": "Participants propose an idea or concept according to the given problem statement. The ideas are presented and judges evaluate the idea."
+                                    "details": "Teams propose an idea or concept for the given problem statement and present it to the judges."
                                 },
                                 {
-                                    "name": "Round 3: Prototyping and Simulation results",
-                                    "details": "Participants create a working prototype in various tools like MATLAB, TINKER CAD, FALSTAD or PSPICE. Coordinators are available to provide guidance and assistance."
+                                    "name": "Round 3: Prototyping and Simulation",
+                                    "details": "Teams build a working prototype or simulation using tools such as MATLAB, Tinkercad, Falstad or PSpice. Coordinators are available for guidance."
                                 },
                                 {
                                     "name": "Round 4: Presentation Preparation",
-                                    "details": "Teams prepare PowerPoint presentations showcasing their research, simulation results, and proposed solutions. Presentations should include pictures, diagrams, and concise key points."
+                                    "details": "Teams prepare a PowerPoint presentation of their research, simulation results and proposed solution, with pictures, diagrams and concise key points."
                                 }
                             ],
                             "eventGuidelines": [
@@ -418,9 +426,9 @@
                                 "Maintain decorum and a professional attitude throughout the event."
                             ],
                             "requirements": [
-                                "Tools for prototyping / simulation: MATLAB, TINKER CAD, FALSTAD or PSPICE.",
-                                "Phones, laptops and internet services (allowed for research and task completion).",
-                                "PowerPoint presentation prepared by the team."
+                                "Tools for prototyping and simulation: MATLAB, Tinkercad, Falstad or PSpice.",
+                                "Phones, laptops and internet (allowed for research and task completion).",
+                                "A PowerPoint presentation prepared by the team."
                             ],
                             "judgingCriteria": [
                                 "Research Quality: depth, relevance, and originality of research.",
@@ -434,7 +442,9 @@
                                 "Mini Challenges: small, technical-fun challenges in between to keep everyone awake, laughing, and learning at the same time."
                             ],
                             "note": "Night event running for 6–8 hours.",
-                            "registration": "Teams of 4 register together."
+                            "registration": "Teams of 4 register together.",
+                            "time": "10:00 PM – 6:00 AM (30 Jan)",
+                            "venue": "Simulation Lab, 1st Floor, Block-3"
                         }
                     ]
                 }
@@ -459,7 +469,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "",
+                            "registrationFee": "1",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -525,7 +535,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "600",
+                            "registrationFee": "1",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -568,7 +578,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "",
+                            "registrationFee": "1",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -596,9 +606,9 @@
                             "dept": "MECH",
                             "name": "Hydro Thrust",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/MECH/Hydro_Thrust.webp",
                             "ruleBook": "/EVENT_SOP/MECH/Hydro_Thrust_SOP.pdf",
-                            "description": "Hydro Thrust involves creating rockets using water as a propellant. These rockets typically consist of a plastic bottle partially filled with water, pressurized air, and a launch system. When the air pressure builds up inside the bottle, it forces the water out through a nozzle, generating thrust and launching the rocket into the air.\n\nIt consists of three rounds: an inspection round, a range test at a given pressure, and a duration challenge.",
+                            "description": "Hydro Thrust tests participants' knowledge of rocket design, basic aerodynamics and thrust generation using water as a propellant. Teams design and launch water rockets powered by pressurised air and water, aiming for maximum range and flight duration.\n\nThe event has three rounds: an inspection round that checks each rocket's construction, design, stability and safety; a range challenge where the rocket must cover at least 50 metres at the given pressure; and a duration challenge for the longest possible flight time.\n\nIt offers hands-on exposure to aerodynamics, propulsion and rocket design while encouraging creativity, teamwork and safe engineering practice.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. U. Sudhakar",
@@ -622,7 +632,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1000",
+                            "registrationFee": "1",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -674,9 +684,9 @@
                             "dept": "MECH",
                             "name": "Machine Craft",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/MECH/Machine_Craft.webp",
                             "ruleBook": "/EVENT_SOP/MECH/Machine_Craft_SOP.pdf",
-                            "description": "Machine Craft is a technical event organized by the Department of Mechanical Engineering, designed to develop participants' practical skills in mechanical assembly, teamwork, and troubleshooting. The event emphasizes accuracy, safety, and teamwork in handling real-world mechanical components, tools, and assemblies, while encouraging hands-on learning in engineering and mechanical systems.\n\nThe event has three rounds: Assembly IQ (a knowledge quiz), Build It (a hands-on assembly round), and Test & Explain (a performance round).",
+                            "description": "Machine Craft is a four-hour mechanical engineering challenge that tests participants' knowledge of mechanical components, tools, fasteners and assembly techniques.\n\nIt has three rounds: a quiz on mechanical basics and component identification, a hands-on round where teams assemble a dismantled mechanical unit with the tools and parts provided, and a final round in which the top five teams demonstrate their unit and explain its working principle, assembly sequence, safety and troubleshooting.\n\nThe event gives practical exposure to mechanical assembly and real-world engineering practice, rewarding teamwork, coordination and safe tool handling.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Ch. Vinod Babu",
@@ -700,7 +710,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1000",
+                            "registrationFee": "1",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -750,9 +760,9 @@
                             "dept": "ECE",
                             "name": "Circuit Debugging",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Circuit_Debugging.webp",
                             "ruleBook": "/EVENT_SOP/ECE/Circuit_Debugging_SOP.pdf",
-                            "description": "Circuit Debugging is a three-round technical event that connects digital logic theory with practical circuit debugging. The event challenges students to analyze logic circuits, identify faults in circuits and develop conceptual knowledge. The competition enhances technical knowledge, logical reasoning, and practical debugging skills while encouraging teamwork, accuracy, and problem-solving under time constraints.",
+                            "description": "Circuit Debugging is a three-round technical event that connects digital logic theory with practical circuit debugging. Teams analyse logic circuits, identify faults and build conceptual knowledge under time pressure.\n\nFrom spotting errors in Boolean expressions and answering circuit-based questions to detecting faults and replacing dead components, the event rewards technical knowledge, accuracy, teamwork and quick thinking.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. T. Anil Kumar",
@@ -780,7 +790,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -790,24 +800,24 @@
                             "rounds": [
                                 {
                                     "name": "Round 1: Boolean Battle",
-                                    "details": "Break the Logic. Rebuild the Truth. Teams receive a logic-circuit diagram, a deliberately incorrect Boolean expression, and input values. They must find the error, derive the Boolean expression, calculate the output for the given inputs, and explain the mistake in the given expression. This round will test observation skills and fundamental understanding of logic circuits. Duration: 40 mins."
+                                    "details": "Break the logic. Rebuild the truth. Teams get a logic-circuit diagram, a deliberately incorrect Boolean expression and input values. They must find the error, derive the correct expression, calculate the output for the given inputs and explain the mistake. Duration: 40 mins."
                                 },
                                 {
                                     "name": "Round 2: Fault Strike",
-                                    "details": "Break the logic. Rebuild the truth. Teams are presented with a series of circuit-related questions, each containing four options, of which only one is correct. Participants must select the correct answer within the given time limit. The more questions a team answer correctly, the higher their score. The round encourages quick thinking, technical accuracy, and logical reasoning, with teams earning scores based on the number of correct answers. This round will be based on accuracy and quick thinking. Duration: 40 mins."
+                                    "details": "A series of circuit-related multiple-choice questions (four options, one correct), each answered within a time limit. Teams score on the number of correct answers; the round rewards accuracy and quick thinking. Duration: 40 mins."
                                 },
                                 {
                                     "name": "Round 3: Operation Rewire",
-                                    "details": "Find the fault. Fix the flow. Only top 10 teams from the earlier rounds qualify for the final practical challenge. Selected teams are provided with a faulty electronic circuit containing one or more errors or a dead component. Participants must test the circuit, identify the fault, or the dead component and replace the dead component with spare provided components to get the correct output. The round evaluates technical understanding, fault diagnosis, practical problem-solving, teamwork, and time management. Duration: 40 mins."
+                                    "details": "Find the fault. Fix the flow. The top 10 teams from the earlier rounds get a faulty circuit with one or more errors or a dead component. They must test the circuit, find the fault and replace the dead component with the spares provided to get the correct output. Duration: 40 mins."
                                 }
                             ],
                             "eventGuidelines": [
-                                "Teams must consist of 1-2 members of same institution.",
-                                "Only Electrical and Electronics specialization students are eligible.",
-                                "Use of unauthorized reference material, internet, or electronic devices is prohibited.",
-                                "Decisions of the judges and coordinators will be final and binding.",
-                                "Participants must strictly adhere to the time limits of each round.",
-                                "Misconduct, malpractice, or violation of rules will lead to immediate disqualification."
+                                "Teams of 1-2 members from the same institution.",
+                                "Only students of Electrical and Electronics specialisations are eligible.",
+                                "Unauthorised reference material, internet and electronic devices are not allowed.",
+                                "Teams must keep strictly to the time limit of each round.",
+                                "Misconduct, malpractice or breaking the rules leads to immediate disqualification.",
+                                "The decisions of the judges and coordinators are final and binding."
                             ],
                             "judgingCriteria": [
                                 "Winners are determined by accuracy, effectiveness and how quickly they debug the circuits."
@@ -824,37 +834,42 @@
                             "id": 12,
                             "dept": "EEE",
                             "name": "Circuit Auction",
-                            "date": "",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/EEE/Circuit_Auction_SOP.docx",
-                            "description": "Circuit Auction is an exciting three-round technical event designed to test participants' knowledge of Electrical and Electronics Engineering, strategic bidding, circuit-solving abilities, and programming skills. Teams compete in a buzzer challenge, purchase circuits through a virtual auction, and demonstrate their theoretical and practical problem-solving capabilities.",
-                            "facultyCoordinators": [],
+                            "date": "Day 1 (29 Jan 2027)",
+                            "poster": "/Assets/events_info/POSTERS/EEE/Circuit_Auction.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/Circuit_Auction_SOP.pdf",
+                            "description": "Circuit Auction is a three-round technical event that tests your knowledge of Electrical and Electronics Engineering, strategic bidding, circuit solving and programming.\n\nTeams first race to answer technical questions in an online buzzer challenge. The top teams then receive a virtual wallet of ₹1,00,000 and bid in a live auction to buy exactly three circuits.\n\nIn the final round, teams solve all three purchased circuits on paper and write working programs for any two of them in a language of their choice. The event is open to students from all branches.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. T.S.L.V. Ayya Rao",
+                                    "details": ""
+                                },
+                                {
+                                    "name": "Dr. G. Indira Kishore",
+                                    "details": ""
+                                }
+                            ],
                             "studentCoordinators": [
                                 {
                                     "name": "B. Yogesh",
-                                    "details": ""
+                                    "details": "ph: 8977301163"
+                                },
+                                {
+                                    "name": "K. Sai Manikanta",
+                                    "details": "ph: 9949379124"
                                 },
                                 {
                                     "name": "T. Rakesh",
-                                    "details": ""
-                                },
-                                {
-                                    "name": "R. Murali",
-                                    "details": ""
-                                },
-                                {
-                                    "name": "Bhavana",
-                                    "details": ""
+                                    "details": "ph: 9014273499"
                                 }
                             ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1000",
-                            "teamSize": 4,
+                            "registrationFee": "1",
+                            "teamSize": 3,
                             "firstPrize": "₹5,000",
                             "secondPrize": "₹3,000",
-                            "minTeamSize": 4,
+                            "minTeamSize": 3,
                             "rounds": [
                                 {
                                     "name": "Level 1: Buzzer Challenge",
@@ -893,7 +908,9 @@
                                 "Coding challenge using any programming language.",
                                 "Opportunity to showcase technical knowledge, teamwork, and logical thinking."
                             ],
-                            "registration": "Open to students from all branches."
+                            "registration": "Open to students from all branches.",
+                            "time": "2:00 PM – 5:00 PM",
+                            "venue": "Simulation Lab, 1st Floor, Block-3"
                         }
                     ]
                 }
@@ -918,7 +935,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -960,7 +977,7 @@
                             "dept": "MECH",
                             "name": "Recent trends in Additive Manufacturing",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/MECH/Recent_trends_in_Additive_Manufacturing.webp",
                             "ruleBook": "/EVENT_SOP/MECH/Recent_trends_in_Additive_Manufacturing_SOP.pdf",
                             "description": "This workshop introduces students to Additive Manufacturing (AM), also known as 3D printing. Participants will learn how digital 3D models are converted into physical components by building parts layer by layer. The session highlights major AM processes, materials, design considerations, and applications in automotive, aerospace, medical, and product development. It also demonstrates how rapid prototyping and complex geometries can reduce material waste, shorten development time, and support innovative engineering design.",
                             "facultyCoordinators": [
@@ -982,7 +999,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -998,13 +1015,17 @@
                             "dept": "MECH",
                             "name": "CFD or Digital Twin Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/MECH/CFD_or_Digital_Twin_Workshop.webp",
                             "ruleBook": "/EVENT_SOP/MECH/CFD_or_Digital_Twin_Workshop_SOP.pdf",
                             "description": "Provides a solid foundation in CFD fundamentals including fluid dynamics, numerical methods, turbulence, and Multiphysics while emphasizing their practical application. Participants will gain hands-on experience with industry standard tools, focusing on the selection of appropriate models, numerical methods, and the evaluation of result quality. Learning through lectures, case studies, and assignments with practical exercises.\n\nParticipants will develop the expertise required for designing, executing, and interpreting CFD simulations that address real world engineering challenges across a range of sectors.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Pankaj Kumar",
                                     "details": "ph: 6372737462"
+                                },
+                                {
+                                    "name": "Dr. Prashant Kumar",
+                                    "details": ""
                                 }
                             ],
                             "studentCoordinators": [
@@ -1020,7 +1041,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1041,9 +1062,9 @@
                             "dept": "ECE",
                             "name": "AVR ATmega8 Microcontroller Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/AVR_ATmega8_Microcontroller_Workshop.webp",
                             "ruleBook": "/EVENT_SOP/ECE/AVR_ATmega8_Microcontroller_Workshop_SOP.pdf",
-                            "description": "The objective of this workshop is to provide students with practical knowledge and hands-on experience in embedded systems using the AVR ATmega8 Microcontroller. The workshop aims to introduce participants to the fundamentals of microcontrollers, their architecture, programming techniques, hardware interfacing, and simulation of real-time applications.\n\nThe workshop will provide practical guidance on programming the ATmega8 microcontroller using Embedded C. Participants will be introduced to the Microchip (Atmel) Studio software environment, where they will learn how to write, compile, debug, and generate programs for microcontroller-based applications. Basic programming concepts such as LED blinking, input/output operations, conditional statements, and simple control applications will be demonstrated. The next session will focus on hardware interfacing techniques. Participants will understand how to connect and control external electronic components such as LEDs, switches, buzzers, and other basic input/output devices with the ATmega8 microcontroller. They will learn the importance of pin configuration, circuit connections, and basic hardware operation while developing simple practical applications.\n\nThe workshop will also introduce participants to simulation using SimulIDE software. Students will learn how to design basic electronic circuits, connect microcontroller components, load program files, and observe the output through simulation before implementing the circuits in actual hardware. This will help participants understand the working of microcontroller-based systems.",
+                            "description": "A hands-on workshop on embedded systems with the AVR ATmega8 microcontroller, covering its architecture, programming, hardware interfacing and simulation of real-time applications.\n\nParticipants write, compile and debug Embedded C programs in Microchip (Atmel) Studio, starting with LED blinking, input/output operations, conditional statements and simple control applications. They then connect and control LEDs, switches, buzzers and other basic I/O devices, learning pin configuration and circuit connections.\n\nFinally, participants use SimulIDE to build circuits, load program files and observe the output in simulation before moving to real hardware.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. Y. Yogesh Mishra",
@@ -1063,7 +1084,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1088,7 +1109,7 @@
                             "dept": "ECE",
                             "name": "Money Heist – The Great Share Market Heist",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Money_Heist_The_Great_Share_Market_Heist.webp",
                             "ruleBook": "/EVENT_SOP/ECE/Money_Heist_The_Great_Share_Market_Heist_SOP.pdf",
                             "description": "Ever wondered what it takes to pull off the perfect heist on Dalal Street?\n\nStep into the world of Money Heist, where every team becomes a crew of market masterminds. Bid for company shares, read the market through Bull and Bear clues, and outsmart rival teams to walk away with the biggest vault. It is a fast-paced, strategy-driven game of bidding, risk and prediction.\n\nNo prior knowledge of the stock market is required!",
                             "facultyCoordinators": [
@@ -1118,8 +1139,8 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
-                            "teamSize": 2,
+                            "registrationFee": "1",
+                            "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
                             "minTeamSize": 2,
@@ -1163,7 +1184,7 @@
                             "dept": "ECE",
                             "name": "QNX - Embedded Systems Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/QNX_Embedded_Systems_Workshop.webp",
                             "ruleBook": "/EVENT_SOP/ECE/QNX_Embedded_Systems_Workshop_SOP.pdf",
                             "description": "A hands-on workshop on embedded systems: the basics and objectives, safety guidelines, the development boards with their pins and key peripherals, connecting components safely with the power off, uploading code with Arduino IDE / Python / PlatformIO and reading the outputs, then testing and fixing wiring and code.",
                             "facultyCoordinators": [
@@ -1189,7 +1210,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1212,33 +1233,38 @@
                             "id": 19,
                             "dept": "EEE",
                             "name": "Quantum Nexus - Explore the Future",
-                            "date": "",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/EEE/Quantum_Nexus_Explore_the_Future_SOP.docx",
-                            "description": "This workshop introduces participants to the exciting world of quantum technology and its potential to shape the future. It provides a simple understanding of quantum computing, the basic principles behind qubits and quantum gates, and how quantum systems differ from classical computers. Participants will explore real-world and emerging applications in areas such as cybersecurity, healthcare, communication, material science, and scientific research.",
-                            "facultyCoordinators": [],
+                            "date": "Day 1 (29 Jan 2027)",
+                            "poster": "/Assets/events_info/POSTERS/EEE/Quantum_Nexus_Explore_the_Future.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/Quantum_Nexus_Explore_the_Future_SOP.pdf",
+                            "description": "Quantum Nexus is a three-hour introductory workshop on quantum technology and how it may shape the future.\n\nYou will learn how quantum computers differ from classical ones, the basics of qubits, superposition, entanglement and quantum gates, and simple quantum circuits and algorithms. The session also covers applications in healthcare, drug discovery, material science and secure communication.\n\nA hands-on session uses beginner-friendly simulation tools to build and observe a basic quantum circuit, followed by a look at current challenges and future career opportunities.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. P. Upendra",
+                                    "details": ""
+                                },
+                                {
+                                    "name": "Dr. M. Rambabu",
+                                    "details": ""
+                                }
+                            ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Y. Sai Kishore",
-                                    "details": ""
+                                    "name": "Y. Saikishore",
+                                    "details": "ph: 9989972543"
                                 },
                                 {
                                     "name": "B. Sravani",
-                                    "details": ""
+                                    "details": "ph: 9392070153"
                                 },
                                 {
                                     "name": "P. Hiranmai",
-                                    "details": ""
-                                },
-                                {
-                                    "name": "D. Ramya",
-                                    "details": ""
+                                    "details": "ph: 6305844208"
                                 }
                             ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1272,7 +1298,9 @@
                                 "Exploration of future applications and career opportunities in quantum computing."
                             ],
                             "note": "Limited slots available.",
-                            "registration": "Register online. Slots are limited, so register early."
+                            "registration": "Register online. Slots are limited, so register early.",
+                            "time": "10:00 AM – 1:00 PM",
+                            "venue": "Simulation Lab, 1st Floor, Block-3"
                         }
                     ]
                 }
@@ -1297,7 +1325,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "400",
+                            "registrationFee": "1",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1350,7 +1378,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1380,9 +1408,9 @@
                             "dept": "MECH",
                             "name": "Mech Sprint",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/MECH/Mech_Sprint.webp",
                             "ruleBook": "/EVENT_SOP/MECH/Mech_Sprint_SOP.pdf",
-                            "description": "Mech Sprint is a time-based technical challenge designed to test participants' mechanical skills, reflexes, and precision under pressure. The event comprises three engaging rounds focusing on different aspects of practical engineering -- from speed and control to balance and mechanical awareness. Each round emphasizes hands-on ability and quick decision-making, reflecting real-world engineering responsiveness.",
+                            "description": "Mech Sprint is a time-based technical challenge that tests participants' mechanical skills, speed, accuracy and problem-solving under pressure.\n\nIt has three rounds: a tyre inflation race to reach a target pressure as accurately as possible, a nut and bolt assembly puzzle to identify and match threads, nuts, bolts and washers against the clock, and Tech Hunt, where participants identify engineering components by solving technical puzzles.\n\nThe event offers hands-on exposure to basic mechanical operations and components while rewarding observation, precision and quick thinking.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. G. Janardhan",
@@ -1406,7 +1434,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "600",
+                            "registrationFee": "1",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1458,9 +1486,9 @@
                             "dept": "ECE",
                             "name": "Panchatantra",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Panchatantra.webp",
                             "ruleBook": "/EVENT_SOP/ECE/Panchatantra_SOP.pdf",
-                            "description": "Panchatantra is a thrilling multi-sensory challenge designed to test participants' five senses through interactive and engaging rounds. From observing intricate visuals and interpreting gestures to identifying mixed flavours, performing random tasks like mystery touch box, colour confusion, this event combines teamwork, intuition, fun, and strategy.",
+                            "description": "Panchatantra is a thrilling multi-sensory challenge that tests participants' five senses through interactive, engaging rounds.\n\nFrom observing tricky visuals and decoding emojis to identifying mystery sounds and mixed flavours, feeling objects in a mystery touch box and beating colour confusion, the event combines teamwork, intuition, fun and strategy.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. P. Ravi Kumar",
@@ -1492,7 +1520,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1501,23 +1529,23 @@
                             "rounds": [
                                 {
                                     "name": "Round 1: Optical Illusion & Emoji Decoder",
-                                    "details": "Display different optical illusion pictures on the screen, and participants must carefully observe the image and answer the questions based on it. Display a combination of emojis that represents a movie name or song, and participants must decode the emojis and guess the correct movie or song."
+                                    "details": "Observe optical illusion pictures on screen and answer questions about them, then decode emoji combinations that represent a movie or song."
                                 },
                                 {
                                     "name": "Round 2: Sounds Familiar",
-                                    "details": "Listen & Identify: Participants listen to different mystery sounds without seeing the objects and identify the sound source, such as animals, everyday objects, musical instruments or activities. Think & Guess: Participants use their hearing skills, memory and quick thinking to guess the correct answers within a limited time, making the event fun, exciting and competitive."
+                                    "details": "Listen to mystery sounds without seeing the source and identify them (animals, everyday objects, musical instruments or activities) within a limited time."
                                 },
                                 {
                                     "name": "Round 3: Taste Bud Tangle",
-                                    "details": "Participants taste a drink with two mixed flavours. They must correctly identify both flavours."
+                                    "details": "Taste a drink made with two mixed flavours and correctly identify both."
                                 },
                                 {
                                     "name": "Round 4: Mystery Touch Box",
-                                    "details": "Participants put their hands through the openings of a closed box and touch an object without looking at it. Each participant gets a limited time to identify the object by feeling its shape, size and texture."
+                                    "details": "Reach through the openings of a closed box and identify the hidden object by its shape, size and texture within a limited time."
                                 },
                                 {
                                     "name": "Round 5: Colour Confusion",
-                                    "details": "Participants are shown cards containing colour names printed in different ink colours. Participants must identify and say the ink colour, not read the word. For example, if \"BLUE\" is printed in red ink, the correct answer is \"RED\"."
+                                    "details": "Cards show colour names printed in different ink colours. Say the ink colour, not the word: if \"BLUE\" is printed in red ink, the answer is \"RED\"."
                                 }
                             ],
                             "judgingCriteria": [
@@ -1529,9 +1557,9 @@
                             "dept": "ECE",
                             "name": "Paradox",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Paradox.webp",
                             "ruleBook": "/EVENT_SOP/ECE/Paradox_SOP.pdf",
-                            "description": "This event is a fun and challenging code-and-decode competition designed to test logical thinking, teamwork, and technical skills. Participants will face multiple rounds where they must decode codes, scan QR clues, and decode electronic signals using software tools. Each round becomes harder, and only the best teams will move forward.",
+                            "description": "PARADOX is an exciting technical challenge that tests logical thinking, technical knowledge, memory and problem-solving skills.\n\nFrom solving mysterious cases using technical clues and completing famous movie dialogues to a QR-based treasure hunt, the event combines technical knowledge, creativity, teamwork and quick thinking.",
                             "facultyCoordinators": [
                                 {
                                     "name": "Dr. T.V.S. Diwakar",
@@ -1563,7 +1591,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "400",
+                            "registrationFee": "1",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1609,33 +1637,38 @@
                             "id": 25,
                             "dept": "EEE",
                             "name": "Electro Hunt",
-                            "date": "",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/EEE/Electro_Hunt_SOP.docx",
-                            "description": "ELECTRO HUNT is a fun and interactive spot event open to individual participants from all branches. It consists of three enjoyable levels: Word Hunt, where participants find hidden electrical component names in a letter grid; Components Hunt, where they identify components from pictures; and Match the Component, where they match components with their functions. The event focuses on observation, basic awareness, and quick thinking. No advanced electrical knowledge is required, so students from any department can participate.",
-                            "facultyCoordinators": [],
+                            "date": "Day 1 (29 Jan 2027)",
+                            "poster": "/Assets/events_info/POSTERS/EEE/Electro_Hunt.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/Electro_Hunt_SOP.pdf",
+                            "description": "Electro Hunt is a fun spot event for individual participants from all branches. It builds observation skills, basic electrical awareness and quick thinking.\n\nThere are three levels: Word Hunt, where you find component names hidden in a letter grid; Components Hunt, where you identify components from pictures; and Match the Component, where you match each component with its function.\n\nNo advanced electrical knowledge is needed. The participant with the highest combined score across all three levels wins.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. R. Ramakrishna",
+                                    "details": "ph: 9701588889"
+                                },
+                                {
+                                    "name": "M. Santhosh Kumar",
+                                    "details": "ph: 7702401817"
+                                }
+                            ],
                             "studentCoordinators": [
                                 {
                                     "name": "O. Pavani",
-                                    "details": ""
+                                    "details": "ph: 7671861799"
                                 },
                                 {
                                     "name": "B. Sameera",
-                                    "details": ""
+                                    "details": "ph: 8008609347"
                                 },
                                 {
                                     "name": "S. Madhu",
-                                    "details": ""
-                                },
-                                {
-                                    "name": "Pranay Sai",
-                                    "details": ""
+                                    "details": "ph: 9381450159"
                                 }
                             ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "₹3,000",
                             "secondPrize": "₹1,500",
@@ -1677,39 +1710,42 @@
                                 "Quick questions, symbol matching, and brain games in a friendly competitive environment.",
                                 "Open to students of all branches; no advanced technical knowledge is needed."
                             ],
-                            "registration": "Individual event, open to students from all branches. No advanced electrical knowledge is needed."
+                            "registration": "Individual event, open to students from all branches. No advanced electrical knowledge is needed.",
+                            "time": "10:00 AM – 4:00 PM",
+                            "venue": "Power Systems Lab"
                         },
                         {
                             "id": 26,
                             "dept": "EEE",
                             "name": "Spark Storm",
-                            "date": "",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/EEE/Spark_Storm_SOP.docx",
-                            "description": "SPARK STORM is an exciting technical event organized and conducted by our team to encourage students to explore their knowledge and interest on Electrical components. The main objective of this event is to improve students' technical knowledge, logical thinking, observation skills, and quick decision-making abilities through fun and interactive activities. The event consists of two interesting levels, each designed to test different skills and knowledge of the participants.",
-                            "facultyCoordinators": [],
+                            "date": "Day 1 (29 Jan 2027)",
+                            "poster": "/Assets/events_info/POSTERS/EEE/Spark_Storm.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/Spark_Storm_SOP.pdf",
+                            "description": "Spark Storm is a quick-fire technical spot event for individual participants from all branches. It tests your knowledge of electrical and electronic components, logical thinking, observation and quick decision-making.\n\nIn Level 1, Odd One Out, you spot the item that does not belong in a group of four electrical terms, components or symbols and explain why. In Level 2, Rapid Fire, you answer as many electrical questions as you can within a time limit.\n\nNo advanced technical knowledge is needed. The participant with the highest combined score wins.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. R. Vijayakrishna",
+                                    "details": ""
+                                }
+                            ],
                             "studentCoordinators": [
                                 {
-                                    "name": "M. Dinesh",
-                                    "details": ""
+                                    "name": "R. Murali",
+                                    "details": "ph: 9392761975"
                                 },
                                 {
-                                    "name": "Shaik Afrina",
-                                    "details": ""
+                                    "name": "S. Bhavana",
+                                    "details": "ph: 9392963470"
                                 },
                                 {
                                     "name": "Ch. Charishma",
-                                    "details": ""
-                                },
-                                {
-                                    "name": "Prashanth",
-                                    "details": ""
+                                    "details": "ph: 9652564127"
                                 }
                             ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "200",
+                            "registrationFee": "1",
                             "teamSize": 1,
                             "firstPrize": "₹2,000",
                             "secondPrize": "₹1,500",
@@ -1742,12 +1778,14 @@
                                 "Overall Performance: total score obtained across two rounds."
                             ],
                             "highlights": [
-                                "Fun clue-based puzzles to identify common electrical and electronic components in odd one out.",
-                                "Simple puzzle and questions that develop observation and logical-thinking skills.",
-                                "Quick questions, decision making, friendly competitive environment.",
+                                "Odd-one-out puzzles on common electrical and electronic components.",
+                                "Simple puzzles and questions that build observation and logical thinking.",
+                                "Quick questions and fast decisions in a friendly competitive setting.",
                                 "Open to students of all branches; no advanced technical knowledge is needed."
                             ],
-                            "registration": "Technical spot event, open to students from all branches. Individual participation."
+                            "registration": "Technical spot event, open to students from all branches. Individual participation.",
+                            "time": "10:00 AM – 4:00 PM",
+                            "venue": "Machines Lab, Ground Floor, Block-3"
                         }
                     ]
                 }

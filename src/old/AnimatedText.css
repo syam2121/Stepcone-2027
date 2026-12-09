@@ -45,3 +45,11 @@
 .old-home .M-letter {
     color: rgba(255, 174, 0, 0.775) !important;
 }
+
+/* "GMRIT-DU" is eight letters: a little smaller and tighter so it fits the card on every screen */
+.old-home section div.gmr-word { gap: clamp(4px, .8vw, 10px); flex-wrap: nowrap; flex-basis: 100%; justify-content: center; align-items: baseline; }
+.old-home .gmr-word .text1 { font-size: clamp(2rem, 4.2vw, 3.3rem); letter-spacing: 2px; margin: 0; }
+/* GMRIT-DU letters: blue, orange and red only (same in both themes) */
+.old-home .gmr-word .ltr-blue { color: #2d5ebf !important; }
+.old-home .gmr-word .ltr-orange { color: #f39c12 !important; }
+.old-home .gmr-word .ltr-red { color: #e03131 !important; }
