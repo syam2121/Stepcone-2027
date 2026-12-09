@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./old-hero.css";
 import "./old-hero-base.css";
@@ -10,7 +10,29 @@ import { PATHS } from '../paths.js';
 const REGISTER_PATH = PATHS.register;
 
 // Home hero: the message and actions on the left, the Genesis-to-Regenesis loop as the visual on the right.
+// The hero plays its entrance once the opening screen (#boot in index.html) has gone, so it is actually seen.
+function useAfterIntro() {
+    const [go, setGo] = useState(() => !document.getElementById('boot'));
+    useEffect(() => {
+        if (go) return undefined;
+        const check = () => {
+            const b = document.getElementById('boot');
+            if (!b || b.classList.contains('out')) { setGo(true); return true; }
+            return false;
+        };
+        if (check()) return undefined;
+        const mo = new MutationObserver(() => { if (check()) mo.disconnect(); });
+        mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        const t = setTimeout(() => { setGo(true); mo.disconnect(); }, 15000);
+        return () => { mo.disconnect(); clearTimeout(t); };
+    }, [go]);
+    return go;
+}
+
+const WORD = 'STEPCONE';
+
 const StartingPage = () => {
+    const go = useAfterIntro();
     // counted from the live events data, so it stays right when events are added in the content editor
     const eventCount = useMemo(
         () => (eventsData?.events || []).reduce(
@@ -20,7 +42,7 @@ const StartingPage = () => {
 
     return (
         <div className="position">
-            <div className="starting-page-main hero2">
+            <div className={`starting-page-main hero2${go ? ' is-go' : ''}`}>
                 <div className="landing-box hero2-bg">
                     <InfinityHero backdrop={false} />
                     <div className="hero2-shade" aria-hidden="true" />
@@ -34,7 +56,9 @@ const StartingPage = () => {
                         </p>
 
                         <h1 className="hero2-title">
-                            <span className="hero2-word">STEPCONE</span>
+                            <span className="hero2-word" aria-label={WORD}>
+                                {WORD.split('').map((c, i) => <i key={i} aria-hidden="true" style={{ '--i': i }}>{c}</i>)}
+                            </span>
                             <span className="hero2-year">2027</span>
                         </h1>
 

@@ -168,3 +168,31 @@
 .old-home .hero2-countdown,
 .old-home .hero2-stats { animation: none; }
 }
+
+/* ---- hero title entrance: STEPCONE letters fly in one by one, 2027 sweeps in and flickers on like neon ---- */
+.old-home .hero2-word { animation: none; perspective: 700px; }
+.old-home .hero2-word i {
+  display: inline-block; font-style: normal; font-family: inherit !important;
+  opacity: 0; transform: translateY(55%) rotateX(-90deg) scale(.85); transform-origin: 50% 100%; filter: blur(6px);
+}
+.old-home .hero2.is-go .hero2-word i { animation: h2Letter .75s cubic-bezier(.2, .85, .25, 1.15) forwards; animation-delay: calc(.12s + var(--i) * 70ms); }
+.old-home .hero2.is-go .hero2-word { animation: h2WordGlow 1.8s ease .85s both; }
+.old-home .hero2.is-go .hero2-year { animation: h2Wipe .9s cubic-bezier(.65, 0, .35, 1) .55s both, h2Neon 1.3s steps(1, end) 1.35s both; }
+/* everything else in the hero waits for the opening screen too */
+.old-home .hero2:not(.is-go) :is(.hero2-eyebrow, .hero2-year, .hero2-theme, .hero2-desc, .hero2-cta, .hero2-countdown, .hero2-stats) { animation-play-state: paused; }
+@keyframes h2Letter {
+  0% { opacity: 0; transform: translateY(55%) rotateX(-90deg) scale(.85); filter: blur(6px); }
+  55% { opacity: 1; color: #5cc0ff; text-shadow: 0 0 18px rgba(92, 192, 255, .9); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes h2WordGlow { 0%, 100% { text-shadow: none; } 45% { text-shadow: 0 0 22px rgba(92, 192, 255, .55), 0 0 42px rgba(111, 220, 122, .3); } }
+@keyframes h2Neon {
+  0% { filter: none; } 8% { filter: drop-shadow(0 0 10px rgba(92, 192, 255, .95)); } 14% { filter: none; }
+  22% { filter: drop-shadow(0 0 14px rgba(92, 192, 255, 1)); } 30% { filter: drop-shadow(0 0 4px rgba(92, 192, 255, .5)); }
+  42% { filter: drop-shadow(0 0 16px rgba(92, 192, 255, 1)) drop-shadow(0 0 30px rgba(111, 220, 122, .5)); }
+  100% { filter: drop-shadow(0 0 6px rgba(92, 192, 255, .45)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .old-home .hero2-word i { opacity: 1; transform: none; filter: none; animation: none !important; }
+  .old-home .hero2 :is(.hero2-word, .hero2-year) { animation: none !important; }
+}
