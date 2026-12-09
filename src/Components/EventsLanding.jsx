@@ -94,6 +94,8 @@ const EventsLanding = () => {
     }), [centralEvents, signatureEvents, frontlineEvents, onsiteEvents, workshops]);
 
     const [selectedCategory, setSelectedCategory] = useState('central');
+    // "Departmental" is a dropdown: Signature, Frontline, On-site and Workshops appear when it is opened
+    const [deptOpen, setDeptOpen] = useState(false);
     const [hoveredCategory, setHoveredCategory] = useState(null);
     const [isMobile, setIsMobile] = useState(false);
     const hoverTimeoutRef = useRef(null);
@@ -231,17 +233,29 @@ const EventsLanding = () => {
                             </div>
 
                             <div className="departmental-branch">
-                                <div className="departmental-label flow-node-button muted">
-                                    Departmental
-                                </div>
-                                <div className="departmental-chain">
-                                    {departmentalCategories.map(category => {
+                                <button
+                                    type="button"
+                                    className={`flow-node-button central dept-toggle ${deptOpen ? 'open' : ''}`}
+                                    aria-expanded={deptOpen}
+                                    aria-controls="dept-dropdown"
+                                    onClick={() => setDeptOpen(o => !o)}
+                                >
+                                    <span>Departmental</span>
+                                    <small>
+                                        {deptOpen ? 'Pick a category' : '4 categories'}
+                                        <svg className="dept-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                    </small>
+                                </button>
+                                {deptOpen && (
+                                <div className="departmental-chain dept-dropdown" id="dept-dropdown">
+                                    {departmentalCategories.map((category, k) => {
                                         const inlineDeptOptions = !isMobile ? getDepartmentOptions(category) : [];
                                         const isHovered = hoveredCategory === category;
                                         return (
                                             <div
                                                 key={category}
                                                 className="department-row d-flex align-items-center gap-2"
+                                                style={{ '--k': k }}
                                                 onMouseLeave={resetHover}
                                             >
                                                 <button
@@ -286,6 +300,7 @@ const EventsLanding = () => {
                                         );
                                     })}
                                 </div>
+                                )}
                             </div>
                         </div>
 
