@@ -7,21 +7,21 @@ import './AllEvents.css';
 
 // Every event on one page: compact single-row bar with Search + Department picker + Category sub-filters.
 const CATEGORIES = [
-  { key: 'central', label: 'Central', short: 'Cen', color: '#14b8a6' },
-  { key: 'signature', label: 'Signature', short: 'Sig', color: '#f59e0b' },
-  { key: 'frontline', label: 'Frontline', short: 'Front', color: '#2563eb' },
-  { key: 'onsite', label: 'On-site', short: 'On-site', color: '#10b981' },
-  { key: 'workshops', label: 'Workshops', short: 'WS', color: '#0891b2' },
+  { key: 'central', label: 'Central', short: 'Cen' },
+  { key: 'signature', label: 'Signature', short: 'Sig' },
+  { key: 'frontline', label: 'Frontline', short: 'Front' },
+  { key: 'onsite', label: 'On-site', short: 'On-site' },
+  { key: 'workshops', label: 'Workshops', short: 'WS' },
 ];
 
 const DEPT_DEFS = [
-  { key: 'ALL', label: 'All Departments', shortLabel: 'All Depts', color: '#2563eb' },
-  { key: 'CSE_ALLIED', label: 'CSE / IT / AI&ML / AI&DS', shortLabel: 'CSE Allied', color: '#6366f1' },
-  { key: 'ECE', label: 'ECE', shortLabel: 'ECE', color: '#0ea5e9' },
-  { key: 'EEE', label: 'EEE', shortLabel: 'EEE', color: '#f59e0b' },
-  { key: 'MECH', label: 'MECH', shortLabel: 'MECH', color: '#ef4444' },
-  { key: 'CIVIL', label: 'CIVIL', shortLabel: 'CIVIL', color: '#10b981' },
-  { key: 'CENTRAL', label: 'Central', shortLabel: 'Central', color: '#14b8a6' },
+  { key: 'ALL', label: 'All Departments', shortLabel: 'All Depts' },
+  { key: 'CSE_ALLIED', label: 'CSE / IT / AI&ML / AI&DS', shortLabel: 'CSE Allied' },
+  { key: 'ECE', label: 'ECE', shortLabel: 'ECE' },
+  { key: 'EEE', label: 'EEE', shortLabel: 'EEE' },
+  { key: 'MECH', label: 'MECH', shortLabel: 'MECH' },
+  { key: 'CIVIL', label: 'CIVIL', shortLabel: 'CIVIL' },
+  { key: 'CENTRAL', label: 'Central', shortLabel: 'Central' },
 ];
 
 function resolveDeptKey(rawDept = '', catKey = '') {
@@ -126,7 +126,7 @@ const AllEvents = () => {
   }, [groups]);
 
   const activeDeptMeta = useMemo(
-    () => deptOptions.find((d) => d.key === dept) || deptOptions[0] || { key: 'ALL', label: 'All Departments', shortLabel: 'All Depts', count: total, color: '#2563eb' },
+    () => deptOptions.find((d) => d.key === dept) || deptOptions[0] || { key: 'ALL', label: 'All Departments', shortLabel: 'All Depts', count: total },
     [deptOptions, dept, total]
   );
 
@@ -217,7 +217,6 @@ const AllEvents = () => {
               aria-haspopup="listbox"
               onClick={() => setDeptMenuOpen((v) => !v)}
             >
-              <span className="ae-dot" style={{ background: activeDeptMeta.color }} aria-hidden="true" />
               <span className="ae-dept-lbl">{activeDeptMeta.shortLabel}</span>
               <span className="ae-dept-num">{activeDeptMeta.count}</span>
               <svg className="ae-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -234,7 +233,6 @@ const AllEvents = () => {
                     className={`ae-dept-opt ${dept === d.key ? 'is-active' : ''}`}
                     onClick={() => selectDept(d.key)}
                   >
-                    <span className="ae-dot" style={{ background: d.color }} aria-hidden="true" />
                     <span className="ae-dept-opt-text">
                       <strong>{d.label}</strong>
                       <small>{d.tracksSummary}</small>
@@ -265,7 +263,6 @@ const AllEvents = () => {
                 aria-pressed={cat === g.key}
                 onClick={() => setCat(g.key)}
               >
-                <i className="ae-cat-dot" style={{ background: g.color }} aria-hidden="true" />
                 {g.label} <span>{g.count}</span>
               </button>
             ))}

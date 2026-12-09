@@ -132,10 +132,9 @@ body.nav-hide .ae-toolbar { top: 12px; }
 .ae-dept-btn:hover { transform: translateY(-1px); border-color: var(--t-olive, #636b2f); }
 .ae-dept-btn.has-dept {
   border-color: var(--t-olive, #2563eb);
-  box-shadow: 0 2px 10px rgba(37, 99, 235, .18);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, .14);
 }
 .ae-dept-btn:focus-visible { outline: 2px solid var(--t-olive, #4f5625); outline-offset: 2px; }
-.ae-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .ae-dept-num {
   padding: 1px 6px;
   border-radius: 999px;
@@ -242,7 +241,6 @@ body.nav-hide .ae-toolbar { top: 12px; }
   opacity: .78;
   font-variant-numeric: tabular-nums;
 }
-.ae-cat-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .ae-subchip:hover {
   background: var(--t-surface, rgba(255, 255, 255, .9));
   color: var(--t-ink, #0f172a);
@@ -253,7 +251,6 @@ body.nav-hide .ae-toolbar { top: 12px; }
   box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
 }
 .ae-subchip.on span { opacity: .92; color: inherit; }
-.ae-subchip.on .ae-cat-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
 .ae-subchip:focus-visible { outline: 2px solid var(--t-olive, #4f5625); outline-offset: 2px; }
 
 .ae-chip {
