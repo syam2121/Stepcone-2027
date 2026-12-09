@@ -161,7 +161,6 @@ const AllEvents = () => {
     .map((g) => ({ ...g, shown: g.events.filter(matches) }))
     .filter((g) => g.shown.length > 0);
 
-  const shownCount = visible.reduce((n, g) => n + g.shown.length, 0);
   const hasFilters = dept !== 'ALL' || cat !== 'all' || q !== '';
 
   const selectDept = (nextDept) => {
@@ -269,16 +268,13 @@ const AllEvents = () => {
           </div>
         </div>
 
-        <div className="ae-meta">
-          <p className="ae-count" role="status">
-            {shownCount === total ? `${total} events` : `${shownCount} of ${total}`}
-          </p>
-          {hasFilters && (
+        {hasFilters && (
+          <div className="ae-meta">
             <button type="button" className="ae-reset-mini" onClick={clearAll} title="Reset filters">
               Reset
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {visible.length === 0 && (
