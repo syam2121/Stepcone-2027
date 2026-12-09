@@ -559,3 +559,7 @@
 .crew-page .about-main { min-height: 0; overflow: visible; padding-bottom: 40px; }
 .crew-page .about-main.crew-tech { padding-bottom: 96px; }
 .crew-page .crew-tech .p-5 { padding-top: 56px !important; padding-bottom: 32px !important; }
+
+/* page header: title on as few, evenly balanced lines as possible, subtitle balanced under it, both centred */
+.crew-title { max-width: min(900px, 92vw) !important; margin-left: auto !important; margin-right: auto !important; text-align: center; text-wrap: balance; }
+.crew-sub { max-width: min(640px, 92vw) !important; margin-left: auto !important; margin-right: auto !important; text-align: center; text-wrap: balance; }
