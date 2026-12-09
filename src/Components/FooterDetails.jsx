@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import './SiteFooter.css';
 import stepconeLogo from '/Assets/STEPCONE[1].webp';
@@ -13,10 +12,6 @@ const SOCIAL = [
   { kind: 'x', label: 'X (Twitter)', href: 'https://x.com/GMRIT1997', d: 'M18.2 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H1.7l7.7-8.8L1.3 2.3h6.8l4.7 6.2 5.4-6.2zm-1.2 17.5h1.8L7.1 4.1H5.1l11.9 15.7z' },
   { kind: 'in', label: 'LinkedIn', href: 'https://www.linkedin.com/school/gmrit-rajam/', d: 'M20.4 20.5h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1zm1.8 13.1H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.5c0 1 .8 1.8 1.8 1.8h20.4c1 0 1.8-.8 1.8-1.8V1.7C24 .8 23.2 0 22.2 0z' },
   { kind: 'fb', label: 'Facebook', href: 'https://www.facebook.com/GMRITofficial/', d: 'M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18.1 4.4 23 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.3h3.3l-.5 3.5h-2.8V24C19.6 23 24 18.1 24 12.1z' },
-];
-
-const DEVELOPERS = [
-  { name: 'M. Syam Krishna Reddy', href: 'https://www.linkedin.com/in/syam-krishna-reddy-a8884b372' },
 ];
 
 const Ico = ({ className = '', children }) => (
@@ -97,15 +92,6 @@ const Footer = ({ visits }) => (
           <Link to="/privacypolicy">Privacy policy</Link>
           <Link to="/termsconditions">Terms and conditions</Link>
         </nav>
-        <p className="sf-devs">
-          Website by{' '}
-          {DEVELOPERS.map((d, i) => (
-            <React.Fragment key={d.name}>
-              <a href={d.href} target="_blank" rel="noopener noreferrer">{d.name}</a>
-              {i < DEVELOPERS.length - 2 ? ', ' : i === DEVELOPERS.length - 2 ? ' and ' : ''}
-            </React.Fragment>
-          ))}
-        </p>
         <p className="sf-lite">
           {IS_LITE_PATH
             ? <a href={BASE}>Switch to full version</a>
