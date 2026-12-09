@@ -2,12 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
+import { BASE } from '../../utils/paths.js';
 import { exportExcelSheet, exportPrintablePdf, resolveRuleBookUrl } from '../../utils/exportTools.js';
 import './Spoc.css';
 
 const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
-const API = '/stepcone/stepcone_backend';
+const API = `${BASE}stepcone_backend`;
+
+const DEPT_CHOICES = ['CSE/IT/AI&ML/AI&DS', 'CIVIL', 'MECH', 'ECE', 'EEE'];
+const CSE_ALLIED_ROLES = ['CSE', 'IT', 'AI&ML', 'AI&DS'];
+
 const readSession = () => {
     try {
         return JSON.parse(sessionStorage.getItem(KEY) || sessionStorage.getItem(LEGACY_KEY) || 'null');
@@ -16,26 +21,42 @@ const readSession = () => {
     }
 };
 
-// Department SPOC Dashboard: direct sign-in -> view all events & counts of their department
-// (4 CSE Allied SPOCs share all CSE/IT/AI&ML/AI&DS events), download Excel & PDF reports,
-// and update only SOP PDFs & allowed event details within their own department.
+// Department SPOC Dashboard:
+// - Direct SPOC sign-in (and optional Access Request workflow routed to Admin SPOCs queue)
+// - View all department events & live registration/attendance counts (4 CSE Allied SPOCs share CSE/IT/AI&ML/AI&DS events)
+// - Mark participant or whole-team attendance
+// - Download Excel (.xlsx) & printable PDF reports
+// - Scoped edits ONLY for their department's events (SOP PDFs, venue, timings, schedule, rounds, guidelines, coordinators)
 const SpocDashboard = () => {
     const [session, setSession] = useState(readSession);
+    const [authMode, setAuthMode] = useState('login'); // 'login' | 'request'
     const [form, setForm] = useState({ username: '', password: '' });
+    const [reqForm, setReqForm] = useState({
+        name: '', username: '', password: '', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'CSE', mobile: '', email: '',
+    });
+    const [reqSuccess, setReqSuccess] = useState('');
     const [busy, setBusy] = useState(false);
     const [pdfBusy, setPdfBusy] = useState(false);
     const [error, setError] = useState('');
 
-    const [tab, setTab] = useState('overview');          // 'overview' | 'registrations' | 'manage'
+    const [tab, setTab] = useState('overview'); // 'overview' | 'registrations' | 'manage'
     const [deptEvents, setDeptEvents] = useState([]);
     const [rows, setRows] = useState(null);
 
-    // Registrations filters
+    // Overview filters
+    const [ovSearch, setOvSearch] = useState('');
+    const [ovCat, setOvCat] = useState('ALL');
+
+    // Registrations filters & paging
     const [eventFilter, setEventFilter] = useState('ALL');
     const [viewMode, setViewMode] = useState('participants'); // 'participants' | 'teams'
     const [q, setQ] = useState('');
     const [branchFilter, setBranchFilter] = useState('ALL');
     const [typeFilter, setTypeFilter] = useState('ALL'); // 'ALL' | '1' | '0'
+    const [attFilter, setAttFilter] = useState('ALL'); // 'ALL' | '1' | '0'
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(25);
+    const [attBusy, setAttBusy] = useState(false);
 
     // Scoped event & SOP update state
     const [editEventName, setEditEventName] = useState('');
@@ -89,25 +110,32 @@ const SpocDashboard = () => {
         loadData();
     }, [loadData]);
 
+    const currentEditableMeta = useMemo(
+        () => deptEvents.find((e) => e.name === editEventName) || deptEvents[0] || null,
+        [deptEvents, editEventName]
+    );
+
     // Load draft whenever selected editable event changes
     useEffect(() => {
-        if (!editEventName || !deptEvents.length) return;
-        const ev = deptEvents.find((e) => e.name === editEventName) || deptEvents[0];
-        if (!ev) return;
+        if (!currentEditableMeta) return;
+        const ev = currentEditableMeta;
         setDraft({
             name: ev.name,
             ruleBook: ev.ruleBook || '',
             description: ev.description || '',
             date: ev.date || '',
+            time: ev.time || '',
+            venue: ev.venue || '',
             duration: ev.duration || '',
             overnight: !!ev.overnight,
             rounds: Array.isArray(ev.rounds) ? ev.rounds.map((r) => ({ name: r?.name || '', details: r?.details || '' })) : [],
             requirements: Array.isArray(ev.requirements) ? ev.requirements.map(String) : [],
+            eventGuidelines: Array.isArray(ev.eventGuidelines) ? ev.eventGuidelines.map(String) : [],
             facultyCoordinators: Array.isArray(ev.facultyCoordinators) ? ev.facultyCoordinators.map((p) => ({ name: p?.name || '', details: p?.details || '', photo: p?.photo || '' })) : [],
             studentCoordinators: Array.isArray(ev.studentCoordinators) ? ev.studentCoordinators.map((p) => ({ name: p?.name || '', details: p?.details || '' })) : [],
         });
         setSopFile(null);
-    }, [editEventName, deptEvents]);
+    }, [currentEditableMeta]);
 
     const signIn = async (e) => {
         e.preventDefault();
@@ -135,6 +163,49 @@ const SpocDashboard = () => {
         setBusy(false);
     };
 
+    const submitAccessRequest = async (e) => {
+        e.preventDefault();
+        setError('');
+        setReqSuccess('');
+        setBusy(true);
+        try {
+            const payload = {
+                name: reqForm.name,
+                username: reqForm.username,
+                password: reqForm.password,
+                dept: reqForm.dept,
+                sub_dept: reqForm.dept === 'CSE/IT/AI&ML/AI&DS' ? reqForm.sub_dept : '',
+                mobile: reqForm.mobile,
+                email: reqForm.email,
+            };
+            const res = await axios.post(`${API}/coord_request.php`, payload);
+            if (res.data?.status === 'success') {
+                setReqSuccess(res.data.message || 'Request submitted. Admin must approve it before sign-in.');
+                setReqForm({ name: '', username: '', password: '', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'CSE', mobile: '', email: '' });
+            } else {
+                setError(res.data?.message || 'Could not submit access request.');
+            }
+        } catch (err) {
+            setError(err?.response?.data?.message || 'Request failed. Verify all fields and try again.');
+        }
+        setBusy(false);
+    };
+
+    const categoriesAvailable = useMemo(() => {
+        const s = new Set();
+        deptEvents.forEach((e) => { if (e._category) s.add(String(e._category)); });
+        return [...s];
+    }, [deptEvents]);
+
+    const filteredOverviewEvents = useMemo(() => {
+        const needle = ovSearch.trim().toLowerCase();
+        return deptEvents.filter((ev) => {
+            if (ovCat !== 'ALL' && String(ev._category || '') !== ovCat) return false;
+            if (!needle) return true;
+            return `${ev.name} ${ev._category || ''} ${ev.venue || ''}`.toLowerCase().includes(needle);
+        });
+    }, [deptEvents, ovCat, ovSearch]);
+
     const branchesAvailable = useMemo(() => {
         const s = new Set();
         (rows || []).forEach((r) => { if (r.Branch) s.add(String(r.Branch).trim()); });
@@ -147,10 +218,19 @@ const SpocDashboard = () => {
             if (eventFilter !== 'ALL' && r.Eventname !== eventFilter) return false;
             if (branchFilter !== 'ALL' && String(r.Branch || '').trim() !== branchFilter) return false;
             if (typeFilter !== 'ALL' && String(r.Affiliated ?? '1') !== typeFilter) return false;
+            if (attFilter === '1' && Number(r.attended || 0) !== 1) return false;
+            if (attFilter === '0' && Number(r.attended || 0) === 1) return false;
             if (!needle) return true;
             return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(needle));
         });
-    }, [rows, eventFilter, branchFilter, typeFilter, q]);
+    }, [rows, eventFilter, branchFilter, typeFilter, attFilter, q]);
+
+    const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(filteredRows.length / pageSize));
+    const pagedRows = useMemo(() => {
+        if (pageSize === 0) return filteredRows;
+        const start = (Math.min(page, totalPages) - 1) * pageSize;
+        return filteredRows.slice(start, start + pageSize);
+    }, [filteredRows, page, pageSize, totalPages]);
 
     const groupedTeams = useMemo(() => {
         const map = new Map();
@@ -177,25 +257,29 @@ const SpocDashboard = () => {
         const totalTeams = new Set((rows || []).map((r) => `${r.Eventname}__${r.teamId}`).filter(Boolean)).size;
         const internal = (rows || []).filter((r) => String(r.Affiliated ?? '1') === '1').length;
         const external = totalParticipants - internal;
-        return { totalParticipants, totalTeams, internal, external };
+        const attended = (rows || []).filter((r) => Number(r.attended || 0) === 1).length;
+        return { totalParticipants, totalTeams, internal, external, attended };
     }, [rows]);
 
+    const isCseAllied = session?.dept === 'CSE/IT/AI&ML/AI&DS';
     const scopeTitle = session?.dept
-        ? (session.sub_dept ? `${session.dept} · ${session.sub_dept} SPOC` : `${session.dept} Department SPOC`)
+        ? (session.sub_dept ? `${session.dept} (${session.sub_dept})` : `${session.dept} Department`)
         : (session?.event || 'SPOC Dashboard');
 
     // Exports
     const downloadCountsExcel = () => {
         exportExcelSheet({
             title: `${scopeTitle} — Event Counts Summary`,
-            columns: ['Category', 'Event Name', 'Fee (₹)', 'Target Teams', 'Registered Teams', 'Participants', 'Internal', 'External', 'SOP Attached'],
-            rows: deptEvents.map((e) => [
+            columns: ['Category', 'Event Name', 'Fee (₹)', 'Status', 'Target Teams', 'Registered Teams', 'Participants', 'Present', 'Internal', 'External', 'SOP Attached'],
+            rows: filteredOverviewEvents.map((e) => [
                 String(e._category || '').toUpperCase(),
                 e.name,
                 e.registrationFee ?? '',
+                e.registrationClosed ? 'Closed' : 'Open',
                 e.teamTarget ?? '—',
                 e._counts?.teams ?? 0,
                 e._counts?.participants ?? 0,
+                e._counts?.attended ?? 0,
                 e._counts?.internal ?? 0,
                 e._counts?.external ?? 0,
                 e.ruleBook ? 'Yes' : 'No',
@@ -208,12 +292,13 @@ const SpocDashboard = () => {
     const downloadCountsPdf = () => {
         exportPrintablePdf({
             title: `${scopeTitle} — Event Counts Summary`,
-            metaLines: [`Events: ${deptEvents.length}`, `Total Teams: ${totals.totalTeams}`, `Participants: ${totals.totalParticipants}`],
-            columns: ['S.No', 'Category', 'Event Name', 'Fee', 'Target', 'Teams', 'Participants', 'Internal', 'External'],
-            rows: deptEvents.map((e, i) => [
+            metaLines: [`Events: ${filteredOverviewEvents.length}`, `Total Teams: ${totals.totalTeams}`, `Participants: ${totals.totalParticipants}`, `Attended: ${totals.attended}`],
+            columns: ['S.No', 'Category', 'Event Name', 'Fee', 'Target', 'Teams', 'Participants', 'Present', 'Internal', 'External'],
+            rows: filteredOverviewEvents.map((e, i) => [
                 i + 1, String(e._category || '').toUpperCase(), e.name,
                 e.registrationFee ?? '', e.teamTarget ?? '—',
                 e._counts?.teams ?? 0, e._counts?.participants ?? 0,
+                e._counts?.attended ?? 0,
                 e._counts?.internal ?? 0, e._counts?.external ?? 0,
             ]),
             onBusy: setPdfBusy,
@@ -223,7 +308,7 @@ const SpocDashboard = () => {
     const downloadRegsExcel = () => {
         const cols = ['S.No', 'Event Name', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
         const data = filteredRows.map((r, i) => [
-            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile,
+            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
             r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
             r.Branch || '—', r.Term || '—', r.amount || '0',
             Number(r.attended) === 1 ? 'Present' : 'Absent',
@@ -240,10 +325,11 @@ const SpocDashboard = () => {
 
     const downloadRegsPdf = () => {
         const label = eventFilter === 'ALL' ? `${scopeTitle} — All Registrations` : `${eventFilter} — Attendance & Registrations`;
-        const cols = ['S.No', 'Event', 'Team ID', 'Team', 'Name', 'Email', 'Mobile', 'College / Branch', 'Sign'];
+        const cols = ['S.No', 'Event', 'Team ID', 'Team', 'Name', 'Email', 'Mobile', 'College / Branch', 'Attendance'];
         const data = filteredRows.map((r, i) => [
-            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile,
-            `${r.College || 'GMRIT'} / ${r.Branch || '—'}`, '',
+            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '—',
+            `${r.College || 'GMRIT'} / ${r.Branch || '—'}`,
+            Number(r.attended) === 1 ? 'Present ✓' : '________',
         ]);
         exportPrintablePdf({
             title: label,
@@ -289,10 +375,13 @@ const SpocDashboard = () => {
                 fields: {
                     description: draft.description,
                     date: draft.date,
+                    time: draft.time,
+                    venue: draft.venue,
                     duration: draft.duration,
                     overnight: draft.overnight,
                     rounds: draft.rounds,
                     requirements: draft.requirements,
+                    eventGuidelines: draft.eventGuidelines,
                     facultyCoordinators: draft.facultyCoordinators,
                     studentCoordinators: draft.studentCoordinators,
                 },
@@ -310,7 +399,8 @@ const SpocDashboard = () => {
     };
 
     const toggleAttendance = async (ids, nextPresent) => {
-        if (!ids.length) return;
+        if (!ids.length || attBusy) return;
+        setAttBusy(true);
         try {
             const res = await axios.post(`${API}/coord_attendance.php`, { ids, attended: nextPresent }, {
                 headers: { 'X-Coord-Token': session.token },
@@ -324,6 +414,8 @@ const SpocDashboard = () => {
             }
         } catch (err) {
             notify(err?.response?.data?.message || 'Could not update attendance.', 'error');
+        } finally {
+            setAttBusy(false);
         }
     };
 
@@ -352,29 +444,78 @@ const SpocDashboard = () => {
 
     if (!session) {
         return (
-            <main className="cd-page">
-                <form className="cd-card cd-login" onSubmit={signIn}>
-                    <p className="cd-eyebrow">STEPCONE 2027</p>
-                    <h1>SPOC Dashboard Login</h1>
-                    <p className="cd-sub">
-                        Direct sign-in for Department SPOCs (including the 4 CSE Allied SPOCs) to view event counts, downloads, and SOP updates.
-                    </p>
-                    <label htmlFor="spoc-login-user">
-                        Username
-                        <input id="spoc-login-user" name="username" value={form.username}
-                            onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="username" required />
-                    </label>
-                    <label htmlFor="spoc-login-pass">
-                        Password
-                        <input id="spoc-login-pass" name="password" type="password" value={form.password}
-                            onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="current-password" required />
-                    </label>
-                    {error && <p className="cd-error" role="alert">{error}</p>}
-                    <button type="submit" className="cd-btn" style={{ marginTop: 12 }} disabled={busy}>
-                        {busy ? 'Signing in…' : 'Sign in to SPOC Dashboard'}
-                    </button>
-                    <Link className="cd-linkbtn" to="/">← Return to main website</Link>
-                </form>
+            <main className="cd-page cd-page--center">
+                {authMode === 'login' ? (
+                    <form className="cd-card cd-login" onSubmit={signIn}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                            <img src={`${BASE}Assets/stepcone_favicon.png`} alt="STEPCONE" width={36} height={36} style={{ borderRadius: 9 }} />
+                            <div>
+                                <p className="cd-eyebrow" style={{ margin: 0 }}>STEPCONE 2027</p>
+                                <h1 style={{ fontSize: '1.35rem' }}>SPOC Dashboard Login</h1>
+                            </div>
+                        </div>
+                        <p className="cd-sub">
+                            Direct login for Department SPOCs (including all 4 shared CSE Allied SPOCs) to manage department events, attendance, exports, and SOP rulebooks.
+                        </p>
+                        <label htmlFor="spoc-login-user">
+                            Username
+                            <input id="spoc-login-user" name="username" value={form.username}
+                                onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="username" required />
+                        </label>
+                        <label htmlFor="spoc-login-pass">
+                            Password
+                            <input id="spoc-login-pass" name="password" type="password" value={form.password}
+                                onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="current-password" required />
+                        </label>
+                        {error && <p className="cd-error" role="alert">{error}</p>}
+                        <button type="submit" className="cd-btn" style={{ marginTop: 12 }} disabled={busy}>
+                            {busy ? 'Signing in…' : 'Sign in to SPOC Dashboard'}
+                        </button>
+                        <button type="button" className="cd-linkbtn" onClick={() => { setError(''); setAuthMode('request'); }}>
+                            Need a SPOC account? Request approval
+                        </button>
+                        <Link className="cd-linkbtn" to="/">← Return to main website</Link>
+                    </form>
+                ) : (
+                    <form className="cd-card cd-login" onSubmit={submitAccessRequest}>
+                        <p className="cd-eyebrow">STEPCONE 2027</p>
+                        <h1>Request SPOC Access</h1>
+                        <p className="cd-sub">
+                            Submit your department details. Central Admin reviews and approves requests under <strong>Admin → Department SPOCs</strong>.
+                        </p>
+                        <label htmlFor="req-name">Full Name<input id="req-name" name="name" value={reqForm.name} onChange={(e) => setReqForm({ ...reqForm, name: e.target.value })} required /></label>
+                        <label htmlFor="req-user">Preferred Username<input id="req-user" name="username" value={reqForm.username} onChange={(e) => setReqForm({ ...reqForm, username: e.target.value })} required placeholder="e.g. spoc_cse_lead" /></label>
+                        <div className="cd-grid">
+                            <label htmlFor="req-dept">
+                                Department
+                                <select id="req-dept" name="dept" value={reqForm.dept} onChange={(e) => setReqForm({ ...reqForm, dept: e.target.value })}>
+                                    {DEPT_CHOICES.map((d) => <option key={d} value={d}>{d}</option>)}
+                                </select>
+                            </label>
+                            {reqForm.dept === 'CSE/IT/AI&ML/AI&DS' && (
+                                <label htmlFor="req-subdept">
+                                    CSE Allied Branch Slot
+                                    <select id="req-subdept" name="sub_dept" value={reqForm.sub_dept} onChange={(e) => setReqForm({ ...reqForm, sub_dept: e.target.value })}>
+                                        {CSE_ALLIED_ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+                                    </select>
+                                </label>
+                            )}
+                        </div>
+                        <div className="cd-grid">
+                            <label htmlFor="req-mobile">Mobile (10 digits)<input id="req-mobile" name="mobile" value={reqForm.mobile} onChange={(e) => setReqForm({ ...reqForm, mobile: e.target.value })} required /></label>
+                            <label htmlFor="req-email">Email (optional)<input id="req-email" name="email" type="email" value={reqForm.email} onChange={(e) => setReqForm({ ...reqForm, email: e.target.value })} /></label>
+                        </div>
+                        <label htmlFor="req-pass">Password (min 8 chars)<input id="req-pass" name="password" type="password" minLength={8} value={reqForm.password} onChange={(e) => setReqForm({ ...reqForm, password: e.target.value })} required /></label>
+                        {error && <p className="cd-error" role="alert">{error}</p>}
+                        {reqSuccess && <p className="cd-ok" role="status">{reqSuccess}</p>}
+                        <button type="submit" className="cd-btn" style={{ marginTop: 12 }} disabled={busy}>
+                            {busy ? 'Submitting…' : 'Submit SPOC Request'}
+                        </button>
+                        <button type="button" className="cd-linkbtn" onClick={() => { setError(''); setReqSuccess(''); setAuthMode('login'); }}>
+                            ← Back to SPOC Login
+                        </button>
+                    </form>
+                )}
             </main>
         );
     }
@@ -390,23 +531,42 @@ const SpocDashboard = () => {
                 </div>
             )}
 
-            <div className="cd-wide">
-                <header className="cd-head">
+            <header className="cd-topbar">
+                <div className="cd-topbar-left">
+                    <img src={`${BASE}Assets/stepcone_favicon.png`} alt="STEPCONE" />
                     <div>
-                        <p className="cd-eyebrow">{scopeTitle} · {session.name}</p>
-                        <h1>SPOC Management Console</h1>
-                        <p className="cd-sub">
+                        <div className="cd-topbar-title">SPOC Portal · {scopeTitle}</div>
+                        <div className="cd-topbar-sub">
+                            Signed in as {session.name} ({session.username})
+                            {isCseAllied ? ' · Shared access to all CSE Allied events' : ''}
+                        </div>
+                    </div>
+                </div>
+                <div className="cd-topbar-right">
+                    <Link to="/" className="cd-btn cd-btn--ghost">Public Site</Link>
+                    <button type="button" className="cd-btn cd-btn--ghost" onClick={loadData}>Refresh</button>
+                    <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setPwOpen(true)}>Password</button>
+                    <button type="button" className="cd-btn cd-btn--danger" onClick={signOut}>Sign out</button>
+                </div>
+            </header>
+
+            <div className="cd-wide">
+                <div className="cd-head" style={{ marginBottom: 14 }}>
+                    <div>
+                        <p className="cd-eyebrow">{scopeTitle} · Department Lead Console</p>
+                        <h1>Department Events, Counts &amp; Operations</h1>
+                        <p className="cd-sub" style={{ marginBottom: 0 }}>
                             {rows === null
                                 ? 'Loading department data…'
-                                : `Managing ${deptEvents.length} department event${deptEvents.length === 1 ? '' : 's'} · ${totals.totalTeams} team${totals.totalTeams === 1 ? '' : 's'} · ${totals.totalParticipants} participant${totals.totalParticipants === 1 ? '' : 's'}`}
+                                : `Managing ${deptEvents.length} department event${deptEvents.length === 1 ? '' : 's'} · ${totals.totalTeams} confirmed team${totals.totalTeams === 1 ? '' : 's'} · ${totals.totalParticipants} participant${totals.totalParticipants === 1 ? '' : 's'}`}
                         </p>
                     </div>
-                    <div className="cd-actions">
-                        <button type="button" className="cd-btn cd-btn--ghost" onClick={loadData}>Refresh</button>
-                        <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setPwOpen(true)}>Change password</button>
-                        <button type="button" className="cd-btn cd-btn--ghost" onClick={signOut}>Sign out</button>
-                    </div>
-                </header>
+                    {isCseAllied && (
+                        <span className="cd-badge cd-badge--ok">
+                            4 CSE Allied SPOCs · Shared Department Pool
+                        </span>
+                    )}
+                </div>
 
                 <div className="cd-kpis">
                     <div className="cd-kpi">
@@ -425,9 +585,14 @@ const SpocDashboard = () => {
                         <p className="cd-kpi-sub">{totals.internal} Internal · {totals.external} External</p>
                     </div>
                     <div className="cd-kpi">
+                        <p className="cd-kpi-label">Attendance Present</p>
+                        <p className="cd-kpi-val">{totals.attended} / {totals.totalParticipants}</p>
+                        <p className="cd-kpi-sub">Live check-in count</p>
+                    </div>
+                    <div className="cd-kpi">
                         <p className="cd-kpi-label">SOP Rulebooks Ready</p>
-                        <p className="cd-kpi-val">{deptEvents.filter((e) => !!e.ruleBook).length}/{deptEvents.length}</p>
-                        <p className="cd-kpi-sub">Click &quot;Update Event &amp; SOP&quot; to upload</p>
+                        <p className="cd-kpi-val">{deptEvents.filter((e) => !!e.ruleBook).length} / {deptEvents.length}</p>
+                        <p className="cd-kpi-sub">Upload inside Update Event tab</p>
                     </div>
                 </div>
 
@@ -436,7 +601,7 @@ const SpocDashboard = () => {
                         Events &amp; Counts ({deptEvents.length})
                     </button>
                     <button type="button" className={`cd-tab ${tab === 'registrations' ? 'is-active' : ''}`} onClick={() => setTab('registrations')}>
-                        Registrations &amp; Exports ({totals.totalParticipants})
+                        Registrations &amp; Attendance ({totals.totalParticipants})
                     </button>
                     <button type="button" className={`cd-tab ${tab === 'manage' ? 'is-active' : ''}`} onClick={() => setTab('manage')}>
                         Update Event Details &amp; SOPs
@@ -446,10 +611,30 @@ const SpocDashboard = () => {
                 {tab === 'overview' && (
                     <section>
                         <div className="cd-toolbar">
-                            <button type="button" className="cd-btn cd-btn--green cd-toolbar-btn" onClick={downloadCountsExcel} disabled={!deptEvents.length}>
+                            <input
+                                id="spoc-ov-search"
+                                name="ovSearch"
+                                type="search"
+                                placeholder="Filter department events by name, category, or venue…"
+                                value={ovSearch}
+                                onChange={(e) => setOvSearch(e.target.value)}
+                                aria-label="Filter department events"
+                            />
+                            <select
+                                id="spoc-ov-cat"
+                                name="ovCategory"
+                                value={ovCat}
+                                onChange={(e) => setOvCat(e.target.value)}
+                                aria-label="Filter by category"
+                                style={{ maxWidth: 220 }}
+                            >
+                                <option value="ALL">All Categories ({deptEvents.length})</option>
+                                {categoriesAvailable.map((c) => <option key={c} value={c}>{c.toUpperCase()}</option>)}
+                            </select>
+                            <button type="button" className="cd-btn cd-btn--green cd-toolbar-btn" onClick={downloadCountsExcel} disabled={!filteredOverviewEvents.length}>
                                 Download Counts Excel
                             </button>
-                            <button type="button" className="cd-btn cd-toolbar-btn" onClick={downloadCountsPdf} disabled={!deptEvents.length}>
+                            <button type="button" className="cd-btn cd-toolbar-btn" onClick={downloadCountsPdf} disabled={!filteredOverviewEvents.length}>
                                 Download Counts PDF
                             </button>
                         </div>
@@ -457,33 +642,46 @@ const SpocDashboard = () => {
                             <table className="cd-table">
                                 <thead>
                                     <tr>
-                                        <th>S.No</th><th>Category</th><th>Event Name</th><th>Fee</th><th>Target</th>
-                                        <th>Teams</th><th>Participants</th><th>Internal</th><th>External</th><th>SOP</th><th>Actions</th>
+                                        <th>#</th><th>Category</th><th>Event Name</th><th>Fee</th><th>Target</th>
+                                        <th>Teams</th><th>Pax</th><th>Present</th><th>Int / Ext</th><th>SOP</th><th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {deptEvents.length === 0 ? (
-                                        <tr><td colSpan="11" className="cd-empty">{rows === null ? 'Loading…' : 'No events mapped to this department.'}</td></tr>
-                                    ) : deptEvents.map((ev, idx) => {
+                                    {filteredOverviewEvents.length === 0 ? (
+                                        <tr><td colSpan="11" className="cd-empty">{rows === null ? 'Loading…' : 'No events match your filter.'}</td></tr>
+                                    ) : filteredOverviewEvents.map((ev, idx) => {
                                         const sopUrl = resolveRuleBookUrl(ev.ruleBook);
+                                        const teamsCount = ev._counts?.teams ?? 0;
+                                        const target = Number(ev.teamTarget || 0);
+                                        const pct = target > 0 ? Math.min(100, Math.round((teamsCount / target) * 100)) : 0;
                                         return (
                                             <tr key={ev.name}>
                                                 <td>{idx + 1}</td>
                                                 <td><span className="cd-badge">{String(ev._category || '').toUpperCase()}</span></td>
-                                                <td className="cd-wrap"><strong>{ev.name}</strong></td>
-                                                <td>{ev.registrationClosed ? 'Closed' : `₹${ev.registrationFee ?? 0}`}</td>
-                                                <td>{ev.teamTarget ?? '—'}</td>
-                                                <td><strong>{ev._counts?.teams ?? 0}</strong></td>
+                                                <td className="cd-wrap">
+                                                    <strong>{ev.name}</strong>
+                                                    {ev.venue && <div style={{ fontSize: '.75rem', color: '#475569' }}>Venue: {ev.venue}</div>}
+                                                </td>
+                                                <td>{ev.registrationClosed ? <span className="cd-badge cd-badge--rejected">Closed</span> : `₹${ev.registrationFee ?? 0}`}</td>
+                                                <td>
+                                                    {target > 0 ? (
+                                                        <div>
+                                                            <span>{teamsCount}/{target}</span>
+                                                            <div className="spoc-prog-track"><div className="spoc-prog-fill" style={{ width: `${pct}%` }} /></div>
+                                                        </div>
+                                                    ) : '—'}
+                                                </td>
+                                                <td><strong>{teamsCount}</strong></td>
                                                 <td><strong>{ev._counts?.participants ?? 0}</strong></td>
-                                                <td>{ev._counts?.internal ?? 0}</td>
-                                                <td>{ev._counts?.external ?? 0}</td>
+                                                <td><span className="cd-badge cd-badge--ok">{ev._counts?.attended ?? 0}</span></td>
+                                                <td>{ev._counts?.internal ?? 0} / {ev._counts?.external ?? 0}</td>
                                                 <td>
                                                     {sopUrl
                                                         ? <a href={sopUrl} target="_blank" rel="noopener noreferrer" className="cd-badge cd-badge--ok" style={{ textDecoration: 'none' }}>View PDF</a>
                                                         : <span className="cd-badge cd-badge--pending">Missing</span>}
                                                 </td>
                                                 <td className="cd-row-actions">
-                                                    <button type="button" onClick={() => { setEventFilter(ev.name); setTab('registrations'); }}>Registrations</button>
+                                                    <button type="button" onClick={() => { setEventFilter(ev.name); setPage(1); setTab('registrations'); }}>Registrations</button>
                                                     <button type="button" onClick={() => { setEditEventName(ev.name); setTab('manage'); }}>Edit / SOP</button>
                                                 </td>
                                             </tr>
@@ -497,47 +695,89 @@ const SpocDashboard = () => {
 
                 {tab === 'registrations' && (
                     <section>
-                        <div className="cd-toolbar">
-                            <select id="spoc-ev-filter" name="eventFilter" value={eventFilter} onChange={(e) => setEventFilter(e.target.value)} aria-label="Filter by event">
-                                <option value="ALL">All Department Events ({deptEvents.length})</option>
-                                {deptEvents.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
-                            </select>
-                            <input id="spoc-reg-search" name="regSearch" type="search" placeholder="Search name, team, email, mobile…"
-                                value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search registrations" />
-                            <select id="spoc-branch-filter" name="branchFilter" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)} aria-label="Filter by branch">
-                                <option value="ALL">All branches</option>
-                                {branchesAvailable.map((b) => <option key={b} value={b}>{b}</option>)}
-                            </select>
-                            <select id="spoc-type-filter" name="typeFilter" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter by participant type">
-                                <option value="ALL">Internal &amp; External</option>
-                                <option value="1">Internal (GMRIT)</option>
-                                <option value="0">External</option>
-                            </select>
-                            <select id="spoc-view-mode" name="viewMode" value={viewMode} onChange={(e) => setViewMode(e.target.value)} aria-label="View mode">
-                                <option value="participants">Participant View ({filteredRows.length})</option>
-                                <option value="teams">Team View ({groupedTeams.length})</option>
-                            </select>
-                            <button type="button" className="cd-btn cd-btn--green cd-toolbar-btn" onClick={downloadRegsExcel} disabled={!filteredRows.length}>
-                                Download Excel
-                            </button>
-                            <button type="button" className="cd-btn cd-toolbar-btn" onClick={downloadRegsPdf} disabled={!filteredRows.length}>
-                                Download PDF
-                            </button>
-                            <button type="button" className="cd-btn cd-btn--ghost cd-toolbar-btn"
-                                onClick={() => toggleAttendance(filteredRows.map((r) => r.id), true)} disabled={!filteredRows.length}>
-                                Mark Shown Present
-                            </button>
+                        <div className="cd-card" style={{ marginBottom: 14 }}>
+                            <div className="cd-grid" style={{ alignItems: 'end' }}>
+                                <label htmlFor="spoc-ev-filter" style={{ marginTop: 0 }}>
+                                    Event
+                                    <select id="spoc-ev-filter" name="eventFilter" value={eventFilter} onChange={(e) => { setEventFilter(e.target.value); setPage(1); }}>
+                                        <option value="ALL">All Department Events ({deptEvents.length})</option>
+                                        {deptEvents.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
+                                    </select>
+                                </label>
+                                <label htmlFor="spoc-branch-filter" style={{ marginTop: 0 }}>
+                                    Branch
+                                    <select id="spoc-branch-filter" name="branchFilter" value={branchFilter} onChange={(e) => { setBranchFilter(e.target.value); setPage(1); }}>
+                                        <option value="ALL">All Branches</option>
+                                        {branchesAvailable.map((b) => <option key={b} value={b}>{b}</option>)}
+                                    </select>
+                                </label>
+                                <label htmlFor="spoc-type-filter" style={{ marginTop: 0 }}>
+                                    Affiliation
+                                    <select id="spoc-type-filter" name="typeFilter" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}>
+                                        <option value="ALL">Internal &amp; External</option>
+                                        <option value="1">Internal (GMRIT)</option>
+                                        <option value="0">External</option>
+                                    </select>
+                                </label>
+                                <label htmlFor="spoc-att-filter" style={{ marginTop: 0 }}>
+                                    Attendance
+                                    <select id="spoc-att-filter" name="attFilter" value={attFilter} onChange={(e) => { setAttFilter(e.target.value); setPage(1); }}>
+                                        <option value="ALL">All Statuses</option>
+                                        <option value="1">Present Only</option>
+                                        <option value="0">Pending Check-In</option>
+                                    </select>
+                                </label>
+                                <label htmlFor="spoc-view-mode" style={{ marginTop: 0 }}>
+                                    View Mode
+                                    <select id="spoc-view-mode" name="viewMode" value={viewMode} onChange={(e) => setViewMode(e.target.value)}>
+                                        <option value="participants">Participant View ({filteredRows.length})</option>
+                                        <option value="teams">Team View ({groupedTeams.length})</option>
+                                    </select>
+                                </label>
+                                <label htmlFor="spoc-reg-search" style={{ marginTop: 0 }}>
+                                    Search
+                                    <input id="spoc-reg-search" name="regSearch" type="search" placeholder="Name, team, email, mobile…"
+                                        value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+                                </label>
+                            </div>
+
+                            <div className="cd-actions" style={{ marginTop: 12, justifyContent: 'space-between' }}>
+                                <div className="cd-actions">
+                                    <span className="cd-badge cd-badge--ok">{filteredRows.length} matching records</span>
+                                    <button type="button" className="cd-btn cd-btn--green" onClick={downloadRegsExcel} disabled={!filteredRows.length}>
+                                        Download Excel (.xlsx)
+                                    </button>
+                                    <button type="button" className="cd-btn" onClick={downloadRegsPdf} disabled={!filteredRows.length}>
+                                        Download PDF
+                                    </button>
+                                    <button type="button" className="cd-btn cd-btn--ghost"
+                                        onClick={() => toggleAttendance(filteredRows.map((r) => r.id), true)} disabled={!filteredRows.length || attBusy}>
+                                        Mark Shown Present
+                                    </button>
+                                </div>
+                                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                                    <span style={{ fontSize: '.82rem', color: '#475569' }}>Rows per page:</span>
+                                    <select id="spoc-page-size" name="pageSize" style={{ width: 88, padding: '5px 8px' }}
+                                        value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+                                        <option value={25}>25</option>
+                                        <option value={50}>50</option>
+                                        <option value={100}>100</option>
+                                        <option value={0}>All</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
 
                         <div className="cd-table-wrap">
                             {viewMode === 'teams' ? (
                                 <table className="cd-table">
-                                    <thead><tr><th>Team ID</th><th>Team Name</th><th>Event</th><th>College / Type</th><th>Members</th><th>Details</th><th>Team Check-In</th></tr></thead>
+                                    <thead><tr><th>Team ID</th><th>Team Name</th><th>Event</th><th>College / Type</th><th>Members</th><th>Present</th><th>Details</th><th>Team Check-In</th></tr></thead>
                                     <tbody>
                                         {groupedTeams.length === 0 ? (
-                                            <tr><td colSpan="7" className="cd-empty">{rows === null ? 'Loading…' : 'No matching teams yet.'}</td></tr>
+                                            <tr><td colSpan="8" className="cd-empty">{rows === null ? 'Loading…' : 'No matching teams yet.'}</td></tr>
                                         ) : groupedTeams.map((t) => {
-                                            const allPresent = t.members.length > 0 && t.members.every((m) => Number(m.attended) === 1);
+                                            const presentCount = t.members.filter((m) => Number(m.attended) === 1).length;
+                                            const allPresent = t.members.length > 0 && presentCount === t.members.length;
                                             return (
                                                 <tr key={`${t.Eventname}-${t.teamId}-${t.Teamname}`}>
                                                     <td><code>{t.teamId}</code></td>
@@ -545,9 +785,10 @@ const SpocDashboard = () => {
                                                     <td className="cd-wrap">{t.Eventname}</td>
                                                     <td>{t.College} ({t.Affiliated})</td>
                                                     <td>{t.members.length}</td>
-                                                    <td className="cd-wrap">{t.members.map((m) => `${m.name} (${m.Branch || '—'}, ${m.mobile || '—'})`).join(' · ')}</td>
+                                                    <td><span className={`cd-badge ${allPresent ? 'cd-badge--ok' : 'cd-badge--pending'}`}>{presentCount}/{t.members.length}</span></td>
+                                                    <td className="cd-wrap">{t.members.map((m) => [m.name, m.Branch, m.mobile].filter(Boolean).join(' · ')).join(' | ')}</td>
                                                     <td className="cd-row-actions">
-                                                        <button type="button" className={allPresent ? 'cd-yes' : ''}
+                                                        <button type="button" className={allPresent ? 'cd-yes' : ''} disabled={attBusy}
                                                             onClick={() => toggleAttendance(t.members.map((m) => m.id), !allPresent)}>
                                                             {allPresent ? 'Present ✓' : 'Mark Team'}
                                                         </button>
@@ -559,26 +800,31 @@ const SpocDashboard = () => {
                                 </table>
                             ) : (
                                 <table className="cd-table">
-                                    <thead><tr><th>S.No</th><th>Event</th><th>Team ID</th><th>Team</th><th>Name</th><th>Email</th><th>Mobile</th><th>College</th><th>Branch</th><th>Term</th><th>Attendance</th></tr></thead>
+                                    <thead><tr><th>#</th><th>Event</th><th>Team</th><th>Participant</th><th>College</th><th>Branch / Yr</th><th>Attendance</th></tr></thead>
                                     <tbody>
-                                        {filteredRows.length === 0 ? (
-                                            <tr><td colSpan="11" className="cd-empty">{rows === null ? 'Loading…' : 'No matching registrations yet.'}</td></tr>
-                                        ) : filteredRows.map((r, i) => {
+                                        {pagedRows.length === 0 ? (
+                                            <tr><td colSpan="7" className="cd-empty">{rows === null ? 'Loading…' : 'No matching registrations yet.'}</td></tr>
+                                        ) : pagedRows.map((r, i) => {
                                             const present = Number(r.attended) === 1;
+                                            const rowNum = pageSize === 0 ? i + 1 : (Math.min(page, totalPages) - 1) * pageSize + i + 1;
                                             return (
                                                 <tr key={`${r.teamId}-${r.email}-${i}`}>
-                                                    <td>{i + 1}</td>
+                                                    <td>{rowNum}</td>
                                                     <td className="cd-wrap">{r.Eventname}</td>
-                                                    <td><code>{r.teamId}</code></td>
-                                                    <td>{r.Teamname}</td>
-                                                    <td>{r.name}</td>
-                                                    <td>{r.email}</td>
-                                                    <td>{r.mobile}</td>
-                                                    <td>{r.College || 'GMRIT'}</td>
-                                                    <td>{r.Branch || '—'}</td>
-                                                    <td>{r.Term || '—'}</td>
+                                                    <td>
+                                                        <strong>{r.Teamname || 'Individual'}</strong>
+                                                        {r.teamId && <div style={{ fontSize: '.74rem', color: '#475569' }}>ID: {r.teamId}</div>}
+                                                    </td>
+                                                    <td className="cd-wrap">
+                                                        <strong>{r.name}</strong>
+                                                        <div style={{ fontSize: '.75rem', color: '#475569' }}>
+                                                            {[r.email, r.mobile].filter(Boolean).join(' · ') || '—'}
+                                                        </div>
+                                                    </td>
+                                                    <td>{r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT')}</td>
+                                                    <td>{r.Branch || '—'} / {r.Term || '—'}</td>
                                                     <td className="cd-row-actions">
-                                                        <button type="button" className={present ? 'cd-yes' : ''}
+                                                        <button type="button" className={present ? 'cd-yes' : ''} disabled={attBusy}
                                                             onClick={() => toggleAttendance([r.id], !present)}>
                                                             {present ? 'Present ✓' : 'Mark Present'}
                                                         </button>
@@ -590,6 +836,16 @@ const SpocDashboard = () => {
                                 </table>
                             )}
                         </div>
+
+                        {viewMode === 'participants' && totalPages > 1 && (
+                            <div className="spoc-pager">
+                                <span>Page {page} of {totalPages} ({filteredRows.length} rows)</span>
+                                <div className="spoc-pager-btns">
+                                    <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
+                                    <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
+                                </div>
+                            </div>
+                        )}
                     </section>
                 )}
 
@@ -599,8 +855,8 @@ const SpocDashboard = () => {
                             <div>
                                 <h2>Update Department Event &amp; SOP Rulebook</h2>
                                 <p className="cd-sub" style={{ marginBottom: 0 }}>
-                                    Scoped editing: update SOP PDFs, descriptions, schedule, rounds, requirements, and coordinator contacts for your department.
-                                    Fees, prizes, and global controls remain Admin-managed.
+                                    Scoped editing: update SOP PDFs, venue, schedule, description, rounds, guidelines, requirements, and coordinator contacts for your department.
+                                    Fees, prizes, and global registration gates remain Admin-managed.
                                 </p>
                             </div>
                         </div>
@@ -611,6 +867,17 @@ const SpocDashboard = () => {
                                 {deptEvents.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
                             </select>
                         </label>
+
+                        {currentEditableMeta && (
+                            <div className="spoc-spec-bar" aria-label="Admin-managed read-only specs">
+                                <span>Category: <strong>{String(currentEditableMeta._category || '—').toUpperCase()}</strong></span>
+                                <span>Status: <strong>{currentEditableMeta.registrationClosed ? 'Closed' : 'Open'}</strong></span>
+                                <span>Fee: <strong>₹{currentEditableMeta.registrationFee ?? 0}</strong></span>
+                                <span>Team Size: <strong>{currentEditableMeta.minTeamSize || 1}–{currentEditableMeta.teamSize || 1}</strong></span>
+                                <span>Target Teams: <strong>{currentEditableMeta.teamTarget ?? '—'}</strong></span>
+                                {currentEditableMeta.firstPrize && <span>1st Prize: <strong>{currentEditableMeta.firstPrize}</strong></span>}
+                            </div>
+                        )}
 
                         {/* SOP Upload Box */}
                         <form className="cd-sublist-box" onSubmit={uploadSop}>
@@ -638,10 +905,20 @@ const SpocDashboard = () => {
                                     <input id="ev-date" name="date" value={draft.date}
                                         onChange={(e) => setDraft({ ...draft, date: e.target.value })} placeholder="e.g. 29 Jan 2027" />
                                 </label>
+                                <label htmlFor="ev-time">
+                                    Event Time
+                                    <input id="ev-time" name="time" value={draft.time}
+                                        onChange={(e) => setDraft({ ...draft, time: e.target.value })} placeholder="e.g. 9:00 AM – 5:00 PM" />
+                                </label>
                                 <label htmlFor="ev-duration">
-                                    Duration / Timings
+                                    Duration Label
                                     <input id="ev-duration" name="duration" value={draft.duration}
-                                        onChange={(e) => setDraft({ ...draft, duration: e.target.value })} placeholder="e.g. 10:00 AM – 4:00 PM" />
+                                        onChange={(e) => setDraft({ ...draft, duration: e.target.value })} placeholder="e.g. 2 Days" />
+                                </label>
+                                <label htmlFor="ev-venue">
+                                    Venue / Lab / Hall
+                                    <input id="ev-venue" name="venue" value={draft.venue}
+                                        onChange={(e) => setDraft({ ...draft, venue: e.target.value })} placeholder="e.g. Civil Seminar Hall" />
                                 </label>
                             </div>
 
@@ -681,11 +958,18 @@ const SpocDashboard = () => {
                                 ))}
                             </div>
 
-                            <label htmlFor="ev-reqs">
-                                Requirements / Rules (one per line)
-                                <textarea id="ev-reqs" name="requirements" rows="3" value={draft.requirements.join('\n')}
-                                    onChange={(e) => setDraft({ ...draft, requirements: e.target.value.split(/\r?\n/) })} />
-                            </label>
+                            <div className="cd-grid">
+                                <label htmlFor="ev-reqs">
+                                    Requirements / Materials (one per line)
+                                    <textarea id="ev-reqs" name="requirements" rows="3" value={draft.requirements.join('\n')}
+                                        onChange={(e) => setDraft({ ...draft, requirements: e.target.value.split(/\r?\n/) })} />
+                                </label>
+                                <label htmlFor="ev-guides">
+                                    Event Guidelines (one per line)
+                                    <textarea id="ev-guides" name="eventGuidelines" rows="3" value={draft.eventGuidelines.join('\n')}
+                                        onChange={(e) => setDraft({ ...draft, eventGuidelines: e.target.value.split(/\r?\n/) })} />
+                                </label>
+                            </div>
 
                             <div className="cd-sublist-box">
                                 <div className="cd-head" style={{ marginBottom: 8 }}>

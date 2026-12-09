@@ -1,0 +1,328 @@
+import { useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
+import { BASE } from '../../../utils/paths';
+import { notify } from '../../../utils/notify';
+
+const TEAM_GROUPS = [
+  { key: 'facultyConvenors', label: 'Faculty Convenors' },
+  { key: 'facultyRepresentatives', label: 'Faculty Representatives' },
+  { key: 'studentRepresentatives', label: 'Student Representatives' },
+  { key: 'culturalCoordinators', label: 'Cultural Coordinators' },
+];
+
+export default function AdminPeople() {
+  const [mode, setMode] = useState('aboutTeam'); // aboutTeam | aboutDev
+  const [groupKey, setGroupKey] = useState('facultyConvenors');
+  const [teamDoc, setTeamDoc] = useState({
+    facultyConvenors: [],
+    facultyRepresentatives: [],
+    studentRepresentatives: [],
+    culturalCoordinators: [],
+  });
+  const [devList, setDevList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Add/Edit Person modal
+  const [modal, setModal] = useState(null);
+
+  const loadContent = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [tRes, dRes] = await Promise.all([
+        axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=aboutTeam`),
+        axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=aboutDev`),
+      ]);
+      if (tRes.data?.ok && tRes.data.content) {
+        setTeamDoc({
+          facultyConvenors: Array.isArray(tRes.data.content.facultyConvenors) ? tRes.data.content.facultyConvenors : [],
+          facultyRepresentatives: Array.isArray(tRes.data.content.facultyRepresentatives) ? tRes.data.content.facultyRepresentatives : [],
+          studentRepresentatives: Array.isArray(tRes.data.content.studentRepresentatives) ? tRes.data.content.studentRepresentatives : [],
+          culturalCoordinators: Array.isArray(tRes.data.content.culturalCoordinators) ? tRes.data.content.culturalCoordinators : [],
+        });
+      }
+      if (dRes.data?.ok && Array.isArray(dRes.data.content)) {
+        setDevList(dRes.data.content);
+      }
+    } catch {
+      notify('Could not load Team/Crew JSON content.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadContent(); }, [loadContent]);
+
+  const saveContent = async (name, content) => {
+    setSaving(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_save`, {
+        name,
+        content,
+      });
+      if (res.data?.ok) {
+        notify(`Saved ${name} override cleanly.`, 'ok');
+      } else {
+        notify(res.data?.error || 'Could not save changes.', 'error');
+      }
+    } catch {
+      notify('Save failed.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const resetToDefault = async (name) => {
+    setSaving(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_reset`, { name });
+      if (res.data?.ok) {
+        notify(`Restored ${name} to base JSON.`, 'ok');
+        loadContent();
+      }
+    } catch {
+      notify('Reset failed.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const moveRow = (idx, dir) => {
+    if (mode === 'aboutTeam') {
+      const list = [...(teamDoc[groupKey] || [])];
+      const nextIdx = dir === 'top' ? 0 : idx + dir;
+      if (nextIdx < 0 || nextIdx >= list.length) return;
+      const [item] = list.splice(idx, 1);
+      list.splice(nextIdx, 0, item);
+      const updated = { ...teamDoc, [groupKey]: list };
+      setTeamDoc(updated);
+      saveContent('aboutTeam', updated);
+    } else {
+      const list = [...devList];
+      const nextIdx = dir === 'top' ? 0 : idx + dir;
+      if (nextIdx < 0 || nextIdx >= list.length) return;
+      const [item] = list.splice(idx, 1);
+      list.splice(nextIdx, 0, item);
+      setDevList(list);
+      saveContent('aboutDev', list);
+    }
+  };
+
+  const removeRow = (idx) => {
+    if (mode === 'aboutTeam') {
+      const list = [...(teamDoc[groupKey] || [])];
+      list.splice(idx, 1);
+      const updated = { ...teamDoc, [groupKey]: list };
+      setTeamDoc(updated);
+      saveContent('aboutTeam', updated);
+    } else {
+      const list = [...devList];
+      list.splice(idx, 1);
+      setDevList(list);
+      saveContent('aboutDev', list);
+    }
+  };
+
+  const openModal = (idx = -1) => {
+    if (mode === 'aboutTeam') {
+      const existing = idx >= 0 ? teamDoc[groupKey][idx] : {};
+      setModal({
+        idx,
+        kind: 'team',
+        id: existing.id || Date.now(),
+        name: existing.name || '',
+        dept: existing.dept || '',
+        designation: existing.designation || '',
+        role: existing.role || '',
+        mail: existing.mail || '',
+        image: existing.image || '',
+        featured: !!existing.featured,
+      });
+    } else {
+      const existing = idx >= 0 ? devList[idx] : {};
+      setModal({
+        idx,
+        kind: 'dev',
+        id: existing.id || Date.now(),
+        name: existing.name || '',
+        Branch: existing.Branch || '',
+        year: existing.year || '',
+        tech: existing.tech || '',
+        email: existing.email || '',
+        linkedin: existing.linkedin || '',
+        instagram: existing.instagram || '',
+        website: existing.website || '',
+        image: existing.image || '',
+        lead: !!existing.lead,
+      });
+    }
+  };
+
+  const submitModal = (e) => {
+    e.preventDefault();
+    if (!modal?.name?.trim()) return;
+    if (modal.kind === 'team') {
+      const entry = {
+        id: modal.id,
+        name: modal.name.trim(),
+        dept: modal.dept.trim(),
+        designation: modal.designation.trim(),
+        role: modal.role.trim(),
+        mail: modal.mail.trim(),
+        image: modal.image.trim(),
+        ...(modal.featured ? { featured: true } : {}),
+      };
+      const list = [...(teamDoc[groupKey] || [])];
+      if (modal.idx >= 0) list[modal.idx] = entry;
+      else list.push(entry);
+      const updated = { ...teamDoc, [groupKey]: list };
+      setTeamDoc(updated);
+      setModal(null);
+      saveContent('aboutTeam', updated);
+    } else {
+      const entry = {
+        id: modal.id,
+        name: modal.name.trim(),
+        Branch: modal.Branch.trim(),
+        year: modal.year.trim(),
+        tech: modal.tech.trim(),
+        email: modal.email.trim(),
+        linkedin: modal.linkedin.trim(),
+        instagram: modal.instagram.trim(),
+        website: modal.website.trim(),
+        image: modal.image.trim(),
+        ...(modal.lead ? { lead: true } : {}),
+      };
+      const list = [...devList];
+      if (modal.idx >= 0) list[modal.idx] = entry;
+      else list.push(entry);
+      setDevList(list);
+      setModal(null);
+      saveContent('aboutDev', list);
+    }
+  };
+
+  const rows = mode === 'aboutTeam' ? (teamDoc[groupKey] || []) : devList;
+
+  return (
+    <div>
+      <div className="ap-page-head">
+        <div>
+          <p className="cd-eyebrow">Content & Crew Manager</p>
+          <h1>Faculty, Representatives & Tech Crew</h1>
+          <p className="ap-page-sub">Manage featured people, faculty convenors, department reps, and developers with snapshot-backed overrides.</p>
+        </div>
+        <div className="cd-actions">
+          <button type="button" className="cd-btn cd-btn--ghost" onClick={loadContent} disabled={loading}>Refresh</button>
+          <button type="button" className="cd-btn cd-btn--ghost" onClick={() => resetToDefault(mode)} disabled={saving}>Reset Override</button>
+          <button type="button" className="cd-btn" onClick={() => openModal(-1)}>+ Add Person</button>
+        </div>
+      </div>
+
+      <div className="cd-tabs">
+        <button type="button" className={`cd-tab ${mode === 'aboutTeam' ? 'is-active' : ''}`} onClick={() => setMode('aboutTeam')}>
+          Event Crew & Representatives
+        </button>
+        <button type="button" className={`cd-tab ${mode === 'aboutDev' ? 'is-active' : ''}`} onClick={() => setMode('aboutDev')}>
+          Tech Team ({devList.length})
+        </button>
+      </div>
+
+      {mode === 'aboutTeam' && (
+        <div className="cd-tabs" style={{ marginTop: -8 }}>
+          {TEAM_GROUPS.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              className={`cd-tab ${groupKey === g.key ? 'is-active' : ''}`}
+              onClick={() => setGroupKey(g.key)}
+            >
+              {g.label} ({(teamDoc[g.key] || []).length})
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="cd-card">
+        <div className="cd-table-wrap">
+          <table className="cd-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>{mode === 'aboutTeam' ? 'Dept / Role' : 'Branch / Role'}</th>
+                <th>{mode === 'aboutTeam' ? 'Designation' : 'Year'}</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length === 0 ? (
+                <tr><td colSpan={6} className="cd-empty">{loading ? 'Loading...' : 'No entries in this section yet.'}</td></tr>
+              ) : (
+                rows.map((p, idx) => (
+                  <tr key={p.id ?? idx}>
+                    <td>{idx + 1}</td>
+                    <td className="cd-wrap">
+                      <strong>{p.name}</strong>
+                      {(p.featured || p.lead) && (
+                        <span className="cd-badge cd-badge--ok" style={{ marginLeft: 8 }}>Pinned</span>
+                      )}
+                    </td>
+                    <td className="cd-wrap">
+                      {mode === 'aboutTeam' ? `${p.dept || '-'} · ${p.role || '-'}` : `${p.Branch || '-'} · ${p.tech || '-'}`}
+                    </td>
+                    <td>{mode === 'aboutTeam' ? (p.designation || '-') : (p.year || '-')}</td>
+                    <td>{mode === 'aboutTeam' ? (p.mail || '-') : (p.email || '-')}</td>
+                    <td className="cd-row-actions">
+                      {idx > 0 && <button type="button" onClick={() => moveRow(idx, 'top')}>Pin First</button>}
+                      <button type="button" onClick={() => openModal(idx)}>Edit</button>
+                      <button type="button" className="cd-no" onClick={() => removeRow(idx)}>Remove</button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {modal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true">
+          <form className="sc-modal" onSubmit={submitModal}>
+            <h2>{modal.idx >= 0 ? 'Edit Person' : 'Add Person'}</h2>
+            {modal.kind === 'team' ? (
+              <div style={{ display: 'grid', gap: 10 }}>
+                <label>Full Name<input value={modal.name} onChange={(e) => setModal((m) => ({ ...m, name: e.target.value }))} required /></label>
+                <div className="cd-grid">
+                  <label>Department<input value={modal.dept} onChange={(e) => setModal((m) => ({ ...m, dept: e.target.value }))} placeholder="CSE / ECE..." /></label>
+                  <label>Designation<input value={modal.designation} onChange={(e) => setModal((m) => ({ ...m, designation: e.target.value }))} placeholder="Convenor / Rep" /></label>
+                </div>
+                <label>Role Description<input value={modal.role} onChange={(e) => setModal((m) => ({ ...m, role: e.target.value }))} placeholder="Associate Professor - CSE" /></label>
+                <label>Email<input type="email" value={modal.mail} onChange={(e) => setModal((m) => ({ ...m, mail: e.target.value }))} /></label>
+                <label>Photo URL or Asset Key<input value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} placeholder="/stepcone/Assets/about_info/..." /></label>
+                <label className="cd-check"><input type="checkbox" checked={modal.featured} onChange={(e) => setModal((m) => ({ ...m, featured: e.target.checked }))} />Mark as Featured / Pinned</label>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: 10 }}>
+                <label>Full Name<input value={modal.name} onChange={(e) => setModal((m) => ({ ...m, name: e.target.value }))} required /></label>
+                <div className="cd-grid">
+                  <label>Branch<input value={modal.Branch} onChange={(e) => setModal((m) => ({ ...m, Branch: e.target.value }))} /></label>
+                  <label>Year<input value={modal.year} onChange={(e) => setModal((m) => ({ ...m, year: e.target.value }))} placeholder="3rd year" /></label>
+                </div>
+                <label>Role / Title<input value={modal.tech} onChange={(e) => setModal((m) => ({ ...m, tech: e.target.value }))} placeholder="Full Stack Developer" /></label>
+                <label>Email<input type="email" value={modal.email} onChange={(e) => setModal((m) => ({ ...m, email: e.target.value }))} /></label>
+                <label>Photo URL or Asset Key<input value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} /></label>
+                <label className="cd-check"><input type="checkbox" checked={modal.lead} onChange={(e) => setModal((m) => ({ ...m, lead: e.target.checked }))} />Team Lead</label>
+              </div>
+            )}
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setModal(null)}>Cancel</button>
+              <button type="submit" className="cd-btn" disabled={saving}>{saving ? 'Saving...' : 'Save Person'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

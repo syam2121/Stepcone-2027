@@ -39,7 +39,7 @@ try {
         $ev = trim((string) ($r['Eventname'] ?? ''));
         if ($ev === '') continue;
         if (!isset($byEvent[$ev])) {
-            $byEvent[$ev] = ['participants' => 0, 'teamsSet' => [], 'internal' => 0, 'external' => 0];
+            $byEvent[$ev] = ['participants' => 0, 'teamsSet' => [], 'internal' => 0, 'external' => 0, 'attended' => 0];
         }
         $byEvent[$ev]['participants']++;
         if (!empty($r['teamId'])) {
@@ -50,18 +50,22 @@ try {
         } else {
             $byEvent[$ev]['internal']++;
         }
+        if ((int) ($r['attended'] ?? 0) === 1) {
+            $byEvent[$ev]['attended']++;
+        }
     }
 
     $eventsSummary = [];
     foreach ($eventsMeta as $ev) {
         $name = trim((string) ($ev['name'] ?? ''));
-        $counts = $byEvent[$name] ?? ['participants' => 0, 'teamsSet' => [], 'internal' => 0, 'external' => 0];
+        $counts = $byEvent[$name] ?? ['participants' => 0, 'teamsSet' => [], 'internal' => 0, 'external' => 0, 'attended' => 0];
         $eventsSummary[] = array_merge($ev, [
             '_counts' => [
                 'participants' => $counts['participants'],
                 'teams' => count($counts['teamsSet']),
                 'internal' => $counts['internal'],
                 'external' => $counts['external'],
+                'attended' => $counts['attended'],
             ],
         ]);
     }

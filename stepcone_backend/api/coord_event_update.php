@@ -73,6 +73,12 @@ try {
                 if (array_key_exists('date', $fields)) {
                     $ev['date'] = mb_substr(trim((string) $fields['date']), 0, 120);
                 }
+                if (array_key_exists('time', $fields)) {
+                    $ev['time'] = mb_substr(trim((string) $fields['time']), 0, 160);
+                }
+                if (array_key_exists('venue', $fields)) {
+                    $ev['venue'] = mb_substr(trim((string) $fields['venue']), 0, 160);
+                }
                 if (array_key_exists('duration', $fields)) {
                     $ev['duration'] = mb_substr(trim((string) $fields['duration']), 0, 160);
                 }
@@ -84,6 +90,9 @@ try {
                 }
                 if (array_key_exists('requirements', $fields)) {
                     $ev['requirements'] = $cleanStrings($fields['requirements']);
+                }
+                if (array_key_exists('eventGuidelines', $fields)) {
+                    $ev['eventGuidelines'] = $cleanStrings($fields['eventGuidelines']);
                 }
                 if (array_key_exists('facultyCoordinators', $fields)) {
                     $ev['facultyCoordinators'] = $cleanPeople($fields['facultyCoordinators']);

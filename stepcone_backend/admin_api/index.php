@@ -46,6 +46,12 @@ if ($action === 'site') {
     out(['ok' => true, 'site_on' => !is_file(FLAG_FILE)]);
 }
 
+if ($action === 'audit_log') {
+    $f = STATE_DIR . '/audit.log';
+    $lines = is_file($f) ? (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) : [];
+    out(['ok' => true, 'lines' => array_reverse(array_slice($lines, -100))]);
+}
+
 // Website content editor (events, prices, about pages). No database needed.
 require __DIR__ . '/content.php';
 if (handle_content_actions($action, $method)) exit;

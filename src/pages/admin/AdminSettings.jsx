@@ -426,20 +426,20 @@ const AdminSettings = () => {
                           {closed ? 'Closed (click to open)' : 'Open (click to close)'}
                         </button>
                       </td>
-                      <td style={{ minWidth: 95 }}>
+                      <td style={{ minWidth: 82 }}>
                         <input type="text" aria-label={`Fee for ${ev.name}`} value={ev.registrationFee ?? ''}
                           onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { registrationFee: e.target.value })}
-                          style={{ width: 80, padding: '5px 8px' }} />
+                          style={{ width: 68, padding: '5px 8px' }} />
                       </td>
                       <td>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                           <input type="color" aria-label={`Poster color for ${ev.name}`} value={ev.posterColor || cfg.theme.primary || '#2563eb'}
                             onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { posterColor: e.target.value })}
-                            style={{ width: 34, height: 30, padding: 1, borderRadius: 6, border: '1px solid #d3dbe8', cursor: 'pointer' }} />
-                          <span style={{ fontSize: '.76rem', color: '#64748b' }}>{ev.posterColor || 'Default'}</span>
+                            style={{ width: 32, height: 28, padding: 1, borderRadius: 6, border: '1px solid #cbd5e1', cursor: 'pointer', flexShrink: 0 }} />
+                          <span style={{ fontSize: '.75rem', color: '#475569' }}>{ev.posterColor || 'Default'}</span>
                         </div>
                       </td>
-                      <td style={{ minWidth: 230 }}>
+                      <td style={{ minWidth: 155 }}>
                         <input type="url" aria-label={`WhatsApp link for ${ev.name}`} placeholder="https://chat.whatsapp.com/..."
                           value={waLinks[ev.name] ?? ''}
                           onChange={(e) => setWaLinks((prev) => ({ ...prev, [ev.name]: e.target.value }))} />

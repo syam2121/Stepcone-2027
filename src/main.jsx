@@ -35,15 +35,11 @@ const Login = lazy(() => import('./pages/Login.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'));
 const SpocDashboard = lazy(() => import('./pages/admin/SpocDashboard.jsx'));
-const AdminSpocs = lazy(() => import('./pages/admin/AdminSpocs.jsx'));
-const AdminSettings = lazy(() => import('./pages/admin/AdminSettings.jsx'));
 const EventRegisterForm = lazy(() => import('./pages/EventRegisterForm.jsx'));
 const InvalidPage = lazy(() => import('./pages/InvalidPage.jsx'));
 const GeneralRegistration = lazy(() => import('./pages/GeneralRegistration.jsx'));
 const StepconeAdmin = lazy(() => import('./pages/admin/StepconeAdmin.jsx'));
-const TreasurerDashboard = lazy(() => import('./pages/admin/TreasurerDashboard.jsx'));
 const Details = lazy(() => import('./pages/Details.jsx'));
-const Queries = lazy(() => import('./pages/admin/Queries.jsx'));
 const Privacy_policy = lazy(() => import('./pages/Privacy_policy.jsx'));
 const Terms_conditions = lazy(() => import('./pages/Terms_conditions.jsx'));
 const Admin_Login = lazy(() => import('./pages/admin/Admin_Login.jsx'));
@@ -85,16 +81,16 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
           <Route path={PATHS.about} element={<Details />} />
           {LEGACY_ROUTES.map((r) => <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />)}
           <Route path="/B90sc86-2025-adm-g19M98R" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R"><StepconeAdmin /></RequireAdmin>} />
-          <Route path="/treasurer-dashboard" element={<RequireAdmin from="/treasurer-dashboard"><TreasurerDashboard /></RequireAdmin>} />
-          <Route path="/treasurer" element={<RequireAdmin from="/treasurer"><TreasurerDashboard /></RequireAdmin>} />
-          <Route path="/90sc86-2025-adm-g19M98R/stepcone-queries" element={<RequireAdmin from="/90sc86-2025-adm-g19M98R/stepcone-queries"><Queries /></RequireAdmin>} />
-          <Route path="/B90sc86-2025-adm-g19M98R/stepcone-queries" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/stepcone-queries"><Queries /></RequireAdmin>} />
-          <Route path="/treasurer-dashboard/stepcone-queries" element={<RequireAdmin from="/treasurer-dashboard/stepcone-queries"><Queries /></RequireAdmin>} />
+          <Route path="/treasurer-dashboard" element={<RequireAdmin from="/treasurer-dashboard"><StepconeAdmin initialSection="finance" /></RequireAdmin>} />
+          <Route path="/treasurer" element={<RequireAdmin from="/treasurer"><StepconeAdmin initialSection="finance" /></RequireAdmin>} />
+          <Route path="/90sc86-2025-adm-g19M98R/stepcone-queries" element={<RequireAdmin from="/90sc86-2025-adm-g19M98R/stepcone-queries"><StepconeAdmin initialSection="queries" /></RequireAdmin>} />
+          <Route path="/B90sc86-2025-adm-g19M98R/stepcone-queries" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/stepcone-queries"><StepconeAdmin initialSection="queries" /></RequireAdmin>} />
+          <Route path="/treasurer-dashboard/stepcone-queries" element={<RequireAdmin from="/treasurer-dashboard/stepcone-queries"><StepconeAdmin initialSection="queries" /></RequireAdmin>} />
           <Route path="/spocs" element={<SpocDashboard />} />
           <Route path="/spoc" element={<Navigate to="/spocs" replace />} />
           <Route path="/coordinator" element={<Navigate to="/spocs" replace />} />
-          <Route path="/B90sc86-2025-adm-g19M98R/spocs" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/spocs"><AdminSpocs /></RequireAdmin>} />
-          <Route path="/B90sc86-2025-adm-g19M98R/settings" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/settings"><AdminSettings /></RequireAdmin>} />
+          <Route path="/B90sc86-2025-adm-g19M98R/spocs" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/spocs"><StepconeAdmin initialSection="spocs" /></RequireAdmin>} />
+          <Route path="/B90sc86-2025-adm-g19M98R/settings" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R/settings"><StepconeAdmin initialSection="settings" /></RequireAdmin>} />
           <Route path="/B90sc86-2025-adm-g19M98R/coordinators" element={<Navigate to="/B90sc86-2025-adm-g19M98R/spocs" replace />} />
           <Route path="/aboutTeam" element={<AboutPage />} />
           <Route path="/privacypolicy" element={<Privacy_policy />} />

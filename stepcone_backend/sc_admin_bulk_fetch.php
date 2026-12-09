@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/db_conn.php';
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
 
