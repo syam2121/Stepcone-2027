@@ -202,6 +202,14 @@ const EventsLanding = () => {
                     {view === 'all' ? <AllEvents /> : (<>
                     <div className="events-flow-wrapper">
                         <div className="flow-root-node">Events</div>
+                        <div className="flow-tree-connectors" aria-hidden="true">
+                            <svg viewBox="0 0 440 44" preserveAspectRatio="none">
+                                <path className="flow-path" d="M220 0 L220 18 Q220 26 210 26 L90 26 Q80 26 80 34 L80 44" />
+                                <path className="flow-path flow-path--r" d="M220 0 L220 18 Q220 26 230 26 L350 26 Q360 26 360 34 L360 44" />
+                                <path className="flow-pulse" d="M220 0 L220 18 Q220 26 210 26 L90 26 Q80 26 80 34 L80 44" />
+                                <path className="flow-pulse flow-pulse--r" d="M220 0 L220 18 Q220 26 230 26 L350 26 Q360 26 360 34 L360 44" />
+                            </svg>
+                        </div>
                         <div className="flow-branches">
                             <div className="central-branch">
                                 <button
@@ -221,10 +229,11 @@ const EventsLanding = () => {
                                             {categoryDescriptions[currentDeptCategory]}
                                         </p>
                                         <div className="department-chip-grid">
-                                            {departmentOptions.map(cluster => (
+                                            {departmentOptions.map((cluster, ci) => (
                                                 <button
                                                     key={cluster.label}
                                                     className="department-chip"
+                                                    style={{ '--ci': ci }}
                                                     onClick={() => handleDepartmentSelect(cluster.label, currentDeptCategory)}
                                                 >
                                                     {cluster.label}
@@ -278,10 +287,11 @@ const EventsLanding = () => {
                                                         >
                                                             <p className="hover-dept-title">Departments</p>
                                                             <div className="hover-dept-chip-grid">
-                                                                {inlineDeptOptions.map(cluster => (
+                                                                {inlineDeptOptions.map((cluster, ci) => (
                                                                     <button
                                                                         key={cluster.label}
                                                                         className="department-chip"
+                                                                        style={{ '--ci': ci }}
                                                                         onClick={() => handleDepartmentSelect(cluster.label, category)}
                                                                     >
                                                                         {cluster.label}

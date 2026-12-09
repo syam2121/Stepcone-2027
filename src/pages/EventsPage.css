@@ -540,10 +540,174 @@
 /* ---- "Departmental" is a green button like "Central" and opens a dropdown of the four categories ---- */
 .flow-node-button.dept-toggle { cursor: pointer; }
 .flow-node-button.dept-toggle small { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.flow-node-button.dept-toggle .dept-chev { flex: none; transition: transform .25s ease; }
+.flow-node-button.dept-toggle .dept-chev { flex: none; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .flow-node-button.dept-toggle.open .dept-chev { transform: rotate(180deg); }
-.departmental-chain.dept-dropdown { margin-top: 1.2rem; gap: 1rem; animation: ddOpen .3s cubic-bezier(.2, .8, .2, 1) both; }
-.dept-dropdown .department-row { animation: ddItem .38s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 70ms); }
-@keyframes ddOpen { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@keyframes ddItem { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .departmental-chain.dept-dropdown, .dept-dropdown .department-row { animation: none; } }
+
+/* ---- Live Circuit Mind-Map Animations for Tree Structure ---- */
+.flow-root-node {
+    animation: flowRootIn .48s cubic-bezier(.2, .8, .2, 1) both;
+}
+.flow-root-node::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, .42) 50%, transparent 75%);
+    background-size: 220% 100%;
+    animation: flowRootSheen 4.5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.flow-tree-connectors {
+    width: min(440px, 82vw);
+    height: 44px;
+    margin: -1.8rem 0 -1.9rem;
+    pointer-events: none;
+}
+.flow-tree-connectors svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+.flow-path {
+    fill: none;
+    stroke: var(--t-olive, #2563eb);
+    stroke-width: 2;
+    stroke-opacity: .35;
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    animation: flowPathDraw .75s cubic-bezier(.2, .7, .2, 1) .12s forwards;
+}
+.flow-path--r { animation-delay: .18s; }
+.flow-pulse {
+    fill: none;
+    stroke: var(--t-olive, #0ea5e9);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 22 240;
+    stroke-dashoffset: 260;
+    filter: drop-shadow(0 0 6px var(--t-olive, #38bdf8));
+    animation: flowEnergy 2.6s linear .65s infinite;
+}
+.flow-pulse--r { animation-delay: 1.95s; }
+
+.central-branch {
+    animation: branchInLeft .5s cubic-bezier(.2, .8, .2, 1) .14s both;
+}
+.departmental-branch {
+    animation: branchInRight .5s cubic-bezier(.2, .8, .2, 1) .2s both;
+}
+
+.departmental-chain {
+    position: relative;
+}
+.departmental-chain.dept-dropdown {
+    margin-top: 1.15rem;
+    gap: 1.1rem;
+    animation: ddOpen .32s cubic-bezier(.2, .8, .2, 1) both;
+}
+.departmental-chain.dept-dropdown::before {
+    content: "";
+    position: absolute;
+    top: -1.15rem;
+    bottom: 1.4rem;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%) scaleY(0);
+    transform-origin: top center;
+    background: linear-gradient(to bottom, var(--t-olive, #2563eb), rgba(37, 99, 235, .15));
+    opacity: .65;
+    animation: stemGrow .42s cubic-bezier(.2, .8, .2, 1) both;
+}
+.dept-dropdown .department-row {
+    animation: ddItemSpring .44s cubic-bezier(.2, .8, .2, 1) both;
+    animation-delay: calc(var(--k, 0) * 70ms);
+}
+
+.hover-dept-box-left {
+    animation: wingSlideLeft .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+.hover-dept-box-right {
+    animation: wingSlideRight .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+.hover-dept-chip-grid .department-chip,
+.department-panel.mobile .department-chip {
+    animation: chipPop .28s cubic-bezier(.2, .8, .2, 1) both;
+    animation-delay: calc(var(--ci, 0) * 40ms);
+    transition: transform .18s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.hover-dept-chip-grid .department-chip:hover,
+.department-panel.mobile .department-chip:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .2);
+}
+
+@keyframes flowRootIn {
+    from { opacity: 0; transform: translateY(-10px) scale(.92); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes flowRootSheen {
+    0%, 100% { background-position: 140% 0; }
+    50% { background-position: -40% 0; }
+}
+@keyframes flowPathDraw {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes flowEnergy {
+    0% { stroke-dashoffset: 260; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes branchInLeft {
+    from { opacity: 0; transform: translate(-14px, 10px) scale(.97); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes branchInRight {
+    from { opacity: 0; transform: translate(14px, 10px) scale(.97); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes stemGrow {
+    from { transform: translateX(-50%) scaleY(0); }
+    to { transform: translateX(-50%) scaleY(1); }
+}
+@keyframes ddOpen {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes ddItemSpring {
+    from { opacity: 0; transform: translateY(-14px) scale(.95); filter: blur(3px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes wingSlideLeft {
+    from { opacity: 0; transform: translate(10px, -50%) scale(.95); }
+    to { opacity: 1; transform: translate(-1.25rem, -50%) scale(1); }
+}
+@keyframes wingSlideRight {
+    from { opacity: 0; transform: translate(-10px, -50%) scale(.95); }
+    to { opacity: 1; transform: translate(1.25rem, -50%) scale(1); }
+}
+@keyframes chipPop {
+    from { opacity: 0; transform: translateY(5px) scale(.92); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 768px) {
+    .flow-tree-connectors { height: 28px; margin: -1.4rem 0 -1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .flow-root-node,
+    .flow-root-node::before,
+    .flow-path,
+    .flow-pulse,
+    .central-branch,
+    .departmental-branch,
+    .departmental-chain.dept-dropdown,
+    .departmental-chain.dept-dropdown::before,
+    .dept-dropdown .department-row,
+    .hover-dept-box-left,
+    .hover-dept-box-right,
+    .hover-dept-chip-grid .department-chip,
+    .department-panel.mobile .department-chip { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
+}
