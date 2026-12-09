@@ -3,10 +3,9 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from './Navbar.jsx';
 import './EventRegisterForm.css';
-import { PATHS } from '../paths.js';
 import { isEventClosed } from '../eventStatus.js';
 
-const REG_PATH = PATHS.register;
+const REG_PATH = '/events?view=all';
 
 // Indian mobile number: 10 digits starting 6-9 (a leading +91 or 0 is dropped)
 const cleanPhone = (v) => {

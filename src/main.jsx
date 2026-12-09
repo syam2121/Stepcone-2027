@@ -31,7 +31,6 @@ const EventsLanding = lazy(() => import('./Components/EventsLanding.jsx'));
 const EventDetails = lazy(() => import('./Components/EventDetails.jsx'));
 const SignUp = lazy(() => import('./Components/SignUp.jsx'));
 const AboutPage = lazy(() => import('./Components/AboutPage.jsx'));
-const Registrations = lazy(() => import('./Components/Registrations.jsx'));
 const Login = lazy(() => import('./Components/Login.jsx'));
 const Profile = lazy(() => import('./Components/Profile.jsx'));
 const ResetPassword = lazy(() => import('./Components/ResetPassword.jsx'));
@@ -74,7 +73,7 @@ applyContentOverrides().finally(() => createRoot(document.getElementById('root')
           <Route path="/events" element={<EventsLanding />} />
           <Route path="/events/:category" element={<EventsPage />} />
           <Route path={PATHS.eventDetails} element={<EventDetails />} />
-          <Route path={PATHS.register} element={<Registrations />} />
+          <Route path={PATHS.register} element={<Navigate to="/events?view=all" replace />} />
           <Route path={PATHS.general} element={<GeneralRegistration />} />
           <Route path={PATHS.eventForm} element={<EventRegisterForm />} />
           <Route path={PATHS.signup} element={<SignUp />} />

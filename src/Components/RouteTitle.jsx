@@ -9,7 +9,6 @@ const PAGES = {
   [PATHS.about]: ['About STEPCONE', 'About STEPCONE, the annual national technical festival of GMR Institute of Technology, Rajam.'],
   [PATHS.team]: ['Event crew', 'The faculty convenors and the team behind STEPCONE 2027.'],
   '/aboutTeam': ['Event crew', 'The faculty convenors and the team behind STEPCONE 2027.'],
-  [PATHS.register]: ['Register for an event', 'Choose an event and register your team for STEPCONE 2027.'],
   [PATHS.eventForm]: ['Event registration', 'Register your team for a STEPCONE 2027 event.'],
   [PATHS.eventDetails]: ['Event details', 'Details, rules and registration for a STEPCONE 2027 event.'],
   [PATHS.general]: ['General registration', 'Choose the general registration package for STEPCONE 2027.'],

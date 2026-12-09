@@ -16,7 +16,7 @@ export const PATHS = {
 const OLD = {
   '/stepcone_$_@*502378r 34374 #$%3$%245 details': PATHS.about,
   '/stepcone_$_**23209@&***)(714)530$2-++ &&77886756event-details': PATHS.eventDetails,
-  '/stepcone_$_**23209@&***)(714)530$2-++ && --registrations': PATHS.register,
+  '/stepcone_$_**23209@&***)(714)530$2-++ && --registrations': '/events?view=all',
   "/stepcone_$_**23209@&***(072462)8''8&#%$@^#@#%$^&*^&%^$%#$@#General-Registration": PATHS.general,
   '/stepcone_$_**23209@&***)(714)530$2-++ && --eventRegsitrationForm': PATHS.eventForm,
   '/stepcone_$_@&&& 530$215 3478rg3 fv348r34 && --signup': PATHS.signup,

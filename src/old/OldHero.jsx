@@ -6,8 +6,7 @@ import stepconeImg from '/Assets/STEPCONE[1].webp';
 import InfinityHero from './InfinityHero.jsx';
 import eventsData from '../../public/Assets/events.json';
 
-import { PATHS } from '../paths.js';
-const REGISTER_PATH = PATHS.register;
+const REGISTER_PATH = '/events?view=all';
 
 // Home hero: the message and actions on the left, the Genesis-to-Regenesis loop as the visual on the right.
 // The hero plays its entrance once the opening screen (#boot in index.html) has gone, so it is actually seen.
