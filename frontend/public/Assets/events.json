@@ -18,8 +18,42 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/infraX_The_Smart_Civil_Innovation_Challenge_SOP.pdf",
                             "description": "infraX is the flagship event of STEPCONE-2027, a two-day competition that brings Civil Engineering together with IoT. Under the theme \"Sense. Solve. Build the Future.\", teams identify a real civil infrastructure problem, build a sensor-based prototype, test and calibrate it for accuracy, and demonstrate a working solution. The event tests civil relevance, technical rigor, innovation and real-world impact, and only the strongest teams progress through each stage.\n\nThe event follows a Real Problem → Sensor → Data → Solution workflow, run as six stages (nodes) across two days (9 AM – 5 PM each day).",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. PVR Narendra Babu",
+                                    "details": "ph: 9085884469",
+                                    "photo": "/Assets/faculty/52322.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. K Naga Rajesh",
+                                    "details": "ph: 9985878956",
+                                    "photo": "/Assets/faculty/51372.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "G. Lokesh",
+                                    "details": "ph: 9381737146"
+                                },
+                                {
+                                    "name": "B. Vijay",
+                                    "details": "ph: 9390517504"
+                                },
+                                {
+                                    "name": "T. Karthikeya",
+                                    "details": "ph: 7993838029"
+                                },
+                                {
+                                    "name": "R. Mahesh",
+                                    "details": "ph: 9440731657"
+                                },
+                                {
+                                    "name": "K. Harika",
+                                    "details": "ph: 7382657153"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -103,7 +137,7 @@
                             "description": "Design Forge: CAD to CNC is an overnight mechanical design challenge that tests participants' knowledge of CAD modelling, CNC programming and manufacturing processes.\n\nIt has three rounds: a technical quiz on mechanical engineering and CAD, a CAD modelling round where teams design a given component using software such as AutoCAD, IronCAD or CATIA, and a final round where teams generate and simulate CNC code for that component (AI tools are allowed in this round).\n\nSet in an industry-like environment with tight deadlines, the event rewards creativity, accuracy, teamwork and problem-solving, and bridges the gap between design and manufacturing.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. G.V.S.S. Sharma",
+                                    "name": "Dr. GVSS Sharma",
                                     "details": "ph: 9949617264",
                                     "photo": "/Assets/faculty/50336.webp",
                                     "designation": "Professor"
@@ -123,12 +157,20 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "K V Varshini Devi",
-                                    "details": "Roll no. 24341A0360, ph: 8555870869"
+                                    "name": "K V Varisini Devi",
+                                    "details": "ph: 8555870869"
                                 },
                                 {
                                     "name": "P. Yaswanth",
-                                    "details": "Roll no. 24341A0387, ph: 8885309281"
+                                    "details": "ph: 8885309281"
+                                },
+                                {
+                                    "name": "Shanmukha",
+                                    "details": "ph: 8978706381"
+                                },
+                                {
+                                    "name": "D. Yuvaraj",
+                                    "details": "ph: 6304622212"
                                 }
                             ],
                             "teamTarget": 0,
@@ -194,38 +236,38 @@
                             "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge that tests participants' knowledge of digital logic design, Verilog programming and semiconductor design methodologies.\n\nThe event has three challenging rounds: Verilog coding, then gate-level design, and finally a complete RTL-to-GDS implementation challenge. Teams must show problem-solving ability, logical thinking, technical knowledge and practical design skills within a limited time, while gaining hands-on exposure to real-world VLSI design practices.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. P.V. Murali Krishna",
-                                    "details": "ph: 9014389158",
-                                    "photo": "/Assets/faculty/51159.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. B. Vasudeva",
                                     "details": "ph: 8885684828",
                                     "photo": "/Assets/faculty/52298.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. PV Murali Krishna",
+                                    "details": "ph: 9014389158",
+                                    "photo": "/Assets/faculty/51159.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Siddardha",
-                                    "details": "3rd year, ph: 8457880595"
+                                    "name": "Mr. Sobhan Sai",
+                                    "details": "ph: 6304169584"
                                 },
                                 {
-                                    "name": "Sobhan",
-                                    "details": "3rd year, ph: 6304169584"
+                                    "name": "Ms. Reshma",
+                                    "details": "ph: 9392996525"
                                 },
                                 {
-                                    "name": "Reshma",
-                                    "details": "3rd year, ph: 9392996525"
+                                    "name": "Mr. Siddardha",
+                                    "details": "ph: 8457880595"
                                 },
                                 {
-                                    "name": "Greeshma",
-                                    "details": "2nd year, ph: 9989583232"
+                                    "name": "Ms. Greeshma",
+                                    "details": "ph: 9989583232"
                                 },
                                 {
-                                    "name": "Jyotshna",
-                                    "details": "2nd year, ph: 9398330280"
+                                    "name": "Ms. Jyotshna",
+                                    "details": "ph: 9398330280"
                                 }
                             ],
                             "teamTarget": 0,
@@ -283,29 +325,29 @@
                             "description": "Drone Aero Rush is the EEE flagship event that tests how well teams design, build and pilot their own drones.\n\nAcross three rounds, teams fly a remote-controlled drone through obstacle tracks of rings, cubes and other hurdles, carry payloads supplied by the organisers, and finally race a track with static and dynamic obstacles.\n\nPoints are awarded for every hurdle cleared and the completion time is recorded. The team with the highest score and the best time wins.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. K. Karthick",
-                                    "details": "",
+                                    "name": "Dr K Karthick",
+                                    "details": "ph: 9894821761",
                                     "photo": "/Assets/faculty/51693.webp",
                                     "designation": "Professor"
                                 },
                                 {
                                     "name": "Dr. Ch. Hemanth Kumar",
-                                    "details": "",
+                                    "details": "ph: 6260606459",
                                     "photo": "/Assets/faculty/50583.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "M. Dharshini",
-                                    "details": "ph: 8519940243"
-                                },
-                                {
                                     "name": "N. Sivamani",
                                     "details": "ph: 9182774388"
                                 },
                                 {
-                                    "name": "P. Jithendra Kumar",
+                                    "name": "M. Dharshini",
+                                    "details": "ph: 8519940243"
+                                },
+                                {
+                                    "name": "P. Jitendra Kumar",
                                     "details": "ph: 9347079907"
                                 }
                             ],
@@ -381,30 +423,30 @@
                             "description": "ORBIT is an overnight electrical hackathon where teams of four solve industry-oriented electrical engineering problem statements using research, creativity and teamwork.\n\nAfter a briefing, teams present an idea, build a working prototype or simulation in tools such as MATLAB, Tinkercad, Falstad or PSpice with guidance from coordinators, and finish with a presentation of their research and results.\n\nLaptops, phones and the internet are allowed. Music breaks, snacks and mini-challenges keep everyone going through the night.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. S.P. Mishra",
-                                    "details": "",
+                                    "name": "Dr S P Mishra",
+                                    "details": "ph: 9861425878",
                                     "photo": "/Assets/faculty/51821.webp",
                                     "designation": "Associate Professor"
                                 },
                                 {
-                                    "name": "Dr. M. Rambabu",
-                                    "details": "",
-                                    "photo": "/Assets/faculty/50243.webp",
-                                    "designation": "Associate Professor"
+                                    "name": "Mr. M. Santhosh Kumar",
+                                    "details": "ph: 7702401817",
+                                    "photo": "/Assets/faculty/80409.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
                                     "name": "K. Monika",
-                                    "details": "ph: 7382796105"
-                                },
-                                {
-                                    "name": "G. Deelip",
-                                    "details": "ph: 9662460543"
+                                    "details": "ph: 7382768105"
                                 },
                                 {
                                     "name": "B. Lakshmi Narayana",
-                                    "details": "ph: 8686477994"
+                                    "details": "ph: 8688471194"
+                                },
+                                {
+                                    "name": "G. Dileep",
+                                    "details": "ph: 9652405363"
                                 }
                             ],
                             "teamTarget": 0,
@@ -477,8 +519,60 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Hack_Regen_5D_SOP.pdf",
                             "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. P. Kedar",
+                                    "details": "ph: 7675875479",
+                                    "photo": "/Assets/faculty/87014.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. Ch. Rakesh",
+                                    "details": "ph: 9963210214",
+                                    "photo": "/Assets/faculty/83752.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. Soubhagya Ranjan Nayak",
+                                    "details": "ph: 7008291182",
+                                    "photo": "/Assets/faculty/83751.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "P. Thanmai",
+                                    "details": "ph: 7702007215"
+                                },
+                                {
+                                    "name": "Yusuf Abdul",
+                                    "details": "ph: 9392112403"
+                                },
+                                {
+                                    "name": "B Shyam",
+                                    "details": "ph: 9550385124"
+                                },
+                                {
+                                    "name": "I Yuvaraj Sri",
+                                    "details": "ph: 7396579666"
+                                },
+                                {
+                                    "name": "A. Shasaank",
+                                    "details": "ph: 7013306712"
+                                },
+                                {
+                                    "name": "A. Venkata Sai Jashwanth",
+                                    "details": "ph: 6304319176"
+                                },
+                                {
+                                    "name": "P. Swathi Sri",
+                                    "details": "ph: 7095468975"
+                                },
+                                {
+                                    "name": "B. Sathyavathi",
+                                    "details": "ph: 8639499289"
+                                }
+                            ],
                             "teamTarget": 50,
                             "internalTeamsTarget": 20,
                             "externalTeamsTarget": 30,
@@ -517,8 +611,60 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/WebNova_SOP.pdf",
                             "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Ms. Sucheta Krupalini Moharana",
+                                    "details": "ph: 8926377363",
+                                    "photo": "/Assets/faculty/83848.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Ch. Shekar",
+                                    "details": "ph: 9949006418",
+                                    "photo": "/Assets/faculty/52204.webp",
+                                    "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Mrs. P. Padmavathi",
+                                    "details": "ph: 8790852034",
+                                    "photo": "/Assets/faculty/52081.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "M. Yuva Sri",
+                                    "details": "ph: 7013953668"
+                                },
+                                {
+                                    "name": "L. Satyanarayana",
+                                    "details": "ph: 8179171413"
+                                },
+                                {
+                                    "name": "N Susmitha",
+                                    "details": "ph: 6303119623"
+                                },
+                                {
+                                    "name": "V Pranathi",
+                                    "details": "ph: 9059484634"
+                                },
+                                {
+                                    "name": "P.V.N.P. GrishmaSri",
+                                    "details": "ph: 8247793015"
+                                },
+                                {
+                                    "name": "Ch. Bhanu Venkat",
+                                    "details": "ph: 6303582161"
+                                },
+                                {
+                                    "name": "Ch. Gnaneswara Rao",
+                                    "details": "ph: 9110728550"
+                                },
+                                {
+                                    "name": "G. Lahari",
+                                    "details": "ph: 9493673166"
+                                }
+                            ],
                             "teamTarget": 50,
                             "internalTeamsTarget": 20,
                             "externalTeamsTarget": 30,
@@ -567,8 +713,34 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/AquaFlow_SOP.pdf",
                             "description": "AquaFlow is a hands-on technical event built around one simple question: how do you turn dirty, muddy water into clear water using nothing more than a few humble materials and good engineering thinking? Under the tagline Design. Filter. Purify., each team will plan, build and demonstrate its own water filtration model on the event day.\n\nTeams will begin by designing their filter, deciding which materials to use, in what order to layer them, and how to keep the water moving smoothly without clogging the system. They will then pour a standard sample of muddy water through the model and collect what comes out at the other end. Finally, they will present the before-and-after comparison to the judges, supported by observations on water clarity, filtration efficiency and flow rate, and explain the working principle behind every layer they chose.\n\nEvaluation will depend on how well the filter performs, how original and practical the design is, how neatly the model is built, and how clearly the team can explain it. The event encourages students to connect classroom ideas in water and environmental engineering with creative, low-cost, real-world problem solving. AquaFlow is a filtration demonstration: clear-looking water is not automatically safe to drink, and the filtered water must not be consumed.\n\nDesign Smart. Filter Pure. Win Big!",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. D Upendra",
+                                    "details": "ph: 9158817580",
+                                    "photo": "/Assets/faculty/52290.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Madhava Krishna Reddy",
+                                    "details": "ph: 8500016419",
+                                    "photo": "/Assets/faculty/51871.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "G. Janani",
+                                    "details": "ph: 7013046278"
+                                },
+                                {
+                                    "name": "J. Durga Bhavani",
+                                    "details": "ph: 7993508410"
+                                },
+                                {
+                                    "name": "G. Harika",
+                                    "details": "ph: 7842331180"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -633,8 +805,50 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Bridge_Forge_SOP.pdf",
                             "description": "The primary objective of Bridge Forge is to evaluate students' fundamental knowledge of structural mechanics, truss load distribution, material efficiency, and precision craftsmanship. Participants should design an AutoCAD model and construct miniature scale model bridges using specified wooden/popsicle or bamboo sticks and adhesive, which are subsequently subjected to dead-weight load testing and vibration testing.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. BPRVS Priyatham",
+                                    "details": "ph: 8919369592",
+                                    "photo": "/Assets/faculty/51323.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. D Upendra",
+                                    "details": "ph: 9158817580",
+                                    "photo": "/Assets/faculty/52290.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Bimalendu Dash",
+                                    "details": "ph: 8249034185",
+                                    "photo": "/Assets/faculty/51542.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Pandimani",
+                                    "details": "ph: 8919117823",
+                                    "photo": "/Assets/faculty/52074.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "D. Haritha",
+                                    "details": "ph: 9032063422"
+                                },
+                                {
+                                    "name": "SSS Rama Reddy",
+                                    "details": "ph: 9063608897"
+                                },
+                                {
+                                    "name": "B. Santhi Priya",
+                                    "details": "ph: 8297634045"
+                                },
+                                {
+                                    "name": "R. Ram Sai Sharma",
+                                    "details": "ph: 9963263810"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -676,8 +890,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Civil_Quest_SOP.pdf",
                             "description": "A Civil Engineering-based campus treasure hunt where every location clue requires solving a civil engineering question, structural schematic, or surveying puzzle.\n\nThe participant team should crack the questions related to civil engineering to find the location of the key. The first team which will find and open the box will be considered as winner.\n\nThink. Solve. Discover. Conquer!",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. BAV Ram Kumar",
+                                    "details": "ph: 9849556438",
+                                    "photo": "/Assets/faculty/51740.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Arun Solomon",
+                                    "details": "ph: 8903842670",
+                                    "photo": "/Assets/faculty/52059.webp",
+                                    "designation": "Associate Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "R. Tejasree",
+                                    "details": "ph: 9182268840"
+                                },
+                                {
+                                    "name": "I. Vasudha",
+                                    "details": "ph: 7075148672"
+                                },
+                                {
+                                    "name": "B. Dilleswarao",
+                                    "details": "ph: 9121846629"
+                                },
+                                {
+                                    "name": "G. Sri charan",
+                                    "details": "ph: 9866098267"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -713,8 +957,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Quantity_Quest_SOP.pdf",
                             "description": "Quantity Quest is a technical event designed to test participants' basic civil engineering knowledge, understanding of construction materials, and skills in quantity estimation. The event consists of six rounds, progressing from basic concepts to practical estimation challenges. Participants are evaluated based on their technical knowledge, accuracy, problem-solving ability, and speed.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. N Nageswara Reddy",
+                                    "details": "ph: 9550843890",
+                                    "photo": "/Assets/faculty/52284.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. S. Athibaranan",
+                                    "details": "ph: 7708719634",
+                                    "photo": "/Assets/faculty/52127.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "K. Jahnavi",
+                                    "details": "ph: 7731930953"
+                                },
+                                {
+                                    "name": "K. Arjun Manikanta",
+                                    "details": "ph: 8187074707"
+                                },
+                                {
+                                    "name": "K. Sandhya",
+                                    "details": "ph: 9618983741"
+                                },
+                                {
+                                    "name": "A. Jyothsna",
+                                    "details": "ph: 6304295414"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -783,7 +1057,7 @@
                                     "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. S. Ravi Babu",
+                                    "name": "Dr. S. Ravibabu",
                                     "details": "ph: 9179637829",
                                     "photo": "/Assets/faculty/50729.webp",
                                     "designation": "Associate Professor"
@@ -792,11 +1066,23 @@
                             "studentCoordinators": [
                                 {
                                     "name": "C. Sai Kailash",
-                                    "details": "Roll no. 24341A0321, ph: 9010942779"
+                                    "details": "ph: 9010942779"
                                 },
                                 {
                                     "name": "B. Monika",
-                                    "details": "Roll no. 24341A0315, ph: 8688930986"
+                                    "details": "ph: 8688930986"
+                                },
+                                {
+                                    "name": "V. Akshitha",
+                                    "details": "ph: 8501911794"
+                                },
+                                {
+                                    "name": "Ch. Pavansai",
+                                    "details": "ph: 7075353522"
+                                },
+                                {
+                                    "name": "M. Lokesh Naidu",
+                                    "details": "ph: 8333066948"
                                 }
                             ],
                             "teamTarget": 0,
@@ -859,26 +1145,38 @@
                             "description": "Machine Craft is a four-hour mechanical engineering challenge that tests participants' knowledge of mechanical components, tools, fasteners and assembly techniques.\n\nIt has three rounds: a quiz on mechanical basics and component identification, a hands-on round where teams assemble a dismantled mechanical unit with the tools and parts provided, and a final round in which the top five teams demonstrate their unit and explain its working principle, assembly sequence, safety and troubleshooting.\n\nThe event gives practical exposure to mechanical assembly and real-world engineering practice, rewarding teamwork, coordination and safe tool handling.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Ch. Vinod Babu",
-                                    "details": "ph: 9490202448",
-                                    "photo": "/Assets/faculty/51070.webp",
-                                    "designation": "Associate Professor"
-                                },
-                                {
                                     "name": "Dr. Y. Shireesha",
                                     "details": "ph: 7382072136",
                                     "photo": "/Assets/faculty/51165.webp",
                                     "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Ch. Vinodh Babu",
+                                    "details": "ph: 9490202448",
+                                    "photo": "/Assets/faculty/51070.webp",
+                                    "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
                                     "name": "B. Aditya",
-                                    "details": "Roll no. 24341A0313, ph: 9505635197"
+                                    "details": "ph: 9505635197"
                                 },
                                 {
                                     "name": "R. Varun Kumar",
-                                    "details": "Roll no. 24341A03A0, ph: 9110326981"
+                                    "details": "ph: 9110326981"
+                                },
+                                {
+                                    "name": "L. Shyamsundhar",
+                                    "details": "ph: 7993527213"
+                                },
+                                {
+                                    "name": "A. Vaibhavi",
+                                    "details": "ph: 9014171176"
+                                },
+                                {
+                                    "name": "B. Manikanta",
+                                    "details": "ph: 9392927892"
                                 }
                             ],
                             "teamTarget": 0,
@@ -947,20 +1245,20 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Praveen",
-                                    "details": "3rd year, ph: 7680091022"
+                                    "name": "Mr. R. Praveen Kumar",
+                                    "details": "ph: 7680091022"
                                 },
                                 {
-                                    "name": "Pravalika",
-                                    "details": "3rd year, ph: 9110705452"
+                                    "name": "Ms. Pravalika",
+                                    "details": "ph: 9110705452"
                                 },
                                 {
-                                    "name": "Pratap",
-                                    "details": "2nd year, ph: 9866512040"
+                                    "name": "Mr. Pratap",
+                                    "details": "ph: 9866512040"
                                 },
                                 {
-                                    "name": "Joshitha",
-                                    "details": "2nd year, ph: 8341601727"
+                                    "name": "Mr. Joshitha",
+                                    "details": "ph: 8341601727"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1016,14 +1314,14 @@
                             "description": "Circuit Auction is a three-round technical event that tests your knowledge of Electrical and Electronics Engineering, strategic bidding, circuit solving and programming.\n\nTeams first race to answer technical questions in an online buzzer challenge. The top teams then receive a virtual wallet of ₹1,00,000 and bid in a live auction to buy exactly three circuits.\n\nIn the final round, teams solve all three purchased circuits on paper and write working programs for any two of them in a language of their choice. The event is open to students from all branches.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T.S.L.V. Ayyarao",
-                                    "details": "",
+                                    "name": "Dr. TSLV AyyaRao",
+                                    "details": "ph: 9000400388",
                                     "photo": "/Assets/faculty/50223.webp",
                                     "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. G. Indira Kishore",
-                                    "details": "",
+                                    "details": "ph: 6303304627",
                                     "photo": "/Assets/faculty/50244.webp",
                                     "designation": "Assistant Professor"
                                 }
@@ -1105,8 +1403,44 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Pixel_to_Prediction_SOP.pdf",
                             "description": "Pixel to Prediction is a computer vision competition where teams train image models on a deliberately noisy multi-class dataset and compete on a live leaderboard. It tests both model design and practical training skill.\n\nTeams build data pipelines, try architectures such as ResNet, EfficientNet or ConvNeXt, tune their training, and are scored on macro F1-score, accuracy and inference speed on a hidden test set. Teams may use PyTorch, TensorFlow/Keras, OpenCV or FastAI on their own hardware, Google Colab, Kaggle or the lab workstations.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. T. Daniya",
+                                    "details": "ph: 9095051376",
+                                    "photo": "/Assets/faculty/51897.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mrs. M. Sravani",
+                                    "details": "ph: 7981964341",
+                                    "photo": "/Assets/faculty/52171.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Ms. Hemalatha",
+                                    "details": "ph: 6281838246",
+                                    "photo": "/Assets/faculty/84369.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "KVS Vardhan",
+                                    "details": "ph: 7337508184"
+                                },
+                                {
+                                    "name": "R Bhuvan",
+                                    "details": "ph: 9391216956"
+                                },
+                                {
+                                    "name": "V. Manasvi",
+                                    "details": "ph: 9398311866"
+                                },
+                                {
+                                    "name": "V. Lakshith",
+                                    "details": "ph: 9398543922"
+                                }
+                            ],
                             "teamTarget": 50,
                             "internalTeamsTarget": 25,
                             "externalTeamsTarget": 25,
@@ -1139,8 +1473,42 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Prompt_Pilot_SOP.pdf",
                             "description": "Prompt Pilot is a prompt engineering puzzle race. Teams work through five encrypted levels, and each level's password has to be found by steering an AI model with well-crafted prompts and sharp reasoning.\n\nThe levels move from semantic riddles and code-debugging prompts to constraint puzzles, a controlled jailbreak of a sandboxed mock agent, and a final multimodal vault. Teams are ranked by the highest level they unlock, with ties broken by time, and their prompt logs are also reviewed for clarity and efficiency.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. A. Sri Jyosthsna",
+                                    "details": "ph: 9985461569",
+                                    "photo": "/Assets/faculty/52326.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mrs. Santhoshi",
+                                    "details": "ph: 9440669592"
+                                },
+                                {
+                                    "name": "Mr. D. Srinuvasa Rao",
+                                    "details": "ph: 6281236826",
+                                    "photo": "/Assets/faculty/52222.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "V. Manideep",
+                                    "details": "ph: 9515453006"
+                                },
+                                {
+                                    "name": "Ch Sai Vardhan",
+                                    "details": "ph: 7989885545"
+                                },
+                                {
+                                    "name": "Ch S S Prasanna",
+                                    "details": "ph: 8106405476"
+                                },
+                                {
+                                    "name": "G. Sai Teja",
+                                    "details": "ph: 7032635333"
+                                }
+                            ],
                             "teamTarget": 50,
                             "internalTeamsTarget": 20,
                             "externalTeamsTarget": 30,
@@ -1189,7 +1557,7 @@
                             "description": "This workshop introduces students to Additive Manufacturing (AM), also known as 3D printing. Participants will learn how digital 3D models are converted into physical components by building parts layer by layer. The session highlights major AM processes, materials, design considerations, and applications in automotive, aerospace, medical, and product development. It also demonstrates how rapid prototyping and complex geometries can reduce material waste, shorten development time, and support innovative engineering design.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. A.L. Naidu",
+                                    "name": "Dr. A L Naidu",
                                     "details": "ph: 9100488679",
                                     "photo": "/Assets/faculty/51446.webp",
                                     "designation": "Associate Professor"
@@ -1197,12 +1565,20 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "S. Raj Kumari",
-                                    "details": "Roll no. 24341A03A3"
+                                    "name": "Y. Moksha Pradha",
+                                    "details": "ph: 7095997270"
                                 },
                                 {
-                                    "name": "Y. Moksha Pradha",
-                                    "details": "Roll no. 24341A03C8, ph: 7095997270"
+                                    "name": "S. Raj Kumari",
+                                    "details": "ph: 9949800315"
+                                },
+                                {
+                                    "name": "B. Nissi Prakash",
+                                    "details": "ph: 9177525259"
+                                },
+                                {
+                                    "name": "G. Thanuja",
+                                    "details": "ph: 8019214556"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1235,8 +1611,8 @@
                                     "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. Prashant Kumar Choudhary",
-                                    "details": "",
+                                    "name": "Dr. Prashanth Kumar Choudhary",
+                                    "details": "ph: 7979775119",
                                     "photo": "/Assets/faculty/52128.webp",
                                     "designation": "Assistant Professor"
                                 }
@@ -1244,11 +1620,19 @@
                             "studentCoordinators": [
                                 {
                                     "name": "V. Karteek",
-                                    "details": "Roll no. 24341A03C5, ph: 7569872574"
+                                    "details": "ph: 7569872574"
                                 },
                                 {
                                     "name": "K. Shalini",
-                                    "details": "Roll no. 24341A0350, ph: 9440615543"
+                                    "details": "ph: 9440615543"
+                                },
+                                {
+                                    "name": "A. Manoj",
+                                    "details": "ph: 8639366052"
+                                },
+                                {
+                                    "name": "G. Divyavani",
+                                    "details": "ph: 9390162877"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1280,7 +1664,7 @@
                             "description": "A hands-on workshop on embedded systems with the AVR ATmega8 microcontroller, covering its architecture, programming, hardware interfacing and simulation of real-time applications.\n\nParticipants write, compile and debug Embedded C programs in Microchip (Atmel) Studio, starting with LED blinking, input/output operations, conditional statements and simple control applications. They then connect and control LEDs, switches, buzzers and other basic I/O devices, learning pin configuration and circuit connections.\n\nFinally, participants use SimulIDE to build circuits, load program files and observe the output in simulation before moving to real hardware.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Yogesh Misra",
+                                    "name": "Dr. Yogesh Mishra",
                                     "details": "ph: 9950511025",
                                     "photo": "/Assets/faculty/51774.webp",
                                     "designation": "Professor"
@@ -1289,11 +1673,11 @@
                             "studentCoordinators": [
                                 {
                                     "name": "Jyothika",
-                                    "details": "3rd year, ph: 7075263357"
+                                    "details": "ph: 7075263357"
                                 },
                                 {
                                     "name": "Hima Varshini",
-                                    "details": "2nd year, ph: 8919767668"
+                                    "details": "2nd Year, ph: 8919767668"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1337,20 +1721,20 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Ravi Kumar",
-                                    "details": "3rd year, ph: 9398470210"
+                                    "name": "Mr. Sudheer",
+                                    "details": "ph: 9390845556"
                                 },
                                 {
-                                    "name": "Sudheer",
-                                    "details": "3rd year"
+                                    "name": "Ravi Kumar",
+                                    "details": "ph: 9398470210"
                                 },
                                 {
                                     "name": "Jai Adhitya",
-                                    "details": "2nd year, ph: 9347913067"
+                                    "details": "ph: 9347913067"
                                 },
                                 {
                                     "name": "Lahari",
-                                    "details": "2nd year, ph: 9573815551"
+                                    "details": "ph: 9573815551"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1406,26 +1790,26 @@
                             "description": "A hands-on workshop on embedded systems: the basics and objectives, safety guidelines, the development boards with their pins and key peripherals, connecting components safely with the power off, uploading code with Arduino IDE / Python / PlatformIO and reading the outputs, then testing and fixing wiring and code.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. B.M.S. Sreenivasa Rao",
-                                    "details": "ph: 9441353765",
-                                    "photo": "/Assets/faculty/50902.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. N. Chandrasekhar",
                                     "details": "ph: 9494589236",
                                     "photo": "/Assets/faculty/52272.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. BMS Srinivas",
+                                    "details": "ph: 9441353765",
+                                    "photo": "/Assets/faculty/50902.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Jyothika",
-                                    "details": "3rd year, ph: 7075263357"
+                                    "name": "Ms. Jyothika",
+                                    "details": "ph: 7075263357"
                                 },
                                 {
                                     "name": "Hima Varshini",
-                                    "details": "2nd year, ph: 8919767668"
+                                    "details": "2nd Year, ph: 8919767668"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1460,21 +1844,21 @@
                             "description": "Quantum Nexus is a three-hour introductory workshop on quantum technology and how it may shape the future.\n\nYou will learn how quantum computers differ from classical ones, the basics of qubits, superposition, entanglement and quantum gates, and simple quantum circuits and algorithms. The session also covers applications in healthcare, drug discovery, material science and secure communication.\n\nA hands-on session uses beginner-friendly simulation tools to build and observe a basic quantum circuit, followed by a look at current challenges and future career opportunities.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. P. Upendra Kumar",
-                                    "details": "",
+                                    "name": "Dr. P. Upendra",
+                                    "details": "ph: 6302982459",
                                     "photo": "/Assets/faculty/51273.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Dr. M. Rambabu",
-                                    "details": "",
+                                    "details": "ph: 9985456004",
                                     "photo": "/Assets/faculty/50243.webp",
                                     "designation": "Associate Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Y. Saikishore",
+                                    "name": "Y. Sai Kishore",
                                     "details": "ph: 9989972543"
                                 },
                                 {
@@ -1540,8 +1924,42 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Generative_AI_Enterprise_RAG_Workshop_SOP.pdf",
                             "description": "A full-day, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. M Harshavardhan",
+                                    "details": "ph: 7416454242",
+                                    "photo": "/Assets/faculty/84662.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. N. Lakshmi Devi",
+                                    "details": "ph: 8106226066",
+                                    "photo": "/Assets/faculty/51362.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mrs. Swathi",
+                                    "details": "ph: 7989244979"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "V. Tushar Aditya",
+                                    "details": "ph: 6300230063"
+                                },
+                                {
+                                    "name": "E Kusuma Kumari",
+                                    "details": "ph: 9494670681"
+                                },
+                                {
+                                    "name": "K. Krishna Thanmai",
+                                    "details": "ph: 8019871468"
+                                },
+                                {
+                                    "name": "K. Ratnanjali",
+                                    "details": "ph: 7989027949"
+                                }
+                            ],
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
@@ -1584,8 +2002,44 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/PredictX_SOP.pdf",
                             "description": "PredictX is a full-day, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mrs. S Geetha",
+                                    "details": "ph: 7659082845",
+                                    "photo": "/Assets/faculty/87017.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Ms. Ch. Bharathi",
+                                    "details": "ph: 9989589905",
+                                    "photo": "/Assets/faculty/52108.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. V. Vinay",
+                                    "details": "ph: 7995507618",
+                                    "photo": "/Assets/faculty/87535.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "K. Satwik",
+                                    "details": "ph: 9392410446"
+                                },
+                                {
+                                    "name": "S Ujwala",
+                                    "details": "ph: 8179604209"
+                                },
+                                {
+                                    "name": "B Charu Haasini",
+                                    "details": "ph: 9347273436"
+                                },
+                                {
+                                    "name": "K. Kalyani",
+                                    "details": "ph: 8374832872"
+                                }
+                            ],
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
@@ -1629,8 +2083,36 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/CyberNex_SOP.pdf",
                             "description": "CyberNex is a full-day, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. I Siva Santosh",
+                                    "details": "ph: 9346536083 / 8096250688"
+                                },
+                                {
+                                    "name": "Mr. Srinivas",
+                                    "details": "ph: 9550322799",
+                                    "photo": "/Assets/faculty/87536.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "G. Ashritha",
+                                    "details": "ph: 7981284053"
+                                },
+                                {
+                                    "name": "B Kusuma",
+                                    "details": "ph: 7675945330"
+                                },
+                                {
+                                    "name": "S. Syamala",
+                                    "details": "ph: 8179703969"
+                                },
+                                {
+                                    "name": "G. Manohar",
+                                    "details": "ph: 9704738497"
+                                }
+                            ],
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
@@ -1674,8 +2156,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Qubit_Quest_SOP.pdf",
                             "description": "Qubit Quest is a full-day introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Ms. K. Venkata Lakshmi",
+                                    "details": "ph: 7981758060",
+                                    "photo": "/Assets/faculty/83746.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mrs. T. Sowjanya Kumari",
+                                    "details": "ph: 9182750071",
+                                    "photo": "/Assets/faculty/83888.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "K.S.S. Saranya",
+                                    "details": "ph: 7989414191"
+                                },
+                                {
+                                    "name": "K Triveni",
+                                    "details": "ph: 7207915418"
+                                },
+                                {
+                                    "name": "S. Sai Vijaya",
+                                    "details": "ph: 9550191229"
+                                },
+                                {
+                                    "name": "K. Hemalatha",
+                                    "details": "ph: 9392636328"
+                                }
+                            ],
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
@@ -1728,8 +2240,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/MindRush_SOP.pdf",
                             "description": "MindRush is a lively, fast-paced event that brings together fun and brainwork. Teams of two will race through three rounds of emoji guessing, number puzzles, and code-breaking, where a bit of creativity, sharp observation, and quick thinking will matter more than anything else. The rounds start light and playful, then slowly turn into a real test of logic, with a few Civil Engineering terms hidden in the mix. Every team gets the same challenges, so it all comes down to how well the two of you think and work together under the clock.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. A. Priyanka",
+                                    "details": "ph: 8985021263",
+                                    "photo": "/Assets/faculty/52323.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "V. Priya",
+                                    "details": "ph: 7402317672",
+                                    "photo": "/Assets/faculty/52191.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "P. Rohith Kumar",
+                                    "details": "ph: 9100834710"
+                                },
+                                {
+                                    "name": "V. Tejaswara Rao",
+                                    "details": "ph: 7396537744"
+                                },
+                                {
+                                    "name": "V. Jyoshna",
+                                    "details": "ph: 9573993836"
+                                },
+                                {
+                                    "name": "R. Bhavitha",
+                                    "details": "ph: 9491326545"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -1781,8 +2323,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Bottle_Logic_SOP.pdf",
                             "description": "Bottle Logic is a fast-paced, four-round challenge of observation, logic and teamwork. Teams start by recreating a colour sequence of bottles, move on to mystery bottles hiding clues and riddles, build the tallest stable bottle tower, and the top two teams meet in a final round of quick-thinking puzzles and colour identification tasks.\n\nThink Smart. Play Smart. Win Big!",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. S Vivek",
+                                    "details": "ph: 9566951005",
+                                    "photo": "/Assets/faculty/52190.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "M. Jyotsna",
+                                    "details": "ph: 8639152380",
+                                    "photo": "/Assets/faculty/52312.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "R. Sravana Sandhya",
+                                    "details": "ph: 8179920433"
+                                },
+                                {
+                                    "name": "S. Pravallika",
+                                    "details": "ph: 9391830698"
+                                },
+                                {
+                                    "name": "Yesaswini",
+                                    "details": "ph: 8985923123"
+                                },
+                                {
+                                    "name": "Gnanajyothi",
+                                    "details": "ph: 8125643925"
+                                }
+                            ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
@@ -1839,26 +2411,38 @@
                             "description": "Mech Sprint is a time-based technical challenge that tests participants' mechanical skills, speed, accuracy and problem-solving under pressure.\n\nIt has three rounds: a tyre inflation race to reach a target pressure as accurately as possible, a nut and bolt assembly puzzle to identify and match threads, nuts, bolts and washers against the clock, and Tech Hunt, where participants identify engineering components by solving technical puzzles.\n\nThe event offers hands-on exposure to basic mechanical operations and components while rewarding observation, precision and quick thinking.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. G. Janardhan",
-                                    "details": "ph: 8725953524",
-                                    "photo": "/Assets/faculty/52052.webp",
+                                    "name": "Mr. Govind Rao",
+                                    "details": "ph: 8403978868",
+                                    "photo": "/Assets/faculty/51990.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Mr. N. Govinda Rao",
-                                    "details": "ph: 8403978868",
-                                    "photo": "/Assets/faculty/51990.webp",
+                                    "name": "Dr. G. Janardhan",
+                                    "details": "ph: 8725953524",
+                                    "photo": "/Assets/faculty/52052.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "L. Haresh",
-                                    "details": "Roll no. 24341A0365, ph: 9347285978"
+                                    "name": "L. Hareesh",
+                                    "details": "ph: 9347285978"
                                 },
                                 {
                                     "name": "N. Mani",
-                                    "details": "Roll no. 24341A0382, ph: 7569535741"
+                                    "details": "ph: 7569535741"
+                                },
+                                {
+                                    "name": "T. Sasi Manoj",
+                                    "details": "ph: 9398339146"
+                                },
+                                {
+                                    "name": "G. Varshitha",
+                                    "details": "ph: 7396584401"
+                                },
+                                {
+                                    "name": "K. Gowtham",
+                                    "details": "ph: 9052380480"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1929,12 +2513,12 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Mohansai",
-                                    "details": "3rd year, ph: 9052674984"
+                                    "name": "Mr. P. Mohan Sai",
+                                    "details": "ph: 9052674984"
                                 },
                                 {
                                     "name": "Namratha",
-                                    "details": "3rd year, ph: 8328505499"
+                                    "details": "ph: 8328505499"
                                 },
                                 {
                                     "name": "Deepthi",
@@ -1942,11 +2526,11 @@
                                 },
                                 {
                                     "name": "Uday Kiran",
-                                    "details": "2nd year, ph: 9392417100"
+                                    "details": "2nd Year, ph: 9392417100"
                                 },
                                 {
                                     "name": "Lalitha",
-                                    "details": "3rd year, ph: 9182762624"
+                                    "details": "3rd Year, ph: 9182762624"
                                 }
                             ],
                             "teamTarget": 0,
@@ -1994,7 +2578,7 @@
                             "description": "PARADOX is an exciting technical challenge that tests logical thinking, technical knowledge, memory and problem-solving skills.\n\nFrom solving mysterious cases using technical clues and completing famous movie dialogues to a QR-based treasure hunt, the event combines technical knowledge, creativity, teamwork and quick thinking.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T.V.S. Divakar",
+                                    "name": "Dr. T V S Divakar",
                                     "details": "ph: 9440878379",
                                     "photo": "/Assets/faculty/51487.webp",
                                     "designation": "Associate Professor"
@@ -2002,24 +2586,24 @@
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "Sravani",
-                                    "details": "2nd year, ph: 9154955049"
+                                    "name": "B. Vasanthi",
+                                    "details": "ph: 9177944677"
                                 },
                                 {
                                     "name": "Swathi",
-                                    "details": "3rd year, ph: 9581092919"
+                                    "details": "ph: 9581092919"
+                                },
+                                {
+                                    "name": "Sravani",
+                                    "details": "ph: 9154955049"
                                 },
                                 {
                                     "name": "Laltha",
-                                    "details": "2nd year, ph: 9703529390"
+                                    "details": "ph: 9703529390"
                                 },
                                 {
                                     "name": "M. Aditya",
-                                    "details": "2nd year, ph: 7702632317"
-                                },
-                                {
-                                    "name": "Vasanthi",
-                                    "details": "3rd year, ph: 9177944677"
+                                    "details": "ph: 7702632317"
                                 }
                             ],
                             "teamTarget": 0,
@@ -2077,15 +2661,15 @@
                             "description": "Electro Hunt is a fun spot event for individual participants from all branches. It builds observation skills, basic electrical awareness and quick thinking.\n\nThere are three levels: Word Hunt, where you find component names hidden in a letter grid; Components Hunt, where you identify components from pictures; and Match the Component, where you match each component with its function.\n\nNo advanced electrical knowledge is needed. The participant with the highest combined score across all three levels wins.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. R. Ramakrishna",
+                                    "name": "Dr R Ramakrishna",
                                     "details": "ph: 9701588889",
                                     "photo": "/Assets/faculty/50903.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Mr. M. Santhosh Kumar",
-                                    "details": "ph: 7702401817",
-                                    "photo": "/Assets/faculty/80409.webp",
+                                    "name": "Dr. M. Venkatesh",
+                                    "details": "ph: 9440735056",
+                                    "photo": "/Assets/faculty/50901.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -2096,7 +2680,7 @@
                                 },
                                 {
                                     "name": "B. Sameera",
-                                    "details": "ph: 8008609347"
+                                    "details": "ph: 8008809347"
                                 },
                                 {
                                     "name": "S. Madhu",
@@ -2162,8 +2746,8 @@
                             "description": "Spark Storm is a quick-fire technical spot event for individual participants from all branches. It tests your knowledge of electrical and electronic components, logical thinking, observation and quick decision-making.\n\nIn Level 1, Odd One Out, you spot the item that does not belong in a group of four electrical terms, components or symbols and explain why. In Level 2, Rapid Fire, you answer as many electrical questions as you can within a time limit.\n\nNo advanced technical knowledge is needed. The participant with the highest combined score wins.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. R. Vijaya Krishna",
-                                    "details": "",
+                                    "name": "Dr R VijayaKrishna",
+                                    "details": "ph: 8686588448",
                                     "photo": "/Assets/faculty/51267.webp",
                                     "designation": "Assistant Professor"
                                 }
@@ -2240,8 +2824,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/AdZap_Showdown_SOP.pdf",
                             "description": "AdZap Showdown is a fun, spontaneous advertising battle. Teams draw an absurd or flawed product, such as waterproof tea bags or a solar torch that only works in the dark, and have a short time to create a brand, a slogan and a 3-minute live commercial.\n\nIt rewards creativity, humour, persuasive pitching, stage presence and quick thinking when the judges push back.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. M Harshavardhan",
+                                    "details": "ph: 7416454242",
+                                    "photo": "/Assets/faculty/84662.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Ms. Y. Divya",
+                                    "details": "ph: 9381616729",
+                                    "photo": "/Assets/faculty/87019.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "B. Chaitanya",
+                                    "details": "ph: 7075768156"
+                                },
+                                {
+                                    "name": "V Reshmasri",
+                                    "details": "ph: 9390535365"
+                                },
+                                {
+                                    "name": "Y Deepak",
+                                    "details": "ph: 9121544468"
+                                },
+                                {
+                                    "name": "G. Santhosh",
+                                    "details": "ph: 8790844621"
+                                }
+                            ],
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
@@ -2277,8 +2891,40 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Meme_Mania_SOP.pdf",
                             "description": "Meme Mania is a timed meme-making contest about engineering and campus life: exam stress, coding bugs, placement season and hostel life. Participants make original memes in short sprints, and the best ones are screened for the audience.\n\nIt rewards relatable humour, original wit and clean design. Memes must be original and free of vulgarity, politics, religion or personal attacks.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. Y Naga Pramod Kumar",
+                                    "details": "ph: 9346881060"
+                                },
+                                {
+                                    "name": "Ms. B. Soujanya",
+                                    "details": "ph: 6301689915"
+                                },
+                                {
+                                    "name": "Mr. Deepak",
+                                    "details": "ph: 7396736427",
+                                    "photo": "/Assets/faculty/87015.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "S. Naga Edukondalu",
+                                    "details": "ph: 9177989995"
+                                },
+                                {
+                                    "name": "Ganta Nithin",
+                                    "details": "ph: 9398874279"
+                                },
+                                {
+                                    "name": "S. Haswanth",
+                                    "details": "ph: 9866927963"
+                                },
+                                {
+                                    "name": "N. Siri Nandini",
+                                    "details": "ph: 9704940518"
+                                }
+                            ],
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
@@ -2315,8 +2961,38 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Sink_or_Swim_SOP.pdf",
                             "description": "Sink or Swim is a lively prediction game on physics and intuition. Objects are shown one at a time and teams have 10 seconds to predict whether each one will float or sink, before it is dropped into a clear water tank in front of everyone.\n\nThe objects get trickier as the game goes on, from everyday items to deceptive ones like diet and regular soda cans or hollow metal shapes, ending in a head-to-head buzzer final.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. S. Ravi Shankar",
+                                    "details": "ph: 9849992941",
+                                    "photo": "/Assets/faculty/83847.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Ms. B. Padmaja",
+                                    "details": "ph: 7416620642",
+                                    "photo": "/Assets/faculty/52213.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "A. Meghana",
+                                    "details": "ph: 7989454710"
+                                },
+                                {
+                                    "name": "Jayanth Naidu",
+                                    "details": "ph: 8074819158"
+                                },
+                                {
+                                    "name": "K. Dinesh",
+                                    "details": "ph: 9989122970"
+                                },
+                                {
+                                    "name": "Ch. Rajesh",
+                                    "details": "ph: 7337462108"
+                                }
+                            ],
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
@@ -2344,13 +3020,43 @@
                         {
                             "id": 38,
                             "dept": "CSE/IT/AI&ML/AI&DS",
-                            "name": "Esports Arena – BGMI Tournament",
+                            "name": "Esports Arena",
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Esports_Arena_SOP.pdf",
                             "description": "Esports Arena is a BGMI squad tournament run under competitive esports rules. Squads of four play custom rooms on Erangel and Miramar and earn points for placement and eliminations.\n\nIt rewards teamwork, communication, strategy and composure under pressure, with a semi-final on Miramar and a grand final on Erangel for the top 16 squads.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. MD. Aamir Sohail",
+                                    "details": "ph: 8271640237",
+                                    "photo": "/Assets/faculty/84403.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. Chanti",
+                                    "details": "ph: 9704435199",
+                                    "photo": "/Assets/faculty/52160.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "B. Pavan Kumar",
+                                    "details": "ph: 9010503424"
+                                },
+                                {
+                                    "name": "G Mani Gopal",
+                                    "details": "ph: 6303460249"
+                                },
+                                {
+                                    "name": "Bhargavi Mehatho",
+                                    "details": "ph: 9154086436"
+                                },
+                                {
+                                    "name": "S. Rohith",
+                                    "details": "ph: 6302039147"
+                                }
+                            ],
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
@@ -2388,8 +3094,32 @@
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CSE/Reels_Challenge_SOP.pdf",
                             "description": "The Reels Challenge asks teams of creators to capture the energy of STEPCONE 2027 in a 30 to 60 second vertical reel, shot live on campus during the fest and edited on the spot.\n\nTeams film hackathons, competitions, talks, exhibitions and candid moments, then edit with transitions, colour grading and music. The best reels are screened in the auditorium and judged on storytelling, camera work, editing and originality.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mrs. A. Vineela",
+                                    "details": "ph: 8374409330",
+                                    "photo": "/Assets/faculty/52112.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Ch. Bhavya Sri",
+                                    "details": "ph: 9391615109"
+                                },
+                                {
+                                    "name": "B Sree Priya",
+                                    "details": "ph: 6281750775"
+                                },
+                                {
+                                    "name": "P John Hyde",
+                                    "details": "ph: 9347649393"
+                                },
+                                {
+                                    "name": "B. Udaya Sree",
+                                    "details": "ph: 6305043434"
+                                }
+                            ],
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
