@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { posterForName } from '../utils/eventPosters.js';
+import { BASE } from '../utils/paths.js';
 import './CheckoutEvent.css';
 
 // Compact checkout confirmation card: poster + team summary side-by-side on desktop, stacked on mobile.
@@ -32,7 +33,7 @@ const CheckoutEvent = () => {
 
   const pay = () => {
     setLoading(true);
-    window.location.href = `/stepcone/stepcone_backend/paymentgateway.php?formdata=${encodeURIComponent(JSON.stringify(data))}`;
+    window.location.href = `${BASE}stepcone_backend/paymentgateway.php?formdata=${encodeURIComponent(JSON.stringify(data))}`;
   };
 
   return (

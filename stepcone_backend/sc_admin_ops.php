@@ -15,10 +15,7 @@ sc_attendance_ensure_cols($db);
 
 function sc_ops_site_url(): string
 {
-    $local = __DIR__ . '/local_test/config.local.php';
-    $cfgFile = is_file($local) ? $local : __DIR__ . '/admin_api/config.php';
-    $c = is_file($cfgFile) ? require $cfgFile : [];
-    return rtrim((string) ($c['site_url'] ?? 'http://localhost/stepcone'), '/');
+    return sc_site_base_url();
 }
 
 function sc_ops_mailer()

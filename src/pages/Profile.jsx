@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { clearSignedInNote } from '../utils/session.js';
 import Navbar from '../components/Navbar';
-import { APP_BASE } from '../utils/paths.js';
+import { APP_BASE, BASE } from '../utils/paths.js';
 import { notify } from '../utils/notify.js';
 import './Profile_sc.css';
 
@@ -18,7 +18,7 @@ const Profile = () => {
 
     useEffect(() => {
         let cancelled = false;
-        axios.get('/stepcone/stepcone_backend/userdata.php')
+        axios.get(`${BASE}stepcone_backend/userdata.php`)
             .then((res) => { if (!cancelled) setUserData(res.data || {}); })
             .catch(() => { if (!cancelled) setLoadError('Could not load your profile. Please refresh the page.'); });
         return () => { cancelled = true; };
@@ -28,7 +28,7 @@ const Profile = () => {
     useEffect(() => {
         if (!email) return undefined;
         let cancelled = false;
-        axios.post('/stepcone/stepcone_backend/checkevents.php', { myemail: email })
+        axios.post(`${BASE}stepcone_backend/checkevents.php`, { myemail: email })
             .then((res) => { if (!cancelled) setEvents(Array.isArray(res.data?.events) ? res.data.events : []); })
             .catch(() => { if (!cancelled) setEvents([]); });
         return () => { cancelled = true; };
@@ -41,7 +41,7 @@ const Profile = () => {
         if (pw.next.length < 6) { notify('Choose a new password of at least 6 characters.', 'error'); return; }
         setPwBusy(true);
         try {
-            const res = await axios.post('/stepcone/stepcone_backend/change_password.php', { current: pw.current, password: pw.next });
+            const res = await axios.post(`${BASE}stepcone_backend/change_password.php`, { current: pw.current, password: pw.next });
             if (res.data?.status === 'success') { notify('Password changed.', 'ok'); setPw({ current: '', next: '' }); }
             else notify(res.data?.message || 'Could not change the password.', 'error');
         } catch { notify('Could not change the password. Please try again.', 'error'); }
@@ -51,7 +51,7 @@ const Profile = () => {
     const logout = async () => {
         setBusy(true);
         try {
-            const res = await axios.post('/stepcone/stepcone_backend/logout.php');
+            const res = await axios.post(`${BASE}stepcone_backend/logout.php`);
             if (res.data?.status === 'success') {
                 clearSignedInNote();
                 window.location.href = APP_BASE;

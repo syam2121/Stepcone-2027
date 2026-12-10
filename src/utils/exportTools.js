@@ -112,10 +112,11 @@ export function exportPrintablePdf({ title, subtitle = '', metaLines = [], colum
   setTimeout(run, 180);
 }
 
-/** Resolves stored ruleBook paths cleanly whether relative to /Assets/events_info or an uploaded /stepcone/... path. */
+/** Resolves stored ruleBook paths cleanly whether relative to Assets/events_info or an uploaded backend path. */
 export function resolveRuleBookUrl(ruleBook) {
   const raw = String(ruleBook || '').trim();
   if (!raw) return '';
-  if (/^https?:\/\//i.test(raw) || raw.startsWith('/stepcone/')) return raw;
-  return `/stepcone/Assets/events_info${raw.startsWith('/') ? raw : `/${raw}`}`;
+  const basePrefix = String(import.meta.env.BASE_URL || '/stepcone/').replace(/\/?$/, '/');
+  if (/^https?:\/\//i.test(raw) || raw.startsWith(basePrefix) || raw.startsWith('/stepcone/')) return raw;
+  return `${basePrefix}Assets/events_info${raw.startsWith('/') ? raw : `/${raw}`}`;
 }

@@ -19,13 +19,16 @@ const FLAG_FILE = STATE_DIR . '/site_off.flag';
 function cors(array $cfg): void
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $reqHost = explode(':', (string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? ''))[0];
+    $oriHost = $origin !== '' ? (string) (parse_url($origin, PHP_URL_HOST) ?? '') : '';
     $allowed = array_merge(
         ['https://localhost', 'capacitor://localhost', 'ionic://localhost'],
         $cfg['allowed_origins'] ?? []
     );
     if ($origin !== '' && (
         in_array($origin, $allowed, true) ||
-        preg_match('#^http://(localhost|127\.0\.0\.1)(:\d+)?$#', $origin)
+        ($reqHost !== '' && strcasecmp($oriHost, $reqHost) === 0) ||
+        preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $origin)
     )) {
         header("Access-Control-Allow-Origin: $origin");
         header('Vary: Origin');

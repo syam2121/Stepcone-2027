@@ -35,14 +35,14 @@
   <!-- Viewport -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#06151c" />
-  <link rel="preload" href="/stepcone/fonts/mulish.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/stepcone/fonts/orbitron-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="%BASE_URL%fonts/mulish.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="%BASE_URL%fonts/orbitron-700.woff2" as="font" type="font/woff2" crossorigin />
   <title>Stepcone 2027</title>
   <!-- Opening screen and loading screen. Plain HTML and CSS in this file, so it paints before any script arrives.
        First home visit in a session: the full intro. Every other load: only the small loop until the page is ready. -->
   <style>
-    @font-face { font-family: 'Mulish'; font-weight: 200 1000; font-display: swap; src: url('/stepcone/fonts/mulish.woff2') format('woff2'); }
-    @font-face { font-family: 'Orbitron'; font-weight: 700; font-display: swap; src: url('/stepcone/fonts/orbitron-700.woff2') format('woff2'); }
+    @font-face { font-family: 'Mulish'; font-weight: 200 1000; font-display: swap; src: url('%BASE_URL%fonts/mulish.woff2') format('woff2'); }
+    @font-face { font-family: 'Orbitron'; font-weight: 700; font-display: swap; src: url('%BASE_URL%fonts/orbitron-700.woff2') format('woff2'); }
     html, body { margin: 0; background: #f3f8f8; }
     html.boot-lock, html.boot-lock body { overflow: hidden !important; }
     #boot { position: fixed; inset: 0; z-index: 2147483000; color: #0b1f29; font-family: 'Mulish', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }

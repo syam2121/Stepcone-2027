@@ -6,7 +6,7 @@ import FullReload from 'vite-plugin-full-reload';
 export default defineConfig({
   plugins: [react(), FullReload(['out/**/*.html'])],
   // On Vercel (preview hosting) the site sits at the root; on the college server it lives under /stepcone
-  base: process.env.VERCEL ? '/' : '/stepcone',
+  base: process.env.VERCEL ? '/' : '/stepcone/',
   build: {
     // Built files get their own folder. They used to share "assets" with the public "Assets" folder, which is one
     // folder on Windows but two on a Linux server, so the page asked for /assets/... and the files sat in /Assets/...

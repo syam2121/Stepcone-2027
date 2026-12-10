@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar.jsx';
 import './GeneralRegistration.css';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { isGeneralRegistrationOpen } from '../utils/eventStatus.js';
+import { BASE } from '../utils/paths.js';
 
 const PACKAGES = [
   {
@@ -50,7 +51,7 @@ const GeneralRegistration = () => {
   const pay = (amount) => {
     if (!generalOpen) return;
     setLoading(true);
-    window.location.href = `/stepcone/stepcone_backend/g_reg_gateway.php?amount=${amount}`;
+    window.location.href = `${BASE}stepcone_backend/g_reg_gateway.php?amount=${amount}`;
   };
 
   return (

@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import stepConeLogo from '/Assets/STEPCONE[1].webp';
-import { PATHS, APP_BASE } from '../utils/paths.js';
+import { PATHS, APP_BASE, BASE } from '../utils/paths.js';
 import './Login.css';
 
 const Icon = ({ children }) => (
@@ -43,7 +43,7 @@ const Login = () => {
         setLoading(true);
         setError('');
         try {
-            const { data } = await axios.post('/stepcone/stepcone_backend/login.php', { email: form.email, password: form.password });
+            const { data } = await axios.post(`${BASE}stepcone_backend/login.php`, { email: form.email, password: form.password });
             if (data.status === 'success') {
                 localStorage.setItem('stepconeUser', JSON.stringify({ user: { email: form.email } }));
 
@@ -77,7 +77,7 @@ const Login = () => {
         setLoading(true);
         setNotice(null);
         try {
-            const { data } = await axios.post('/stepcone/stepcone_backend/get_mail_password.php', { email: resetEmail });
+            const { data } = await axios.post(`${BASE}stepcone_backend/get_mail_password.php`, { email: resetEmail });
             setNotice({ type: data?.status === 'success' ? 'ok' : 'error', text: data?.message || 'Done.' });
         } catch {
             setNotice({ type: 'error', text: 'Could not send the reset link. Try again in a moment.' });

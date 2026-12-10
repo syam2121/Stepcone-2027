@@ -3,6 +3,7 @@ import './Footer.css';
 import FooterDetails from './FooterDetails.jsx'
 import axios from 'axios';
 import { getSessionVisits, setSessionVisits } from '../utils/session.js';
+import { BASE } from '../utils/paths.js';
 
 const Footer = () => {
     const [hitCount, setHitCount] = useState(0);
@@ -15,7 +16,7 @@ const Footer = () => {
             return;
         }
         try {
-            const response = await axios.get('/stepcone/stepcone_backend/hit_count.php');
+            const response = await axios.get(`${BASE}stepcone_backend/hit_count.php`);
             const count = response.data.hitcount;
             if (typeof count === 'number') {
                 setHitCount(count);

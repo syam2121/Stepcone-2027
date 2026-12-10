@@ -6,7 +6,7 @@ import { resolveRuleBookUrl } from '../../utils/exportTools.js';
 import { posterFor } from '../../utils/eventPosters.js';
 import { refreshContentOverrides } from '../../utils/contentOverride.js';
 
-const ADMIN_API = '/stepcone/stepcone_backend/admin_api/index.php';
+const ADMIN_API = `${BASE}stepcone_backend/admin_api/index.php`;
 const DEPTS = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
 const CATEGORY_CHOICES = [
   ['central', 'Central'],
@@ -128,7 +128,7 @@ const AdminSettings = () => {
       const [cfgRes, evRes, waRes, sumRes] = await Promise.all([
         axios.get(`${ADMIN_API}?action=content_get&name=siteConfig`),
         axios.get(`${ADMIN_API}?action=content_get&name=events`),
-        axios.get('/stepcone/stepcone_backend/sc_whatsapp_links.php').catch(() => ({ data: { links: {} } })),
+        axios.get(`${BASE}stepcone_backend/sc_whatsapp_links.php`).catch(() => ({ data: { links: {} } })),
         axios.get(`${ADMIN_API}?action=events_summary`).catch(() => ({ data: { events: [] } })),
       ]);
       if (waRes?.data?.links && typeof waRes.data.links === 'object' && !Array.isArray(waRes.data.links)) setWaLinks(waRes.data.links);
@@ -273,7 +273,7 @@ const AdminSettings = () => {
       const fd = new FormData();
       fd.append('event_name', eventName);
       fd.append('sop_file', file);
-      const r = await axios.post('/stepcone/stepcone_backend/sc_upload_sop.php', fd, {
+      const r = await axios.post(`${BASE}stepcone_backend/sc_upload_sop.php`, fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (r.data?.status === 'success') {
@@ -295,7 +295,7 @@ const AdminSettings = () => {
       const fd = new FormData();
       fd.append('event_name', editDraft.origName || editDraft.name);
       fd.append('poster_file', file);
-      const r = await axios.post('/stepcone/stepcone_backend/sc_upload_poster.php', fd, {
+      const r = await axios.post(`${BASE}stepcone_backend/sc_upload_poster.php`, fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (r.data?.status === 'success') {
@@ -319,7 +319,7 @@ const AdminSettings = () => {
   const saveWaLinks = async () => {
     setSavingWa(true);
     try {
-      const r = await axios.post('/stepcone/stepcone_backend/sc_whatsapp_links.php', { links: waLinks });
+      const r = await axios.post(`${BASE}stepcone_backend/sc_whatsapp_links.php`, { links: waLinks });
       if (r.data?.status === 'success') {
         setWaLinks(r.data.links || {});
         notify('WhatsApp group links saved (included in confirmation emails & Student Profile).', 'ok');
@@ -535,7 +535,7 @@ const AdminSettings = () => {
       setEventsRev(r.data.rev);
 
       if (!isNew && editDraft.origName && cleanName !== editDraft.origName) {
-        await axios.post('/stepcone/stepcone_backend/sc_rename_event.php', {
+        await axios.post(`${BASE}stepcone_backend/sc_rename_event.php`, {
           old_name: editDraft.origName,
           new_name: cleanName,
         }).catch(() => null);
@@ -547,7 +547,7 @@ const AdminSettings = () => {
       }
       nextWaMap[cleanName] = (editDraft.waLink || '').trim();
       if ((waLinks[editDraft.origName] || '') !== (editDraft.waLink || '').trim() || cleanName !== editDraft.origName) {
-        const wr = await axios.post('/stepcone/stepcone_backend/sc_whatsapp_links.php', { links: nextWaMap }).catch(() => null);
+        const wr = await axios.post(`${BASE}stepcone_backend/sc_whatsapp_links.php`, { links: nextWaMap }).catch(() => null);
         if (wr?.data?.status === 'success') setWaLinks(wr.data.links || nextWaMap);
         else setWaLinks(nextWaMap);
       }

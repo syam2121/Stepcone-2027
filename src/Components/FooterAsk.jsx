@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { notify } from '../utils/notify.js';
+import { BASE } from '../utils/paths.js';
 
 const WAIT_KEY = 'sc-last-question';
 const WAIT_MS = 10 * 60 * 1000;
@@ -27,7 +28,7 @@ const FooterAsk = () => {
     }
     setBusy(true);
     try {
-      const res = await axios.post('/stepcone/stepcone_backend/queries.php', {
+      const res = await axios.post(`${BASE}stepcone_backend/queries.php`, {
         query: query.trim(), mobile: mobile.trim(), email: user.email, name: user.username || 'Guest User',
       });
       if (res.data?.status === 'success') {

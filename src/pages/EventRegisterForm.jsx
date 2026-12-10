@@ -6,7 +6,7 @@ import './EventRegisterForm.css';
 import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
-import { PATHS } from '../utils/paths.js';
+import { PATHS, BASE } from '../utils/paths.js';
 
 const REG_PATH = '/events?view=all';
 
@@ -46,7 +46,7 @@ const EventRegisterForm = () => {
 
     useEffect(() => {
         let cancelled = false;
-        axios.get('/stepcone/stepcone_backend/userdata.php')
+        axios.get(`${BASE}stepcone_backend/userdata.php`)
             .then((res) => {
                 const mail = res.data?.session?.myemail;
                 if (!cancelled && mail) { setLeadEmail(mail); setLeadLocked(true); }

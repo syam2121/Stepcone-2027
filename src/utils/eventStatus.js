@@ -1,4 +1,5 @@
 import { getSiteConfig, getAvailabilityMap } from './contentOverride.js';
+import { BASE } from './paths.js';
 
 const DEPT_ALIASES = { 'AI&ML': 'AIML', 'AI&DS': 'AIDS', MECHANICAL: 'MECH' };
 
@@ -39,8 +40,8 @@ export const isGeneralRegistrationOpen = () => {
 export const resolvePublicRuleBookUrl = (ruleBook) => {
   const raw = String(ruleBook || '').trim();
   if (!raw) return '';
-  if (/^https?:\/\//i.test(raw) || raw.startsWith('/stepcone/')) return raw;
-  return `/stepcone/Assets/events_info${raw.startsWith('/') ? raw : `/${raw}`}`;
+  if (/^https?:\/\//i.test(raw) || raw.startsWith(BASE) || raw.startsWith('/stepcone/')) return raw;
+  return `${BASE}Assets/events_info${raw.startsWith('/') ? raw : `/${raw}`}`;
 };
 
 /** Finds the latest overridden copy of an event inside events.json by exact name (and attaches category). */

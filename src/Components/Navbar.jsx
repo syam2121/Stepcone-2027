@@ -5,7 +5,7 @@ import StepconeLogoImg from "/Assets/STEPCONE[1].webp";
 import "./Navbar.css";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 import { mayBeSignedIn, clearSignedInNote } from "../utils/session.js";
-import { PATHS } from '../utils/paths.js';
+import { PATHS, BASE } from '../utils/paths.js';
 
 const ABOUT = PATHS.about;
 const GENERAL = PATHS.general;
@@ -31,7 +31,7 @@ const Navbar = () => {
     let cancelled = false;
     (async () => {
       try {
-        const userRes = await axios.get("/stepcone/stepcone_backend/userdata.php");
+        const userRes = await axios.get(`${BASE}stepcone_backend/userdata.php`);
         if (cancelled) return;
         const d = userRes.data;
         if (d && d.user && d.session?.myemail) {

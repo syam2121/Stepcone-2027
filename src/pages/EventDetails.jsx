@@ -4,14 +4,14 @@ import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../utils/session.js';
 import './EventPage.css';
 import { posterFor } from '../utils/eventPosters.js';
-import { PATHS } from '../utils/paths.js';
+import { PATHS, BASE } from '../utils/paths.js';
 import { isEventClosed, findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 
 const REG_FORM_PATH = PATHS.eventForm;
 const LOGIN_PATH = PATHS.login;
-const PDF_BASE = '/stepcone/Assets/events_info';
+const PDF_BASE = `${BASE}Assets/events_info`;
 
 const CATEGORY_LABELS = { central: 'Central', signature: 'Signature', frontline: 'Frontline', onsite: 'On-site', workshops: 'Workshops' };
 const TBA = /^\s*(to be (informed|announced)|tba|-)?\s*$/i;
@@ -155,7 +155,7 @@ const EventDetails = () => {
   useEffect(() => {
     if (!mayBeSignedIn()) return; // never signed in on this browser: no need to ask the server
     setLoggedIn(true);
-    axios.get('/stepcone/stepcone_backend/isloggedin.php')
+    axios.get(`${BASE}stepcone_backend/isloggedin.php`)
       .then((res) => {
         if (res.data && res.data.isLoggedIn === '1') setLoggedIn(true);
         else if (res.data && res.data.isLoggedIn === '0') { setLoggedIn(false); clearSignedInNote(); }

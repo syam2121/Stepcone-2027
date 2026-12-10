@@ -208,10 +208,21 @@ function sc_cert_generate_id(PDO $db): string
 
 function sc_cert_site_url(): string
 {
+    if (function_exists('sc_site_base_url')) {
+        return sc_site_base_url();
+    }
     $local = dirname(__DIR__) . '/local_test/config.local.php';
     $cfgFile = is_file($local) ? $local : dirname(__DIR__) . '/admin_api/config.php';
     $cfg = is_file($cfgFile) ? require $cfgFile : [];
-    return rtrim((string) ($cfg['site_url'] ?? 'http://localhost/stepcone'), '/');
+    if (!empty($cfg['site_url'])) {
+        return rtrim((string) $cfg['site_url'], '/');
+    }
+    $fwdHttps = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $https = $fwdHttps || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $pos = stripos($script, '/stepcone_backend');
+    $mount = $pos !== false ? substr($script, 0, $pos) : '/stepcone';
+    return rtrim(($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $mount, '/');
 }
 
 function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool

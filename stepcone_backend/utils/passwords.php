@@ -96,11 +96,15 @@ function sc_pw_temp(int $len = 10): string
 /** The public address of the site, e.g. https://gmrit.edu.in/stepcone */
 function sc_pw_site_url(): string
 {
+    if (function_exists('sc_site_base_url')) {
+        return sc_site_base_url();
+    }
     $c = function_exists('sc_conf') ? sc_conf() : [];
     if (!empty($c['site_url'])) {
         return rtrim((string) $c['site_url'], '/');
     }
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $fwdHttps = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $https = $fwdHttps || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/stepcone';
 }
 

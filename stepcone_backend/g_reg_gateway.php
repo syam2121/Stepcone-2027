@@ -167,7 +167,7 @@ try {
   <div class="wrap">
     <div class="header">
       <div class="title">STEPCONE — General Registration</div>
-      <a class="btn" href="https://gmrit.edu.in/stepcone/">Back</a>
+      <a class="btn" href="' . sc_h(sc_site_url()) . '/">Back</a>
     </div>
     <div id="easebuzz-iframe" class="frame"></div>
     <div class="hint">Complete your payment in the embedded window. Do not refresh during payment.</div>

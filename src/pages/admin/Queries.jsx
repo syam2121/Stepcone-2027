@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
+import { BASE } from '../../utils/paths.js';
 import { exportExcelSheet, exportPrintablePdf } from '../../utils/exportTools.js';
 import './Spoc.css';
 
@@ -18,7 +19,7 @@ const Queries = () => {
     const load = useCallback(async (payload = {}) => {
         setError('');
         try {
-            const response = await axios.post('/stepcone/stepcone_backend/sc_queries_admin.php', payload);
+            const response = await axios.post(`${BASE}stepcone_backend/sc_queries_admin.php`, payload);
             const list = response.data?.allQueriesData;
             setStoredQueries(Array.isArray(list) ? list : []);
             if (typeof response.data?.replySent === 'boolean') {

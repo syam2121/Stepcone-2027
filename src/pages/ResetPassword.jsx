@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar.jsx';
-import { PATHS } from '../utils/paths.js';
+import { PATHS, BASE } from '../utils/paths.js';
 import './EventRegisterForm.css';
 
 // Opened from the link in the "forgot password" email: choose a new password.
@@ -22,7 +22,7 @@ const ResetPassword = () => {
         if (password !== again) { setError('The two passwords do not match.'); return; }
         setBusy(true);
         try {
-            const res = await axios.post('/stepcone/stepcone_backend/reset_password.php', { token, password });
+            const res = await axios.post(`${BASE}stepcone_backend/reset_password.php`, { token, password });
             if (res.data?.status === 'success') setDone(true);
             else setError(res.data?.message || 'Could not change the password.');
         } catch {

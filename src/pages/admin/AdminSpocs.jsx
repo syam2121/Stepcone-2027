@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
-import { APP_BASE } from '../../utils/paths.js';
+import { APP_BASE, BASE } from '../../utils/paths.js';
 import { exportExcelSheet } from '../../utils/exportTools.js';
 import './Spoc.css';
 
-const API = '/stepcone/stepcone_backend/sc_coordinators.php';
+const API = `${BASE}stepcone_backend/sc_coordinators.php`;
 const DEPTS = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE/IT/AI&ML/AI&DS', 'CENTRAL'];
 const CSE_SLOTS = ['CSE', 'IT', 'AI&ML', 'AI&DS'];
 const COVERAGE_SLOTS = [

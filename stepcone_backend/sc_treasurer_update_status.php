@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 if ($evRows) {
                     $evName = trim((string) ($evRows[0]['Eventname'] ?? ''));
                     $waLink = $evName !== '' ? sc_wa_get($evName) : '';
-                    $siteUrl = rtrim((string) (sc_conf()['site_url'] ?? 'https://gmrit.edu.in/stepcone'), '/');
+                    $siteUrl = sc_site_base_url();
                     sc_load_phpmailer();
                     $makeMailer = function () {
                         $m = new \PHPMailer\PHPMailer\PHPMailer(true);

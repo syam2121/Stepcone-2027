@@ -14,6 +14,30 @@ function sc_conf(): array
     return $c;
 }
 
+/**
+ * Resolve the public base URL dynamically (honoring config site_url override,
+ * reverse-proxy HTTPS headers, Host header, and /stepcone vs root mount).
+ */
+function sc_site_base_url(): string
+{
+    $c = sc_conf();
+    if (!empty($c['site_url'])) {
+        return rtrim((string) $c['site_url'], '/');
+    }
+    $cfHttps = isset($_SERVER['HTTP_CF_VISITOR']) && strpos((string) $_SERVER['HTTP_CF_VISITOR'], '"https"') !== false;
+    $fwdHttps = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $srvHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $port443 = (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+    $scheme = ($cfHttps || $fwdHttps || $srvHttps || $port443) ? 'https' : 'http';
+    $host = trim((string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost'));
+    if (strpos($host, ',') !== false) $host = trim(explode(',', $host)[0]);
+    if ($host === '') $host = 'localhost';
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $pos = stripos($script, '/stepcone_backend');
+    $mount = $pos !== false ? substr($script, 0, $pos) : '/stepcone';
+    return rtrim("$scheme://$host$mount", '/');
+}
+
 function sc_pdo(): PDO
 {
     $c = sc_conf();

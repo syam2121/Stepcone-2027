@@ -2,6 +2,14 @@
 const DEFAULT_W = 1600;
 const DEFAULT_H = 1131;
 
+function verifyHostPrefix() {
+  const baseNoSlash = String(import.meta.env.BASE_URL || '/stepcone/').replace(/\/$/, '');
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return `${window.location.host}${baseNoSlash}`;
+  }
+  return `gmrit.edu.in${baseNoSlash || '/stepcone'}`;
+}
+
 export const DEFAULT_CERT_FIELDS = {
   recipient_name: { enabled: true, x: 50, y: 48, fontSize: 56, color: '#0f172a', align: 'center', bold: true, uppercase: false, maxWidth: 76 },
   event_name: { enabled: true, x: 50, y: 58, fontSize: 34, color: '#1d6fb8', align: 'center', bold: true, uppercase: false, maxWidth: 74 },
@@ -132,7 +140,7 @@ export async function renderCertificateToCanvas(canvas, template, data, options 
       body_text: bodyFilled,
       cert_id: `ID: ${certId}`,
       issued_date: issuedDate,
-      verify_url: `Verify: gmrit.edu.in/stepcone/verify?id=${certId}`,
+      verify_url: `Verify: ${verifyHostPrefix()}/verify?id=${certId}`,
     };
 
     Object.entries(DEFAULT_CERT_FIELDS).forEach(([key, defCfg]) => {
@@ -302,7 +310,7 @@ export async function renderCertificateToCanvas(canvas, template, data, options 
 
   ctx.fillStyle = '#64748b';
   ctx.font = '500 17px "Plus Jakarta Sans", "Mulish", Arial, sans-serif';
-  ctx.fillText(`Verify authenticity online at gmrit.edu.in/stepcone/verify?id=${certId}`, W / 2, H - 72);
+  ctx.fillText(`Verify authenticity online at ${verifyHostPrefix()}/verify?id=${certId}`, W / 2, H - 72);
 
   return canvas.toDataURL('image/png');
 }

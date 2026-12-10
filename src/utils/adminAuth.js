@@ -3,10 +3,10 @@
 // server knows and expires after 7 days. It is attached to every call to the admin/treasurer endpoints
 // (stepcone_backend/sc_*.php), which refuse requests without it.
 import axios from 'axios';
-import { APP_BASE } from './paths.js';
+import { BASE } from './paths.js';
 
 const KEY = 'adminToken';
-const LOGIN_URL = '/stepcone/stepcone_backend/admin_api/index.php?action=login';
+const LOGIN_URL = `${BASE}stepcone_backend/admin_api/index.php?action=login`;
 const ADMIN_API = /stepcone_backend\/(sc_[A-Za-z0-9_]+\.php|admin_api\/index\.php)/;
 
 function readPayload(token) {

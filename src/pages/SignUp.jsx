@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import StepConeImg from '/Assets/STEPCONE[1].webp';
-import { PATHS } from '../utils/paths.js';
+import { PATHS, BASE } from '../utils/paths.js';
 import "./Login.css";
 import "./SignUp.css";
 
@@ -44,7 +44,7 @@ const SignUp = () => {
     // the server keeps the code; it only answers whether what was typed is right
     const checkOtp = async (otpFromForm) => {
         try {
-            const res = await axios.post("/stepcone/stepcone_backend/verify_otp.php", { email: myEmail.email, otp: String(otpFromForm) });
+            const res = await axios.post(`${BASE}stepcone_backend/verify_otp.php`, { email: myEmail.email, otp: String(otpFromForm) });
             return Boolean(res.data) && res.data.status === 'success';
         } catch { return false; }
     };
@@ -75,7 +75,7 @@ const SignUp = () => {
         }, 1000);
 
         try {
-            const response = await axios.post("/stepcone/stepcone_backend/otp.php", {
+            const response = await axios.post(`${BASE}stepcone_backend/otp.php`, {
                 email: myEmail.email,
                 username: myEmail.username,
                 affiliated: clgBelongs
@@ -136,7 +136,7 @@ const SignUp = () => {
         formData.append('password', formvalue.password);
 
         try {
-            const response = await axios.post("/stepcone/stepcone_backend/signUp.php", formData);
+            const response = await axios.post(`${BASE}stepcone_backend/signUp.php`, formData);
             const { status, message: serverMessage } = response.data;
 
             if (status === 1) {
