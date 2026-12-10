@@ -45,6 +45,13 @@ const EventRegisterForm = () => {
     const [error, setError] = useState('');
 
     useEffect(() => {
+        setSize(max);
+        setMembers(Array(Math.max(0, max - 1)).fill(''));
+        setPhones(Array(Math.max(0, max - 1)).fill(''));
+        setError('');
+    }, [event?.name, max, min]);
+
+    useEffect(() => {
         let cancelled = false;
         axios.get(`${BASE}stepcone_backend/userdata.php`)
             .then((res) => {
@@ -113,16 +120,24 @@ const EventRegisterForm = () => {
 
     const fee = isEventClosed(event, category) ? null : event.registrationFee;
     const people = Math.min(max, Math.max(min, size));
-    const shownMembers = members.slice(0, people - 1);
-    const shownPhones = phones.slice(0, people - 1);
+    const shownMembers = Array.from({ length: Math.max(0, people - 1) }, (_, idx) => members[idx] || '');
+    const shownPhones = Array.from({ length: Math.max(0, people - 1) }, (_, idx) => phones[idx] || '');
 
     const setMember = (i, v) => {
         if (error) setError('');
-        setMembers((m) => m.map((x, k) => (k === i ? v : x)));
+        setMembers((prev) => {
+            const next = Array.from({ length: Math.max(prev.length, people - 1) }, (_, idx) => prev[idx] || '');
+            next[i] = v;
+            return next;
+        });
     };
     const setPhone = (i, v) => {
         if (error) setError('');
-        setPhones((m) => m.map((x, k) => (k === i ? v : x)));
+        setPhones((prev) => {
+            const next = Array.from({ length: Math.max(prev.length, people - 1) }, (_, idx) => prev[idx] || '');
+            next[i] = v;
+            return next;
+        });
     };
 
     const submit = (e) => {

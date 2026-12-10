@@ -153,8 +153,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
         if ((string) $member['affiliated'] === '0' && (float) ($member['paid_amount'] ?? 0) < 500) {
             sc_alert_exit('Please make sure every external participant has completed general registration (minimum ₹500).');
         }
+        $already = sc_row(
+            "SELECT teamId FROM events WHERE TRIM(Eventname) = ? AND LOWER(TRIM(email)) = LOWER(TRIM(?)) AND LOWER(TRIM(COALESCE(TransStatus, ''))) = 'success' LIMIT 1",
+            [$eventName, (string) $member['email']]
+        );
+        if ($already) {
+            sc_alert_exit("Email {$member['email']} is already registered and confirmed for \"$eventName\" (Team ID: {$already['teamId']}).");
+        }
         $teamDetails[] = $member;
     }
+    $teamLeadEmail = (string) $teamDetails[0]['email'];
 
     // team id and pending rows, under a lock so two teams never get the same id
     $txnid = make_txnid();
@@ -237,7 +245,74 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     ];
 
     try {
-        // 1) Preferred: v2 initiate
+        // 1) Preferred: official Easebuzz initiateLink endpoint (returns access key directly)
+        $fallbackPayload = [
+            "key"         => $EASEBUZZ_KEY,
+            "txnid"       => $txnid,
+            "amount"      => $amountStr,
+            "productinfo" => $productinfo,
+            "firstname"   => $firstname,
+            "name"        => $firstname,
+            "email"       => $teamLeadEmail,
+            "phone"       => $phone,
+            "surl"        => $SUCCESS_URL,
+            "furl"        => $FAIL_URL,
+            "udf1"        => $udf1,
+            "udf2"        => $udf2,
+            "udf3"        => $udf3,
+            "udf4"        => $udf4,
+            "udf5"        => $udf5,
+            "udf6"        => $udf6,
+            "udf7"        => $udf7,
+            "udf8"        => $udf8,
+            "udf9"        => $udf9,
+            "udf10"       => $udf10,
+            "hash"        => $hash
+        ];
+        $endpoint_link = $EASEBUZZ_BASE . "/payment/initiateLink";
+        [$s_l, $r_l] = curl_post_form($endpoint_link, $fallbackPayload);
+
+        if ($s_l >= 200 && $s_l < 300) {
+            $respL = json_decode($r_l, true);
+            if (!$respL) {
+                $raw = trim($r_l);
+                if (!empty($raw) && !preg_match('/\s/', $raw) && strlen($raw) > 5) {
+                    header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($raw));
+                    exit;
+                }
+            } else {
+                $statusL = $respL['status'] ?? null;
+                $dataL   = $respL['data'] ?? null;
+
+                if ($statusL == 1 && is_string($dataL) && strlen($dataL) > 5 && !preg_match('/\s/', $dataL)) {
+                    header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($dataL));
+                    exit;
+                }
+
+                $paymentUrl = $respL['data']['payment_url'] ??
+                              $respL['data']['payment_link'] ??
+                              $respL['data']['link'] ??
+                              $respL['payment_url'] ??
+                              $respL['payment_link'] ??
+                              null;
+                $accessKey = $respL['data']['access_key'] ?? null;
+
+                if ($paymentUrl) {
+                    header("Location: " . $paymentUrl);
+                    exit;
+                }
+                if ($accessKey) {
+                    header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($accessKey));
+                    exit;
+                }
+                if (is_string($dataL) && !empty($dataL) && !preg_match('/\s/', $dataL)) {
+                    header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($dataL));
+                    exit;
+                }
+            }
+        }
+
+        // 2) Fallback: v2 initiate
         $endpoint_v2 = $EASEBUZZ_BASE . "/transaction/v2/initiate";
         [$s_v2, $r_v2] = curl_post_form($endpoint_v2, $initiatePayload);
 
@@ -251,12 +326,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
         }
 
         if ($accessKey || $paymentUrl) {
-            // Render iframe if access_key, else redirect to paymentUrl
             if ($paymentUrl) {
                 header("Location: " . $paymentUrl);
                 exit;
             }
-            // iframe page
             $checkoutJs = $EASEBUZZ_BASE . '/js/easebuzz-checkout.js';
             echo '<!DOCTYPE html>
 <html lang="en">
@@ -303,7 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
             exit;
         }
 
-        // 2) Try non-v2 initiate
+        // 3) Fallback: non-v2 initiate
         $endpoint_v1 = $EASEBUZZ_BASE . "/transaction/initiate";
         [$s_v1, $r_v1] = curl_post_form($endpoint_v1, $initiatePayload);
 
@@ -317,7 +390,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
                     header("Location: " . $paymentUrl);
                     exit;
                 }
-                // iframe page
                 $checkoutJs = $EASEBUZZ_BASE . '/js/easebuzz-checkout.js';
                 echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Easebuzz Payment</title>
@@ -336,98 +408,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
             }
         }
 
-        // 3) Fallback: initiateLink — responses vary; sometimes data is a token string
-        $fallbackPayload = [
-            "key"         => $EASEBUZZ_KEY,
-            "txnid"       => $txnid,
-            "amount"      => $amountStr,
-            "productinfo" => $productinfo,
-            "firstname"   => $firstname,
-            "name"        => $firstname, // some variants expect `name`
-            "email"       => $teamLeadEmail,
-            "phone"       => $phone,
-            "surl"        => $SUCCESS_URL,
-            "furl"        => $FAIL_URL,
-            "udf1"        => $udf1,
-            "udf2"        => $udf2,
-            "udf3"        => $udf3,
-            "udf4"        => $udf4,
-            "udf5"        => $udf5,
-            "udf6"        => $udf6,
-            "udf7"        => $udf7,
-            "udf8"        => $udf8,
-            "udf9"        => $udf9,
-            "udf10"       => $udf10,
-            "hash"        => $hash
-        ];
-        $endpoint_link = $EASEBUZZ_BASE . "/payment/initiateLink";
-        [$s_l, $r_l] = curl_post_form($endpoint_link, $fallbackPayload);
-
-        if ($s_l >= 200 && $s_l < 300) {
-            $respL = json_decode($r_l, true);
-
-            // If JSON parse failed, try to treat raw response as token
-            if (!$respL) {
-                $raw = trim($r_l);
-                // Basic validation: Token shouldn't have spaces and should be reasonably long
-                if (!empty($raw) && !preg_match('/\s/', $raw) && strlen($raw) > 5) {
-                    header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($raw));
-                    exit;
-                } else {
-                     error_log('paymentgateway: unexpected initiateLink response: ' . substr($raw, 0, 300));
-                     sc_alert_exit('Payment could not be started. Please try again in a few minutes.');
-                     exit;
-                }
-            }
-
-            $statusL = $respL['status'] ?? null;
-            $dataL   = $respL['data'] ?? null;
-
-            // Many accounts return data as string token when status = 1
-            // Validate: Must not contain spaces, must be alphanumeric-ish
-            if ($statusL == 1 && is_string($dataL) && strlen($dataL) > 5 && !preg_match('/\s/', $dataL)) {
-                header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($dataL));
-                exit;
-            }
-
-            // Otherwise check usual keys
-            $paymentUrl = $respL['data']['payment_url'] ??
-                          $respL['data']['payment_link'] ??
-                          $respL['data']['link'] ??
-                          $respL['payment_url'] ??
-                          $respL['payment_link'] ??
-                          null;
-            $accessKey = $respL['data']['access_key'] ?? null;
-
-            if ($paymentUrl) {
-                header("Location: " . $paymentUrl);
-                exit;
-            }
-            if ($accessKey) {
-                header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($accessKey));
-                exit;
-            }
-
-            // If data is present but not JSON object, handle string gracefully ONLY if it looks like a token
-            if (is_string($dataL) && !empty($dataL) && !preg_match('/\s/', $dataL)) {
-                header("Location: " . $EASEBUZZ_BASE . "/pay/" . rawurlencode($dataL));
-                exit;
-            }
-
-            $msg = $respL['message'] ?? $respL['error_desc'] ?? 'Unknown error from Easebuzz';
-            $raw = substr($r_l ?? '', 0, 500);
-            
-            // Show the actual error to the user
-            error_log('paymentgateway: initiation failed: ' . $msg . ' | ' . substr((string) $r_l, 0, 300));
-            sc_alert_exit('Payment could not be started. Please try again in a few minutes.');
-            exit;
-        } else {
-            // HTTP Error
-            $raw = substr($r_l ?? '', 0, 500);
-            error_log("paymentgateway: HTTP $s_l from Easebuzz: " . $raw);
-            sc_alert_exit('Payment could not be started. Please try again in a few minutes.');
-            exit;
-        }
+        error_log('paymentgateway: initiation failed | HTTP ' . $s_l . ' | ' . substr((string) $r_l, 0, 300));
+        sc_alert_exit('Payment could not be started. Please try again in a few minutes.');
+        exit;
 
     } catch (Exception $e) {
         error_log('paymentgateway: ' . $e->getMessage());

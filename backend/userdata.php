@@ -17,54 +17,40 @@ if (!$db_conn) {
 
 
 if (empty($_SESSION['myemail'])) { echo json_encode(["message" => "No records found"]); exit; }
-$email = mysqli_real_escape_string($db_conn, $_SESSION['myemail']);
-$affiliated = $_SESSION['aff'];
+$email = trim((string) $_SESSION['myemail']);
+$affiliated = (string) ($_SESSION['aff'] ?? '');
 
-if ($affiliated == '0') {
-    $sql = "SELECT * FROM non_gmrit WHERE email = '$email'";
-    $result = $db_conn->query($sql);
-    if ($result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            unset($row['pass']);
-            echo json_encode([
-                "user" => $row,
-                "session" => [
-                    "userid" => $_SESSION['userid'] ?? null,
-                    "aff" => $_SESSION['aff'] ?? null,
-                    "mobile" => $_SESSION['mobile'] ?? null,
-                    "myemail" => $_SESSION['myemail'] ?? null,
-                    "username" => $_SESSION['username'] ?? null,
-                    "accomodation" => $_SESSION['accomodation'] ?? null,
-                    "stepcone_id" => $_SESSION['stepcone_id'] ?? null,
-                    "paid_amount" => $_SESSION['paid_amount'] ?? null,
-                    "access" => $_SESSION['access'] ?? null
-                ]
-            ]);
-        }
-    } else {
-        echo json_encode(["message" => "No records found"]);
+$table = ($affiliated === '0') ? 'non_gmrit' : 'gmrit';
+$stmt = $db_conn->prepare("SELECT * FROM `$table` WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) LIMIT 1");
+if (!$stmt) {
+    echo json_encode(["message" => "No records found"]);
+    $db_conn->close();
+    exit;
+}
+$stmt->bind_param('s', $email);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result ? $result->fetch_assoc() : null;
+$stmt->close();
+
+if ($row) {
+    unset($row['pass']);
+    $sess = [
+        "userid" => $_SESSION['userid'] ?? null,
+        "aff" => $_SESSION['aff'] ?? null,
+        "mobile" => $_SESSION['mobile'] ?? null,
+        "myemail" => $_SESSION['myemail'] ?? null,
+        "username" => $_SESSION['username'] ?? null,
+        "access" => $_SESSION['access'] ?? null,
+    ];
+    if ($affiliated === '0') {
+        $sess["accomodation"] = $_SESSION['accomodation'] ?? null;
+        $sess["stepcone_id"] = $_SESSION['stepcone_id'] ?? null;
+        $sess["paid_amount"] = $_SESSION['paid_amount'] ?? null;
     }
+    echo json_encode(["user" => $row, "session" => $sess]);
 } else {
-    $sql = "SELECT * FROM gmrit WHERE email = '$email'";
-    $result = $db_conn->query($sql);
-    if ($result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            unset($row['pass']);
-            echo json_encode([
-                "user" => $row,
-                "session" => [
-                    "userid" => $_SESSION['userid'] ?? null,
-                    "aff" => $_SESSION['aff'] ?? null,
-                    "mobile" => $_SESSION['mobile'] ?? null,
-                    "myemail" => $_SESSION['myemail'] ?? null,
-                    "username" => $_SESSION['username'] ?? null,
-                    "access" => $_SESSION['access'] ?? null
-                ]
-            ]);
-        }
-    } else {
-        echo json_encode(["message" => "No records found"]);
-    }
+    echo json_encode(["message" => "No records found"]);
 }
 
 

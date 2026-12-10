@@ -85,7 +85,7 @@ if ($resp && $lead && !sc_is_success($resp)) {
                     <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
                     <p><strong>Status:</strong> <?php echo sc_h($status); ?></p>
                 </div>
-                <button class="btn btn-danger" onclick="window.history.go(-3)">Retry Payment</button>
+                <a class="btn btn-danger" href="<?php echo sc_h(sc_site_url()); ?>/checkout">Retry Payment</a>
                 <a class="btn btn-info" href="<?php echo sc_h(sc_site_url()); ?>/">Home</a>
             </div>
             <div>

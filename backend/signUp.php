@@ -45,16 +45,18 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $userpostdata = $_POST;
 
-$username = $userpostdata['username'] ?? null;
-$affiliated = $userpostdata['affiliated'] ?? null;
-$jntu = $userpostdata['jntu'] ?? null;
-$useremail = $userpostdata['email'] ?? null;
-$mobile = $userpostdata['mobile'] ?? null;
-$year = $userpostdata['year'] ?? null;
+$username = trim((string) ($userpostdata['username'] ?? ''));
+$affiliated = trim((string) ($userpostdata['affiliated'] ?? ''));
+$jntu = strtoupper(trim((string) ($userpostdata['jntu'] ?? '')));
+$useremail = strtolower(trim((string) ($userpostdata['email'] ?? '')));
+$mobile = preg_replace('/\D+/', '', (string) ($userpostdata['mobile'] ?? ''));
+if (strlen($mobile) === 12 && strpos($mobile, '91') === 0) $mobile = substr($mobile, 2);
+if (strlen($mobile) === 11 && $mobile[0] === '0') $mobile = substr($mobile, 1);
+$year = trim((string) ($userpostdata['year'] ?? ''));
 $branch = $userpostdata['branch'] ?? null;
-$gender = $userpostdata['gender'] ?? null;
-$password = $userpostdata['password'] ?? null;
-$non_gmrit = $userpostdata['nongmrit_clg'] ?? null;
+$gender = trim((string) ($userpostdata['gender'] ?? ''));
+$password = (string) ($userpostdata['password'] ?? '');
+$non_gmrit = trim((string) ($userpostdata['nongmrit_clg'] ?? ''));
 
 
 
@@ -66,13 +68,12 @@ $non_gmrit = $userpostdata['nongmrit_clg'] ?? null;
 // }
 
 
-// Remove whitespaces from the mobile number
-$mobile = preg_replace('/\s+/', '', (string) $mobile);
-if (!$useremail || strtolower(trim($useremail)) !== ($_SESSION['otp_ok_email'] ?? '') || time() > ($_SESSION['otp_ok_until'] ?? 0)) {
+// Validate verified email & required fields
+if (!$useremail || $useremail !== ($_SESSION['otp_ok_email'] ?? '') || time() > ($_SESSION['otp_ok_until'] ?? 0)) {
     sendErrorResponse("Please verify your email with the code we send you.");
 }
-if (!$username || !$useremail || !$mobile || !$password) {
-    sendErrorResponse("Missing required fields.");
+if ($username === '' || $useremail === '' || !preg_match('/^\d{10}$/', $mobile) || strlen($password) < 6) {
+    sendErrorResponse("Missing or invalid required fields (check 10-digit mobile and 6+ character password).");
 }
 
 // Validate department against canonical dropdown values (accept common full-name aliases)
@@ -190,42 +191,52 @@ $storedPass = sc_pw_for_storage($db_conn, $affiliated === "1" ? 'gmrit' : 'non_g
 $stmt->bindParam(':pass', $storedPass);
 
 if ($stmt->execute()) {
-    $mail->addAddress($useremail);
-    $mail->isHTML(true);
-    $mail->Subject = 'STEPCONE! Sign Up Successful';
-    $mail->Body = "
-    <div style='font-family: Arial, sans-serif; color: #333; background-color: #f4f7f6; padding: 20px;'>
-        <div style='max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 15px;'>
-            <h2 style='text-align: center; color: #4CAF50; font-size: 22px;'>Welcome to StepCone!</h2>
-            
-            <p style='font-size: 14px; line-height: 1.6; text-align: justify;'>Dear <strong>$username</strong>,</p>
-            <p style='font-size: 14px; line-height: 1.6; text-align: justify;  color: #555;'>Thank you for registering on the StepCone website. We are thrilled to have you join us!</p>
-    
-            <p style='font-size: 14px; line-height: 1.6; text-align: justify;  color: #555;'>Your registration was successful. You can now explore all the features we offer. If you have any questions or need assistance, feel free to reach out to us anytime.</p>
-    
-            <p style='font-size: 14px; line-height: 1.6;'>Here are your account details:</p>
-            <table style='width: 100%; margin-top: 15px; font-size: 14px; line-height: 1.4; border-collapse: collapse;'>
-                <tr>
-                    <td style='padding: 8px; font-weight: bold; color: #4CAF50; width: 30%;'>Username:</td>
-                    <td style='padding: 8px;'>$username</td>
-                </tr>
-                <tr>
-                    <td style='padding: 8px; font-weight: bold; color: #4CAF50;'>Email:</td>
-                    <td style='padding: 8px; word-break: break-word;'>$useremail</td>
-                </tr>
-            </table>
-    
-            <p style='font-size: 14px; line-height: 1.6; margin-top: 20px;'>You can now <a href='#' style='color: #4CAF50; text-decoration: none;'>log in</a> and start exploring the website.</p>
-    
-            <p style='font-size: 14px; line-height: 1.6;'>Best regards,<br>The Stepcone Team</p>
-            
-            <div style='text-align: center; margin-top: 25px; padding-top: 15px; border-top: 1px solid #eaeaea;'>
-                <p style='font-size: 12px; color: #888; line-height: 1.4;'>This email was sent to <strong>$useremail</strong>. If you did not register on our website, please disregard this message.</p>
+    unset($_SESSION['otp_ok_email'], $_SESSION['otp_ok_until']);
+    $safeName = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+    $safeEmail = htmlspecialchars($useremail, ENT_QUOTES, 'UTF-8');
+    $loginUrl = htmlspecialchars(sc_site_base_url() . '/login', ENT_QUOTES, 'UTF-8');
+    try {
+        $mail->Timeout = 12;
+        $mail->addAddress($useremail);
+        $mail->isHTML(true);
+        $mail->Subject = 'STEPCONE! Sign Up Successful';
+        $mail->Body = "
+        <div style='font-family: Arial, sans-serif; color: #333; background-color: #f4f7f6; padding: 20px;'>
+            <div style='max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 15px;'>
+                <h2 style='text-align: center; color: #4CAF50; font-size: 22px;'>Welcome to StepCone!</h2>
+                <p style='font-size: 14px; line-height: 1.6; text-align: justify;'>Dear <strong>$safeName</strong>,</p>
+                <p style='font-size: 14px; line-height: 1.6; text-align: justify; color: #555;'>Thank you for registering on the StepCone website. We are thrilled to have you join us!</p>
+                <p style='font-size: 14px; line-height: 1.6; text-align: justify; color: #555;'>Your registration was successful. You can now explore all the features we offer. If you have any questions or need assistance, feel free to reach out to us anytime.</p>
+                <p style='font-size: 14px; line-height: 1.6;'>Here are your account details:</p>
+                <table style='width: 100%; margin-top: 15px; font-size: 14px; line-height: 1.4; border-collapse: collapse;'>
+                    <tr>
+                        <td style='padding: 8px; font-weight: bold; color: #4CAF50; width: 30%;'>Username:</td>
+                        <td style='padding: 8px;'>$safeName</td>
+                    </tr>
+                    <tr>
+                        <td style='padding: 8px; font-weight: bold; color: #4CAF50;'>Email:</td>
+                        <td style='padding: 8px; word-break: break-word;'>$safeEmail</td>
+                    </tr>
+                </table>
+                <p style='font-size: 14px; line-height: 1.6; margin-top: 20px;'>You can now <a href='$loginUrl' style='color: #4CAF50; text-decoration: none;'>log in</a> and start exploring the website.</p>
+                <p style='font-size: 14px; line-height: 1.6;'>Best regards,<br>The Stepcone Team</p>
+                <div style='text-align: center; margin-top: 25px; padding-top: 15px; border-top: 1px solid #eaeaea;'>
+                    <p style='font-size: 12px; color: #888; line-height: 1.4;'>This email was sent to <strong>$safeEmail</strong>. If you did not register on our website, please disregard this message.</p>
+                </div>
             </div>
         </div>
-    </div>
-    ";
-    $mail->send();
+        ";
+        try {
+            $mail->send();
+        } catch (Throwable $mailErr) {
+            error_log('signUp.php primary mail failed: ' . $mailErr->getMessage());
+            if (sc_smtp_backup($mail)) {
+                $mail->send();
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('signUp.php welcome mail skipped: ' . $e->getMessage());
+    }
 
     echo json_encode(["status" => 1, "message" => "Signup Successful"]);
 } else {
