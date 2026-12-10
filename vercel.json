@@ -1,6 +1,6 @@
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "out",
+  "buildCommand": "npm --prefix frontend run build",
+  "outputDirectory": "frontend/out",
   "rewrites": [
     { "source": "/stepcone/:path*", "destination": "/:path*" },
     { "source": "/((?!bundle/|Assets/|assets_sc/|fonts/|admin-control/).*)", "destination": "/index.html" }

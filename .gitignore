@@ -8,8 +8,11 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+frontend/node_modules
 dist
 dist-ssr
+frontend/dist
+frontend/dist-ssr
 *.local
 
 # Editor directories and files
@@ -23,29 +26,27 @@ dist-ssr
 *.sln
 *.sw?
 
-# admin API secrets/state
-stepcone_backend/admin_api/config.php
+# Backend secrets & runtime state
+backend/admin_api/config.php
+backend/hitcount.txt
+backend/upload/certificates/
+backend/upload/cert_templates/
 
-# original backend files with secrets, kept locally only
+# Database seeds (student names/hashed passwords) & backups (private)
+db/seeds/
+db/backups/*
+!db/backups/.htaccess
+
+# Legacy local archive/test folders
 _backend_archive/
 asset_archive/
-
-# private local test copy (database files, test config, fake mailbox)
 local_test/
+deployment/
 
-# private notes (contain the admin login), android local files, release APK, live visit counter
+# Private notes & Android local build artifacts
 motham ela work avvutadhi ani.txt
 .claude/
 admin_app/android/local.properties
 admin_app/android/**/build/
 admin_app/*.apk
 admin_app/node_modules/
-stepcone_backend/hitcount.txt
-
-# deployment package, config and student passwords (private)
-deployment/
-
-# student logins loaded on first run (names and hashed passwords)
-stepcone_backend/ops/data/
-stepcone_backend/upload/certificates/
-stepcone_backend/upload/cert_templates/

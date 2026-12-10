@@ -7,7 +7,7 @@
     "sync": "cap sync android",
     "apk": "cap sync android && cd android && gradlew.bat assembleDebug",
     "serve": "node serve.js",
-    "sync-web": "node -e \"require(\\\"fs\\\").cpSync(\\\"www\\\",\\\"../public/admin-control\\\",{recursive:true})\""
+    "sync-web": "node -e \"require(\\\"fs\\\").cpSync(\\\"www\\\",\\\"../frontend/public/admin-control\\\",{recursive:true})\""
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
