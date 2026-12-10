@@ -151,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
             sc_alert_exit("Email $email is not registered with STEPCONE.");
         }
         if ((string) $member['affiliated'] === '0' && (float) ($member['paid_amount'] ?? 0) < 500) {
-            sc_alert_exit('Please make sure every external participant has completed general registration (minimum ₹500).');
+            sc_alert_exit('Please make sure every external participant has completed general registration (the ₹600 pass, or ₹800 with stay).');
         }
         $already = sc_row(
             "SELECT teamId FROM events WHERE TRIM(Eventname) = ? AND LOWER(TRIM(email)) = LOWER(TRIM(?)) AND LOWER(TRIM(COALESCE(TransStatus, ''))) = 'success' LIMIT 1",

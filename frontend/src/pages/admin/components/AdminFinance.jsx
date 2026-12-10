@@ -461,7 +461,7 @@ export default function AdminFinance({ onEditEvent }) {
                       <td className="cd-wrap">{r.Eventname}</td>
                       <td className="cd-wrap">
                         <strong>{r.username}</strong>
-                        <div style={{ fontSize: '.76rem', color: '#475569' }}>
+                        <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
                           {[r.email, r.mobile].filter(Boolean).join(' · ') || '-'}
                         </div>
                       </td>
@@ -567,7 +567,7 @@ export default function AdminFinance({ onEditEvent }) {
                         <tr key={`${s.email}-${idx}`}>
                           <td className="cd-wrap">
                             <strong>{s.username}</strong>
-                            <div style={{ fontSize: '.74rem', color: '#475569' }}>{s.email}</div>
+                            <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>{s.email}</div>
                           </td>
                           <td>{s.jntuno || '-'}</td>
                           <td>{s.branch} / {s.term}</td>

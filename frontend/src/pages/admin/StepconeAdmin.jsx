@@ -89,7 +89,7 @@ export default function StepconeAdmin({ initialSection }) {
       subtitle={subtitle}
     >
       <Suspense fallback={
-        <div className="cd-card" style={{ padding: 28, textAlign: 'center', color: '#637089' }}>
+        <div className="cd-card" style={{ padding: 28, textAlign: 'center', color: 'var(--ap-text-2)' }}>
           Loading workspace module...
         </div>
       }>

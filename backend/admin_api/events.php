@@ -223,8 +223,8 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             try {
                 $gr = $pdo->query(
                     "SELECT COUNT(*) AS total_paid,
-                            SUM(paid_amount = 700) AS package_700,
-                            SUM(paid_amount = 500) AS package_500,
+                            SUM(paid_amount IN (800, 700)) AS package_700,
+                            SUM(paid_amount IN (600, 500)) AS package_500,
                             SUM(paid_amount IN (375, 525)) AS package_bulk
                      FROM `non_gmrit`
                      WHERE `paid_amount` > 0 OR `TransStatus` IN ('1', 'success')"

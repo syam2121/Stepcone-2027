@@ -9,7 +9,7 @@ import { BASE } from '../utils/paths.js';
 
 const PACKAGES = [
   {
-    amount: 700,
+    amount: 800,
     title: 'Stay and attend',
     points: [
       'Two-day on-campus accommodation with food.',
@@ -21,7 +21,7 @@ const PACKAGES = [
     note: 'Individual event registration is still needed to take part in a specific event.',
   },
   {
-    amount: 500,
+    amount: 600,
     title: 'Attend only',
     points: [
       'Food is not included.',

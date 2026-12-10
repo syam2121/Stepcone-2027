@@ -1,0 +1,85 @@
+/* Admin, SPOC and admin sign-in colours: the same palette as the public site, in both themes.
+   Every colour in the admin screens is one of these tokens, so the portal follows the site's light / dark switch.
+   Defined on <html> so pop-ups rendered outside the portal (modals, toasts) get them too. */
+
+/* light (the site's light palette) */
+html {
+  --ap-scheme: light;
+  --ap-page: #f3f8f8;
+  --ap-card: #ffffff;
+  --ap-raised: #eef5f4;
+  --ap-line: rgba(6, 21, 28, .12);
+  --ap-line-strong: rgba(6, 21, 28, .22);
+  --ap-ink: #0b1f29;
+  --ap-text: #1f3a44;
+  --ap-text-2: #3d5961;
+  --ap-text-3: #556e74;
+  --ap-accent: #1a7a34;
+  --ap-accent-hover: #146329;
+  --ap-accent-text: #176b2e;
+  --ap-accent-line: rgba(26, 122, 52, .35);
+  --ap-accent-soft: #e4f4e8;
+  --ap-on-accent: #ffffff;
+  --ap-ok: #1a7a34;
+  --ap-ok-line: rgba(26, 122, 52, .35);
+  --ap-red: #b42318;
+  --ap-red-soft: #fdecea;
+  --ap-red-line: #f5c2bd;
+  --ap-gold: #8a5d00;
+  --ap-gold-soft: #fbf1dc;
+  --ap-gold-line: #ecd29a;
+  --ap-blue: #1d6fb8;
+  --ap-blue-soft: #e3eef9;
+  --ap-shadow: 0 1px 2px rgba(15, 40, 50, .06), 0 8px 24px rgba(15, 40, 50, .08);
+  --ap-topbar: #0b1f29;
+  --ap-on-topbar: #e9f3f1;
+}
+
+/* dark (the site's default, classic palette) */
+html[data-theme="classic"]:not([data-mode="light"]) {
+  --ap-scheme: dark;
+  --ap-page: #06151c;
+  --ap-card: #0b1f29;
+  --ap-raised: #112a36;
+  --ap-line: rgba(214, 238, 236, .14);
+  --ap-line-strong: rgba(214, 238, 236, .28);
+  --ap-ink: #e9f3f1;
+  --ap-text: #cfe0de;
+  --ap-text-2: #a3bcbd;
+  --ap-text-3: #7b979c;
+  --ap-accent: #6fdc7a;
+  --ap-accent-hover: #8de896;
+  --ap-accent-text: #8fe3a0;
+  --ap-accent-line: rgba(111, 220, 122, .35);
+  --ap-accent-soft: rgba(111, 220, 122, .12);
+  --ap-on-accent: #04130c;
+  --ap-ok: #6fdc7a;
+  --ap-ok-line: rgba(111, 220, 122, .35);
+  --ap-red: #ff8a80;
+  --ap-red-soft: rgba(255, 138, 128, .12);
+  --ap-red-line: rgba(255, 138, 128, .35);
+  --ap-gold: #f2c14e;
+  --ap-gold-soft: rgba(242, 193, 78, .12);
+  --ap-gold-line: rgba(242, 193, 78, .35);
+  --ap-blue: #5cc0ff;
+  --ap-blue-soft: rgba(92, 192, 255, .12);
+  --ap-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+  --ap-topbar: #0b1f29;
+  --ap-on-topbar: #e9f3f1;
+}
+
+/* one heading scale for the admin, SPOC and sign-in screens and their pop-ups
+   (the public site's large h2 style must not leak in: section titles were bigger than the page title) */
+html body .ap-shell h1, html body .cd-page h1, html body .al-page h1 {
+  font-size: 1.5rem !important; line-height: 1.25 !important; font-weight: 800 !important; letter-spacing: -.01em !important; margin-bottom: 4px;
+}
+html body .ap-shell h2, html body .cd-page h2, html body .sc-modal h2, html body .ap-modal-head h2 {
+  font-size: 1.12rem !important; line-height: 1.3 !important; font-weight: 750 !important; letter-spacing: -.005em !important;
+}
+html body .ap-shell h3, html body .cd-page h3, html body .sc-modal h3 {
+  font-size: 1rem !important; line-height: 1.35 !important; font-weight: 700 !important;
+}
+html body .ap-shell h4, html body .cd-page h4 { font-size: .92rem !important; font-weight: 700 !important; }
+
+/* the selected menu item: every part of its label in the text-on-accent colour */
+html body .ap-shell .ap-nav-btn.is-active, html body .ap-shell .ap-nav-btn.is-active * { color: var(--ap-on-accent) !important; }

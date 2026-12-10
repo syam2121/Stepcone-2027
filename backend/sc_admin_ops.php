@@ -425,7 +425,7 @@ if ($action === 'create_student') {
         if ($chk->fetchColumn()) Response::error('External student account already exists with this email.');
 
         $stepconeId = 'SC27E' . random_int(10000, 99999);
-        $paid = in_array($passAmount, [375, 500, 525, 700], true) ? $passAmount : 0;
+        $paid = in_array($passAmount, [375, 525, 500, 600, 700, 800], true) ? $passAmount : 0;
         $accom = in_array($paid, [525, 700], true) ? '1' : '0';
         $tStatus = $paid > 0 ? 'success' : '';
         $tId = $paid > 0 ? ('ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)))) : '';
@@ -443,11 +443,11 @@ if ($action === 'create_student') {
 
 if ($action === 'verify_external_pass') {
     $email = strtolower(trim((string) ($in['email'] ?? '')));
-    $amount = (int) ($in['paid_amount'] ?? 500);
-    if (!in_array($amount, [375, 500, 525, 700], true)) Response::error('External pass amount must be 375, 500, 525, or 700.');
+    $amount = (int) ($in['paid_amount'] ?? 600);
+    if (!in_array($amount, [375, 525, 600, 800], true)) Response::error('External pass amount must be 600 (pass only), 800 (with stay), or the bulk rates 375 / 525.');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) Response::error('Valid student email is required.');
 
-    $accom = in_array($amount, [525, 700], true) ? '1' : '0';
+    $accom = in_array($amount, [525, 700, 800], true) ? '1' : '0';
     $txn = 'ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)));
     $st = $db->prepare("UPDATE `non_gmrit` SET paid_amount = :amt, accomodation = :ac, TransStatus = 'success', TransId = :tx WHERE LOWER(TRIM(email)) = :em LIMIT 1");
     $st->execute([':amt' => (string) $amount, ':ac' => $accom, ':tx' => $txn, ':em' => $email]);

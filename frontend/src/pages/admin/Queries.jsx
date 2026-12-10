@@ -4,6 +4,7 @@ import { notify } from '../../utils/notify.js';
 import { BASE } from '../../utils/paths.js';
 import { exportExcelSheet, exportPrintablePdf } from '../../utils/exportTools.js';
 import './Spoc.css';
+import './AdminTheme.css';
 
 // Help-desk queries manager for Admin and Treasurer (unified light UI matching StepconeAdmin & SPOC portals).
 const Queries = () => {
@@ -153,12 +154,12 @@ const Queries = () => {
                                         <td><strong>{q.username}</strong></td>
                                         <td>
                                             <div>{q.email}</div>
-                                            <div style={{ fontSize: '.78rem', color: '#637089' }}>{q.mobile}</div>
+                                            <div style={{ fontSize: '.78rem', color: 'var(--ap-text-2)' }}>{q.mobile}</div>
                                         </td>
                                         <td className="cd-wrap">{q.query}</td>
                                         <td className="cd-wrap" style={{ minWidth: 240 }}>
                                             {!isPending && q.reply && (
-                                                <div style={{ fontSize: '.8rem', color: '#0c6b49', marginBottom: 6 }}>
+                                                <div style={{ fontSize: '.8rem', color: 'var(--ap-ok)', marginBottom: 6 }}>
                                                     <strong>Answered:</strong> {q.reply}
                                                 </div>
                                             )}

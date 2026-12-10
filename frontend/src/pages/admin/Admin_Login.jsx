@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import StepconeLogo from '/Assets/STEPCONE[1].webp';
 import { adminLogin, isAdmin } from '../../utils/adminAuth.js';
 import './Admin_Login.css';
+import './AdminTheme.css';
 
 // Sign-in for the admin and treasurer dashboards. The password is checked on the server.
 const DASH_PATH = '/B90sc86-2025-adm-g19M98R';

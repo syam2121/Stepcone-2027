@@ -5,6 +5,8 @@ import { BASE } from '../../utils/paths';
 import { adminLogout } from '../../utils/adminAuth';
 import './Spoc.css';
 import './AdminPortal.css';
+import './AdminTheme.css';
+import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
 
 export const ADMIN_BASE_PATH = '/B90sc86-2025-adm-g19M98R';
 
@@ -153,6 +155,7 @@ export default function AdminShell({
               {siteOn ? 'Site Live' : 'Site Offline'}
             </span>
           )}
+          <ThemeSwitch className="ap-ts" />
           <Link to="/" className="ap-top-btn ap-hide-sm">Public Site</Link>
           <button type="button" className="ap-top-btn ap-top-btn--danger" onClick={signOut}>
             Sign Out
@@ -165,7 +168,7 @@ export default function AdminShell({
 
         <aside className="ap-side" aria-label="Admin Portal Navigation">
           <div className="ap-side-head-mobile">
-            <strong style={{ fontSize: '.95rem', color: '#0f172a' }}>Admin Menu</strong>
+            <strong style={{ fontSize: '.95rem', color: 'var(--ap-ink)' }}>Admin Menu</strong>
             <button type="button" className="ap-top-btn" onClick={() => setMobileOpen(false)}>Close</button>
           </div>
 

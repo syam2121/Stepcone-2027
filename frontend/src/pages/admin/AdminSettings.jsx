@@ -700,7 +700,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
             <label className="cd-check" htmlFor="gate-general">
               <input id="gate-general" type="checkbox" checked={!!cfg.registrations.generalOpen}
                 onChange={(e) => setCfg({ ...cfg, registrations: { ...cfg.registrations, generalOpen: e.target.checked } })} />
-              General Registration Open (₹500 / ₹700)
+              General Registration Open (₹600 pass / ₹800 with stay)
             </label>
             <label className="cd-check" htmlFor="gate-central">
               <input id="gate-central" type="checkbox" checked={!!cfg.registrations.centralOpen}
@@ -712,7 +712,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
             {DEPTS.map((d) => {
               const open = cfg.registrations.departmentsOpen?.[d] !== false;
               return (
-                <label key={d} className="cd-check" htmlFor={`gate-dept-${d}`} style={{ background: '#fff', padding: '8px 12px', borderRadius: 10, border: '1px solid #e3e8f1' }}>
+                <label key={d} className="cd-check" htmlFor={`gate-dept-${d}`} style={{ background: 'var(--ap-card)', padding: '8px 12px', borderRadius: 10, border: '1px solid var(--ap-line)' }}>
                   <input id={`gate-dept-${d}`} type="checkbox" checked={open}
                     onChange={(e) => setCfg({
                       ...cfg,
@@ -743,7 +743,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <input id={`theme-${key}-picker`} type="color" value={cfg.theme[key] || '#2563eb'}
                     onChange={(e) => setCfg({ ...cfg, theme: { ...cfg.theme, [key]: e.target.value } })}
-                    style={{ width: 42, height: 38, padding: 2, borderRadius: 8, border: '1px solid #d3dbe8', cursor: 'pointer', flexShrink: 0 }} />
+                    style={{ width: 42, height: 38, padding: 2, borderRadius: 8, border: '1px solid var(--ap-line-strong)', cursor: 'pointer', flexShrink: 0 }} />
                   <input id={`theme-${key}`} value={cfg.theme[key] || ''}
                     onChange={(e) => setCfg({ ...cfg, theme: { ...cfg.theme, [key]: e.target.value } })} />
                 </div>
@@ -875,7 +875,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
                           onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { teamTarget: Math.max(0, Number(e.target.value) || 0) })}
                           style={{ width: 62, padding: '5px 8px' }} />
                         {typeof paidTeams === 'number' && (
-                          <span style={{ fontSize: '.74rem', color: '#475569', whiteSpace: 'nowrap' }}>{paidTeams} reg</span>
+                          <span style={{ fontSize: '.74rem', color: 'var(--ap-text-2)', whiteSpace: 'nowrap' }}>{paidTeams} reg</span>
                         )}
                       </div>
                     </td>
@@ -883,8 +883,8 @@ const AdminSettings = ({ focusEvent = '' }) => {
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                         <input id={`adm-col-${fieldKey}`} name={`color_${fieldKey}`} type="color" aria-label={`Poster color for ${ev.name}`} value={ev.posterColor || cfg.theme.primary || '#2563eb'}
                           onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { posterColor: e.target.value })}
-                          style={{ width: 30, height: 28, padding: 1, borderRadius: 6, border: '1px solid #cbd5e1', cursor: 'pointer', flexShrink: 0 }} />
-                        <span style={{ fontSize: '.75rem', color: '#475569' }}>{ev.posterColor || 'Default'}</span>
+                          style={{ width: 30, height: 28, padding: 1, borderRadius: 6, border: '1px solid var(--ap-line-strong)', cursor: 'pointer', flexShrink: 0 }} />
+                        <span style={{ fontSize: '.75rem', color: 'var(--ap-text-2)' }}>{ev.posterColor || 'Default'}</span>
                       </div>
                     </td>
                     <td style={{ minWidth: 150 }}>
@@ -934,7 +934,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
           <form className="sc-modal sc-modal--wide" onSubmit={saveEditorModal}>
             <div className="ap-modal-head">
               <div>
-                <span style={{ fontSize: '.78rem', fontWeight: 700, color: '#4f5625' }}>
+                <span style={{ fontSize: '.78rem', fontWeight: 700, color: 'var(--ap-accent)' }}>
                   {editDraft.isNew ? 'NEW EVENT' : `${String(editDraft.category || '').toUpperCase()} · ${editDraft.dept}`}
                 </span>
                 <h2 id="ev-edit-title" style={{ margin: '2px 0 0' }}>{editDraft.name || (editDraft.isNew ? 'Create New Event' : 'Edit Event')}</h2>
@@ -984,13 +984,13 @@ const AdminSettings = ({ focusEvent = '' }) => {
                           </label>
                         </>
                       ) : (
-                        <span style={{ fontSize: '.78rem', color: '#64748b' }}>Save event first to upload poster/PDF files.</span>
+                        <span style={{ fontSize: '.78rem', color: 'var(--ap-text-3)' }}>Save event first to upload poster/PDF files.</span>
                       )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <input type="color" value={editDraft.posterColor || cfg.theme.primary || '#2563eb'}
                           onChange={(e) => setEditDraft({ ...editDraft, posterColor: e.target.value })}
-                          style={{ width: 36, height: 32, padding: 2, borderRadius: 8, border: '1px solid #cbd5e1', cursor: 'pointer' }} />
-                        <span style={{ fontSize: '.8rem', color: '#475569' }}>{editDraft.posterColor || 'Default border'}</span>
+                          style={{ width: 36, height: 32, padding: 2, borderRadius: 8, border: '1px solid var(--ap-line-strong)', cursor: 'pointer' }} />
+                        <span style={{ fontSize: '.8rem', color: 'var(--ap-text-2)' }}>{editDraft.posterColor || 'Default border'}</span>
                         {editDraft.posterColor && (
                           <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 8px', fontSize: '.75rem' }}
                             onClick={() => setEditDraft({ ...editDraft, posterColor: '' })}>
@@ -1145,7 +1145,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
 
                 <div className="ap-modal-full">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <strong style={{ fontSize: '.88rem', color: '#0f172a' }}>Rounds / Format ({editDraft.rounds.length})</strong>
+                    <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>Rounds / Format ({editDraft.rounds.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
                       onClick={() => setEditDraft({ ...editDraft, rounds: [...editDraft.rounds, { name: `Round ${editDraft.rounds.length + 1}`, details: '' }] })}>
                       + Add Round
@@ -1212,7 +1212,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
 
                 <div className="ap-modal-full">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <strong style={{ fontSize: '.88rem', color: '#0f172a' }}>Faculty Coordinators ({editDraft.facultyCoordinators.length})</strong>
+                    <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>Faculty Coordinators ({editDraft.facultyCoordinators.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
                       onClick={() => addListPerson('facultyCoordinators', { name: '', details: '', photo: '', designation: '' })}>
                       + Add Faculty
@@ -1225,9 +1225,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
                       return (
                         <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.95fr) auto' }}>
                           {imgUrl ? (
-                            <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid #cbd5e1' }} />
+                            <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--ap-line-strong)' }} />
                           ) : (
-                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#f1f5f9', border: '1px solid #e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '.7rem', color: '#64748b' }}>—</span>
+                            <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--ap-raised)', border: '1px solid var(--ap-line)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '.7rem', color: 'var(--ap-text-3)' }}>—</span>
                           )}
                           <input placeholder="Name" value={p.name}
                             onChange={(e) => updateListPerson('facultyCoordinators', i, 'name', e.target.value)} />
@@ -1260,7 +1260,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
 
                 <div className="ap-modal-full">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <strong style={{ fontSize: '.88rem', color: '#0f172a' }}>Student Coordinators ({editDraft.studentCoordinators.length})</strong>
+                    <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>Student Coordinators ({editDraft.studentCoordinators.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
                       onClick={() => addListPerson('studentCoordinators', { name: '', details: '', photo: '', designation: '' })}>
                       + Add Student
@@ -1273,9 +1273,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
                       return (
                         <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.9fr) auto' }}>
                           {imgUrl ? (
-                            <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid #cbd5e1' }} />
+                            <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--ap-line-strong)' }} />
                           ) : (
-                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#f1f5f9', border: '1px solid #e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '.7rem', color: '#64748b' }}>—</span>
+                            <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--ap-raised)', border: '1px solid var(--ap-line)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '.7rem', color: 'var(--ap-text-3)' }}>—</span>
                           )}
                           <input placeholder="Name" value={p.name}
                             onChange={(e) => updateListPerson('studentCoordinators', i, 'name', e.target.value)} />
@@ -1308,7 +1308,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
 
                 <div className="ap-modal-full">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <strong style={{ fontSize: '.88rem', color: '#0f172a' }}>External Judges ({editDraft.externalJudges.length})</strong>
+                    <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>External Judges ({editDraft.externalJudges.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
                       onClick={() => addListPerson('externalJudges', { name: '', details: '' })}>
                       + Add Judge
@@ -1336,7 +1336,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
               </div>
             )}
 
-            <div className="cd-actions" style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #e2e8f0', justifyContent: 'flex-end' }}>
+            <div className="cd-actions" style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--ap-line)', justifyContent: 'flex-end' }}>
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditDraft(null)} disabled={savingModal}>Cancel</button>
               <button type="submit" className="cd-btn" disabled={savingModal}>
                 {savingModal ? 'Saving Live…' : (editDraft.isNew ? 'Create Event Live' : 'Save Event Details Live')}

@@ -10,8 +10,8 @@ const DATASETS = [
   { id: 'event', label: 'Specific Event', kind: 'event' },
   { id: 'Internal', label: 'Internal Students (GMRIT)', kind: 'student' },
   { id: 'External', label: 'External Students (All)', kind: 'student' },
-  { id: 'six', label: 'External — ₹700 Package', kind: 'student' },
-  { id: 'four', label: 'External — ₹500 Package', kind: 'student' },
+  { id: 'six', label: 'External — ₹800 Package (with stay)', kind: 'student' },
+  { id: 'four', label: 'External — ₹600 Package (pass only)', kind: 'student' },
   { id: 'bulk_students', label: 'External — Bulk Package', kind: 'student' },
   { id: 'bulk_reg', label: 'Bulk College Referrals', kind: 'bulk' },
 ];
@@ -670,7 +670,7 @@ export default function AdminRegistrations({ preset }) {
               password: randomPwd(),
               jntu: '',
               clg_name: '',
-              paid_amount: '500',
+              paid_amount: '600',
             })}
           >
             + Student Account
@@ -800,7 +800,7 @@ export default function AdminRegistrations({ preset }) {
             )}
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <label htmlFor="reg-page-size" style={{ display: 'inline', marginTop: 0, fontSize: '.82rem', color: '#475569' }}>Rows per page:</label>
+            <label htmlFor="reg-page-size" style={{ display: 'inline', marginTop: 0, fontSize: '.82rem', color: 'var(--ap-text-2)' }}>Rows per page:</label>
             <select
               id="reg-page-size"
               name="pageSize"
@@ -907,7 +907,7 @@ export default function AdminRegistrations({ preset }) {
                       <td className="cd-wrap">{g.event}</td>
                       <td>
                         <strong>{g.teamName}</strong>
-                        <div style={{ fontSize: '.76rem', color: '#637089' }}>ID: {g.teamId}</div>
+                        <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>ID: {g.teamId}</div>
                       </td>
                       <td className="cd-wrap">
                         {g.members.map((m) => (
@@ -974,7 +974,7 @@ export default function AdminRegistrations({ preset }) {
                         <td>{(page - 1) * pageSize + idx + 1}</td>
                         <td className="cd-wrap">
                           <strong>{r.name}</strong>
-                          <div style={{ fontSize: '.76rem', color: '#475569' }}>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
                             {[r.email, r.mobile].filter(Boolean).join(' · ') || '-'}
                           </div>
                         </td>
@@ -988,7 +988,7 @@ export default function AdminRegistrations({ preset }) {
                         <td>{r.Teamname || '-'} {r.teamId ? `(${r.teamId})` : ''}</td>
                         <td>
                           ₹{r.amount ?? 0}
-                          <div style={{ fontSize: '.74rem', color: '#637089' }}>{r.TransId || '-'}</div>
+                          <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>{r.TransId || '-'}</div>
                         </td>
                         <td className="cd-row-actions">
                           <button
@@ -1046,7 +1046,7 @@ export default function AdminRegistrations({ preset }) {
                       <td>{(page - 1) * pageSize + idx + 1}</td>
                       <td className="cd-wrap">
                         <strong>{r.username}</strong>
-                        <div style={{ fontSize: '.76rem', color: '#475569' }}>
+                        <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
                           {[r.email, r.mobile].filter(Boolean).join(' · ') || '-'}
                         </div>
                       </td>
@@ -1054,7 +1054,7 @@ export default function AdminRegistrations({ preset }) {
                         {dataset === 'Internal' ? (r.jntu || r.jntuno || '-') : (
                           <>
                             {r.clg_name || '-'}
-                            <div style={{ fontSize: '.76rem', color: '#475569' }}>ID: {r.stepcone_id || '-'}</div>
+                            <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>ID: {r.stepcone_id || '-'}</div>
                           </>
                         )}
                       </td>
@@ -1073,7 +1073,7 @@ export default function AdminRegistrations({ preset }) {
                           <button type="button" className="cd-btn--green" onClick={() => setVerifyPassModal({
                             email: r.email,
                             username: r.username,
-                            paid_amount: String(r.paid_amount === 700 || r.paid_amount === '700' ? 700 : 500),
+                            paid_amount: String([700, 800].includes(Number(r.paid_amount)) ? 800 : 600),
                           })}>
                             Verify Pass
                           </button>
@@ -1120,7 +1120,7 @@ export default function AdminRegistrations({ preset }) {
                         <td>{idx + 1}</td>
                         <td className="cd-wrap">
                           <strong>{r.college}</strong>
-                          <div style={{ fontSize: '.76rem', color: '#475569' }}>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
                             {[r.faculty, r.mobile].filter(Boolean).join(' · ') || '-'}
                           </div>
                         </td>
@@ -1134,7 +1134,7 @@ export default function AdminRegistrations({ preset }) {
                         </td>
                         <td>
                           {r.txnid}
-                          <div style={{ fontSize: '.74rem', color: '#637089' }}>{r.date}</div>
+                          <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>{r.date}</div>
                         </td>
                         <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
                           <button type="button" onClick={() => openBulkEditModal(r)}>Roster / Edit</button>
@@ -1391,9 +1391,9 @@ export default function AdminRegistrations({ preset }) {
                     <select value={studentModal.paid_amount} onChange={(e) => setStudentModal({ ...studentModal, paid_amount: e.target.value })}>
                       <option value="0">Unpaid (₹0)</option>
                       <option value="375">Bulk ₹375 Attend-Only (Verified)</option>
-                      <option value="500">₹500 Package (Verified)</option>
+                      <option value="600">₹600 Package, pass only (Verified)</option>
                       <option value="525">Bulk ₹525 Stay+Attend (Verified)</option>
-                      <option value="700">₹700 Package (Verified)</option>
+                      <option value="800">₹800 Package, with stay (Verified)</option>
                     </select>
                   </label>
                 </>
@@ -1424,9 +1424,9 @@ export default function AdminRegistrations({ preset }) {
               Approved Pass Tier
               <select value={verifyPassModal.paid_amount} onChange={(e) => setVerifyPassModal({ ...verifyPassModal, paid_amount: e.target.value })}>
                 <option value="375">Bulk ₹375 Package</option>
-                <option value="500">₹500 Package</option>
+                <option value="600">₹600 Package (pass only)</option>
                 <option value="525">Bulk ₹525 Package</option>
-                <option value="700">₹700 Package</option>
+                <option value="800">₹800 Package (with stay)</option>
               </select>
             </label>
             <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
@@ -1466,7 +1466,7 @@ export default function AdminRegistrations({ preset }) {
               <div>
                 <h2 style={{ margin: 0 }}>{bulkModal.isNew ? 'Add Bulk College Referral' : `Bulk Referral #${bulkModal.id} Roster`}</h2>
                 {!bulkModal.isNew && bulkModal.txnid && (
-                  <p style={{ margin: '2px 0 0', fontSize: '.78rem', color: '#64748b' }}>Txn ID: <code>{bulkModal.txnid}</code></p>
+                  <p style={{ margin: '2px 0 0', fontSize: '.78rem', color: 'var(--ap-text-3)' }}>Txn ID: <code>{bulkModal.txnid}</code></p>
                 )}
               </div>
               <div className="cd-actions">
@@ -1506,8 +1506,8 @@ export default function AdminRegistrations({ preset }) {
                 <select value={bulkModal.package} onChange={(e) => setBulkModal({ ...bulkModal, package: e.target.value })}>
                   <option value="375">Bulk Attend-Only (₹375)</option>
                   <option value="525">Bulk Stay + Attend (₹525)</option>
-                  <option value="500">Standard Attend-Only (₹500)</option>
-                  <option value="700">Standard Stay + Attend (₹700)</option>
+                  <option value="600">Standard pass only (₹600)</option>
+                  <option value="800">Standard pass with stay (₹800)</option>
                 </select>
               </label>
               <label>

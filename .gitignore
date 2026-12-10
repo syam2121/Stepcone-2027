@@ -50,3 +50,6 @@ admin_app/android/local.properties
 admin_app/android/**/build/
 admin_app/*.apk
 admin_app/node_modules/
+
+# old pre-reorganisation backend folder kept only as a local backup (holds private config, state and student data)
+/stepcone_backend/

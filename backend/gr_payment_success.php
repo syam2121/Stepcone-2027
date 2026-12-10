@@ -15,7 +15,10 @@ $student = $resp ? sc_row('SELECT username, email, paid_amount, stepcone_id, Tra
 
 // unverified | paid | already | failed | mismatch
 $outcome = 'unverified';
-$package = sc_same_amount($paid, 700) ? 700 : (sc_same_amount($paid, 500) ? 500 : 0);
+// ₹800 = pass with stay, ₹600 = pass only (₹700 / ₹500 were the earlier prices and are still recognised)
+$package = (sc_same_amount($paid, 800) || sc_same_amount($paid, 700)) ? 800 : ((sc_same_amount($paid, 600) || sc_same_amount($paid, 500)) ? 600 : 0);
+$package = $package ? (int) round((float) $paid) : 0;
+$withStay = in_array($package, [700, 800], true);
 
 if ($resp && $student) {
     if (!sc_is_success($resp)) {
@@ -28,17 +31,17 @@ if ($resp && $student) {
         // keep an existing Stepcone ID; otherwise make one (S = with stay, F = without)
         $sid = (string) ($student['stepcone_id'] ?? '');
         if ($sid === '' || $sid === '0' || $sid === 'Pending') {
-            $sid = ($package === 700 ? 'SGR_S_' : 'SGR_F_') . substr((string) time(), -3) . random_int(111, 999);
+            $sid = ($withStay ? 'SGR_S_' : 'SGR_F_') . substr((string) time(), -3) . random_int(111, 999);
         }
         $changed = sc_exec(
             "UPDATE non_gmrit SET TransStatus = '1', paid_amount = ?, accomodation = ?, stepcone_id = ?
              WHERE email = ? AND TransId = ? AND TransStatus <> '1'",
-            [(string) $package, $package === 700 ? '1' : '0', $sid, $userEmail, $txnid]
+            [(string) $package, $withStay ? '1' : '0', $sid, $userEmail, $txnid]
         );
         $outcome = $changed > 0 ? 'paid' : 'already';
 
         if ($changed > 0) {
-            if ($package === 700) {
+            if ($withStay) {
                 $benefitsHtml = "<li><strong>Two-day on-campus accommodation with food.</strong></li>
 <li><strong>Access to all STEPCONE events</strong> under General Registration. (Individual event registration required to participate in specific events.)</li>
 <li><strong>Complimentary STEPCONE Kit</strong> containing event materials, goodies, and souvenir.</li>

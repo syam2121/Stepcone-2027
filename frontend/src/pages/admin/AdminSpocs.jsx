@@ -5,6 +5,7 @@ import { notify } from '../../utils/notify.js';
 import { APP_BASE, BASE } from '../../utils/paths.js';
 import { exportExcelSheet } from '../../utils/exportTools.js';
 import './Spoc.css';
+import './AdminTheme.css';
 
 const API = `${BASE}stepcone_backend/sc_coordinators.php`;
 const DEPTS = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE/IT/AI&ML/AI&DS', 'CENTRAL'];
@@ -239,8 +240,8 @@ const AdminSpocs = () => {
                             return (
                                 <button key={slot.key} type="button" onClick={() => prefillSlot(slot)}
                                     className={`cd-cov-item ${count > 0 ? 'is-covered' : 'is-missing'}`}>
-                                    <strong style={{ fontSize: '.92rem', color: '#0f172a' }}>{slot.label}</strong>
-                                    <span style={{ fontSize: '.8rem', color: count > 0 ? '#0c6b49' : '#b45309', fontWeight: 700 }}>
+                                    <strong style={{ fontSize: '.92rem', color: 'var(--ap-ink)' }}>{slot.label}</strong>
+                                    <span style={{ fontSize: '.8rem', color: count > 0 ? 'var(--ap-ok)' : 'var(--ap-gold)', fontWeight: 700 }}>
                                         {count > 0 ? `${count} active login${count === 1 ? '' : 's'}` : 'Not assigned yet'}
                                     </span>
                                 </button>

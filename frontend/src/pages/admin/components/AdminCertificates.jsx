@@ -33,8 +33,8 @@ const EMPTY_TEMPLATE = {
   subtitle: 'IS PROUDLY PRESENTED TO',
   body_text:
     'for active participation in {event} at STEPCONE 2027, organized by GMR Institute of Technology, Rajam on 29 & 30 January 2027.',
-  accent_color: '#1d6fb8',
-  secondary_color: '#1a7a34',
+  accent_color: 'var(--ap-blue)',
+  secondary_color: 'var(--ap-accent)',
   bg_image: '',
   signatory_left: 'Dr. B. V. Suresh, Convenor',
   signatory_right: 'Dr. C. L. V. R. S. V. Prasad, Principal',
@@ -668,15 +668,15 @@ export default function AdminCertificates() {
                         </td>
                         <td>
                           <strong>{r.name || '—'}</strong>
-                          <div style={{ fontSize: '.76rem', color: '#637089' }}>{r.email}</div>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.email}</div>
                         </td>
                         <td className="cd-wrap">
                           <strong>{r.Eventname}</strong>
-                          <div style={{ fontSize: '.76rem', color: '#637089' }}>{r.Teamname || `Team ${r.teamId || '—'}`}</div>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.Teamname || `Team ${r.teamId || '—'}`}</div>
                         </td>
                         <td>
                           <div>{r.Branch || '—'}</div>
-                          <div style={{ fontSize: '.76rem', color: '#637089' }}>{r.College || '—'}</div>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.College || '—'}</div>
                         </td>
                         <td>
                           <span className={`cd-badge ${isAtt ? 'cd-badge--approved' : 'cd-badge--pending'}`}>
@@ -696,17 +696,17 @@ export default function AdminCertificates() {
                               >
                                 {r.cert_id}{revoked ? ' (Revoked)' : ' ↗'}
                               </a>
-                              {r.award_label && <small style={{ fontSize: '.72rem', color: '#475569' }}>{r.award_label}</small>}
+                              {r.award_label && <small style={{ fontSize: '.72rem', color: 'var(--ap-text-2)' }}>{r.award_label}</small>}
                             </div>
                           ) : (
-                            <span style={{ color: '#94a3b8', fontSize: '.82rem' }}>Not issued</span>
+                            <span style={{ color: 'var(--ap-text-3)', fontSize: '.82rem' }}>Not issued</span>
                           )}
                         </td>
                         <td>
                           {r.emailed_at ? (
                             <span className="cd-badge cd-badge--approved">Sent</span>
                           ) : (
-                            <span style={{ color: '#64748b', fontSize: '.8rem' }}>—</span>
+                            <span style={{ color: 'var(--ap-text-3)', fontSize: '.8rem' }}>—</span>
                           )}
                         </td>
                         <td className="cd-row-actions">
@@ -782,8 +782,8 @@ export default function AdminCertificates() {
 
               {isCustomMode ? (
                 <>
-                  <div className="ap-modal-full" style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
-                    <div style={{ fontSize: '.78rem', fontWeight: 700, marginBottom: 6, color: '#334155' }}>
+                  <div className="ap-modal-full" style={{ borderTop: '1px solid var(--ap-line)', paddingTop: 10 }}>
+                    <div style={{ fontSize: '.78rem', fontWeight: 700, marginBottom: 6, color: 'var(--ap-text)' }}>
                       1. Pick field to place (then click anywhere on preview):
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -798,9 +798,9 @@ export default function AdminCertificates() {
                             style={{
                               padding: '5px 10px',
                               borderRadius: 999,
-                              border: active ? '2px solid #1d6fb8' : '1px solid #cbd5e1',
-                              background: active ? '#eff6ff' : enabled ? '#ffffff' : '#f1f5f9',
-                              color: enabled ? '#0f172a' : '#64748b',
+                              border: active ? '2px solid var(--ap-blue)' : '1px solid var(--ap-line-strong)',
+                              background: active ? 'var(--ap-blue-soft)' : enabled ? 'var(--ap-card)' : 'var(--ap-raised)',
+                              color: enabled ? 'var(--ap-ink)' : 'var(--ap-text-3)',
                               fontWeight: active ? 700 : 600,
                               fontSize: '.78rem',
                               cursor: 'pointer',
@@ -813,7 +813,7 @@ export default function AdminCertificates() {
                     </div>
                   </div>
 
-                  <div className="ap-modal-full" style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #dbe3ef' }}>
+                  <div className="ap-modal-full" style={{ padding: 12, borderRadius: 12, background: 'var(--ap-raised)', border: '1px solid var(--ap-line)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                       <strong style={{ fontSize: '.88rem' }}>{FIELD_META.find((f) => f.key === activeField)?.label} Settings</strong>
                       <label className="cd-check" style={{ margin: 0 }}>
@@ -1035,9 +1035,9 @@ export default function AdminCertificates() {
                 width: '100%',
                 height: 'auto',
                 borderRadius: 12,
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--ap-line-strong)',
                 display: 'block',
-                background: '#fff',
+                background: 'var(--ap-card)',
                 cursor: isCustomMode ? 'crosshair' : 'default',
               }}
             />
@@ -1051,7 +1051,7 @@ export default function AdminCertificates() {
             <div className="ap-modal-head">
               <div>
                 <h2 style={{ margin: 0 }}>{previewRow.name || previewRow.email}</h2>
-                <p style={{ margin: '4px 0 0', fontSize: '.84rem', color: '#475569' }}>
+                <p style={{ margin: '4px 0 0', fontSize: '.84rem', color: 'var(--ap-text-2)' }}>
                   {previewRow.Eventname} · {previewRow.cert_id || 'Not issued yet'}
                 </p>
               </div>
@@ -1059,7 +1059,7 @@ export default function AdminCertificates() {
             </div>
             <canvas
               ref={previewCanvasRef}
-              style={{ width: '100%', height: 'auto', borderRadius: 12, border: '1px solid #cbd5e1', display: 'block', background: '#fff' }}
+              style={{ width: '100%', height: 'auto', borderRadius: 12, border: '1px solid var(--ap-line-strong)', display: 'block', background: 'var(--ap-card)' }}
             />
             <div className="cd-actions" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
               {previewRow.cert_id && (

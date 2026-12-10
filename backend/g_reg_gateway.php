@@ -1,5 +1,5 @@
 <?php
-// Starts an Easebuzz payment for general registration (₹700 with stay, ₹500 without).
+// Starts an Easebuzz payment for general registration (₹800 with stay, ₹600 pass only).
 // Only those two packages are accepted, and a student who has already paid cannot start again,
 // so a cancelled second attempt can never wipe out a real payment.
 require __DIR__ . '/pay_common.php';
@@ -54,8 +54,8 @@ if (($siteCfg['registrations']['generalOpen'] ?? true) === false) {
 
 // 1) Package: only the two published prices
 $baseAmount = isset($_GET['amount']) ? trim((string) $_GET['amount']) : '';
-if (!in_array($baseAmount, ['500', '700', '500.00', '700.00'], true)) {
-    sc_alert_exit('Please choose the ₹700 or the ₹500 package.');
+if (!in_array($baseAmount, ['600', '800', '600.00', '800.00'], true)) {
+    sc_alert_exit('Please choose the ₹800 (with stay) or the ₹600 (pass only) package.');
 }
 $amountStr = sc_money((float) $baseAmount);
 

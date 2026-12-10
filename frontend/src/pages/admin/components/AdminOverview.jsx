@@ -362,7 +362,7 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>₹700 Package (6+ Events + Acc)</strong></td>
+                    <td><strong>₹800 Package (with stay)</strong></td>
                     <td>{gen.package_700 ?? 0}</td>
                     <td>₹{(pkgStats.find((p) => /700/.test(p.name))?.totalAmt || 0).toLocaleString()}</td>
                     <td className="cd-row-actions">
@@ -370,7 +370,7 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>₹500 Package (4 Events)</strong></td>
+                    <td><strong>₹600 Package (pass only)</strong></td>
                     <td>{gen.package_500 ?? 0}</td>
                     <td>₹{(pkgStats.find((p) => /500/.test(p.name))?.totalAmt || 0).toLocaleString()}</td>
                     <td className="cd-row-actions">

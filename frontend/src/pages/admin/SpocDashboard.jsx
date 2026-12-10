@@ -5,6 +5,8 @@ import { notify } from '../../utils/notify.js';
 import { BASE } from '../../utils/paths.js';
 import { exportExcelSheet, exportPrintablePdf, resolveRuleBookUrl } from '../../utils/exportTools.js';
 import './Spoc.css';
+import './AdminTheme.css';
+import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
 
 const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
@@ -539,6 +541,7 @@ const SpocDashboard = () => {
                     </div>
                 </div>
                 <div className="cd-topbar-right">
+                    <ThemeSwitch className="ap-ts" />
                     <Link to="/" className="cd-btn cd-btn--ghost">Public Site</Link>
                     <button type="button" className="cd-btn cd-btn--ghost" onClick={loadData}>Refresh</button>
                     <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setPwOpen(true)}>Password</button>
@@ -655,7 +658,7 @@ const SpocDashboard = () => {
                                                 <td><span className="cd-badge">{String(ev._category || '').toUpperCase()}</span></td>
                                                 <td className="cd-wrap">
                                                     <strong>{ev.name}</strong>
-                                                    {ev.venue && <div style={{ fontSize: '.75rem', color: '#475569' }}>Venue: {ev.venue}</div>}
+                                                    {ev.venue && <div style={{ fontSize: '.75rem', color: 'var(--ap-text-2)' }}>Venue: {ev.venue}</div>}
                                                 </td>
                                                 <td>{ev.registrationClosed ? <span className="cd-badge cd-badge--rejected">Closed</span> : `₹${ev.registrationFee ?? 0}`}</td>
                                                 <td>
@@ -751,7 +754,7 @@ const SpocDashboard = () => {
                                     </button>
                                 </div>
                                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                                    <span style={{ fontSize: '.82rem', color: '#475569' }}>Rows per page:</span>
+                                    <span style={{ fontSize: '.82rem', color: 'var(--ap-text-2)' }}>Rows per page:</span>
                                     <select id="spoc-page-size" name="pageSize" style={{ width: 88, padding: '5px 8px' }}
                                         value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
                                         <option value={25}>25</option>
@@ -808,11 +811,11 @@ const SpocDashboard = () => {
                                                     <td className="cd-wrap">{r.Eventname}</td>
                                                     <td>
                                                         <strong>{r.Teamname || 'Individual'}</strong>
-                                                        {r.teamId && <div style={{ fontSize: '.74rem', color: '#475569' }}>ID: {r.teamId}</div>}
+                                                        {r.teamId && <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>ID: {r.teamId}</div>}
                                                     </td>
                                                     <td className="cd-wrap">
                                                         <strong>{r.name}</strong>
-                                                        <div style={{ fontSize: '.75rem', color: '#475569' }}>
+                                                        <div style={{ fontSize: '.75rem', color: 'var(--ap-text-2)' }}>
                                                             {[r.email, r.mobile].filter(Boolean).join(' · ') || '—'}
                                                         </div>
                                                     </td>

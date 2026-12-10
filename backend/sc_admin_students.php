@@ -43,10 +43,10 @@ if ($method === "POST") {
             $params[':branch'] = $branch;
         }
         if ($table === 'non_gmrit') {
-            if ($package === '700' || $studGet === 'six') {
-                $conds[] = "paid_amount = 700";
-            } elseif ($package === '500' || $studGet === 'four') {
-                $conds[] = "paid_amount = 500";
+            if ($package === '800' || $package === '700' || $studGet === 'six') {
+                $conds[] = "paid_amount IN (800, 700)";
+            } elseif ($package === '600' || $package === '500' || $studGet === 'four') {
+                $conds[] = "paid_amount IN (600, 500)";
             } elseif ($package === 'bulk' || $studGet === 'bulk_students') {
                 $conds[] = "paid_amount IN (375, 525)";
             }

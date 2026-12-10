@@ -93,7 +93,7 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 5 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Sign in and press "Register now" on the home page. Students from other colleges pick the general registration package there: ₹700 with stay or ₹500 without.
+              Sign in and press "Register now" on the home page. Students from other colleges pick the general registration package there: ₹800 with stay or ₹600 for the pass only (no stay).
             </div>
           </div>
         </div>

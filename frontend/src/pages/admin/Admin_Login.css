@@ -1,14 +1,14 @@
 /* Admin / treasurer sign-in. Same light look as the dashboards. */
-.al-page, html[data-theme] .al-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: radial-gradient(60% 50% at 20% 10%, rgba(99, 107, 47, .14), transparent 70%), #f4f6fb; color: #172033; color-scheme: light; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
-.al-card { width: 100%; max-width: 400px; display: grid; gap: 4px; padding: 30px 26px; border-radius: 20px; background: #fff; border: 1px solid #e3e8f1; box-shadow: 0 20px 50px rgba(23, 32, 51, .1); }
+.al-page, html[data-theme] .al-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: radial-gradient(60% 50% at 20% 10%, color-mix(in srgb, var(--ap-accent) 14%, transparent), transparent 70%), var(--ap-page); color: var(--ap-ink); color-scheme: var(--ap-scheme); font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+.al-card { width: 100%; max-width: 400px; display: grid; gap: 4px; padding: 30px 26px; border-radius: 20px; background: var(--ap-card); border: 1px solid var(--ap-line); box-shadow: 0 20px 50px rgba(23, 32, 51, .1); }
 .al-card img { width: auto; margin: 0 auto 8px; display: block; }
-.al-card h1, html[data-theme] .al-card h1 { font-size: 1.4rem; font-weight: 800; margin: 0; text-align: center; color: #0f172a !important; }
-.al-sub { margin: 2px 0 12px; color: #637089; font-size: .9rem; text-align: center; }
-.al-card label { font-size: .82rem; font-weight: 600; color: #4a5875; margin: 12px 0 5px; }
-.al-card input { width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 1rem; color: #172033; background: #fff; border: 1px solid #d3dbe8; transition: border-color .15s, box-shadow .15s; }
-.al-card input:hover { border-color: #b7c3d8; }
-.al-card input:focus { outline: none; border-color: #636b2f; box-shadow: 0 0 0 3px rgba(99, 107, 47, .18); }
-.al-error { color: #a8283b; background: #fdeef0; border: 1px solid #f4bcc5; border-radius: 10px; padding: 9px 12px; margin: 10px 0 0; font-size: .9rem; }
-.al-card button { margin-top: 18px; padding: 13px 16px; border: 0; border-radius: 12px; background: #636b2f; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 8px 20px rgba(99, 107, 47, .28); }
+.al-card h1, html[data-theme] .al-card h1 { font-size: 1.4rem; font-weight: 800; margin: 0; text-align: center; color: var(--ap-ink) !important; }
+.al-sub { margin: 2px 0 12px; color: var(--ap-text-2); font-size: .9rem; text-align: center; }
+.al-card label { font-size: .82rem; font-weight: 600; color: var(--ap-text); margin: 12px 0 5px; }
+.al-card input { width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 1rem; color: var(--ap-ink); background: var(--ap-card); border: 1px solid var(--ap-line-strong); transition: border-color .15s, box-shadow .15s; }
+.al-card input:hover { border-color: var(--ap-line-strong); }
+.al-card input:focus { outline: none; border-color: var(--ap-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-accent) 18%, transparent); }
+.al-error { color: var(--ap-red); background: var(--ap-red-soft); border: 1px solid var(--ap-red-line); border-radius: 10px; padding: 9px 12px; margin: 10px 0 0; font-size: .9rem; }
+.al-card button { margin-top: 18px; padding: 13px 16px; border: 0; border-radius: 12px; background: var(--ap-accent); color: var(--ap-on-accent); font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 8px 20px color-mix(in srgb, var(--ap-accent) 28%, transparent); }
 .al-card button:hover:not(:disabled) { filter: brightness(1.07); }
 .al-card button:disabled { opacity: .6; cursor: wait; }
