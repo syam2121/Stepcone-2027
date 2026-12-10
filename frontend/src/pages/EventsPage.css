@@ -785,9 +785,9 @@
 .dept-bridge-stem {
     position: absolute;
     top: 0;
-    left: calc(var(--active-col, 0) * 25% + 12.5%);
+    left: var(--stem-x, calc(var(--active-col, 0) * 25% + 12.5%));
     width: 2px;
-    height: 16px;
+    height: 100%;
     transform: translateX(-50%);
     background: var(--t-olive, #2563eb);
     box-shadow: 0 0 8px var(--t-olive, #38bdf8);
@@ -1040,4 +1040,20 @@
     .hover-dept-box-right,
     .hover-dept-chip-grid .department-chip,
     .department-panel.mobile .department-chip { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* Straight drop from the selected category card into its panel; the Central and Departmental heads share one height. */
+.dept-leaf-bridge::after, .dept-bridge-bus { display: none; }
+@media (min-width: 981px) {
+    .central-branch > .flow-node-button,
+    .departmental-branch > .dept-branch-head {
+        min-height: 112px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+}
+@media (max-width: 768px) {
+    .dept-leaf-bridge .dept-bridge-bus { display: block; }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import './EventsPage.css';
@@ -182,6 +182,55 @@ const EventsLanding = () => {
 
     const activeColIndex = Math.max(0, departmentalCategories.indexOf(currentDeptCategory));
 
+    // Connector lines are drawn from the real positions of the boxes, so they meet every box at its centre
+    // whatever the screen width (fixed percentages drifted off the boxes).
+    const flowRef = useRef(null);
+    const [lines, setLines] = useState(null);
+    useLayoutEffect(() => {
+        const root = flowRef.current;
+        if (!root) return undefined;
+        const cx = (el) => { const b = el.getBoundingClientRect(); return b.left + b.width / 2; };
+        const measure = () => {
+            const q = (s) => root.querySelector(s);
+            const top = q('.flow-tree-connectors'), node = q('.flow-root-node'), cen = q('.central-branch > .flow-node-button'),
+                head = q('.dept-branch-head'), fork = q('.dept-fork-lines'), bridge = q('.dept-leaf-bridge'),
+                cards = [...root.querySelectorAll('.dept-cat-node')];
+            const next = {};
+            if (top && node && cen && head) {
+                const l = top.getBoundingClientRect().left;
+                next.topW = Math.max(1, top.clientWidth);
+                next.top = [cx(cen) - l, cx(head) - l].map((x) => [cx(node) - l, x]);
+            }
+            if (fork && head && cards.length) {
+                const l = fork.getBoundingClientRect().left;
+                next.forkW = Math.max(1, fork.clientWidth);
+                next.fork = cards.map((c) => [cx(head) - l, cx(c) - l]);
+            }
+            const act = cards[activeColIndex];
+            if (bridge && act) next.stemX = cx(act) - bridge.getBoundingClientRect().left;
+            setLines((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(root);
+        window.addEventListener('resize', measure);
+        document.fonts?.ready?.then(measure);
+        // boxes slide/scale in on load: measure again once each entry animation has finished
+        root.addEventListener('animationend', measure);
+        const late = setTimeout(measure, 1200);
+        return () => {
+            ro.disconnect(); clearTimeout(late);
+            window.removeEventListener('resize', measure); root.removeEventListener('animationend', measure);
+        };
+    }, [activeColIndex, view, centralEvents.length]);
+
+    // Rounded elbow from (x0, 0) down to yMid, across, then down to (x1, yEnd).
+    const elbow = (x0, x1, yDrop, yMid, yEnd) => {
+        if (Math.abs(x1 - x0) < 1) return `M${x0} 0 L${x1} ${yEnd}`;
+        const s = x1 > x0 ? 1 : -1, r = Math.min(10, Math.abs(x1 - x0) / 2);
+        return `M${x0} 0 L${x0} ${yDrop} Q${x0} ${yMid} ${x0 + s * r} ${yMid} L${x1 - s * r} ${yMid} Q${x1} ${yMid} ${x1} ${yMid + (yMid - yDrop)} L${x1} ${yEnd}`;
+    };
+
     return (
         <>
             <Navbar />
@@ -201,15 +250,15 @@ const EventsLanding = () => {
                     </div>
 
                     {view === 'all' ? <AllEvents /> : (<>
-                    <div className="events-flow-wrapper">
+                    <div className="events-flow-wrapper" ref={flowRef}>
                         <div className="flow-root-node">Events</div>
                         <div className="flow-tree-connectors" aria-hidden="true">
-                            <svg viewBox="0 0 1000 44" preserveAspectRatio="none">
-                                <path className="flow-path" d="M500 0 L500 18 Q500 26 488 26 L147 26 Q135 26 135 34 L135 44" />
-                                <path className="flow-path flow-path--r" d="M500 0 L500 18 Q500 26 512 26 L628 26 Q640 26 640 34 L640 44" />
-                                <path className="flow-pulse" d="M500 0 L500 18 Q500 26 488 26 L147 26 Q135 26 135 34 L135 44" />
-                                <path className="flow-pulse flow-pulse--r" d="M500 0 L500 18 Q500 26 512 26 L628 26 Q640 26 640 34 L640 44" />
-                            </svg>
+                            {lines?.top ? (
+                                <svg viewBox={`0 0 ${lines.topW} 44`} preserveAspectRatio="none">
+                                    {lines.top.map(([a, b], n) => <path key={'p' + n} pathLength="520" className={`flow-path${n ? ' flow-path--r' : ''}`} d={elbow(a, b, 18, 26, 44)} />)}
+                                    {lines.top.map(([a, b], n) => <path key={'u' + n} pathLength="520" className={`flow-pulse${n ? ' flow-pulse--r' : ''}`} d={elbow(a, b, 18, 26, 44)} />)}
+                                </svg>
+                            ) : null}
                         </div>
                         <div className="flow-branches flow-branches--split">
                             <div className="central-branch">
@@ -263,16 +312,12 @@ const EventsLanding = () => {
                                 <div className="dept-flowchart" id="dept-dropdown">
                                     {/* Level 2 SVG Flowchart Fork: Departmental -> 4 categories */}
                                     <div className="dept-fork-lines" aria-hidden="true">
-                                        <svg viewBox="0 0 800 44" preserveAspectRatio="none">
-                                            <path className="df-path" d="M400 0 L400 14 Q400 22 390 22 L110 22 Q100 22 100 32 L100 44" />
-                                            <path className="df-path" d="M400 0 L400 14 Q400 22 390 22 L310 22 Q300 22 300 32 L300 44" />
-                                            <path className="df-path" d="M400 0 L400 14 Q400 22 410 22 L490 22 Q500 22 500 32 L500 44" />
-                                            <path className="df-path" d="M400 0 L400 14 Q400 22 410 22 L690 22 Q700 22 700 32 L700 44" />
-                                            <path className="df-pulse" d="M400 0 L400 14 Q400 22 390 22 L110 22 Q100 22 100 32 L100 44" />
-                                            <path className="df-pulse df-pulse--d1" d="M400 0 L400 14 Q400 22 390 22 L310 22 Q300 22 300 32 L300 44" />
-                                            <path className="df-pulse df-pulse--d2" d="M400 0 L400 14 Q400 22 410 22 L490 22 Q500 22 500 32 L500 44" />
-                                            <path className="df-pulse df-pulse--d3" d="M400 0 L400 14 Q400 22 410 22 L690 22 Q700 22 700 32 L700 44" />
+                                        {lines?.fork ? (
+                                        <svg viewBox={`0 0 ${lines.forkW} 44`} preserveAspectRatio="none">
+                                            {lines.fork.map(([a, b], n) => <path key={'p' + n} pathLength="420" className="df-path" d={elbow(a, b, 14, 22, 44)} />)}
+                                            {lines.fork.map(([a, b], n) => <path key={'u' + n} pathLength="420" className={`df-pulse${n ? ` df-pulse--d${n}` : ''}`} d={elbow(a, b, 14, 22, 44)} />)}
                                         </svg>
+                                    ) : null}
                                     </div>
 
                                     <div className="dept-cat-nodes">
@@ -300,7 +345,7 @@ const EventsLanding = () => {
                                     </div>
 
                                     {/* Level 2 -> Level 3 animated drop connector aligned to the active Category column */}
-                                    <div className="dept-leaf-bridge" style={{ '--active-col': activeColIndex }} aria-hidden="true">
+                                    <div className="dept-leaf-bridge" style={{ '--active-col': activeColIndex, ...(lines?.stemX != null ? { '--stem-x': `${lines.stemX}px` } : {}) }} aria-hidden="true">
                                         <span className="dept-bridge-stem" />
                                         <span className="dept-bridge-bus" />
                                     </div>
