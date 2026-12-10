@@ -31,9 +31,12 @@ const asList = (v) => (Array.isArray(v) ? v : typeof v === 'string' && !TBA.test
 
 // "Dept: IT ph: 9177377469" / "Dept: CSE, Ph: 939..." / "AI&ML"
 function parseDetails(s = '') {
-  const dept = (s.match(/Dept\s*:\s*(.*?)(?:,|\s+ph\b|$)/i) || [])[1];
-  const phone = (s.match(/ph\s*:?\s*([+\d][\d\s-]{6,})/i) || [])[1];
-  if (!dept && !phone) return { dept: s.trim() };
+  const trimmed = String(s || '').trim();
+  const barePhone = trimmed.match(/^\+?[\d][\d\s-]{6,}$/);
+  if (barePhone) return { dept: '', phone: trimmed.replace(/[\s-]/g, '') };
+  const dept = (trimmed.match(/Dept\s*:\s*(.*?)(?:,|\s+ph\b|$)/i) || [])[1];
+  const phone = (trimmed.match(/ph\s*:?\s*([+\d][\d\s-]{6,})/i) || [])[1];
+  if (!dept && !phone) return { dept: trimmed };
   return { dept: dept ? dept.trim() : '', phone: phone ? phone.replace(/[\s-]/g, '') : '' };
 }
 function initials(name = '') {
@@ -89,21 +92,30 @@ const List = ({ items, tick }) => (
   </ul>
 );
 
+function resolveCoordPhoto(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s) || s.startsWith(BASE) || s.startsWith('/stepcone/')) return s;
+  return `${BASE}${s.replace(/^\/+/, '')}`;
+}
+
 const People = ({ people, kind }) => (
   <ul className="ed-people">
     {people.map((p, i) => {
       const { dept, phone } = parseDetails(p.details);
+      const photoUrl = resolveCoordPhoto(p.photo);
+      const showPhone = phone && kind !== 'faculty';
       return (
         <li key={`${p.name}-${i}`} className={`ed-person ed-person--${kind}`}>
-          {p.photo
-            ? <img className="ed-avatar ed-avatar--photo" src={`/stepcone${p.photo}`} alt="" width="56" height="70" loading="lazy" decoding="async" />
+          {photoUrl
+            ? <img className="ed-avatar ed-avatar--photo" src={photoUrl} alt="" width="56" height="70" loading="lazy" decoding="async" />
             : <span className="ed-avatar" aria-hidden="true">{initials(p.name)}</span>}
           <span className="ed-person-text">
             <span className="ed-person-name">{p.name.trim()}</span>
             <span className="ed-person-meta">
               {p.designation && <span className="ed-person-dept">{p.designation}</span>}
               {dept && <span className="ed-person-dept">{dept}</span>}
-              {phone && (
+              {showPhone && (
                 <a className="ed-call" href={`tel:${phone}`} aria-label={`Call ${p.name.trim()}, ${phone}`}>
                   <Icon d={I.phone} size={13} />{phone}
                 </a>
@@ -400,7 +412,6 @@ const EventDetails = () => {
                       <span className="ed-round-no">{i + 1}</span>
                       <div>
                         <h3>{r.title}</h3>
-                        {r.text && <p>{r.text}</p>}
                       </div>
                     </li>
                   ))}

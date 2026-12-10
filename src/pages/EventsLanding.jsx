@@ -47,13 +47,6 @@ const categoryMeta = {
     workshops: { label: 'Workshops', helper: 'Hands-on' }
 };
 
-const categoryDescriptions = {
-    signature: 'Signature events are the flagship attractions of STEPCONE, showcasing the fest’s most prestigious and high-impact competitions.',
-    frontline: 'Frontline events are core technical competitions designed to test participants’ engineering skills, problem-solving abilities, and technical knowledge.',
-    onsite: 'On-site events are non-technical activities that bring fun, creativity, and engagement to the fest.',
-    workshops: 'Workshops consist of explainer sessions and hands-on learning tools guided by experts.'
-};
-
 const EventsLanding = () => {
     const navigate = useNavigate();
     const contentVer = useContentVersion();
@@ -318,7 +311,6 @@ const EventsLanding = () => {
                                             <div className="dept-leaf-head">
                                                 <div>
                                                     <p className="hover-dept-title">{categoryMeta[currentDeptCategory].label} → Departments</p>
-                                                    <p className="dept-leaf-desc">{categoryDescriptions[currentDeptCategory]}</p>
                                                 </div>
                                                 <button
                                                     type="button"

@@ -30,6 +30,29 @@ export default function AdminPeople() {
 
   // Add/Edit Person modal
   const [modal, setModal] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const uploadPersonPhoto = async (file) => {
+    if (!file || !modal) return;
+    setUploadingPhoto(true);
+    try {
+      const fd = new FormData();
+      fd.append('label', modal.name || 'team');
+      fd.append('photo_file', file);
+      const res = await axios.post(`${BASE}stepcone_backend/sc_upload_coord_photo.php`, fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (res.data?.status === 'success' && res.data.photo) {
+        setModal((m) => (m ? { ...m, image: res.data.photo } : m));
+        notify('Photo uploaded.', 'ok');
+      } else {
+        notify(res.data?.message || 'Upload failed.', 'error');
+      }
+    } catch (e) {
+      notify(e?.response?.data?.message || 'Photo upload failed.', 'error');
+    }
+    setUploadingPhoto(false);
+  };
 
   const loadContent = useCallback(async () => {
     setLoading(true);
@@ -320,7 +343,17 @@ export default function AdminPeople() {
                 </div>
                 <label htmlFor="ppl-t-role">Role Description<input id="ppl-t-role" name="role" value={modal.role} onChange={(e) => setModal((m) => ({ ...m, role: e.target.value }))} placeholder="Associate Professor - CSE" /></label>
                 <label htmlFor="ppl-t-mail">Email<input id="ppl-t-mail" name="mail" type="email" value={modal.mail} onChange={(e) => setModal((m) => ({ ...m, mail: e.target.value }))} /></label>
-                <label htmlFor="ppl-t-img">Photo URL or Asset Key<input id="ppl-t-img" name="image" value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} placeholder="/stepcone/Assets/about_info/..." /></label>
+                <label htmlFor="ppl-t-img">
+                  Photo URL or Asset Key
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <input id="ppl-t-img" name="image" value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} placeholder="/stepcone/Assets/about_info/..." />
+                    <label className="cd-btn cd-btn--ghost" style={{ margin: 0, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                      {uploadingPhoto ? 'Uploading…' : 'Upload'}
+                      <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
+                        onChange={(e) => { uploadPersonPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+                    </label>
+                  </div>
+                </label>
                 <label htmlFor="ppl-t-feat" className="cd-check"><input id="ppl-t-feat" name="featured" type="checkbox" checked={modal.featured} onChange={(e) => setModal((m) => ({ ...m, featured: e.target.checked }))} />Mark as Featured / Pinned</label>
               </div>
             ) : (
@@ -332,7 +365,17 @@ export default function AdminPeople() {
                 </div>
                 <label htmlFor="ppl-d-tech">Role / Title<input id="ppl-d-tech" name="tech" value={modal.tech} onChange={(e) => setModal((m) => ({ ...m, tech: e.target.value }))} placeholder="Full Stack Developer" /></label>
                 <label htmlFor="ppl-d-email">Email<input id="ppl-d-email" name="email" type="email" value={modal.email} onChange={(e) => setModal((m) => ({ ...m, email: e.target.value }))} /></label>
-                <label htmlFor="ppl-d-img">Photo URL or Asset Key<input id="ppl-d-img" name="image" value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} /></label>
+                <label htmlFor="ppl-d-img">
+                  Photo URL or Asset Key
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <input id="ppl-d-img" name="image" value={modal.image} onChange={(e) => setModal((m) => ({ ...m, image: e.target.value }))} />
+                    <label className="cd-btn cd-btn--ghost" style={{ margin: 0, cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                      {uploadingPhoto ? 'Uploading…' : 'Upload'}
+                      <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
+                        onChange={(e) => { uploadPersonPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+                    </label>
+                  </div>
+                </label>
                 <label htmlFor="ppl-d-lead" className="cd-check"><input id="ppl-d-lead" name="lead" type="checkbox" checked={modal.lead} onChange={(e) => setModal((m) => ({ ...m, lead: e.target.checked }))} />Team Lead</label>
               </div>
             )}

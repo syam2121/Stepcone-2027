@@ -100,7 +100,7 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
   note: Array.isArray(ev.note) ? ev.note.join('\n') : (ev.note || ''),
   facultySpoc: ev.facultySpoc || '',
   facultyCoordinators: normalizePeople(ev.facultyCoordinators, true),
-  studentCoordinators: normalizePeople(ev.studentCoordinators, false),
+  studentCoordinators: normalizePeople(ev.studentCoordinators, true),
   externalJudges: normalizePeople(ev.externalJudges, false),
 });
 
@@ -122,6 +122,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
   const [savingEvents, setSavingEvents] = useState(false);
   const [uploadingEv, setUploadingEv] = useState('');
   const [uploadingPoster, setUploadingPoster] = useState(false);
+  const [uploadingCoordKey, setUploadingCoordKey] = useState('');
   const [waLinks, setWaLinks] = useState({});
   const [savingWa, setSavingWa] = useState(false);
 
@@ -321,6 +322,36 @@ const AdminSettings = ({ focusEvent = '' }) => {
       notify(e?.response?.data?.message || 'Poster upload failed.', 'error');
     }
     setUploadingPoster(false);
+  };
+
+  const previewPhotoUrl = (raw) => {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s) || s.startsWith(BASE) || s.startsWith('/stepcone/')) return s;
+    return `${BASE}${s.replace(/^\/+/, '')}`;
+  };
+
+  const uploadCoordPhoto = async (field, idx, file) => {
+    if (!file || !editDraft) return;
+    const key = `${field}:${idx}`;
+    setUploadingCoordKey(key);
+    try {
+      const fd = new FormData();
+      fd.append('label', editDraft[field]?.[idx]?.name || editDraft.name || 'coord');
+      fd.append('photo_file', file);
+      const r = await axios.post(`${BASE}stepcone_backend/sc_upload_coord_photo.php`, fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (r.data?.status === 'success' && r.data.photo) {
+        updateListPerson(field, idx, 'photo', r.data.photo);
+        notify('Coordinator photo uploaded. Click Save Event Details Live to publish.', 'ok');
+      } else {
+        notify(r.data?.message || 'Photo upload failed.', 'error');
+      }
+    } catch (e) {
+      notify(e?.response?.data?.message || 'Photo upload failed.', 'error');
+    }
+    setUploadingCoordKey('');
   };
 
   const saveWaLinks = async () => {
@@ -544,7 +575,12 @@ const AdminSettings = ({ focusEvent = '' }) => {
         }));
       target.studentCoordinators = editDraft.studentCoordinators
         .filter((p) => p.name.trim() || p.details.trim())
-        .map((p) => ({ name: p.name.trim(), details: p.details.trim() }));
+        .map((p) => ({
+          name: p.name.trim(),
+          details: p.details.trim(),
+          ...(p.photo?.trim() ? { photo: p.photo.trim() } : {}),
+          ...(p.designation?.trim() ? { designation: p.designation.trim() } : {}),
+        }));
       target.externalJudges = editDraft.externalJudges
         .filter((p) => p.name.trim() || p.details.trim())
         .map((p) => ({ name: p.name.trim(), details: p.details.trim() }));
@@ -1183,26 +1219,42 @@ const AdminSettings = ({ focusEvent = '' }) => {
                     </button>
                   </div>
                   <div className="ap-repeat-list">
-                    {editDraft.facultyCoordinators.map((p, i) => (
-                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto' }}>
-                        <input placeholder="Name" value={p.name}
-                          onChange={(e) => updateListPerson('facultyCoordinators', i, 'name', e.target.value)} />
-                        <input placeholder="Designation" value={p.designation || ''}
-                          onChange={(e) => updateListPerson('facultyCoordinators', i, 'designation', e.target.value)} />
-                        <input placeholder="Details (e.g. ph: 9492298254)" value={p.details}
-                          onChange={(e) => updateListPerson('facultyCoordinators', i, 'details', e.target.value)} />
-                        <input placeholder="Photo (/Assets/faculty/...)" value={p.photo || ''}
-                          onChange={(e) => updateListPerson('facultyCoordinators', i, 'photo', e.target.value)} />
-                        <div style={{ display: 'flex', gap: 4 }}>
-                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
-                            onClick={() => moveListPerson('facultyCoordinators', i, -1)} aria-label="Move up">▲</button>
-                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.facultyCoordinators.length - 1}
-                            onClick={() => moveListPerson('facultyCoordinators', i, 1)} aria-label="Move down">▼</button>
-                          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
-                            onClick={() => removeListPerson('facultyCoordinators', i)}>✕</button>
+                    {editDraft.facultyCoordinators.map((p, i) => {
+                      const imgUrl = previewPhotoUrl(p.photo);
+                      const upKey = `facultyCoordinators:${i}`;
+                      return (
+                        <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.95fr) auto' }}>
+                          {imgUrl ? (
+                            <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid #cbd5e1' }} />
+                          ) : (
+                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#f1f5f9', border: '1px solid #e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '.7rem', color: '#64748b' }}>—</span>
+                          )}
+                          <input placeholder="Name" value={p.name}
+                            onChange={(e) => updateListPerson('facultyCoordinators', i, 'name', e.target.value)} />
+                          <input placeholder="Designation" value={p.designation || ''}
+                            onChange={(e) => updateListPerson('facultyCoordinators', i, 'designation', e.target.value)} />
+                          <input placeholder="Details (admin internal ph/dept)" value={p.details}
+                            onChange={(e) => updateListPerson('facultyCoordinators', i, 'details', e.target.value)} />
+                          <div style={{ display: 'flex', gap: 4 }}>
+                            <input placeholder="Photo path or URL" value={p.photo || ''} style={{ minWidth: 0 }}
+                              onChange={(e) => updateListPerson('facultyCoordinators', i, 'photo', e.target.value)} />
+                            <label className="cd-btn cd-btn--ghost" style={{ margin: 0, padding: '4px 8px', fontSize: '.74rem', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              {uploadingCoordKey === upKey ? '…' : 'Upload'}
+                              <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
+                                onChange={(e) => { uploadCoordPhoto('facultyCoordinators', i, e.target.files?.[0]); e.target.value = ''; }} />
+                            </label>
+                          </div>
+                          <div style={{ display: 'flex', gap: 4 }}>
+                            <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
+                              onClick={() => moveListPerson('facultyCoordinators', i, -1)} aria-label="Move up">▲</button>
+                            <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.facultyCoordinators.length - 1}
+                              onClick={() => moveListPerson('facultyCoordinators', i, 1)} aria-label="Move down">▼</button>
+                            <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                              onClick={() => removeListPerson('facultyCoordinators', i)}>✕</button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1210,27 +1262,47 @@ const AdminSettings = ({ focusEvent = '' }) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <strong style={{ fontSize: '.88rem', color: '#0f172a' }}>Student Coordinators ({editDraft.studentCoordinators.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
-                      onClick={() => addListPerson('studentCoordinators', { name: '', details: '' })}>
+                      onClick={() => addListPerson('studentCoordinators', { name: '', details: '', photo: '', designation: '' })}>
                       + Add Student
                     </button>
                   </div>
                   <div className="ap-repeat-list">
-                    {editDraft.studentCoordinators.map((p, i) => (
-                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.2fr) auto' }}>
-                        <input placeholder="Name" value={p.name}
-                          onChange={(e) => updateListPerson('studentCoordinators', i, 'name', e.target.value)} />
-                        <input placeholder="Details (e.g. 3rd year, ph: 9110705452)" value={p.details}
-                          onChange={(e) => updateListPerson('studentCoordinators', i, 'details', e.target.value)} />
-                        <div style={{ display: 'flex', gap: 4 }}>
-                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
-                            onClick={() => moveListPerson('studentCoordinators', i, -1)} aria-label="Move up">▲</button>
-                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.studentCoordinators.length - 1}
-                            onClick={() => moveListPerson('studentCoordinators', i, 1)} aria-label="Move down">▼</button>
-                          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
-                            onClick={() => removeListPerson('studentCoordinators', i)}>✕</button>
+                    {editDraft.studentCoordinators.map((p, i) => {
+                      const imgUrl = previewPhotoUrl(p.photo);
+                      const upKey = `studentCoordinators:${i}`;
+                      return (
+                        <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.9fr) auto' }}>
+                          {imgUrl ? (
+                            <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid #cbd5e1' }} />
+                          ) : (
+                            <span style={{ width: 32, height: 32, borderRadius: 8, background: '#f1f5f9', border: '1px solid #e2e8f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '.7rem', color: '#64748b' }}>—</span>
+                          )}
+                          <input placeholder="Name" value={p.name}
+                            onChange={(e) => updateListPerson('studentCoordinators', i, 'name', e.target.value)} />
+                          <input placeholder="Year / Role (optional)" value={p.designation || ''}
+                            onChange={(e) => updateListPerson('studentCoordinators', i, 'designation', e.target.value)} />
+                          <input placeholder="Details (e.g. ph: 9110705452)" value={p.details}
+                            onChange={(e) => updateListPerson('studentCoordinators', i, 'details', e.target.value)} />
+                          <div style={{ display: 'flex', gap: 4 }}>
+                            <input placeholder="Photo (optional)" value={p.photo || ''} style={{ minWidth: 0 }}
+                              onChange={(e) => updateListPerson('studentCoordinators', i, 'photo', e.target.value)} />
+                            <label className="cd-btn cd-btn--ghost" style={{ margin: 0, padding: '4px 8px', fontSize: '.74rem', cursor: 'pointer', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              {uploadingCoordKey === upKey ? '…' : 'Upload'}
+                              <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
+                                onChange={(e) => { uploadCoordPhoto('studentCoordinators', i, e.target.files?.[0]); e.target.value = ''; }} />
+                            </label>
+                          </div>
+                          <div style={{ display: 'flex', gap: 4 }}>
+                            <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
+                              onClick={() => moveListPerson('studentCoordinators', i, -1)} aria-label="Move up">▲</button>
+                            <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.studentCoordinators.length - 1}
+                              onClick={() => moveListPerson('studentCoordinators', i, 1)} aria-label="Move down">▼</button>
+                            <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                              onClick={() => removeListPerson('studentCoordinators', i)}>✕</button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
