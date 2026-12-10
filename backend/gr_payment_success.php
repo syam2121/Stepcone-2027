@@ -3,6 +3,7 @@
 // The student is marked paid only when the response hash is genuine, the transaction matches the
 // attempt stored for that student, and the amount is one of the two packages.
 require __DIR__ . '/pay_common.php';
+require_once __DIR__ . '/utils/pass_prices.php';
 
 $resp = sc_easebuzz_verify($_POST);
 $txnid = $resp['txnid'] ?? '';
@@ -15,10 +16,12 @@ $student = $resp ? sc_row('SELECT username, email, paid_amount, stepcone_id, Tra
 
 // unverified | paid | already | failed | mismatch
 $outcome = 'unverified';
-// ₹800 = pass with stay, ₹600 = pass only (₹700 / ₹500 were the earlier prices and are still recognised)
-$package = (sc_same_amount($paid, 800) || sc_same_amount($paid, 700)) ? 800 : ((sc_same_amount($paid, 600) || sc_same_amount($paid, 500)) ? 600 : 0);
-$package = $package ? (int) round((float) $paid) : 0;
-$withStay = in_array($package, [700, 800], true);
+// the paid amount must be one of today's two packages (passPrices in siteConfig.json); with stay or not follows from it
+$package = 0;
+foreach (sc_pass_standard_amounts() as $amt) {
+    if (sc_same_amount($paid, $amt)) $package = (int) $amt;
+}
+$withStay = $package > 0 && sc_pass_is_stay($package);
 
 if ($resp && $student) {
     if (!sc_is_success($resp)) {

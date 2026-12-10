@@ -4,14 +4,15 @@ import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { BRANCH_OPTIONS, loadEventsCatalog } from './eventsCatalog';
+import { passPrices } from '../../../utils/passPrices.js';
 
 const DATASETS = [
   { id: 'allevents', label: 'All Paid Event Registrations', kind: 'event' },
   { id: 'event', label: 'Specific Event', kind: 'event' },
   { id: 'Internal', label: 'Internal Students (GMRIT)', kind: 'student' },
   { id: 'External', label: 'External Students (All)', kind: 'student' },
-  { id: 'six', label: 'External — ₹800 Package (with stay)', kind: 'student' },
-  { id: 'four', label: 'External — ₹600 Package (pass only)', kind: 'student' },
+  { id: 'six', label: 'External — Pass with stay', kind: 'student' },
+  { id: 'four', label: 'External — Pass only', kind: 'student' },
   { id: 'bulk_students', label: 'External — Bulk Package', kind: 'student' },
   { id: 'bulk_reg', label: 'Bulk College Referrals', kind: 'bulk' },
 ];
@@ -403,7 +404,7 @@ export default function AdminRegistrations({ preset }) {
       id: 0,
       college: '',
       faculty: '',
-      package: '375',
+      package: String(passPrices().bulkPassOnly),
       amount_paid: '',
       status: 'Success',
       txnid: '',
@@ -420,7 +421,7 @@ export default function AdminRegistrations({ preset }) {
       id: Number(r.id),
       college: r.college || '',
       faculty: r.faculty || '',
-      package: String(r.package || '375'),
+      package: String(r.package || passPrices().bulkPassOnly),
       amount_paid: String(r.amount_paid ?? ''),
       status: r.status || 'Success',
       txnid: r.txnid || '',
@@ -670,7 +671,7 @@ export default function AdminRegistrations({ preset }) {
               password: randomPwd(),
               jntu: '',
               clg_name: '',
-              paid_amount: '600',
+              paid_amount: String(passPrices().passOnly),
             })}
           >
             + Student Account
@@ -1073,7 +1074,7 @@ export default function AdminRegistrations({ preset }) {
                           <button type="button" className="cd-btn--green" onClick={() => setVerifyPassModal({
                             email: r.email,
                             username: r.username,
-                            paid_amount: String([700, 800].includes(Number(r.paid_amount)) ? 800 : 600),
+                            paid_amount: String(Number(r.paid_amount) > 0 ? Number(r.paid_amount) : passPrices().passOnly),
                           })}>
                             Verify Pass
                           </button>
@@ -1390,10 +1391,10 @@ export default function AdminRegistrations({ preset }) {
                     General Pass Package
                     <select value={studentModal.paid_amount} onChange={(e) => setStudentModal({ ...studentModal, paid_amount: e.target.value })}>
                       <option value="0">Unpaid (₹0)</option>
-                      <option value="375">Bulk ₹375 Attend-Only (Verified)</option>
-                      <option value="600">₹600 Package, pass only (Verified)</option>
-                      <option value="525">Bulk ₹525 Stay+Attend (Verified)</option>
-                      <option value="800">₹800 Package, with stay (Verified)</option>
+                      <option value={passPrices().passOnly}>Pass only ₹{passPrices().passOnly} (Verified)</option>
+                      <option value={passPrices().withStay}>Pass with stay ₹{passPrices().withStay} (Verified)</option>
+                      <option value={passPrices().bulkPassOnly}>Bulk pass only ₹{passPrices().bulkPassOnly} (Verified)</option>
+                      <option value={passPrices().bulkWithStay}>Bulk with stay ₹{passPrices().bulkWithStay} (Verified)</option>
                     </select>
                   </label>
                 </>
@@ -1423,10 +1424,10 @@ export default function AdminRegistrations({ preset }) {
             <label>
               Approved Pass Tier
               <select value={verifyPassModal.paid_amount} onChange={(e) => setVerifyPassModal({ ...verifyPassModal, paid_amount: e.target.value })}>
-                <option value="375">Bulk ₹375 Package</option>
-                <option value="600">₹600 Package (pass only)</option>
-                <option value="525">Bulk ₹525 Package</option>
-                <option value="800">₹800 Package (with stay)</option>
+                <option value={passPrices().passOnly}>Pass only ₹{passPrices().passOnly}</option>
+                <option value={passPrices().withStay}>Pass with stay ₹{passPrices().withStay}</option>
+                <option value={passPrices().bulkPassOnly}>Bulk pass only ₹{passPrices().bulkPassOnly}</option>
+                <option value={passPrices().bulkWithStay}>Bulk with stay ₹{passPrices().bulkWithStay}</option>
               </select>
             </label>
             <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
@@ -1504,10 +1505,10 @@ export default function AdminRegistrations({ preset }) {
               <label>
                 Package Tier
                 <select value={bulkModal.package} onChange={(e) => setBulkModal({ ...bulkModal, package: e.target.value })}>
-                  <option value="375">Bulk Attend-Only (₹375)</option>
-                  <option value="525">Bulk Stay + Attend (₹525)</option>
-                  <option value="600">Standard pass only (₹600)</option>
-                  <option value="800">Standard pass with stay (₹800)</option>
+                  <option value={passPrices().bulkPassOnly}>Bulk pass only (₹{passPrices().bulkPassOnly})</option>
+                  <option value={passPrices().bulkWithStay}>Bulk with stay (₹{passPrices().bulkWithStay})</option>
+                  <option value={passPrices().passOnly}>Standard pass only (₹{passPrices().passOnly})</option>
+                  <option value={passPrices().withStay}>Standard pass with stay (₹{passPrices().withStay})</option>
                 </select>
               </label>
               <label>
@@ -1521,7 +1522,7 @@ export default function AdminRegistrations({ preset }) {
               <label>
                 Total Amount Paid (₹ — blank auto-calculates)
                 <input type="number" min={0} value={bulkModal.amount_paid}
-                  placeholder={String(bulkModal.students.filter((s) => s.email.trim()).length * Number(bulkModal.package || 375))}
+                  placeholder={String(bulkModal.students.filter((s) => s.email.trim()).length * Number(bulkModal.package || passPrices().bulkPassOnly))}
                   onChange={(e) => setBulkModal({ ...bulkModal, amount_paid: e.target.value })} />
               </label>
               {bulkModal.isNew && (

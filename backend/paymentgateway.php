@@ -2,6 +2,7 @@
 // Starts an Easebuzz payment for an event registration (called by CheckoutEvent.jsx).
 // The price, team size and "closed" status come from the server's events data, never from the browser.
 require __DIR__ . '/pay_common.php';
+require_once __DIR__ . '/utils/pass_prices.php';
 session_start();
 
 $EASEBUZZ_KEY  = sc_cfg()['easebuzz_key'];
@@ -145,13 +146,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     foreach ($emails as $email) {
         $member = sc_row('SELECT username, email, mobile, affiliated FROM gmrit WHERE email = ? LIMIT 1', [$email]);
         if (!$member) {
-            $member = sc_row('SELECT username, email, mobile, affiliated, paid_amount FROM non_gmrit WHERE email = ? LIMIT 1', [$email]);
+            $member = sc_row('SELECT username, email, mobile, affiliated, paid_amount, TransStatus FROM non_gmrit WHERE email = ? LIMIT 1', [$email]);
         }
         if (!$member) {
             sc_alert_exit("Email $email is not registered with STEPCONE.");
         }
-        if ((string) $member['affiliated'] === '0' && (float) ($member['paid_amount'] ?? 0) < 500) {
-            sc_alert_exit('Please make sure every external participant has completed general registration (the ₹600 pass, or ₹800 with stay).');
+        // external students need a confirmed general pass: any package, standard or bulk, whatever it cost
+        $hasPass = (float) ($member['paid_amount'] ?? 0) > 0 && in_array((string) ($member['TransStatus'] ?? ''), ['1', 'success'], true);
+        if ((string) $member['affiliated'] === '0' && !$hasPass) {
+            sc_alert_exit('Please make sure every external participant has completed general registration (bought the General Pass) before registering for an event.');
         }
         $already = sc_row(
             "SELECT teamId FROM events WHERE TRIM(Eventname) = ? AND LOWER(TRIM(email)) = LOWER(TRIM(?)) AND LOWER(TRIM(COALESCE(TransStatus, ''))) = 'success' LIMIT 1",

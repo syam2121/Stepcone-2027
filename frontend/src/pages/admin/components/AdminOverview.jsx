@@ -4,6 +4,7 @@ import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
+import { passPrices } from '../../../utils/passPrices.js';
 
 export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   const [loading, setLoading] = useState(true);
@@ -362,23 +363,23 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>₹800 Package (with stay)</strong></td>
+                    <td><strong>Pass with stay (₹{passPrices().withStay})</strong></td>
                     <td>{gen.package_700 ?? 0}</td>
-                    <td>₹{(pkgStats.find((p) => /700/.test(p.name))?.totalAmt || 0).toLocaleString()}</td>
+                    <td>₹{(pkgStats.find((p) => p.key === 'stay')?.totalAmt || 0).toLocaleString()}</td>
                     <td className="cd-row-actions">
                       <button type="button" onClick={() => onInspectRegistrations({ dataset: 'six' })}>List</button>
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>₹600 Package (pass only)</strong></td>
+                    <td><strong>Pass only (₹{passPrices().passOnly})</strong></td>
                     <td>{gen.package_500 ?? 0}</td>
-                    <td>₹{(pkgStats.find((p) => /500/.test(p.name))?.totalAmt || 0).toLocaleString()}</td>
+                    <td>₹{(pkgStats.find((p) => p.key === 'pass')?.totalAmt || 0).toLocaleString()}</td>
                     <td className="cd-row-actions">
                       <button type="button" onClick={() => onInspectRegistrations({ dataset: 'four' })}>List</button>
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>Bulk Pass Students (₹375 / ₹525)</strong></td>
+                    <td><strong>Bulk pass students (₹{passPrices().bulkPassOnly} / ₹{passPrices().bulkWithStay})</strong></td>
                     <td>{gen.package_bulk ?? 0}</td>
                     <td>-</td>
                     <td className="cd-row-actions">

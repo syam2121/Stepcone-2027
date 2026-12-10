@@ -26,5 +26,11 @@
     "subtitle": "STEPCONE 2027 registrations are live. Pick an event or general pass to apply now.",
     "showGeneral": true,
     "featuredEvents": []
+  },
+  "passPrices": {
+    "passOnly": 600,
+    "withStay": 800,
+    "bulkPassOnly": 375,
+    "bulkWithStay": 525
   }
 }

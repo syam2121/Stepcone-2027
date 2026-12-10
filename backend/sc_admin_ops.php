@@ -4,6 +4,7 @@ require_once __DIR__ . '/utils/bootstrap.php';
 require_once __DIR__ . '/utils/features.php';
 require_once __DIR__ . '/utils/passwords.php';
 require_once __DIR__ . '/utils/event_mail.php';
+require_once __DIR__ . '/utils/pass_prices.php';
 require __DIR__ . '/admin_guard.php';
 sc_json_headers('GET, POST', 'Content-Type, X-Admin-Token');
 
@@ -425,8 +426,8 @@ if ($action === 'create_student') {
         if ($chk->fetchColumn()) Response::error('External student account already exists with this email.');
 
         $stepconeId = 'SC27E' . random_int(10000, 99999);
-        $paid = in_array($passAmount, [375, 525, 500, 600, 700, 800], true) ? $passAmount : 0;
-        $accom = in_array($paid, [525, 700], true) ? '1' : '0';
+        $paid = in_array($passAmount, sc_pass_admin_amounts(), true) ? $passAmount : 0;
+        $accom = ($paid > 0 && sc_pass_is_stay($paid)) ? '1' : '0';
         $tStatus = $paid > 0 ? 'success' : '';
         $tId = $paid > 0 ? ('ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)))) : '';
         $cols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
@@ -443,11 +444,12 @@ if ($action === 'create_student') {
 
 if ($action === 'verify_external_pass') {
     $email = strtolower(trim((string) ($in['email'] ?? '')));
-    $amount = (int) ($in['paid_amount'] ?? 600);
-    if (!in_array($amount, [375, 525, 600, 800], true)) Response::error('External pass amount must be 600 (pass only), 800 (with stay), or the bulk rates 375 / 525.');
+    $prices = sc_pass_prices();
+    $amount = (int) ($in['paid_amount'] ?? $prices['passOnly']);
+    if (!in_array($amount, sc_pass_admin_amounts(), true)) Response::error('External pass amount must be one of today\'s prices: ₹' . implode(', ₹', sc_pass_admin_amounts()) . '.');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) Response::error('Valid student email is required.');
 
-    $accom = in_array($amount, [525, 700, 800], true) ? '1' : '0';
+    $accom = sc_pass_is_stay($amount) ? '1' : '0';
     $txn = 'ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)));
     $st = $db->prepare("UPDATE `non_gmrit` SET paid_amount = :amt, accomodation = :ac, TransStatus = 'success', TransId = :tx WHERE LOWER(TRIM(email)) = :em LIMIT 1");
     $st->execute([':amt' => (string) $amount, ':ac' => $accom, ':tx' => $txn, ':em' => $email]);
@@ -488,7 +490,7 @@ function sc_ops_sync_bulk_students(PDO $db, string $college, string $txnid, int 
     $isPaid = strtolower(trim($status)) === 'success';
     $cols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
     $clgCol = in_array('clg_name', $cols, true) ? 'clg_name' : (in_array('college', $cols, true) ? 'college' : 'clg_name');
-    $accom = in_array($pkgAmt, [525, 700], true) ? '1' : '0';
+    $accom = sc_pass_is_stay($pkgAmt) ? '1' : '0';
     $paidVal = $isPaid ? (string) $pkgAmt : '0';
     $tStatus = $isPaid ? 'success' : 'pending';
     $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -553,8 +555,8 @@ function sc_ops_sync_bulk_students(PDO $db, string $college, string $txnid, int 
 if ($action === 'bulk_create') {
     $college = trim((string) ($in['college'] ?? ''));
     $faculty = trim((string) ($in['faculty'] ?? ''));
-    $pkgInt = (int) ($in['package'] ?? 375);
-    if (!in_array($pkgInt, [375, 500, 525, 700], true)) $pkgInt = 375;
+    $pkgInt = (int) ($in['package'] ?? sc_pass_prices()['bulkPassOnly']);
+    if (!in_array($pkgInt, sc_pass_admin_amounts(), true)) $pkgInt = sc_pass_prices()['bulkPassOnly'];
     $status = strtolower(trim((string) ($in['status'] ?? 'Success'))) === 'pending' ? 'Pending' : 'Success';
     $txnid = trim((string) ($in['txnid'] ?? '')) ?: ('SCBULK_' . strtoupper(bin2hex(random_bytes(5))));
     $students = sc_ops_clean_bulk_students((array) ($in['students'] ?? []));
@@ -595,7 +597,7 @@ if ($action === 'bulk_save_roster') {
     $college = trim((string) ($in['college'] ?? $existing['college']));
     $faculty = trim((string) ($in['faculty'] ?? $existing['faculty']));
     $pkgInt = (int) ($in['package'] ?? $existing['package']);
-    if (!in_array($pkgInt, [375, 500, 525, 700], true)) $pkgInt = 375;
+    if (!in_array($pkgInt, sc_pass_admin_amounts(), true)) $pkgInt = sc_pass_prices()['bulkPassOnly'];
     $status = strtolower(trim((string) ($in['status'] ?? $existing['status'] ?? 'Success')));
     $statusNorm = $status === 'pending' ? 'Pending' : ($status === 'failed' ? 'Failed' : 'Success');
     $students = array_key_exists('students', $in)

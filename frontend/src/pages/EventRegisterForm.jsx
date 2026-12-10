@@ -7,6 +7,7 @@ import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvent
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { PATHS, BASE } from '../utils/paths.js';
+import { passPrices } from '../utils/passPrices.js';
 
 const REG_PATH = '/events?view=all';
 
@@ -214,7 +215,7 @@ const EventRegisterForm = () => {
                         <p className="rf-tip">
                             {max > 1
                                 ? <>Use friends&apos; <strong>GMRIT JNTU mails</strong> (<code>@gmrit.edu.in</code> / <code>@gmritdu.edu.in</code>) or STEPCONE emails so it shows in their profile too.</>
-                                : <>Use your registered STEPCONE / GMRIT JNTU email (external students need the General Pass: ₹600, or ₹800 with stay).</>}
+                                : <>Use your registered STEPCONE / GMRIT JNTU email (external students need the General Pass: ₹{passPrices().passOnly}, or ₹{passPrices().withStay} with stay).</>}
                         </p>
                     </header>
 

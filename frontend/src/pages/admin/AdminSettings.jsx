@@ -5,6 +5,7 @@ import { BASE } from '../../utils/paths.js';
 import { resolveRuleBookUrl } from '../../utils/exportTools.js';
 import { posterFor } from '../../utils/eventPosters.js';
 import { refreshContentOverrides } from '../../utils/contentOverride.js';
+import { PASS_DEFAULTS } from '../../utils/passPrices.js';
 
 const ADMIN_API = `${BASE}stepcone_backend/admin_api/index.php`;
 const DEPTS = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
@@ -22,7 +23,15 @@ const DEFAULT_CFG = {
     centralOpen: true,
     departmentsOpen: { CSE: true, IT: true, AIML: true, AIDS: true, ECE: true, EEE: true, MECH: true, CIVIL: true },
   },
+  passPrices: { ...PASS_DEFAULTS },
 };
+
+const PRICE_FIELDS = [
+  ['passOnly', 'Pass only (no stay)'],
+  ['withStay', 'Pass with stay'],
+  ['bulkPassOnly', 'Bulk (college) pass only'],
+  ['bulkWithStay', 'Bulk (college) with stay'],
+];
 
 const toLines = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v.trim() ? [v] : [])
   .map((s) => String(s || '').trim())
@@ -151,6 +160,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
       if (cfgRes.data?.data) {
         setCfg({
           theme: { ...DEFAULT_CFG.theme, ...(cfgRes.data.data.theme || {}) },
+          passPrices: { ...DEFAULT_CFG.passPrices, ...(cfgRes.data.data.passPrices || {}) },
           registrations: {
             ...DEFAULT_CFG.registrations,
             ...(cfgRes.data.data.registrations || {}),
@@ -161,6 +171,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
         const bundled = await fetch(`${BASE}Assets/siteConfig.json`).then((r) => r.json()).catch(() => DEFAULT_CFG);
         setCfg({
           theme: { ...DEFAULT_CFG.theme, ...(bundled.theme || {}) },
+          passPrices: { ...DEFAULT_CFG.passPrices, ...(bundled.passPrices || {}) },
           registrations: {
             ...DEFAULT_CFG.registrations,
             ...(bundled.registrations || {}),
@@ -185,6 +196,11 @@ const AdminSettings = ({ focusEvent = '' }) => {
   useEffect(() => { loadAll(); }, [loadAll]);
 
   const saveSiteConfig = async () => {
+    const badPrice = PRICE_FIELDS.find(([k]) => !(Number(cfg.passPrices?.[k]) >= 1 && Number.isInteger(Number(cfg.passPrices?.[k]))));
+    if (badPrice) {
+      notify(`Enter a whole-rupee price for "${badPrice[1]}" before saving.`, 'error');
+      return;
+    }
     setSavingCfg(true);
     try {
       const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: cfg, rev: cfgRev });
@@ -687,6 +703,21 @@ const AdminSettings = ({ focusEvent = '' }) => {
         </div>
 
         <div className="cd-sublist-box">
+          <strong>General Pass Prices (₹)</strong>
+          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Used by the General Registration page, the payment gateway, admin tools, stats and emails. Students who already paid keep the package they bought; change a price, then press Save Site Configuration.</p>
+          <div className="cd-cov-grid" style={{ marginBottom: 0 }}>
+            {PRICE_FIELDS.map(([key, label]) => (
+              <label key={key} htmlFor={`price-${key}`} style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+                {label}
+                <input id={`price-${key}`} name={`price_${key}`} type="number" min="1" step="1" inputMode="numeric"
+                  value={cfg.passPrices?.[key] ?? ''}
+                  onChange={(e) => setCfg({ ...cfg, passPrices: { ...cfg.passPrices, [key]: e.target.value === '' ? '' : Math.max(1, Math.round(Number(e.target.value))) } })} />
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="cd-sublist-box">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
             <strong>Category &amp; Department Registration Switches</strong>
             <div className="cd-actions" style={{ gap: 6 }}>
@@ -700,7 +731,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
             <label className="cd-check" htmlFor="gate-general">
               <input id="gate-general" type="checkbox" checked={!!cfg.registrations.generalOpen}
                 onChange={(e) => setCfg({ ...cfg, registrations: { ...cfg.registrations, generalOpen: e.target.checked } })} />
-              General Registration Open (₹600 pass / ₹800 with stay)
+              General Registration Open (₹{cfg.passPrices?.passOnly} pass / ₹{cfg.passPrices?.withStay} with stay)
             </label>
             <label className="cd-check" htmlFor="gate-central">
               <input id="gate-central" type="checkbox" checked={!!cfg.registrations.centralOpen}

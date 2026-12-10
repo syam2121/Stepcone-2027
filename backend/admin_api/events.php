@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__) . '/utils/pass_prices.php';
 
 /**
  * Event-wise, team and bulk-registration actions. Included by index.php AFTER authentication.
@@ -222,12 +223,13 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             $general = ['total_paid' => 0, 'package_700' => 0, 'package_500' => 0, 'package_bulk' => 0];
             try {
                 $gr = $pdo->query(
+                    // counted by package TYPE (stay flag + bulk transaction), not by price
                     "SELECT COUNT(*) AS total_paid,
-                            SUM(paid_amount IN (800, 700)) AS package_700,
-                            SUM(paid_amount IN (600, 500)) AS package_500,
-                            SUM(paid_amount IN (375, 525)) AS package_bulk
+                            SUM(accomodation = '1' AND NOT " . sc_pass_bulk_sql() . ") AS package_700,
+                            SUM(accomodation <> '1' AND NOT " . sc_pass_bulk_sql() . ") AS package_500,
+                            SUM(" . sc_pass_bulk_sql() . ") AS package_bulk
                      FROM `non_gmrit`
-                     WHERE `paid_amount` > 0 OR `TransStatus` IN ('1', 'success')"
+                     WHERE " . sc_pass_paid_sql()
                 )->fetch();
                 if ($gr) {
                     $general = array_map('intval', $gr);

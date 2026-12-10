@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+require_once __DIR__ . '/utils/pass_prices.php';
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
 
@@ -43,12 +44,13 @@ if ($method === "POST") {
             $params[':branch'] = $branch;
         }
         if ($table === 'non_gmrit') {
-            if ($package === '800' || $package === '700' || $studGet === 'six') {
-                $conds[] = "paid_amount IN (800, 700)";
-            } elseif ($package === '600' || $package === '500' || $studGet === 'four') {
-                $conds[] = "paid_amount IN (600, 500)";
+            // by package TYPE (stay flag + bulk transaction), so it keeps working when the prices change
+            if (in_array($package, ['stay', '800', '700'], true) || $studGet === 'six') {
+                $conds[] = sc_pass_paid_sql() . " AND accomodation = '1' AND NOT " . sc_pass_bulk_sql();
+            } elseif (in_array($package, ['pass', '600', '500'], true) || $studGet === 'four') {
+                $conds[] = sc_pass_paid_sql() . " AND accomodation <> '1' AND NOT " . sc_pass_bulk_sql();
             } elseif ($package === 'bulk' || $studGet === 'bulk_students') {
-                $conds[] = "paid_amount IN (375, 525)";
+                $conds[] = sc_pass_paid_sql() . ' AND ' . sc_pass_bulk_sql();
             }
         }
         $where = $conds ? ' WHERE ' . implode(' AND ', $conds) : '';

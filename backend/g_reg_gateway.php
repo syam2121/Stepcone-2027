@@ -1,8 +1,9 @@
 <?php
-// Starts an Easebuzz payment for general registration (₹800 with stay, ₹600 pass only).
+// Starts an Easebuzz payment for general registration (prices from siteConfig.json -> passPrices).
 // Only those two packages are accepted, and a student who has already paid cannot start again,
 // so a cancelled second attempt can never wipe out a real payment.
 require __DIR__ . '/pay_common.php';
+require_once __DIR__ . '/utils/pass_prices.php';
 session_start();
 
 $EASEBUZZ_KEY  = sc_cfg()['easebuzz_key'];
@@ -52,10 +53,11 @@ if (($siteCfg['registrations']['generalOpen'] ?? true) === false) {
     sc_alert_exit('General registration is currently closed.');
 }
 
-// 1) Package: only the two published prices
+// 1) Package: only today's two published prices
 $baseAmount = isset($_GET['amount']) ? trim((string) $_GET['amount']) : '';
-if (!in_array($baseAmount, ['600', '800', '600.00', '800.00'], true)) {
-    sc_alert_exit('Please choose the ₹800 (with stay) or the ₹600 (pass only) package.');
+$prices = sc_pass_prices();
+if (!is_numeric($baseAmount) || !in_array((int) round((float) $baseAmount), sc_pass_standard_amounts(), true) || (float) $baseAmount != round((float) $baseAmount)) {
+    sc_alert_exit('Please choose the ₹' . $prices['withStay'] . ' (with stay) or the ₹' . $prices['passOnly'] . ' (pass only) package.');
 }
 $amountStr = sc_money((float) $baseAmount);
 

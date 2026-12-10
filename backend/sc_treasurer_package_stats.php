@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+require_once __DIR__ . '/utils/pass_prices.php';
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
 
@@ -18,30 +19,22 @@ try {
 
 if ($_SERVER['REQUEST_METHOD'] === "GET") {
     try {
-        // Pass only: ₹600 (₹500 earlier)
-        $stmt500 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount IN (600, 500) AND TransStatus IN ('success', '1')");
-        $stmt500->execute();
-        $res500 = $stmt500->fetch(PDO::FETCH_ASSOC);
-
-        // Pass with stay: ₹800 (₹700 earlier)
-        $stmt700 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount IN (800, 700) AND TransStatus IN ('success', '1')");
-        $stmt700->execute();
-        $res700 = $stmt700->fetch(PDO::FETCH_ASSOC);
-
-        // Stats for Bulk 375 & Bulk 525
-        $stmt375 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount = 375 AND TransStatus IN ('success', '1')");
-        $stmt375->execute();
-        $res375 = $stmt375->fetch(PDO::FETCH_ASSOC);
-
-        $stmt525 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount = 525 AND TransStatus IN ('success', '1')");
-        $stmt525->execute();
-        $res525 = $stmt525->fetch(PDO::FETCH_ASSOC);
+        // counted by package TYPE (stay flag + bulk transaction), so old and new prices land in the right row
+        $paid = sc_pass_paid_sql(); $bulk = sc_pass_bulk_sql();
+        $q = function (string $where) use ($db_conn) {
+            return $db_conn->query("SELECT COUNT(*) AS count, SUM(paid_amount) AS total FROM non_gmrit WHERE $where")->fetch(PDO::FETCH_ASSOC);
+        };
+        $res500 = $q("$paid AND accomodation <> '1' AND NOT $bulk");
+        $res700 = $q("$paid AND accomodation = '1' AND NOT $bulk");
+        $res375 = $q("$paid AND accomodation <> '1' AND $bulk");
+        $res525 = $q("$paid AND accomodation = '1' AND $bulk");
+        $pp = sc_pass_prices();
 
         $stats = [
-            ["name" => "Package 600 (pass only)", "count" => (int)$res500['count'], "totalAmt" => (float)($res500['total'] ?? 0)],
-            ["name" => "Package 800 (with stay)", "count" => (int)$res700['count'], "totalAmt" => (float)($res700['total'] ?? 0)],
-            ["name" => "Bulk ₹375 (Attend)", "count" => (int)$res375['count'], "totalAmt" => (float)($res375['total'] ?? 0)],
-            ["name" => "Bulk ₹525 (Stay)", "count" => (int)$res525['count'], "totalAmt" => (float)($res525['total'] ?? 0)]
+            ["key" => "pass", "name" => "Pass only (₹" . $pp['passOnly'] . ")", "count" => (int)$res500['count'], "totalAmt" => (float)($res500['total'] ?? 0)],
+            ["key" => "stay", "name" => "Pass with stay (₹" . $pp['withStay'] . ")", "count" => (int)$res700['count'], "totalAmt" => (float)($res700['total'] ?? 0)],
+            ["key" => "bulk_pass", "name" => "Bulk pass only (₹" . $pp['bulkPassOnly'] . ")", "count" => (int)$res375['count'], "totalAmt" => (float)($res375['total'] ?? 0)],
+            ["key" => "bulk_stay", "name" => "Bulk with stay (₹" . $pp['bulkWithStay'] . ")", "count" => (int)$res525['count'], "totalAmt" => (float)($res525['total'] ?? 0)]
         ];
 
         echo json_encode(["status" => "success", "data" => $stats]);

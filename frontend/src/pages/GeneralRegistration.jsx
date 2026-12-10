@@ -5,10 +5,12 @@ import './GeneralRegistration.css';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { isGeneralRegistrationOpen } from '../utils/eventStatus.js';
 import { BASE } from '../utils/paths.js';
+import { passPrices } from '../utils/passPrices.js';
 
-const PACKAGES = [
+// amounts come from siteConfig.json -> passPrices (editable in the admin)
+const PACKAGE_TEXT = [
   {
-    amount: 800,
+    priceKey: 'withStay',
     title: 'Stay and attend',
     points: [
       'Two-day on-campus accommodation with food.',
@@ -20,7 +22,7 @@ const PACKAGES = [
     note: 'Individual event registration is still needed to take part in a specific event.',
   },
   {
-    amount: 600,
+    priceKey: 'passOnly',
     title: 'Attend only',
     points: [
       'Food is not included.',
@@ -40,6 +42,8 @@ const CONTACTS = [
 const GeneralRegistration = () => {
   const [loading, setLoading] = useState(false);
   useContentVersion();
+  const prices = passPrices();
+  const PACKAGES = PACKAGE_TEXT.map((p) => ({ ...p, amount: prices[p.priceKey] }));
   const generalOpen = isGeneralRegistrationOpen();
 
   useEffect(() => {
