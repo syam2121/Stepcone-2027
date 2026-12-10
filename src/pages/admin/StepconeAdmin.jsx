@@ -29,7 +29,7 @@ const SECTION_META = {
   registrations: ['Registrations & Attendance', 'Filter participants, reset passwords, mark attendance, and export reports'],
   certificates: ['Certificates & Verification', 'Design templates, generate verifiable SC27 IDs, and email attended participants'],
   finance: ['Finance & Treasurer', 'Revenue targets, external packages, pending approvals, and non-registered analytics'],
-  settings: ['Gates, WhatsApp & Events', 'Control site gates, theme colors, registration popup, fees, SOPs, and invite links'],
+  settings: ['Events, Fees & Registration Gates', 'Add/edit events, prizes, coordinators, WhatsApp links, SOP PDFs, posters, slot caps, and theme gates'],
   people: ['Faculty, Team & Crew', 'Manage faculty convenors, department reps, and tech crew'],
   spocs: ['Department SPOCs', 'Approve department leads, assign coverage slots, and monitor coordination'],
   queries: ['Help Desk Queries', 'Review incoming participant questions and reply by email'],
@@ -70,6 +70,15 @@ export default function StepconeAdmin({ initialSection }) {
     navigate(`${ADMIN_BASE_PATH}?tab=registrations`, { replace: true });
   };
 
+  const openEventEditor = (eventName = '') => {
+    setRegPreset(null);
+    setSection('settings');
+    const qs = eventName ? `?tab=settings&event=${encodeURIComponent(eventName)}` : '?tab=settings';
+    navigate(`${ADMIN_BASE_PATH}${qs}`, { replace: true });
+  };
+
+  const focusEvent = new URLSearchParams(location.search).get('event') || '';
+
   const [title, subtitle] = SECTION_META[section] || SECTION_META.overview;
 
   return (
@@ -85,12 +94,12 @@ export default function StepconeAdmin({ initialSection }) {
         </div>
       }>
         {section === 'overview' && (
-          <AdminOverview onNavigate={selectSection} onInspectRegistrations={inspectRegistrations} />
+          <AdminOverview onNavigate={selectSection} onInspectRegistrations={inspectRegistrations} onEditEvent={openEventEditor} />
         )}
         {section === 'registrations' && <AdminRegistrations preset={regPreset} />}
         {section === 'certificates' && <AdminCertificates />}
-        {section === 'finance' && <AdminFinance />}
-        {section === 'settings' && <AdminSettings />}
+        {section === 'finance' && <AdminFinance onEditEvent={openEventEditor} />}
+        {section === 'settings' && <AdminSettings focusEvent={focusEvent} />}
         {section === 'people' && <AdminPeople />}
         {section === 'spocs' && <AdminSpocs />}
         {section === 'queries' && <Queries />}

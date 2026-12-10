@@ -5,7 +5,7 @@ import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
 
-export default function AdminOverview({ onNavigate, onInspectRegistrations }) {
+export default function AdminOverview({ onNavigate, onInspectRegistrations, onEditEvent }) {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('departments');
   const [search, setSearch] = useState('');
@@ -319,10 +319,15 @@ export default function AdminOverview({ onNavigate, onInspectRegistrations }) {
                       <td><strong>{e.paid}</strong></td>
                       <td>{e.paid_teams}</td>
                       <td>{e.paid_internal} / {e.paid_external}</td>
-                      <td className="cd-row-actions">
+                      <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
                         <button type="button" onClick={() => onInspectRegistrations({ dataset: 'event', eventName: e.name })}>
                           Registrations
                         </button>
+                        {onEditEvent && (
+                          <button type="button" onClick={() => onEditEvent(e.name)}>
+                            Edit Event
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))

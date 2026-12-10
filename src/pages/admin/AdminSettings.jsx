@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
 import { BASE } from '../../utils/paths.js';
@@ -70,6 +70,8 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
   registrationFee: ev.registrationFee ?? '',
   feeUnit: ev.feeUnit || '',
   teamTarget: Number(ev.teamTarget ?? 0),
+  internalTeamsTarget: ev.internalTeamsTarget ?? '',
+  externalTeamsTarget: ev.externalTeamsTarget ?? '',
   minTeamSize: ev.minTeamSize ?? '',
   teamSize: ev.teamSize ?? '',
   totalPrize: ev.totalPrize || '',
@@ -92,13 +94,18 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
   rounds: normalizeRounds(ev),
   hadLegacyAgenda: !Array.isArray(ev.rounds) && Array.isArray(ev.agenda) && ev.agenda.length > 0,
   highlightsText: toLines(ev.highlights),
+  judgingCriteriaText: toLines(ev.judgingCriteria),
+  requirementsText: toLines(ev.requirements),
+  eventGuidelinesText: toLines(ev.eventGuidelines),
+  note: Array.isArray(ev.note) ? ev.note.join('\n') : (ev.note || ''),
   facultySpoc: ev.facultySpoc || '',
   facultyCoordinators: normalizePeople(ev.facultyCoordinators, true),
   studentCoordinators: normalizePeople(ev.studentCoordinators, false),
   externalJudges: normalizePeople(ev.externalJudges, false),
 });
 
-const AdminSettings = () => {
+const AdminSettings = ({ focusEvent = '' }) => {
+  const autoOpenedRef = useRef('');
   const [cfg, setCfg] = useState(DEFAULT_CFG);
   const [cfgRev, setCfgRev] = useState('none');
   const [eventsData, setEventsData] = useState(null);
@@ -407,6 +414,25 @@ const AdminSettings = () => {
     }
   };
 
+  useEffect(() => {
+    const targetName = String(focusEvent || '').trim();
+    if (!targetName || !flatEvents.length || autoOpenedRef.current === targetName) return;
+    const match = flatEvents.find((r) => String(r.ev?.name || '').trim().toLowerCase() === targetName.toLowerCase());
+    if (match) {
+      autoOpenedRef.current = targetName;
+      setEditTab('basics');
+      setEditDraft(buildEventDraft(
+        match.catIndex,
+        match.deptIndex,
+        match.evIndex,
+        match.category,
+        match.dept,
+        match.ev,
+        waLinks[match.ev.name] || ''
+      ));
+    }
+  }, [focusEvent, flatEvents, waLinks]);
+
   const openEditorModal = (row, tab = 'basics') => {
     setEditTab(tab);
     setEditDraft(buildEventDraft(
@@ -461,6 +487,16 @@ const AdminSettings = () => {
       target.registrationFee = String(editDraft.registrationFee ?? '').trim();
       target.feeUnit = editDraft.feeUnit.trim();
       target.teamTarget = Math.max(0, Number(editDraft.teamTarget) || 0);
+      if (editDraft.internalTeamsTarget !== '' && editDraft.internalTeamsTarget !== null) {
+        target.internalTeamsTarget = Math.max(0, Number(editDraft.internalTeamsTarget) || 0);
+      } else {
+        delete target.internalTeamsTarget;
+      }
+      if (editDraft.externalTeamsTarget !== '' && editDraft.externalTeamsTarget !== null) {
+        target.externalTeamsTarget = Math.max(0, Number(editDraft.externalTeamsTarget) || 0);
+      } else {
+        delete target.externalTeamsTarget;
+      }
       if (editDraft.minTeamSize !== '' && editDraft.minTeamSize !== null) target.minTeamSize = Number(editDraft.minTeamSize) || 1;
       if (editDraft.teamSize !== '' && editDraft.teamSize !== null) target.teamSize = Number(editDraft.teamSize) || 1;
       target.totalPrize = editDraft.totalPrize.trim();
@@ -489,6 +525,14 @@ const AdminSettings = () => {
       }
 
       target.highlights = fromLines(editDraft.highlightsText);
+      const jc = fromLines(editDraft.judgingCriteriaText);
+      if (jc.length) target.judgingCriteria = jc; else delete target.judgingCriteria;
+      const reqs = fromLines(editDraft.requirementsText);
+      if (reqs.length) target.requirements = reqs; else delete target.requirements;
+      const gl = fromLines(editDraft.eventGuidelinesText);
+      if (gl.length) target.eventGuidelines = gl; else delete target.eventGuidelines;
+      const noteClean = String(editDraft.note || '').trim();
+      if (noteClean) target.note = noteClean; else delete target.note;
       target.facultySpoc = editDraft.facultySpoc.trim();
       target.facultyCoordinators = editDraft.facultyCoordinators
         .filter((p) => p.name.trim() || p.details.trim())
@@ -967,6 +1011,18 @@ const AdminSettings = () => {
                 </label>
                 <div className="ap-modal-grid">
                   <label>
+                    Internal Teams Target
+                    <input type="number" min={0} placeholder="Optional" value={editDraft.internalTeamsTarget}
+                      onChange={(e) => setEditDraft({ ...editDraft, internalTeamsTarget: e.target.value })} />
+                  </label>
+                  <label>
+                    External Teams Target
+                    <input type="number" min={0} placeholder="Optional" value={editDraft.externalTeamsTarget}
+                      onChange={(e) => setEditDraft({ ...editDraft, externalTeamsTarget: e.target.value })} />
+                  </label>
+                </div>
+                <div className="ap-modal-grid ap-modal-full">
+                  <label>
                     Min Team Size
                     <input type="number" min={1} value={editDraft.minTeamSize}
                       onChange={(e) => setEditDraft({ ...editDraft, minTeamSize: e.target.value })} />
@@ -1061,13 +1117,19 @@ const AdminSettings = () => {
                   </div>
                   <div className="ap-repeat-list">
                     {editDraft.rounds.map((r, i) => (
-                      <div key={i} className="ap-repeat-row">
+                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,.9fr) minmax(0,1.4fr) auto' }}>
                         <input placeholder="Round title" value={r.name}
                           onChange={(e) => updateListPerson('rounds', i, 'name', e.target.value)} />
                         <input placeholder="Round description" value={r.details}
                           onChange={(e) => updateListPerson('rounds', i, 'details', e.target.value)} />
-                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
-                          onClick={() => removeListPerson('rounds', i)}>Remove</button>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
+                            onClick={() => moveListPerson('rounds', i, -1)} aria-label="Move round up">▲</button>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.rounds.length - 1}
+                            onClick={() => moveListPerson('rounds', i, 1)} aria-label="Move round down">▼</button>
+                          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                            onClick={() => removeListPerson('rounds', i)}>✕</button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1077,6 +1139,29 @@ const AdminSettings = () => {
                   Highlights (shown in sidebar card, one per line)
                   <textarea rows={3} value={editDraft.highlightsText}
                     onChange={(e) => setEditDraft({ ...editDraft, highlightsText: e.target.value })} />
+                </label>
+
+                <label>
+                  Judging Criteria (one per line)
+                  <textarea rows={3} value={editDraft.judgingCriteriaText} placeholder="Innovation & Creativity..."
+                    onChange={(e) => setEditDraft({ ...editDraft, judgingCriteriaText: e.target.value })} />
+                </label>
+                <label>
+                  Requirements / What Participants Need (one per line)
+                  <textarea rows={3} value={editDraft.requirementsText} placeholder="Laptop with required tools..."
+                    onChange={(e) => setEditDraft({ ...editDraft, requirementsText: e.target.value })} />
+                </label>
+
+                <label className="ap-modal-full">
+                  Event Guidelines (one per line — leave blank if covered in SOP PDF)
+                  <textarea rows={3} value={editDraft.eventGuidelinesText} placeholder="Reporting instructions, team rules..."
+                    onChange={(e) => setEditDraft({ ...editDraft, eventGuidelinesText: e.target.value })} />
+                </label>
+
+                <label className="ap-modal-full">
+                  Important Note (optional callout text)
+                  <input value={editDraft.note} placeholder="Optional announcement or special notice for participants"
+                    onChange={(e) => setEditDraft({ ...editDraft, note: e.target.value })} />
                 </label>
               </div>
             )}

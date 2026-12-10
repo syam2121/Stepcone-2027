@@ -5,7 +5,7 @@ import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
 
-export default function AdminFinance() {
+export default function AdminFinance({ onEditEvent }) {
   const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | nonreg
   const [loading, setLoading] = useState(false);
   const [busyPdf, setBusyPdf] = useState(false);
@@ -274,6 +274,11 @@ export default function AdminFinance() {
           <p className="ap-page-sub">Track actual vs estimated collections, approve pending transactions, and audit unregistered students.</p>
         </div>
         <div className="cd-actions">
+          {onEditEvent && (
+            <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onEditEvent('')}>
+              Manage Events &amp; Fees →
+            </button>
+          )}
           <button
             type="button"
             className="cd-btn cd-btn--ghost"
@@ -358,6 +363,7 @@ export default function AdminFinance() {
                   <th>Paid Pax</th>
                   <th>Int / Ext</th>
                   <th>Collected (₹)</th>
+                  {onEditEvent && <th>Manage</th>}
                 </tr>
               </thead>
               <tbody>
@@ -372,6 +378,11 @@ export default function AdminFinance() {
                     <td>{r.paidCount}</td>
                     <td>{r.internal} / {r.external}</td>
                     <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
+                    {onEditEvent && (
+                      <td className="cd-row-actions">
+                        <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

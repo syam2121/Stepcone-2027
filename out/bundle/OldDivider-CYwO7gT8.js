@@ -1,0 +1,1 @@
+import{j as e}from"./index-BGLYL1ZZ.js";import{T as i}from"./ThemeDivider-D6eNnjHc.js";import"./react-Drw_hj5y.js";const m=()=>e.jsx("div",{className:"old-home",children:e.jsx(i,{})});export{m as default};

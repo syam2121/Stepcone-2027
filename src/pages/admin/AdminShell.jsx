@@ -26,7 +26,7 @@ export const ADMIN_SECTIONS = [
   {
     group: 'Event & Content Control',
     items: [
-      { id: 'settings', label: 'Gates, WhatsApp & Events', route: `${ADMIN_BASE_PATH}?tab=settings` },
+      { id: 'settings', label: 'Events, Fees & Gates', route: `${ADMIN_BASE_PATH}?tab=settings` },
       { id: 'people', label: 'Faculty, Team & Crew', route: `${ADMIN_BASE_PATH}?tab=people` },
     ],
   },
