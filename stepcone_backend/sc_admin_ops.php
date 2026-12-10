@@ -428,8 +428,8 @@ if ($action === 'create_student') {
         if ($chk->fetchColumn()) Response::error('External student account already exists with this email.');
 
         $stepconeId = 'SC27E' . random_int(10000, 99999);
-        $paid = in_array($passAmount, [500, 700], true) ? $passAmount : 0;
-        $accom = $paid === 700 ? '1' : '0';
+        $paid = in_array($passAmount, [375, 500, 525, 700], true) ? $passAmount : 0;
+        $accom = in_array($paid, [525, 700], true) ? '1' : '0';
         $tStatus = $paid > 0 ? 'success' : '';
         $tId = $paid > 0 ? ('ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)))) : '';
         $cols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
@@ -447,10 +447,10 @@ if ($action === 'create_student') {
 if ($action === 'verify_external_pass') {
     $email = strtolower(trim((string) ($in['email'] ?? '')));
     $amount = (int) ($in['paid_amount'] ?? 500);
-    if (!in_array($amount, [500, 700], true)) Response::error('External pass amount must be 500 or 700.');
+    if (!in_array($amount, [375, 500, 525, 700], true)) Response::error('External pass amount must be 375, 500, 525, or 700.');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) Response::error('Valid student email is required.');
 
-    $accom = $amount === 700 ? '1' : '0';
+    $accom = in_array($amount, [525, 700], true) ? '1' : '0';
     $txn = 'ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)));
     $st = $db->prepare("UPDATE `non_gmrit` SET paid_amount = :amt, accomodation = :ac, TransStatus = 'success', TransId = :tx WHERE LOWER(TRIM(email)) = :em LIMIT 1");
     $st->execute([':amt' => (string) $amount, ':ac' => $accom, ':tx' => $txn, ':em' => $email]);
@@ -458,6 +458,181 @@ if ($action === 'verify_external_pass') {
 
     sc_pw_audit("ADMIN_EXT_PASS email=$email amount=$amount");
     Response::success("Verified ₹$amount General Pass for $email.", ['txnid' => $txn]);
+}
+
+function sc_ops_clean_bulk_students(array $raw): array
+{
+    $out = [];
+    foreach ($raw as $s) {
+        if (!is_array($s)) continue;
+        $name = trim((string) ($s['username'] ?? $s['name'] ?? ''));
+        $email = strtolower(trim((string) ($s['email'] ?? '')));
+        $mobile = preg_replace('/\D+/', '', (string) ($s['mobile'] ?? ''));
+        $branch = strtoupper(trim((string) ($s['branch'] ?? 'CSE')));
+        $term = trim((string) ($s['term'] ?? '3'));
+        $gender = trim((string) ($s['gender'] ?? 'Male'));
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) continue;
+        if ($name === '') $name = ucwords(str_replace(['.', '_'], ' ', explode('@', $email)[0]));
+        $out[] = [
+            'username' => $name,
+            'name' => $name,
+            'email' => $email,
+            'mobile' => $mobile,
+            'branch' => $branch ?: 'CSE',
+            'term' => $term ?: '3',
+            'gender' => $gender ?: 'Male',
+        ];
+    }
+    return $out;
+}
+
+function sc_ops_sync_bulk_students(PDO $db, string $college, string $txnid, int $pkgAmt, string $status, array $students, bool $sendMail): array
+{
+    $isPaid = strtolower(trim($status)) === 'success';
+    $cols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+    $clgCol = in_array('clg_name', $cols, true) ? 'clg_name' : (in_array('college', $cols, true) ? 'college' : 'clg_name');
+    $accom = in_array($pkgAmt, [525, 700], true) ? '1' : '0';
+    $paidVal = $isPaid ? (string) $pkgAmt : '0';
+    $tStatus = $isPaid ? 'success' : 'pending';
+    $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+    $siteUrl = sc_ops_site_url();
+
+    $synced = 0;
+    $mailed = 0;
+    foreach ($students as $s) {
+        $email = $s['email'];
+        $name = $s['username'];
+        $chk = $db->prepare('SELECT id, stepcone_id FROM `non_gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+        $chk->execute([$email]);
+        $existing = $chk->fetch(PDO::FETCH_ASSOC);
+
+        $plainPwd = '';
+        if ($existing) {
+            $sid = trim((string) ($existing['stepcone_id'] ?? '')) ?: ('SC27B' . random_int(10000, 99999));
+            $up = $db->prepare("UPDATE `non_gmrit` SET `$clgCol` = ?, paid_amount = ?, accomodation = ?, stepcone_id = ?, TransStatus = ?, TransId = ? WHERE id = ?");
+            $up->execute([$college, $paidVal, $accom, $sid, $tStatus, $txnid, (int) $existing['id']]);
+        } else {
+            $plainPwd = 'SC27@' . random_int(1000, 9999);
+            $hash = password_hash($plainPwd, PASSWORD_BCRYPT);
+            $sid = 'SC27B' . random_int(10000, 99999);
+            $ins = $db->prepare("INSERT INTO `non_gmrit` (username, `$clgCol`, email, mobile, term, branch, gender, pass, affiliated, accomodation, paid_amount, stepcone_id, TransStatus, TransId)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, '0', ?, ?, ?, ?, ?)");
+            $ins->execute([$name, $college, $email, $s['mobile'], $s['term'], $s['branch'], $s['gender'], $hash, $accom, $paidVal, $sid, $tStatus, $txnid]);
+        }
+        $synced++;
+
+        if ($sendMail && $isPaid) {
+            try {
+                $mail = sc_ops_mailer();
+                $mail->addAddress($email, $name);
+                $mail->isHTML(true);
+                $mail->Subject = '[STEPCONE 2027] Bulk College Pass Confirmed (' . $sid . ')';
+                $credBlock = $plainPwd !== ''
+                    ? "<p><strong>Login Email:</strong> " . $h($email) . "<br><strong>Temporary Password:</strong> <code>" . $h($plainPwd) . "</code> (please change after sign-in)</p>"
+                    : "<p>Sign in with your registered email (<code>" . $h($email) . "</code>) and existing password to view your pass.</p>";
+                $mail->Body = "
+                <div style='font-family:Arial,sans-serif;line-height:1.6;color:#0f172a;max-width:620px;margin:0 auto;'>
+                  <h2 style='color:#1a7a34;'>STEPCONE 2027 · College Bulk Registration Confirmed</h2>
+                  <p>Dear <strong>" . $h($name) . "</strong>,</p>
+                  <p>Your General Registration under <strong>" . $h($college) . "</strong> is confirmed.</p>
+                  <div style='padding:12px 16px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;margin:14px 0;'>
+                    <div><strong>STEPCONE ID:</strong> " . $h($sid) . "</div>
+                    <div><strong>Package:</strong> ₹" . $pkgAmt . " " . ($accom === '1' ? '(Stay + Attend)' : '(Attend Only)') . "</div>
+                    <div><strong>Transaction Ref:</strong> " . $h($txnid) . "</div>
+                  </div>
+                  $credBlock
+                  <p><a href='" . $h($siteUrl) . "/login'>Sign In to STEPCONE 2027</a> · Register for individual competitions inside your dashboard.</p>
+                </div>";
+                sc_ops_send_with_fallback($mail);
+                $mailed++;
+            } catch (Throwable $e) {
+                /* continue remaining emails cleanly */
+            }
+        }
+    }
+    return ['synced' => $synced, 'mailed' => $mailed];
+}
+
+if ($action === 'bulk_create') {
+    $college = trim((string) ($in['college'] ?? ''));
+    $faculty = trim((string) ($in['faculty'] ?? ''));
+    $pkgInt = (int) ($in['package'] ?? 375);
+    if (!in_array($pkgInt, [375, 500, 525, 700], true)) $pkgInt = 375;
+    $status = strtolower(trim((string) ($in['status'] ?? 'Success'))) === 'pending' ? 'Pending' : 'Success';
+    $txnid = trim((string) ($in['txnid'] ?? '')) ?: ('SCBULK_' . strtoupper(bin2hex(random_bytes(5))));
+    $students = sc_ops_clean_bulk_students((array) ($in['students'] ?? []));
+    $amountPaid = trim((string) ($in['amount_paid'] ?? ''));
+    if ($amountPaid === '' || (float) $amountPaid <= 0) {
+        $amountPaid = (string) (max(1, count($students)) * $pkgInt);
+    }
+    if ($college === '' || !$students) {
+        Response::error('College name and at least one student with a valid email are required.');
+    }
+
+    $st = $db->prepare("INSERT INTO `bulk_registrations` (txnid, college, faculty, amount_paid, package, student_count, students_json, reg_date, status)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?)");
+    $st->execute([$txnid, $college, $faculty, $amountPaid, (string) $pkgInt, (string) count($students), json_encode($students, JSON_UNESCAPED_UNICODE), $status]);
+    $newId = (int) $db->lastInsertId();
+
+    $syncInfo = !empty($in['syncStudents'])
+        ? sc_ops_sync_bulk_students($db, $college, $txnid, $pkgInt, $status, $students, !empty($in['sendMail']))
+        : ['synced' => 0, 'mailed' => 0];
+
+    sc_pw_audit("ADMIN_BULK_CREATE id=$newId college=" . substr($college, 0, 40) . " count=" . count($students) . " status=$status");
+    Response::success("Bulk registration created for $college (" . count($students) . " students).", [
+        'id' => $newId,
+        'txnid' => $txnid,
+        'synced' => $syncInfo['synced'],
+        'mailed' => $syncInfo['mailed'],
+    ]);
+}
+
+if ($action === 'bulk_save_roster') {
+    $id = (int) ($in['id'] ?? 0);
+    if ($id <= 0) Response::error('Valid bulk registration ID is required.');
+    $cur = $db->prepare('SELECT * FROM `bulk_registrations` WHERE id = ? LIMIT 1');
+    $cur->execute([$id]);
+    $existing = $cur->fetch(PDO::FETCH_ASSOC);
+    if (!$existing) Response::error('Bulk registration record not found.');
+
+    $college = trim((string) ($in['college'] ?? $existing['college']));
+    $faculty = trim((string) ($in['faculty'] ?? $existing['faculty']));
+    $pkgInt = (int) ($in['package'] ?? $existing['package']);
+    if (!in_array($pkgInt, [375, 500, 525, 700], true)) $pkgInt = 375;
+    $status = strtolower(trim((string) ($in['status'] ?? $existing['status'] ?? 'Success')));
+    $statusNorm = $status === 'pending' ? 'Pending' : ($status === 'failed' ? 'Failed' : 'Success');
+    $students = array_key_exists('students', $in)
+        ? sc_ops_clean_bulk_students((array) $in['students'])
+        : (json_decode((string) ($existing['students_json'] ?? ''), true) ?: []);
+    $amountPaid = trim((string) ($in['amount_paid'] ?? $existing['amount_paid']));
+    if ($amountPaid === '') $amountPaid = (string) (count($students) * $pkgInt);
+
+    $up = $db->prepare("UPDATE `bulk_registrations`
+                        SET college = ?, faculty = ?, package = ?, amount_paid = ?, status = ?, student_count = ?, students_json = ?
+                        WHERE id = ? LIMIT 1");
+    $up->execute([$college, $faculty, (string) $pkgInt, $amountPaid, $statusNorm, (string) count($students), json_encode($students, JSON_UNESCAPED_UNICODE), $id]);
+
+    $syncInfo = !empty($in['syncStudents']) && $students
+        ? sc_ops_sync_bulk_students($db, $college, (string) $existing['txnid'], $pkgInt, $statusNorm, $students, !empty($in['sendMail']))
+        : ['synced' => 0, 'mailed' => 0];
+
+    sc_pw_audit("ADMIN_BULK_SAVE id=$id count=" . count($students) . " status=$statusNorm");
+    Response::success("Updated bulk registration #$id.", [
+        'id' => $id,
+        'synced' => $syncInfo['synced'],
+        'mailed' => $syncInfo['mailed'],
+    ]);
+}
+
+if ($action === 'bulk_delete') {
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['ids'] ?? [])), fn($n) => $n > 0)));
+    if (!$ids) Response::error('Select at least one bulk registration row.');
+    $phs = implode(',', array_fill(0, count($ids), '?'));
+    $st = $db->prepare("DELETE FROM `bulk_registrations` WHERE id IN ($phs)");
+    $st->execute($ids);
+    $deleted = $st->rowCount();
+    sc_pw_audit("ADMIN_BULK_DELETE count=$deleted");
+    Response::success("Deleted $deleted bulk referral record(s).", ['deleted' => $deleted]);
 }
 
 Response::error('Unknown admin operation action.');

@@ -1,7 +1,6 @@
-import * as XLSX from 'xlsx';
-
-/** Triggers an Excel (.xlsx) download with clean institutional header rows and auto-sized columns. */
-export function exportExcelSheet({ title, subtitle = '', columns, rows, sheetName = 'Report', filename = 'report.xlsx' }) {
+/** Dynamically loads SheetJS and triggers an Excel (.xlsx) download cleanly on demand. */
+export async function exportExcelSheet({ title, subtitle = '', columns, rows, sheetName = 'Report', filename = 'report.xlsx' }) {
+  const XLSX = await import('xlsx');
   const aoa = [
     ['GMR INSTITUTE OF TECHNOLOGY'],
     ['STEPCONE 2027'],

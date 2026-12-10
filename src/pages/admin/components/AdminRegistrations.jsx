@@ -51,6 +51,9 @@ export default function AdminRegistrations({ preset }) {
   const [verifyPassModal, setVerifyPassModal] = useState(null);
   const [broadcastModal, setBroadcastModal] = useState(null);
   const [deleteRegModal, setDeleteRegModal] = useState(null);
+  const [bulkModal, setBulkModal] = useState(null);
+  const [bulkCsvText, setBulkCsvText] = useState('');
+  const [bulkDelModal, setBulkDelModal] = useState(null);
 
   useEffect(() => {
     if (!preset) return;
@@ -237,7 +240,7 @@ export default function AdminRegistrations({ preset }) {
   };
 
   const visibleSelectableIds = useMemo(
-    () => (currentKind === 'event' ? pagedRows.map((r) => Number(r.id)).filter(Boolean) : []),
+    () => (currentKind === 'event' || currentKind === 'bulk' ? pagedRows.map((r) => Number(r.id)).filter(Boolean) : []),
     [currentKind, pagedRows]
   );
   const allVisibleSelected = visibleSelectableIds.length > 0 && visibleSelectableIds.every((id) => selectedIds.includes(id));
@@ -393,6 +396,161 @@ export default function AdminRegistrations({ preset }) {
     setOpBusy(false);
   };
 
+  const openBulkCreateModal = () => {
+    setBulkCsvText('');
+    setBulkModal({
+      isNew: true,
+      id: 0,
+      college: '',
+      faculty: '',
+      package: '375',
+      amount_paid: '',
+      status: 'Success',
+      txnid: '',
+      students: [{ username: '', email: '', mobile: '', branch: 'CSE', term: '3', gender: 'Male' }],
+      syncStudents: true,
+      sendMail: true,
+    });
+  };
+
+  const openBulkEditModal = (r) => {
+    setBulkCsvText('');
+    setBulkModal({
+      isNew: false,
+      id: Number(r.id),
+      college: r.college || '',
+      faculty: r.faculty || '',
+      package: String(r.package || '375'),
+      amount_paid: String(r.amount_paid ?? ''),
+      status: r.status || 'Success',
+      txnid: r.txnid || '',
+      students: Array.isArray(r.students) && r.students.length
+        ? r.students.map((s) => ({
+            username: s.username || s.name || '',
+            email: s.email || '',
+            mobile: s.mobile || '',
+            branch: s.branch || 'CSE',
+            term: s.term || '3',
+            gender: s.gender || 'Male',
+          }))
+        : [],
+      syncStudents: true,
+      sendMail: false,
+    });
+  };
+
+  const importCsvIntoBulkModal = () => {
+    const lines = String(bulkCsvText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) {
+      notify('Paste comma-separated lines first: Name, Email, Mobile, Branch, Year, Gender', 'error');
+      return;
+    }
+    const parsed = [];
+    lines.forEach((line) => {
+      const parts = line.split(/[,\t]/).map((p) => p.trim());
+      const email = parts.find((p) => p.includes('@')) || parts[1] || '';
+      if (!email || !email.includes('@')) return;
+      parsed.push({
+        username: parts[0] && !parts[0].includes('@') ? parts[0] : email.split('@')[0],
+        email,
+        mobile: parts[2] || '',
+        branch: parts[3] || 'CSE',
+        term: parts[4] || '3',
+        gender: parts[5] || 'Male',
+      });
+    });
+    if (!parsed.length) {
+      notify('No valid email rows found in CSV text.', 'error');
+      return;
+    }
+    setBulkModal((prev) => ({
+      ...prev,
+      students: [...(prev.students || []).filter((s) => s.email.trim() || s.username.trim()), ...parsed],
+    }));
+    setBulkCsvText('');
+    notify(`Added ${parsed.length} student row(s) to roster.`, 'ok');
+  };
+
+  const submitBulkModal = async (e) => {
+    e.preventDefault();
+    if (!bulkModal) return;
+    setOpBusy(true);
+    try {
+      const action = bulkModal.isNew ? 'bulk_create' : 'bulk_save_roster';
+      const res = await axios.post(OPS_URL, {
+        action,
+        id: bulkModal.id,
+        college: bulkModal.college,
+        faculty: bulkModal.faculty,
+        package: bulkModal.package,
+        amount_paid: bulkModal.amount_paid,
+        status: bulkModal.status,
+        txnid: bulkModal.txnid,
+        students: bulkModal.students,
+        syncStudents: !!bulkModal.syncStudents,
+        sendMail: !!bulkModal.sendMail,
+      });
+      if (res.data?.status === 'success') {
+        notify(res.data.message || 'Bulk referral saved.', 'ok');
+        setBulkModal(null);
+        setDataset('bulk_reg');
+        fetchData();
+      } else {
+        notify(res.data?.message || 'Could not save bulk referral.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Bulk registration request failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const approvePendingBulk = async (r) => {
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, {
+        action: 'bulk_save_roster',
+        id: Number(r.id),
+        college: r.college,
+        faculty: r.faculty,
+        package: r.package,
+        amount_paid: r.amount_paid,
+        status: 'Success',
+        students: Array.isArray(r.students) ? r.students : [],
+        syncStudents: true,
+        sendMail: true,
+      });
+      if (res.data?.status === 'success') {
+        notify(`Approved ${r.college} (${res.data.synced || 0} student accounts activated).`, 'ok');
+        fetchData();
+      } else {
+        notify(res.data?.message || 'Could not approve bulk referral.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Approval failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitBulkDelete = async () => {
+    if (!bulkDelModal?.ids?.length) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, { action: 'bulk_delete', ids: bulkDelModal.ids });
+      if (res.data?.status === 'success') {
+        const delSet = new Set(bulkDelModal.ids);
+        setRows((prev) => prev.filter((r) => !delSet.has(Number(r.id))));
+        setSelectedIds((prev) => prev.filter((id) => !delSet.has(id)));
+        notify(`Deleted ${res.data.deleted ?? bulkDelModal.ids.length} bulk referral(s).`, 'ok');
+        setBulkDelModal(null);
+      } else {
+        notify(res.data?.message || 'Delete failed.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Delete request failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
   const buildExportShape = () => {
     if (currentKind === 'event') {
       const cols = ['#', 'Event', 'Name', 'Email', 'Mobile', 'Branch', 'Year', 'Type', 'Team Name', 'Team ID', 'Amount', 'Trans ID', 'Attended'];
@@ -425,9 +583,9 @@ export default function AdminRegistrations({ preset }) {
       ));
       return { cols, out };
     }
-    const cols = ['#', 'College', 'Faculty', 'Mobile', 'Package', 'Students', 'Amount', 'Txn ID', 'Date'];
+    const cols = ['#', 'College', 'Faculty', 'Package', 'Students', 'Amount', 'Status', 'Txn ID', 'Date'];
     const out = filtered.map((r, i) => [
-      i + 1, r.college, r.faculty, r.mobile, r.package, r.count, r.amount_paid, r.txnid, r.date,
+      i + 1, r.college, r.faculty, r.package, r.count, r.amount_paid, r.status || 'Success', r.txnid, r.date,
     ]);
     return { cols, out };
   };
@@ -490,6 +648,13 @@ export default function AdminRegistrations({ preset }) {
             })}
           >
             + Spot Registration
+          </button>
+          <button
+            type="button"
+            className="cd-btn cd-btn--ghost"
+            onClick={openBulkCreateModal}
+          >
+            + Bulk College Referral
           </button>
           <button
             type="button"
@@ -687,6 +852,24 @@ export default function AdminRegistrations({ preset }) {
             onClick={() => setDeleteRegModal({
               ids: selectedIds,
               labels: rows.filter((r) => selectedIds.includes(Number(r.id))).map((r) => `${r.name} (${r.Eventname})`),
+            })}>
+            Delete Selected
+          </button>
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 10px', fontSize: '.8rem', marginLeft: 'auto' }}
+            onClick={() => setSelectedIds([])}>
+            Clear
+          </button>
+        </div>
+      )}
+
+      {currentKind === 'bulk' && selectedIds.length > 0 && (
+        <div className="cd-sublist-box" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          <strong>{selectedIds.length} bulk referral(s) selected</strong>
+          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+            disabled={opBusy}
+            onClick={() => setBulkDelModal({
+              ids: selectedIds,
+              labels: rows.filter((r) => selectedIds.includes(Number(r.id))).map((r) => `${r.college} (${r.txnid})`),
             })}>
             Delete Selected
           </button>
@@ -907,36 +1090,69 @@ export default function AdminRegistrations({ preset }) {
             <table className="cd-table">
               <thead>
                 <tr>
+                  <th style={{ width: 32 }}>
+                    <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAllVisible} aria-label="Select all visible bulk referrals" />
+                  </th>
                   <th>#</th>
                   <th>College & Coordinator</th>
                   <th>Package</th>
                   <th>Students</th>
                   <th>Amount</th>
+                  <th>Status</th>
                   <th>Txn ID & Date</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {pagedRows.length === 0 ? (
-                  <tr><td colSpan={6} className="cd-empty">{loading ? 'Loading bulk registrations...' : 'No bulk referrals found.'}</td></tr>
+                  <tr><td colSpan={9} className="cd-empty">{loading ? 'Loading bulk registrations...' : 'No bulk referrals found.'}</td></tr>
                 ) : (
-                  pagedRows.map((r, idx) => (
-                    <tr key={r.txnid || idx}>
-                      <td>{idx + 1}</td>
-                      <td className="cd-wrap">
-                        <strong>{r.college}</strong>
-                        <div style={{ fontSize: '.76rem', color: '#475569' }}>
-                          {[r.faculty, r.mobile].filter(Boolean).join(' · ') || '-'}
-                        </div>
-                      </td>
-                      <td>{r.package || '-'}</td>
-                      <td>{r.count}</td>
-                      <td>₹{r.amount_paid}</td>
-                      <td>
-                        {r.txnid}
-                        <div style={{ fontSize: '.74rem', color: '#637089' }}>{r.date}</div>
-                      </td>
-                    </tr>
-                  ))
+                  pagedRows.map((r, idx) => {
+                    const bid = Number(r.id);
+                    const checked = bid > 0 && selectedIds.includes(bid);
+                    const isPaid = String(r.status || '').toLowerCase() === 'success';
+                    const studentsList = Array.isArray(r.students) ? r.students : [];
+                    return (
+                      <tr key={r.id ?? r.txnid ?? idx}>
+                        <td>
+                          <input type="checkbox" checked={checked} onChange={() => toggleSelectRow(bid)} aria-label={`Select ${r.college}`} />
+                        </td>
+                        <td>{idx + 1}</td>
+                        <td className="cd-wrap">
+                          <strong>{r.college}</strong>
+                          <div style={{ fontSize: '.76rem', color: '#475569' }}>
+                            {[r.faculty, r.mobile].filter(Boolean).join(' · ') || '-'}
+                          </div>
+                        </td>
+                        <td>₹{r.package || '-'}</td>
+                        <td>{r.count ?? studentsList.length}</td>
+                        <td>₹{r.amount_paid}</td>
+                        <td>
+                          <span className={`cd-badge ${isPaid ? 'cd-badge--approved' : 'cd-badge--pending'}`}>
+                            {r.status || 'Success'}
+                          </span>
+                        </td>
+                        <td>
+                          {r.txnid}
+                          <div style={{ fontSize: '.74rem', color: '#637089' }}>{r.date}</div>
+                        </td>
+                        <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                          <button type="button" onClick={() => openBulkEditModal(r)}>Roster / Edit</button>
+                          {!isPaid && (
+                            <button type="button" className="cd-btn--green" disabled={opBusy} onClick={() => approvePendingBulk(r)}>
+                              Approve
+                            </button>
+                          )}
+                          <button type="button" className="cd-btn--danger" disabled={opBusy} onClick={() => setBulkDelModal({
+                            ids: [bid],
+                            labels: [`${r.college} (${r.txnid})`],
+                          })}>
+                            Del
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -1174,7 +1390,9 @@ export default function AdminRegistrations({ preset }) {
                     General Pass Package
                     <select value={studentModal.paid_amount} onChange={(e) => setStudentModal({ ...studentModal, paid_amount: e.target.value })}>
                       <option value="0">Unpaid (₹0)</option>
+                      <option value="375">Bulk ₹375 Attend-Only (Verified)</option>
                       <option value="500">₹500 Package (Verified)</option>
+                      <option value="525">Bulk ₹525 Stay+Attend (Verified)</option>
                       <option value="700">₹700 Package (Verified)</option>
                     </select>
                   </label>
@@ -1205,7 +1423,9 @@ export default function AdminRegistrations({ preset }) {
             <label>
               Approved Pass Tier
               <select value={verifyPassModal.paid_amount} onChange={(e) => setVerifyPassModal({ ...verifyPassModal, paid_amount: e.target.value })}>
+                <option value="375">Bulk ₹375 Package</option>
                 <option value="500">₹500 Package</option>
+                <option value="525">Bulk ₹525 Package</option>
                 <option value="700">₹700 Package</option>
               </select>
             </label>
@@ -1235,6 +1455,190 @@ export default function AdminRegistrations({ preset }) {
               <button type="submit" className="cd-btn" disabled={opBusy}>{opBusy ? 'Sending…' : 'Send Email Notice'}</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Bulk College Referral Create / Roster Editor Modal */}
+      {bulkModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setBulkModal(null); }}>
+          <form className="sc-modal sc-modal--wide" onSubmit={submitBulkModal}>
+            <div className="ap-modal-head">
+              <div>
+                <h2 style={{ margin: 0 }}>{bulkModal.isNew ? 'Add Bulk College Referral' : `Bulk Referral #${bulkModal.id} Roster`}</h2>
+                {!bulkModal.isNew && bulkModal.txnid && (
+                  <p style={{ margin: '2px 0 0', fontSize: '.78rem', color: '#64748b' }}>Txn ID: <code>{bulkModal.txnid}</code></p>
+                )}
+              </div>
+              <div className="cd-actions">
+                {bulkModal.students.length > 0 && (
+                  <button
+                    type="button"
+                    className="cd-btn cd-btn--ghost"
+                    onClick={() => exportExcelSheet({
+                      title: `STEPCONE 2027 - Bulk Roster (${bulkModal.college || 'College'})`,
+                      subtitle: `Package ₹${bulkModal.package} | Faculty: ${bulkModal.faculty || '-'} | Status: ${bulkModal.status}`,
+                      columns: ['#', 'Name', 'Email', 'Mobile', 'Branch', 'Year', 'Gender'],
+                      rows: bulkModal.students.map((s, idx) => [idx + 1, s.username, s.email, s.mobile, s.branch, s.term, s.gender]),
+                      sheetName: 'BulkRoster',
+                      filename: `Bulk_Roster_${(bulkModal.college || 'college').replace(/[^A-Za-z0-9_-]+/g, '_')}.xlsx`,
+                    })}
+                  >
+                    Export Roster (.xlsx)
+                  </button>
+                )}
+                <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkModal(null)} disabled={opBusy}>Close ✕</button>
+              </div>
+            </div>
+
+            <div className="ap-modal-grid">
+              <label>
+                College Name *
+                <input required value={bulkModal.college} placeholder="e.g. JNTU Vizianagaram"
+                  onChange={(e) => setBulkModal({ ...bulkModal, college: e.target.value })} />
+              </label>
+              <label>
+                Faculty Coordinator
+                <input value={bulkModal.faculty} placeholder="Dr. / Prof. Name & Mobile"
+                  onChange={(e) => setBulkModal({ ...bulkModal, faculty: e.target.value })} />
+              </label>
+              <label>
+                Package Tier
+                <select value={bulkModal.package} onChange={(e) => setBulkModal({ ...bulkModal, package: e.target.value })}>
+                  <option value="375">Bulk Attend-Only (₹375)</option>
+                  <option value="525">Bulk Stay + Attend (₹525)</option>
+                  <option value="500">Standard Attend-Only (₹500)</option>
+                  <option value="700">Standard Stay + Attend (₹700)</option>
+                </select>
+              </label>
+              <label>
+                Status
+                <select value={bulkModal.status} onChange={(e) => setBulkModal({ ...bulkModal, status: e.target.value })}>
+                  <option value="Success">Success (Paid / Confirmed)</option>
+                  <option value="Pending">Pending Verification</option>
+                  <option value="Failed">Failed</option>
+                </select>
+              </label>
+              <label>
+                Total Amount Paid (₹ — blank auto-calculates)
+                <input type="number" min={0} value={bulkModal.amount_paid}
+                  placeholder={String(bulkModal.students.filter((s) => s.email.trim()).length * Number(bulkModal.package || 375))}
+                  onChange={(e) => setBulkModal({ ...bulkModal, amount_paid: e.target.value })} />
+              </label>
+              {bulkModal.isNew && (
+                <label>
+                  Transaction Ref (optional)
+                  <input value={bulkModal.txnid} placeholder="Auto-generated if blank"
+                    onChange={(e) => setBulkModal({ ...bulkModal, txnid: e.target.value })} />
+                </label>
+              )}
+
+              <div className="ap-modal-full cd-sublist-box">
+                <strong style={{ display: 'block', marginBottom: 6, fontSize: '.84rem' }}>Quick CSV / Spreadsheet Paste</strong>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'start', flexWrap: 'wrap' }}>
+                  <textarea
+                    rows={2}
+                    style={{ flex: 1, minWidth: 260 }}
+                    placeholder="Paste lines: Name, Email, Mobile, Branch, Year, Gender"
+                    value={bulkCsvText}
+                    onChange={(e) => setBulkCsvText(e.target.value)}
+                  />
+                  <button type="button" className="cd-btn cd-btn--ghost" onClick={importCsvIntoBulkModal}>
+                    + Import Lines
+                  </button>
+                </div>
+              </div>
+
+              <div className="ap-modal-full">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <strong style={{ fontSize: '.86rem' }}>Student Roster ({bulkModal.students.length})</strong>
+                  <button
+                    type="button"
+                    className="cd-btn cd-btn--ghost"
+                    style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                    onClick={() => setBulkModal({
+                      ...bulkModal,
+                      students: [...bulkModal.students, { username: '', email: '', mobile: '', branch: 'CSE', term: '3', gender: 'Male' }],
+                    })}
+                  >
+                    + Add Student Row
+                  </button>
+                </div>
+                <div className="ap-repeat-list" style={{ maxHeight: 240, overflowY: 'auto' }}>
+                  {bulkModal.students.map((s, i) => (
+                    <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.2fr) minmax(0,.8fr) 72px 58px auto' }}>
+                      <input placeholder="Name" value={s.username}
+                        onChange={(e) => setBulkModal({
+                          ...bulkModal,
+                          students: bulkModal.students.map((x, idx) => (idx === i ? { ...x, username: e.target.value } : x)),
+                        })} />
+                      <input type="email" required placeholder="Email *" value={s.email}
+                        onChange={(e) => setBulkModal({
+                          ...bulkModal,
+                          students: bulkModal.students.map((x, idx) => (idx === i ? { ...x, email: e.target.value } : x)),
+                        })} />
+                      <input placeholder="Mobile" value={s.mobile}
+                        onChange={(e) => setBulkModal({
+                          ...bulkModal,
+                          students: bulkModal.students.map((x, idx) => (idx === i ? { ...x, mobile: e.target.value } : x)),
+                        })} />
+                      <input placeholder="Branch" value={s.branch}
+                        onChange={(e) => setBulkModal({
+                          ...bulkModal,
+                          students: bulkModal.students.map((x, idx) => (idx === i ? { ...x, branch: e.target.value } : x)),
+                        })} />
+                      <input placeholder="Yr" value={s.term}
+                        onChange={(e) => setBulkModal({
+                          ...bulkModal,
+                          students: bulkModal.students.map((x, idx) => (idx === i ? { ...x, term: e.target.value } : x)),
+                        })} />
+                      <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                        onClick={() => setBulkModal({ ...bulkModal, students: bulkModal.students.filter((_, idx) => idx !== i) })}>✕</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="ap-modal-full cd-actions" style={{ gap: 16 }}>
+                <label className="cd-check">
+                  <input type="checkbox" checked={bulkModal.syncStudents}
+                    onChange={(e) => setBulkModal({ ...bulkModal, syncStudents: e.target.checked })} />
+                  Provision / Update External Student Accounts (<code>non_gmrit</code>)
+                </label>
+                <label className="cd-check">
+                  <input type="checkbox" checked={bulkModal.sendMail}
+                    onChange={(e) => setBulkModal({ ...bulkModal, sendMail: e.target.checked })} />
+                  Email STEPCONE ID &amp; Credentials when Success
+                </label>
+              </div>
+            </div>
+
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="submit" className="cd-btn cd-btn--green" disabled={opBusy}>
+                {opBusy ? 'Saving…' : (bulkModal.isNew ? 'Create Bulk Referral' : 'Save Bulk Referral')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Bulk Referral Delete Confirmation Modal */}
+      {bulkDelModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setBulkDelModal(null); }}>
+          <div className="sc-modal">
+            <div className="ap-modal-head">
+              <h2>Confirm Bulk Referral Deletion</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkDelModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <p className="cd-sub">Remove {bulkDelModal.ids.length} bulk college referral record(s) from the ledger?</p>
+            <ul style={{ margin: '0 0 16px', paddingLeft: 18, maxHeight: 150, overflowY: 'auto', fontSize: '.86rem' }}>
+              {bulkDelModal.labels.map((lbl, i) => <li key={i}>{lbl}</li>)}
+            </ul>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkDelModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="button" className="cd-btn cd-btn--danger" onClick={submitBulkDelete} disabled={opBusy}>{opBusy ? 'Deleting…' : 'Delete Bulk Record(s)'}</button>
+            </div>
+          </div>
         </div>
       )}
 

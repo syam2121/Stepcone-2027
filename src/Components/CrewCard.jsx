@@ -81,7 +81,7 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
           aria-label={`View ${who} photo`}
           title={`View ${who} photo`}
         >
-          <img src={photo} alt={pending ? '' : name} loading="lazy" />
+          <img src={photo} alt={pending ? '' : name} loading="lazy" decoding="async" />
         </button>
       ) : (
         <div className="cc-photo">

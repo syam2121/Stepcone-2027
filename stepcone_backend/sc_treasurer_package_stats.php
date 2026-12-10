@@ -18,19 +18,30 @@ try {
 
 if ($_SERVER['REQUEST_METHOD'] === "GET") {
     try {
-        // Stats for 500
+        // Stats for 500 (Attend Only)
         $stmt500 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount = 500 AND TransStatus IN ('success', '1')");
         $stmt500->execute();
         $res500 = $stmt500->fetch(PDO::FETCH_ASSOC);
 
-        // Stats for 700+
+        // Stats for 700+ (Stay & Attend)
         $stmt700 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount >= 700 AND TransStatus IN ('success', '1')");
         $stmt700->execute();
         $res700 = $stmt700->fetch(PDO::FETCH_ASSOC);
 
+        // Stats for Bulk 375 & Bulk 525
+        $stmt375 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount = 375 AND TransStatus IN ('success', '1')");
+        $stmt375->execute();
+        $res375 = $stmt375->fetch(PDO::FETCH_ASSOC);
+
+        $stmt525 = $db_conn->prepare("SELECT COUNT(*) as count, SUM(paid_amount) as total FROM non_gmrit WHERE paid_amount = 525 AND TransStatus IN ('success', '1')");
+        $stmt525->execute();
+        $res525 = $stmt525->fetch(PDO::FETCH_ASSOC);
+
         $stats = [
-            ["name" => "Package 500", "count" => (int)$res500['count'], "totalAmt" => (float)$res500['total']],
-            ["name" => "Package 700", "count" => (int)$res700['count'], "totalAmt" => (float)$res700['total']]
+            ["name" => "Package 500", "count" => (int)$res500['count'], "totalAmt" => (float)($res500['total'] ?? 0)],
+            ["name" => "Package 700", "count" => (int)$res700['count'], "totalAmt" => (float)($res700['total'] ?? 0)],
+            ["name" => "Bulk ₹375 (Attend)", "count" => (int)$res375['count'], "totalAmt" => (float)($res375['total'] ?? 0)],
+            ["name" => "Bulk ₹525 (Stay)", "count" => (int)$res525['count'], "totalAmt" => (float)($res525['total'] ?? 0)]
         ];
 
         echo json_encode(["status" => "success", "data" => $stats]);

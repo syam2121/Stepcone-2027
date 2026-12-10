@@ -13,17 +13,18 @@ try {
     $conn = sc_pdo();
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $stmt = $conn->prepare("SELECT txnid, college, faculty, amount_paid, package, student_count as count, students_json, reg_date as date 
-                            FROM bulk_registrations 
-                            WHERE status = 'Success' 
-                            ORDER BY reg_date DESC");
+    $stmt = $conn->prepare("SELECT id, txnid, college, faculty, amount_paid, package, student_count as count, students_json, reg_date as date, status
+                            FROM bulk_registrations
+                            ORDER BY id DESC");
     $stmt->execute();
     
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Process rows to match frontend structure (students_json -> students)
     foreach ($rows as &$row) {
-        $row['students'] = json_decode($row['students_json'], true);
+        $row['id'] = (int) $row['id'];
+        $decoded = json_decode((string) ($row['students_json'] ?? ''), true);
+        $row['students'] = is_array($decoded) ? $decoded : [];
         unset($row['students_json']);
     }
 
