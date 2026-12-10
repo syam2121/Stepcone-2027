@@ -39,7 +39,8 @@ def main(mode):
     else:
         sys.exit(__doc__)
     json.dump(d, open(EVENTS, 'w', encoding='utf-8'), ensure_ascii=False, indent=4)
-    shutil.copy(EVENTS, ADMIN)
+    if os.path.isdir(os.path.dirname(ADMIN)):  # old admin-control copy, only if that folder still exists
+        shutil.copy(EVENTS, ADMIN)
     print(mode, 'done:', sorted({str(e.get('registrationFee')) for e in events(d)}))
 
 

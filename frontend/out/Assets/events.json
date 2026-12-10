@@ -2,7 +2,263 @@
     "events": [
         {
             "eventType": "central",
-            "departments": []
+            "departments": [
+                {
+                    "dept": "CENTRAL",
+                    "events": [
+                        {
+                            "id": 40,
+                            "dept": "CENTRAL",
+                            "name": "GPL Auction (GMRITDU Premier League)",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CENTRAL/GPL_Auction.webp",
+                            "ruleBook": "/EVENT_SOP/CENTRAL/GPL_Auction_SOP.pdf",
+                            "description": "GPL Auction is a cricket-strategy event with a live IPL-style virtual player auction. Participants register in pairs and progress through three rounds to decide the Champion and the Runner-Up.\n\nA cricket knowledge qualifier comes first, then randomly formed four-member teams take on timed cricket guessing challenges, and the top 13 teams build their squads in the live auction. Winners and runners-up receive cash prizes and certificates based on final squad strength.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. G. Janardhan",
+                                    "details": "ph: 8725953524",
+                                    "photo": "/Assets/faculty/52052.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "T. Sai Revanth",
+                                    "details": "ph: 7995034377"
+                                },
+                                {
+                                    "name": "A. Yaswanth",
+                                    "details": "ph: 7993436445"
+                                }
+                            ],
+                            "registrationFee": "",
+                            "teamSize": 2,
+                            "minTeamSize": 2,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Objective cricket assessment",
+                                    "details": "Individual objective questions on cricket rules, player statistics and milestone cricket history. Points depend on difficulty; the top scorers qualify for Round 2."
+                                },
+                                {
+                                    "name": "Round 2: Random team formation and cricket guessing game",
+                                    "details": "Qualified participants are grouped at random into balanced 4-member teams that solve live, timed cricket scenarios (out/not-out calls, jersey numbers, match trivia). Teams are eliminated from the lowest scores up until 13 remain."
+                                },
+                                {
+                                    "name": "Round 3: Live IPL virtual auction",
+                                    "details": "Each team gets a virtual purse and bids for national and international players in fixed increments. Final squads need 15 to 18 players with at least 3 batsmen, 3 bowlers, 2 all-rounders, 1 wicketkeeper and 4 overseas players."
+                                }
+                            ],
+                            "requirements": [
+                                "Register in pairs (2 members per registration); finalists play as 4-member auction squads.",
+                                "The winner is the team whose Playing XI has the highest total performance points; ties go to the team with more budget left.",
+                                "Penalty points apply for missing role quotas or breaking budget and bidding limits."
+                            ]
+                        },
+                        {
+                            "id": 41,
+                            "dept": "CENTRAL",
+                            "name": "Project Design Contest (PDC)",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CENTRAL/Project_Design_Contest.webp",
+                            "ruleBook": "/EVENT_SOP/CENTRAL/Project_Design_Contest_SOP.pdf",
+                            "description": "The Project Exhibition and Contest is the central technical flagship of STEPCONE 2027: a national exhibition of working hardware and software prototypes.\n\nProjects are shown in their department venues and judged by internal and external expert panels. The top 3 projects from every department move to the central exhibition on Day 2 for the final external jury.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. Abu Rashid (CE)",
+                                    "details": "ph: 9954963585",
+                                    "photo": "/Assets/faculty/52295.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "B. Shivani",
+                                    "details": "ph: 9573065673"
+                                },
+                                {
+                                    "name": "Sweshika Nallana",
+                                    "details": "ph: 8328479175"
+                                }
+                            ],
+                            "registrationFee": "",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "rounds": [
+                                {
+                                    "name": "Department exhibition",
+                                    "details": "Projects are showcased in the department venues with name plates and visitor logs, and evaluated by panels of at least 3 internal and external experts."
+                                },
+                                {
+                                    "name": "Central finale",
+                                    "details": "The top 3 projects from every department are displayed at the central exhibition venue on Day 2 for the final external jury; results are submitted to the Convener by 11:00 AM."
+                                }
+                            ],
+                            "requirements": [
+                                "A functional, demonstrable working prototype is mandatory.",
+                                "Register online with each member's details and the team registration; a Team ID is issued for all communication.",
+                                "Judged on design and methodology, innovation, working and societal impact, and presentation. To qualify for prizes a team needs at least 50% in every parameter and 75% overall.",
+                                "Decisions of the organisers and judges are final."
+                            ]
+                        },
+                        {
+                            "id": 42,
+                            "dept": "CENTRAL",
+                            "name": "Startup Idea Contest (Innovation Challenge)",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CENTRAL/Startup_Idea_Contest.webp",
+                            "ruleBook": "/EVENT_SOP/CENTRAL/Startup_Idea_Contest_SOP.pdf",
+                            "description": "The Startup Idea Contest turns bold student ideas into viable ventures. Participants pitch scalable business models that solve real industry problems and defend their strategy before industry mentors and venture capitalists.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. Chiranjeeva Rao",
+                                    "details": "ph: 9849748090"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "P. Khyathi Hasini",
+                                    "details": "ph: 8074474892"
+                                },
+                                {
+                                    "name": "V. Prasuna",
+                                    "details": "ph: 9032867249"
+                                }
+                            ],
+                            "registrationFee": "",
+                            "teamSize": 2,
+                            "minTeamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Abstract submission (online)",
+                                    "details": "Submit a short startup abstract covering the problem, the target audience and the value proposition through the STEPCONE 2027 portal."
+                                },
+                                {
+                                    "name": "Round 2: PPT pitch",
+                                    "details": "Shortlisted teams present a pitch deck covering the idea name, market problem, solution architecture and business model."
+                                },
+                                {
+                                    "name": "Round 3: Proof of the idea and VC interaction",
+                                    "details": "Teams walk the panel through their product workflow or MVP design, followed by a 15 to 20 minute Q&A with venture capitalists and industry experts."
+                                }
+                            ],
+                            "requirements": [
+                                "Judged equally (25% each) on problem relevance and market need, innovation and feasibility, business model and scalability, and pitch clarity and VC defence.",
+                                "Startup ideas must be original and free of plagiarism.",
+                                "Winning ideas receive cash awards and Innovation Challenge certificates."
+                            ]
+                        },
+                        {
+                            "id": 43,
+                            "dept": "CENTRAL",
+                            "name": "Technical Paper Presentation",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CENTRAL/Technical_Paper_Presentation.webp",
+                            "ruleBook": "/EVENT_SOP/CENTRAL/Technical_Paper_Presentation_SOP.pdf",
+                            "description": "The Technical Paper Presentation showcases research results, scientific advances and engineering innovations across all disciplines. Papers can be written by one author or by two authors together.\n\nKey dates: abstract by 10 January 2027, acceptance by 15 January, full paper by 20 January and the presentation slides by 25 January 2027.\n\nThemes: CSE, IT, AI&ML and AI&DS: GenAI and LLMs, AI in healthcare, explainable and ethical AI, AIoT, self-supervised, federated and reinforcement learning, data science, IoT hardware and analytics, blockchain and AI in cybersecurity, DevOps. Civil: AI and ML, 3D-printed construction, IoT, VR planning, green materials, earthquake resilience, intelligent transport, nanomaterials, soil stabilisation, water management, remote sensing and GIS. ECE: 5G and beyond, quantum, underwater and Li-Fi communication, low-power VLSI, MEMS in healthcare, image, video and speech processing, green networks, cryptography and embedded security. EEE: renewable integration, AI in power systems, smart grids and their security, power electronics, power quality and stability, V2G, microgrids, fault diagnosis, efficient motors, control systems, IoT home appliances. Mechanical: green technologies, Industry 4.0, additive manufacturing, digital twins, AI and ML in mechanical engineering, biomechanics, smart materials, automation, HVAC, electric vehicles. Related topics are also welcome.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Ms. Binodini Kar (CSE)",
+                                    "details": "ph: 8269553734",
+                                    "photo": "/Assets/faculty/83845.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "A. Revanth",
+                                    "details": "ph: 9059343157"
+                                },
+                                {
+                                    "name": "P. Kavya",
+                                    "details": "ph: 7981775464"
+                                }
+                            ],
+                            "registrationFee": "",
+                            "teamSize": 2,
+                            "minTeamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "rounds": [
+                                {
+                                    "name": "Abstract submission",
+                                    "details": "Submit a 100 to 150 word abstract (objectives, method, findings) through the STEPCONE 2027 portal by 10 January 2027. Acceptance is announced on or before 15 January."
+                                },
+                                {
+                                    "name": "Full paper",
+                                    "details": "Accepted authors submit the full paper (2,000 to 5,000 words, IEEE style) by 20 January and the slide deck by 25 January, as a soft copy on the portal plus a hard copy to the organisers."
+                                },
+                                {
+                                    "name": "Live presentation",
+                                    "details": "Paper IDs and department schedules are published after acceptance. Each paper gets 8 to 10 minutes plus jury Q&A; results are consolidated by 11:00 AM on Day 2."
+                                }
+                            ],
+                            "requirements": [
+                                "One or two authors per paper.",
+                                "Times New Roman, 12 pt body and 14 pt bold headings, in the order: title, abstract, keywords, introduction, materials and methods, results and discussion, conclusion, references.",
+                                "List each author in order with year of study, branch, institute, email and phone, and name one corresponding author."
+                            ]
+                        },
+                        {
+                            "id": 44,
+                            "dept": "CENTRAL",
+                            "name": "Poster Presentation",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CENTRAL/Poster_Presentation.webp",
+                            "ruleBook": "/EVENT_SOP/CENTRAL/Poster_Presentation_SOP.pdf",
+                            "description": "The Central Poster Presentation is a visual research forum where teams from any branch present technical investigations, engineering designs, sustainability ideas and prototypes through clear graphical storytelling.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mrs. T. Anusha (CSE)",
+                                    "details": "ph: 9676913353",
+                                    "photo": "/Assets/faculty/83748.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "S. Ram Charan Naidu",
+                                    "details": "ph: 9014068583"
+                                },
+                                {
+                                    "name": "Tej Sarath",
+                                    "details": "ph: 9440529210"
+                                }
+                            ],
+                            "registrationFee": "",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "rounds": [
+                                {
+                                    "name": "Abstract and registration",
+                                    "details": "Teams of 3 to 4 submit a short poster abstract on the STEPCONE 2027 portal with individual and team registration."
+                                },
+                                {
+                                    "name": "Display setup",
+                                    "details": "Coordinators verify entries, publish the schedule and allocate numbered display boards in the central exhibition hall."
+                                },
+                                {
+                                    "name": "Live jury pitch",
+                                    "details": "Each team gives a 5-minute visual walkthrough followed by 3 minutes of Q&A before internal and external judges. Results go to the Convener by 11:00 AM on Day 2."
+                                }
+                            ],
+                            "requirements": [
+                                "The poster must show the title, authors and affiliation, problem statement, method or architecture diagrams, results and conclusion.",
+                                "Judged on technical content (35%), visual design and layout (25%), innovation and relevance (20%) and the oral presentation and Q&A (20%).",
+                                "Every presenting team gets a participation certificate; the top teams win cash prizes and merit certificates."
+                            ]
+                        }
+                    ]
+                }
+            ]
         },
         {
             "eventType": "signature",
@@ -57,7 +313,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "2000",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -176,7 +432,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "1500",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -273,7 +529,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "750",
                             "teamSize": 3,
                             "firstPrize": "₹12,000",
                             "secondPrize": "₹8,000",
@@ -354,7 +610,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "2000",
                             "teamSize": 5,
                             "firstPrize": "₹10,000",
                             "secondPrize": "₹8,000",
@@ -452,7 +708,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "1000",
                             "teamSize": 4,
                             "firstPrize": "₹6,000",
                             "secondPrize": "₹4,000",
@@ -516,7 +772,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Hack-Regen 5D – The Multi-Domain Innovation Hackathon",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Hack_Regen_5D.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Hack_Regen_5D_SOP.pdf",
                             "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
                             "facultyCoordinators": [
@@ -576,7 +832,7 @@
                             "teamTarget": 50,
                             "internalTeamsTarget": 20,
                             "externalTeamsTarget": 30,
-                            "registrationFee": "1",
+                            "registrationFee": "1000",
                             "teamSize": 4,
                             "minTeamSize": 3,
                             "firstPrize": "₹15,000",
@@ -608,7 +864,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "WebNova – The AI × Web Innovation Hackathon",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Webnova.webp",
                             "ruleBook": "/EVENT_SOP/CSE/WebNova_SOP.pdf",
                             "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
                             "facultyCoordinators": [
@@ -668,7 +924,7 @@
                             "teamTarget": 50,
                             "internalTeamsTarget": 20,
                             "externalTeamsTarget": 30,
-                            "registrationFee": "1",
+                            "registrationFee": "1000",
                             "teamSize": 4,
                             "minTeamSize": 3,
                             "firstPrize": "₹15,000",
@@ -744,7 +1000,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -852,7 +1108,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "600",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -925,7 +1181,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -992,7 +1248,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1088,7 +1344,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "1000",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1182,7 +1438,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "1000",
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1264,7 +1520,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1343,7 +1599,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "750",
                             "teamSize": 3,
                             "firstPrize": "₹5,000",
                             "secondPrize": "₹3,000",
@@ -1400,7 +1656,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Pixel to Prediction – Computer Vision & Deep Learning Challenge",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Pixel_To_Prediction.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Pixel_to_Prediction_SOP.pdf",
                             "description": "Pixel to Prediction is a computer vision competition where teams train image models on a deliberately noisy multi-class dataset and compete on a live leaderboard. It tests both model design and practical training skill.\n\nTeams build data pipelines, try architectures such as ResNet, EfficientNet or ConvNeXt, tune their training, and are scored on macro F1-score, accuracy and inference speed on a hidden test set. Teams may use PyTorch, TensorFlow/Keras, OpenCV or FastAI on their own hardware, Google Colab, Kaggle or the lab workstations.",
                             "facultyCoordinators": [
@@ -1444,7 +1700,7 @@
                             "teamTarget": 50,
                             "internalTeamsTarget": 25,
                             "externalTeamsTarget": 25,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 2,
                             "minTeamSize": 2,
                             "firstPrize": "₹6,000",
@@ -1470,7 +1726,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Prompt Pilot – Prompt Engineering & 5-Level Password Challenge",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Prompt_Pilot.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Prompt_Pilot_SOP.pdf",
                             "description": "Prompt Pilot is a prompt engineering puzzle race. Teams work through five encrypted levels, and each level's password has to be found by steering an AI model with well-crafted prompts and sharp reasoning.\n\nThe levels move from semantic riddles and code-debugging prompts to constraint puzzles, a controlled jailbreak of a sandboxed mock agent, and a final multimodal vault. Teams are ranked by the highest level they unlock, with ties broken by time, and their prompt logs are also reviewed for clarity and efficiency.",
                             "facultyCoordinators": [
@@ -1512,7 +1768,7 @@
                             "teamTarget": 50,
                             "internalTeamsTarget": 20,
                             "externalTeamsTarget": 30,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 2,
                             "minTeamSize": 2,
                             "firstPrize": "₹6,000",
@@ -1584,7 +1840,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1638,7 +1894,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1683,7 +1939,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1740,7 +1996,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1815,7 +2071,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1873,7 +2129,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -1921,7 +2177,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Generative AI & Enterprise RAG Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Genai_Rag.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Generative_AI_Enterprise_RAG_Workshop_SOP.pdf",
                             "description": "A full-day, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
                             "facultyCoordinators": [
@@ -1963,7 +2219,7 @@
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "minTeamSize": 1,
                             "firstPrize": "to be informed",
@@ -1999,7 +2255,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "PredictX – Applied Data Science & ML Pipeline Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Predictx.webp",
                             "ruleBook": "/EVENT_SOP/CSE/PredictX_SOP.pdf",
                             "description": "PredictX is a full-day, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
                             "facultyCoordinators": [
@@ -2043,7 +2299,7 @@
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "minTeamSize": 1,
                             "firstPrize": "to be informed",
@@ -2080,7 +2336,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "CyberNex – Ethical Hacking & Defensive Security Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Cybernex.webp",
                             "ruleBook": "/EVENT_SOP/CSE/CyberNex_SOP.pdf",
                             "description": "CyberNex is a full-day, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
                             "facultyCoordinators": [
@@ -2116,7 +2372,7 @@
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "minTeamSize": 1,
                             "firstPrize": "to be informed",
@@ -2153,7 +2409,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Qubit Quest – Applied Quantum Computing Workshop",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Qubit_Quest.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Qubit_Quest_SOP.pdf",
                             "description": "Qubit Quest is a full-day introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
                             "facultyCoordinators": [
@@ -2191,7 +2447,7 @@
                             "teamTarget": 80,
                             "internalTeamsTarget": 40,
                             "externalTeamsTarget": 40,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "minTeamSize": 1,
                             "firstPrize": "to be informed",
@@ -2275,7 +2531,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -2358,7 +2614,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "200",
                             "teamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -2448,7 +2704,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "600",
                             "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -2536,7 +2792,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -2609,7 +2865,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
@@ -2690,7 +2946,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "300",
                             "teamSize": 1,
                             "firstPrize": "₹3,000",
                             "secondPrize": "₹1,500",
@@ -2769,7 +3025,7 @@
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "1",
+                            "registrationFee": "300",
                             "teamSize": 1,
                             "firstPrize": "₹2,000",
                             "secondPrize": "₹1,500",
@@ -2821,7 +3077,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "AdZap Showdown",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Adzap_Showdown.webp",
                             "ruleBook": "/EVENT_SOP/CSE/AdZap_Showdown_SOP.pdf",
                             "description": "AdZap Showdown is a fun, spontaneous advertising battle. Teams draw an absurd or flawed product, such as waterproof tea bags or a solar torch that only works in the dark, and have a short time to create a brand, a slogan and a 3-minute live commercial.\n\nIt rewards creativity, humour, persuasive pitching, stage presence and quick thinking when the judges push back.",
                             "facultyCoordinators": [
@@ -2859,7 +3115,7 @@
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
-                            "registrationFee": "1",
+                            "registrationFee": "400",
                             "teamSize": 4,
                             "minTeamSize": 3,
                             "firstPrize": "₹4,000",
@@ -2888,7 +3144,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Meme Mania",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Meme_Mania.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Meme_Mania_SOP.pdf",
                             "description": "Meme Mania is a timed meme-making contest about engineering and campus life: exam stress, coding bugs, placement season and hostel life. Participants make original memes in short sprints, and the best ones are screened for the audience.\n\nIt rewards relatable humour, original wit and clean design. Memes must be original and free of vulgarity, politics, religion or personal attacks.",
                             "facultyCoordinators": [
@@ -2928,7 +3184,7 @@
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
-                            "registrationFee": "1",
+                            "registrationFee": "600",
                             "teamSize": 2,
                             "minTeamSize": 1,
                             "firstPrize": "₹4,000",
@@ -2958,7 +3214,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Sink or Swim",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Sink_Or_Swim.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Sink_or_Swim_SOP.pdf",
                             "description": "Sink or Swim is a lively prediction game on physics and intuition. Objects are shown one at a time and teams have 10 seconds to predict whether each one will float or sink, before it is dropped into a clear water tank in front of everyone.\n\nThe objects get trickier as the game goes on, from everyday items to deceptive ones like diet and regular soda cans or hollow metal shapes, ending in a head-to-head buzzer final.",
                             "facultyCoordinators": [
@@ -2996,7 +3252,7 @@
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
-                            "registrationFee": "1",
+                            "registrationFee": "600",
                             "teamSize": 2,
                             "minTeamSize": 1,
                             "firstPrize": "₹4,000",
@@ -3022,7 +3278,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Esports Arena",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Esports_Arena.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Esports_Arena_SOP.pdf",
                             "description": "Esports Arena is a BGMI squad tournament run under competitive esports rules. Squads of four play custom rooms on Erangel and Miramar and earn points for placement and eliminations.\n\nIt rewards teamwork, communication, strategy and composure under pressure, with a semi-final on Miramar and a grand final on Erangel for the top 16 squads.",
                             "facultyCoordinators": [
@@ -3060,7 +3316,7 @@
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
-                            "registrationFee": "1",
+                            "registrationFee": "600",
                             "teamSize": 4,
                             "minTeamSize": 4,
                             "firstPrize": "₹4,000",
@@ -3091,7 +3347,7 @@
                             "dept": "CSE/IT/AI&ML/AI&DS",
                             "name": "Reels Challenge",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Reel_Rush.webp",
                             "ruleBook": "/EVENT_SOP/CSE/Reels_Challenge_SOP.pdf",
                             "description": "The Reels Challenge asks teams of creators to capture the energy of STEPCONE 2027 in a 30 to 60 second vertical reel, shot live on campus during the fest and edited on the spot.\n\nTeams film hackathons, competitions, talks, exhibitions and candid moments, then edit with transitions, colour grading and music. The best reels are screened in the auditorium and judged on storytelling, camera work, editing and originality.",
                             "facultyCoordinators": [
@@ -3123,7 +3379,7 @@
                             "teamTarget": 40,
                             "internalTeamsTarget": 15,
                             "externalTeamsTarget": 25,
-                            "registrationFee": "1",
+                            "registrationFee": "600",
                             "teamSize": 4,
                             "minTeamSize": 3,
                             "firstPrize": "₹4,000",
