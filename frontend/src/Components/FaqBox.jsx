@@ -135,7 +135,7 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 7 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Open the "About" page from the menu, scroll to the Help desk, type your question and press "Send question". Our team will reply to your email. You can also call the help desk on +91 63000 74335.
+              Scroll to the bottom of any page, type your question in "Have a question?" and press "Send message" (sign in first). Our team will reply to your email. You can also call the help desk: Manohar (3rd year, Civil) on +91 63000 74335 or Kyathi (3rd year, AI&DS) on +91 80744 74892.
             </div>
           </div>
         </div>

@@ -95,7 +95,7 @@ $notes = [
                     <?php if ($amount_db !== ''): ?><p><strong>Amount:</strong> ₹<?php echo sc_h($amount_db); ?></p><?php endif; ?>
                     <?php if ($txnid !== ''): ?><p><strong>Transaction ID (txnid):</strong> <?php echo sc_h($txnid); ?></p><?php endif; ?>
                     <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
-                    <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 63000 74335</p><?php endif; ?>
+                    <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 63000 74335 (Manohar) · +91 80744 74892 (Kyathi)</p><?php endif; ?>
                 </div>
                 <div class="d-flex flex-wrap gap-2 mt-2">
                     <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-go">Go to Profile</a>
