@@ -4,6 +4,7 @@ import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
+import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
 export default function AdminFinance({ onEditEvent }) {
   const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | nonreg
@@ -86,6 +87,7 @@ export default function AdminFinance({ onEditEvent }) {
   }, []);
 
   useEffect(() => { loadFinancials(); }, [loadFinancials]);
+  useLiveRefresh(() => (subTab === 'pending' ? Promise.all([loadFinancials(), loadPending()]) : loadFinancials()));   // new payments show up without pressing Refresh
 
   useEffect(() => {
     if (subTab === 'pending') loadPending();

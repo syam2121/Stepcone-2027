@@ -7,6 +7,7 @@ import { exportExcelSheet, exportPrintablePdf, resolveRuleBookUrl } from '../../
 import './Spoc.css';
 import './AdminTheme.css';
 import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
+import useLiveRefresh from '../../utils/useLiveRefresh.js';
 
 const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
@@ -111,6 +112,7 @@ const SpocDashboard = () => {
     useEffect(() => {
         loadData();
     }, [loadData]);
+    useLiveRefresh(loadData, { enabled: Boolean(session?.token) });   // new payments show up without pressing Refresh
 
     const currentEditableMeta = useMemo(
         () => deptEvents.find((e) => e.name === editEventName) || deptEvents[0] || null,

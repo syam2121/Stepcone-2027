@@ -5,6 +5,7 @@ import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools
 import { notify } from '../../../utils/notify';
 import { BRANCH_OPTIONS, loadEventsCatalog } from './eventsCatalog';
 import { passPrices } from '../../../utils/passPrices.js';
+import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
 const DATASETS = [
   { id: 'allevents', label: 'All Paid Event Registrations', kind: 'event' },
@@ -110,6 +111,7 @@ export default function AdminRegistrations({ preset }) {
   }, [dataset, selectedEvent, currentKind, branch]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+  useLiveRefresh(fetchData);   // new payments show up without pressing Refresh
 
   const deptEventNames = useMemo(() => {
     if (deptFilter === 'ALL') return null;

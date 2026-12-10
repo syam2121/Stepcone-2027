@@ -6,6 +6,7 @@ import { APP_BASE, BASE } from '../../utils/paths.js';
 import { exportExcelSheet } from '../../utils/exportTools.js';
 import './Spoc.css';
 import './AdminTheme.css';
+import useLiveRefresh from '../../utils/useLiveRefresh.js';
 
 const API = `${BASE}stepcone_backend/sc_coordinators.php`;
 const DEPTS = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE/IT/AI&ML/AI&DS', 'CENTRAL'];
@@ -50,6 +51,7 @@ const AdminSpocs = () => {
     }, []);
 
     useEffect(() => { load(); }, [load]);
+    useLiveRefresh(load, { everyMs: 60000 });
 
     const save = async (e) => {
         e.preventDefault();

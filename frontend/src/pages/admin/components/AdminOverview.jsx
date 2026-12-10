@@ -5,6 +5,7 @@ import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
 import { passPrices } from '../../../utils/passPrices.js';
+import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
 export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   const [loading, setLoading] = useState(true);
@@ -56,6 +57,7 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   }, []);
 
   useEffect(() => { loadAll(); }, [loadAll]);
+  useLiveRefresh(loadAll);   // new payments show up without pressing Refresh
 
   const metrics = useMemo(() => {
     const totalPaidParticipants = eventsSummary.reduce((s, r) => s + Number(r.paid || 0), 0);
