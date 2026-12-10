@@ -55,6 +55,12 @@ const EDITIONS = [
   },
 ];
 
+/** The newest edition's photos (used by the About page stories intro). */
+export const galleryPhotos = () => {
+  const ed = EDITIONS[0];
+  return ed.photos.map(([file, w, h, cat, alt]) => ({ src: url(file), thumb: thumb(file), w, h, cat, alt, year: ed.year, edition: ed.edition }));
+};
+
 function interleave(photos) {
   const groups = CATS.map((c) => photos.filter((p) => p.cat === c));
   const out = [];

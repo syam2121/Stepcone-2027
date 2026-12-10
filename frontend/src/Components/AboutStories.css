@@ -1,0 +1,89 @@
+/* About page stories intro (WhatsApp status / Instagram stories style). Always on a dark backdrop, in both themes. */
+.st-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 10, 14, .92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: stFade .28s ease both;
+}
+.st-frame {
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16), 460px);
+  height: min(100dvh, 820px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #06151c;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  color: #e9f3f1;
+  font-family: "Mulish", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  animation: stPop .34s cubic-bezier(.2, .8, .2, 1) both;
+}
+@media (max-width: 520px) { .st-frame { width: 100vw; height: 100dvh; border-radius: 0; } }
+
+/* progress bars */
+.st-bars { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; }
+.st-bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.st-bar i { display: block; height: 100%; background: #fff; transform-origin: left center; }
+
+/* header */
+.st-head {
+  position: absolute; z-index: 3; top: 22px; left: 10px; right: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.st-avatar {
+  width: 38px; height: 38px; padding: 4px; border-radius: 50%; object-fit: contain;
+  background: #0b1f29; border: 2px solid #6fdc7a; box-shadow: 0 0 0 2px rgba(92, 192, 255, .5);
+}
+.st-who { flex: 1; min-width: 0; display: grid; line-height: 1.2; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.st-who b { font-size: .95rem; color: #fff; }
+.st-who span { font-size: .78rem; color: rgba(255, 255, 255, .82); }
+.st-btn {
+  width: 38px; height: 38px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(0, 0, 0, .35); color: #fff; font-size: 1rem; cursor: pointer;
+}
+.st-btn:hover { background: rgba(0, 0, 0, .55); }
+.st-btn:focus-visible { outline: 2px solid #6fdc7a; outline-offset: 2px; }
+
+/* photo */
+.st-stage { position: absolute; inset: 0; z-index: 1; cursor: pointer; overflow: hidden; }
+.st-bg {
+  position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px);
+  object-fit: cover; filter: blur(24px) brightness(.55); transform: scale(1.1);
+}
+.st-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  opacity: 0; transition: opacity .3s ease;
+  pointer-events: none;
+}
+.st-photo.is-ready { opacity: 1; }
+.st-photo.st-anim.is-ready { animation: stKen 4.8s ease-out both; }
+.st-stage::before, .st-stage::after { content: ""; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.st-stage::before { top: 0; height: 130px; background: linear-gradient(rgba(0, 0, 0, .55), transparent); }
+.st-stage::after { bottom: 0; height: 170px; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
+.st-spin {
+  position: absolute; z-index: 2; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #6fdc7a;
+  animation: stSpin .8s linear infinite;
+}
+
+/* caption */
+.st-foot { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 18px; pointer-events: none; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+.st-caption { margin: 0 0 6px; font-size: 1.02rem; font-weight: 700; line-height: 1.35; color: #fff; }
+.st-hint { margin: 0; font-size: .74rem; color: rgba(255, 255, 255, .7); }
+
+@keyframes stFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stPop { from { opacity: 0; transform: scale(.94) translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes stKen { from { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes stSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .st-backdrop, .st-frame { animation: none; }
+  .st-photo { transition: none; }
+}
