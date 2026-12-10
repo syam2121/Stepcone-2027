@@ -126,6 +126,17 @@ const CSS =
   'html body .jsc-root .jsc-note b{font-size:max(13px,calc(var(--jsc-w) * .042))}' +
   'html body .jsc-root .jsc-note span{font-size:max(10.5px,calc(var(--jsc-w) * .026))}' +
   'html body .jsc-root .jsc-print figcaption{font-size:max(10px,calc(var(--jsc-w) * .022))}' +
+  // no box behind the journal: the page's own background (the circuit design) shows through
+  'html body .jsc-root{background:none!important;border-radius:0;box-shadow:none;overflow:visible}' +
+  'html body .jsc-root:focus-visible{box-shadow:none;outline:2px solid var(--jsc-accent);outline-offset:6px;border-radius:16px}' +
+  // the book floats: a slow bob, the shadow on the floor shrinks as it rises; pointing at it lifts it a little higher
+  '.jsc-float{position:absolute;inset:0;animation:jscFloat 5.5s ease-in-out infinite;transition:transform .5s cubic-bezier(.2,.7,.2,1)}' +
+  '.jsc-stage:hover .jsc-float{transform:translateY(-10px)}' +
+  '.jsc-floor{background:#000;opacity:.5;animation:jscShadow 5.5s ease-in-out infinite}' +
+  "html[data-mode='light'] .jsc-floor{background:#0b1f29;opacity:.22}" +
+  '@keyframes jscFloat{0%,100%{translate:0 0}50%{translate:0 -14px}}' +
+  '@keyframes jscShadow{0%,100%{scale:1;opacity:.5}50%{scale:.9;opacity:.32}}' +
+  '@media (prefers-reduced-motion:reduce){.jsc-float,.jsc-floor{animation:none}.jsc-stage:hover .jsc-float{transform:none}}' +
   '@media (prefers-reduced-motion:reduce){.jsc-btn{transition:none}}';
 
 const ICON = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', viewBox: '0 0 24 24', 'aria-hidden': true };
@@ -367,6 +378,7 @@ export default function JournalSpreadCarousel({
       <div ref={stageRef} className="jsc-stage" data-drag={dragging ? '' : undefined}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
         <div className="jsc-floor" aria-hidden="true" />
+        <div className="jsc-float">
         <div className="jsc-view">
           <div className="jsc-scene">
             {spreads.map((s, i) => (
@@ -384,6 +396,7 @@ export default function JournalSpreadCarousel({
               </div>
             ))}
           </div>
+        </div>
         </div>
       </div>
 
