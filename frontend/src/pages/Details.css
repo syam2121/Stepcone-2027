@@ -246,3 +246,6 @@
 
 /* About page description paragraphs: white in the dark theme */
 html:not([data-mode="light"]) body .details-main .details-text p { color: #ffffff !important; }
+
+/* the STEPCONE 2026 journal at the top of the About page */
+.details-journal { width: min(1200px, 100%); margin: 8px auto 28px; }

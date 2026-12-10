@@ -4,7 +4,7 @@ import FooterDetails from "../components/FooterDetails.jsx";
 import NavBar from "../components/Navbar.jsx";
 
 import PastGallery from '../components/PastGallery.jsx';
-import AboutSlider from '../components/AboutSlider';
+import AboutJournal from '../components/AboutJournal.jsx';
 import AboutStories from '../components/AboutStories.jsx';
 
 
@@ -40,13 +40,13 @@ const Details = () => {
                         <hr className="" width="98%" />
                     </center>
 
+                    {/* STEPCONE 2026 as a flip-through journal */}
+                    <div className="details-journal">
+                        <AboutJournal />
+                    </div>
+
                     {/* Content Section */}
                     <div className="details-gmr ">
-                        {/* Image */}
-                        {/* Image Slider */}
-                        <div className="gmrit-parent" style={{ maxWidth: '600px', margin: '0 auto' }}>
-                            <AboutSlider />
-                        </div>
 
                         {/* Description */}
                         <div className="details-text">
