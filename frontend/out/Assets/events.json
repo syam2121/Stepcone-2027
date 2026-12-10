@@ -34,27 +34,27 @@
                             "rounds": [
                                 {
                                     "name": "Round 1: Problem Identification",
-                                    "details": "Each team selects a real-world civil infrastructure problem such as structural health, crack or deflection monitoring, water level or flow, soil moisture, or vibration. Teams define the problem statement, the parameter to be measured and the expected impact, and submit it for approval by the judges."
+                                    "details": "Teams must identify a real-life Civil Engineering problem and propose a suitable sensor-based solution."
                                 },
                                 {
                                     "name": "Round 2: Online Simulation",
-                                    "details": "Teams model the proposed sensing system in simulation software before building it. The simulation must show the sensor layout, the data flow and the expected readings, and is reviewed by the judges to confirm the design is feasible."
+                                    "details": "Teams must simulate their proposed idea using software and show sensor placement, data flow and expected readings."
                                 },
                                 {
                                     "name": "Round 3: Prototype Development",
-                                    "details": "Teams build a working prototype using sensors and a microcontroller (such as Arduino) to capture live data from a civil model or structure. Components and materials are brought by the teams unless specified otherwise by the organizers."
+                                    "details": "Teams must build a working prototype using sensors and microcontrollers such as Arduino."
                                 },
                                 {
                                     "name": "Round 4: Accuracy Testing",
-                                    "details": "The prototype is tested against known reference values. Teams record measurements under varying conditions and document the error observed."
+                                    "details": "Teams must test their prototypes, compare readings with reference values and identify errors."
                                 },
                                 {
                                     "name": "Round 5: Calibration and Error Compensation",
-                                    "details": "Using the test results, teams calibrate their sensors and apply error compensation to improve accuracy. The improvement achieved is evaluated by the judges."
+                                    "details": "Teams must correct errors and improve the accuracy of their prototypes."
                                 },
                                 {
                                     "name": "Round 6: Final Demonstration",
-                                    "details": "Each team demonstrates the complete working solution, from sensing and data display to the decision or insight produced, and defends it in a viva before the panel."
+                                    "details": "Teams must demonstrate their working models, explain the results and answer questions from the judges."
                                 }
                             ],
                             "eventGuidelines": [
@@ -566,7 +566,7 @@
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/AquaFlow_SOP.pdf",
-                            "description": "AquaFlow is a hands-on technical event built around one simple question: how do you turn dirty, muddy water into clear water using nothing more than a few humble materials and good engineering thinking? Under the tagline Design. Filter. Purify., each team will plan, build and demonstrate its own water filtration model on the event day.\n\nTeams will begin by designing their filter, deciding which materials to use, in what order to layer them, and how to keep the water moving smoothly without clogging the system. They will then pour a standard sample of muddy water through the model and collect what comes out at the other end. Finally, they will present the before-and-after comparison to the judges, supported by observations on water clarity, filtration efficiency and flow rate, and explain the working principle behind every layer they chose.\n\nEvaluation will depend on how well the filter performs, how original and practical the design is, how neatly the model is built, and how clearly the team can explain it. The event encourages students to connect classroom ideas in water and environmental engineering with creative, low-cost, real-world problem solving. AquaFlow is a filtration demonstration: clear-looking water is not automatically safe to drink, and the filtered water must not be consumed.",
+                            "description": "AquaFlow is a hands-on technical event built around one simple question: how do you turn dirty, muddy water into clear water using nothing more than a few humble materials and good engineering thinking? Under the tagline Design. Filter. Purify., each team will plan, build and demonstrate its own water filtration model on the event day.\n\nTeams will begin by designing their filter, deciding which materials to use, in what order to layer them, and how to keep the water moving smoothly without clogging the system. They will then pour a standard sample of muddy water through the model and collect what comes out at the other end. Finally, they will present the before-and-after comparison to the judges, supported by observations on water clarity, filtration efficiency and flow rate, and explain the working principle behind every layer they chose.\n\nEvaluation will depend on how well the filter performs, how original and practical the design is, how neatly the model is built, and how clearly the team can explain it. The event encourages students to connect classroom ideas in water and environmental engineering with creative, low-cost, real-world problem solving. AquaFlow is a filtration demonstration: clear-looking water is not automatically safe to drink, and the filtered water must not be consumed.\n\nDesign Smart. Filter Pure. Win Big!",
                             "facultyCoordinators": [],
                             "studentCoordinators": [],
                             "teamTarget": 0,
@@ -582,15 +582,15 @@
                             "rounds": [
                                 {
                                     "name": "Stage 1: Design",
-                                    "details": "Teams plan the working of their filter, select suitable materials and finalise the arrangement of layers for smooth flow and effective filtration. Teams submit or display their design diagram to the judges."
+                                    "details": "Teams will plan a low-cost water filtration model using permitted materials such as gravel, sand, charcoal, cotton or cloth, bottles, and pipes. Each team must arrange the filtration layers carefully and present their design diagram to the judges before building the model. Ready-made filters, RO or UV units, chemicals, and sharp tools are strictly prohibited."
                                 },
                                 {
                                     "name": "Stage 2: Filter",
-                                    "details": "Teams assemble their model at the demonstration table. The organisers provide a measured quantity of muddy water. Teams pour it through their filter, letting the layers trap suspended particles. The time taken for the water to pass through is recorded."
+                                    "details": "Teams will build and demonstrate their filtration setup using the muddy water sample provided by the organisers. Participants must pour the muddy water through their filter model to turn it into clear water while the judges record the exact flow time. Filtered water must not be consumed under any circumstances."
                                 },
                                 {
                                     "name": "Stage 3: Purify",
-                                    "details": "Teams collect the filtered water and compare it with the original sample. Teams present their results on clarity, filtration efficiency and flow rate, and answer questions from the judges."
+                                    "details": "Teams will compare the filtered water directly against the original muddy water sample and present their findings to the judges. Participants will be evaluated based on filtration efficiency and clarity (30%), design and innovation (20%), presentation (20%), flow rate (15%), and construction and cost (15%)."
                                 }
                             ],
                             "eventGuidelines": [
@@ -632,7 +632,7 @@
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Bridge_Forge_SOP.pdf",
-                            "description": "The primary objective of BridgeForge is to evaluate students' fundamental knowledge of structural mechanics, truss load distribution, material efficiency, and precision craftsmanship. Participants should design an AutoCAD model and construct miniature scale model bridges using specified wooden/popsicle or bamboo sticks and adhesive, which are subsequently subjected to dead-weight load testing and vibration testing.\n\nDestructive load testing is conducted live on the main outdoor stage area under high-intensity spotlights, creating high spectator engagement and crowd tension.",
+                            "description": "The primary objective of Bridge Forge is to evaluate students' fundamental knowledge of structural mechanics, truss load distribution, material efficiency, and precision craftsmanship. Participants should design an AutoCAD model and construct miniature scale model bridges using specified wooden/popsicle or bamboo sticks and adhesive, which are subsequently subjected to dead-weight load testing and vibration testing.",
                             "facultyCoordinators": [],
                             "studentCoordinators": [],
                             "teamTarget": 0,
@@ -675,7 +675,7 @@
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Civil_Quest_SOP.pdf",
-                            "description": "A Civil Engineering-based campus treasure hunt where every location clue requires solving a civil engineering question, structural schematic, or surveying puzzle.\n\nThe participant team should crack the questions related to civil engineering to find the location of the key. The first team which will find and open the box will be considered as winner.",
+                            "description": "A Civil Engineering-based campus treasure hunt where every location clue requires solving a civil engineering question, structural schematic, or surveying puzzle.\n\nThe participant team should crack the questions related to civil engineering to find the location of the key. The first team which will find and open the box will be considered as winner.\n\nThink. Solve. Discover. Conquer!",
                             "facultyCoordinators": [],
                             "studentCoordinators": [],
                             "teamTarget": 0,
@@ -697,6 +697,12 @@
                             "judgingCriteria": [
                                 "The first team which finds the key and opens the box is the winner.",
                                 "The second team which finds another key is the runner-up."
+                            ],
+                            "rounds": [
+                                {
+                                    "name": "Round 1: The Ultimate Treasure Hunt",
+                                    "details": "Teams must travel across the campus and complete fun tasks at different locations to receive clues. Each clue may involve civil engineering questions, structural schematics, surveying puzzles, or ciphers. Teams must use their logical thinking to solve the challenges and identify the next location. The clues will ultimately lead teams to hidden keys. The first team to find the key and unlock the Treasure Box will be declared the winner, while the team finding the other key will be the runner-up."
+                                }
                             ]
                         }
                     ]
@@ -1123,7 +1129,7 @@
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Quantity_Quest_SOP.pdf",
-                            "description": "Quantity Quest is a practical and interactive workshop designed to introduce participants to the fundamentals of quantity estimation in civil engineering. The workshop focuses on understanding construction drawings, identifying building components, calculating quantities of materials, and preparing a basic Bill of Quantities (BOQ). Participants will gain practical exposure to the methods used in quantity surveying and construction estimation.",
+                            "description": "Quantity Quest is a technical event designed to test participants' basic civil engineering knowledge, understanding of construction materials, and skills in quantity estimation. The event consists of six rounds, progressing from basic concepts to practical estimation challenges. Participants are evaluated based on their technical knowledge, accuracy, problem-solving ability, and speed.",
                             "facultyCoordinators": [],
                             "studentCoordinators": [],
                             "teamTarget": 0,
@@ -1138,16 +1144,28 @@
                             "venue": "Civil Engineering Department, GMRIT",
                             "rounds": [
                                 {
-                                    "name": "Session 1: Introduction to Quantity Estimation",
-                                    "details": "Introduces the importance of quantity estimation in civil engineering projects. Participants learn the basic terms used in estimation, the role of quantity surveying, and the importance of accurate measurements in construction work."
+                                    "name": "Round 1: Basic Knowledge",
+                                    "details": "This round tests participants' basic knowledge of civil engineering, building components, and fundamentals of quantity estimation through simple questions."
                                 },
                                 {
-                                    "name": "Session 2: Drawing Reading and Quantity Take-off",
-                                    "details": "Participants are introduced to reading basic building drawings and identifying different structural and non-structural components. They understand how dimensions are taken from drawings and how quantities are calculated for selected construction items."
+                                    "name": "Round 2: Material Identification",
+                                    "details": "Participants identify common construction materials and understand their properties, uses, and applications in building construction."
                                 },
                                 {
-                                    "name": "Session 3: BOQ Preparation and Practical Exercise",
-                                    "details": "Participants learn the basic format and purpose of a Bill of Quantities (BOQ). A simple practical exercise helps them prepare quantity calculations and organize the results in a BOQ format. The workshop concludes with a discussion of common errors and the importance of accuracy in estimation."
+                                    "name": "Round 3: Quantity Calculation",
+                                    "details": "Participants solve basic problems related to measurements and estimation by calculating the quantities of materials required for different construction activities."
+                                },
+                                {
+                                    "name": "Round 4: Technical Challenge",
+                                    "details": "This round focuses on estimating material quantities for different building components using the given dimensions and technical information."
+                                },
+                                {
+                                    "name": "Round 5: Practical Estimation",
+                                    "details": "Participants apply their knowledge to real-time construction scenarios and prepare quantity estimates for the given tasks."
+                                },
+                                {
+                                    "name": "Round 6: Final Evaluation",
+                                    "details": "The final round evaluates participants based on the accuracy of their answers, speed, problem-solving skills, and overall technical knowledge. The best-performing participants are selected as winners."
                                 }
                             ],
                             "eventGuidelines": [
@@ -1714,7 +1732,7 @@
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/MindRush_SOP.pdf",
-                            "description": "MindRush is a lively, fast-paced event that brings together fun and brainwork. Teams of two will race through three rounds of emoji guessing, number puzzles, and code-breaking, where a bit of creativity, sharp observation, and quick thinking will matter more than anything else. The rounds start light and playful, then slowly turn into a real test of logic, with a few Civil Engineering terms hidden in the mix. Every team gets the same challenges, so it all comes down to how well the two of you think and work together under the clock.\n\nOn the day: Registration and seating will take place first, followed by a short briefing from the coordinators. Round 1 begins right after, and Round 2 and Round 3 follow with a short break in between. Results are announced at the end and the winners are felicitated.",
+                            "description": "MindRush is a lively, fast-paced event that brings together fun and brainwork. Teams of two will race through three rounds of emoji guessing, number puzzles, and code-breaking, where a bit of creativity, sharp observation, and quick thinking will matter more than anything else. The rounds start light and playful, then slowly turn into a real test of logic, with a few Civil Engineering terms hidden in the mix. Every team gets the same challenges, so it all comes down to how well the two of you think and work together under the clock.",
                             "facultyCoordinators": [],
                             "studentCoordinators": [],
                             "teamTarget": 0,
@@ -1730,15 +1748,15 @@
                             "rounds": [
                                 {
                                     "name": "Round 1: Guess the Movie & Song",
-                                    "details": "Teams are shown a series of emoji combinations, and each combination hides the name of a movie, a song, or a well-known musical reference. The teams have to read the emojis, work out what they are trying to say, and write down the correct title. It tests creativity, observation, memory, and quick thinking. Teams with the best scores move on to the next round."
+                                    "details": "This round is all about the fun side of the event. Teams are shown a series of emoji combinations, and each combination hides the name of a movie, a song, or a well-known musical reference. The teams have to read the emojis, work out what they are trying to say, and write down the correct title. It tests creativity, observation, memory, and quick thinking, and it usually gets the whole hall buzzing. Teams with the best scores move on to the next round."
                                 },
                                 {
                                     "name": "Round 2: Magic Square Puzzle",
-                                    "details": "Each team receives a magic square, a grid of numbers with a few boxes left empty. Using simple arithmetic and logic, the team must fill in the missing numbers so that every row, every column, and both diagonals add up to the same total. This round checks mathematical reasoning, accuracy, and problem-solving skills."
+                                    "details": "Now the thinking begins. Each team receives a magic square, which is a grid of numbers with a few boxes left empty. Using simple arithmetic and logic, the team must fill in the missing numbers so that every row, every column, and both diagonals add up to the same total. A careful eye and a steady hand help here, since one wrong number throws off the entire grid. This round checks mathematical reasoning, accuracy, and problem-solving skills."
                                 },
                                 {
                                     "name": "Round 3: Crack the Code",
-                                    "details": "Teams are given hidden messages written in different coding patterns, such as numerical codes, reverse alphabet codes, reversed words, and jumbled letters. By decoding each one, they uncover a Civil Engineering term. The team that cracks the most codes correctly and in the shortest time wins the event. This round tests logical thinking, decoding skills, and teamwork under time pressure."
+                                    "details": "The final round brings the department into play. Teams are given hidden messages written in different coding patterns, such as numerical codes, reverse alphabet codes, reversed words, and jumbled letters. By decoding each one, they uncover an Engineering term. The team that cracks the most codes correctly and in the shortest time wins the event. This round tests logical thinking, decoding skills, and teamwork under time pressure."
                                 }
                             ],
                             "eventGuidelines": [
@@ -1767,7 +1785,7 @@
                             "date": "",
                             "poster": "",
                             "ruleBook": "/EVENT_SOP/CE/Bottle_Logic_SOP.pdf",
-                            "description": "A fast-paced observation, visual memory, and physical agility competition where participants observe a master bottle arrangement, recreate the hidden sequence, and complete target bottle flips. The objective is to test spatial observation, memory recall, and motor dexterity under timed pressure.",
+                            "description": "Bottle Logic is a fast-paced, four-round challenge of observation, logic and teamwork. Teams start by recreating a colour sequence of bottles, move on to mystery bottles hiding clues and riddles, build the tallest stable bottle tower, and the top two teams meet in a final round of quick-thinking puzzles and colour identification tasks.\n\nThink Smart. Play Smart. Win Big!",
                             "facultyCoordinators": [],
                             "studentCoordinators": [],
                             "teamTarget": 0,
@@ -1791,6 +1809,24 @@
                                 "Sequence Accuracy: correct matching of bottle order and color pattern within the 3 allowed attempts.",
                                 "10 Bottle Flips Completion: successful execution of all 10 bottle flips on target mats.",
                                 "Execution Speed: shortest total time taken to perform flips and finalize the correct sequence arrangement."
+                            ],
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Colour Match Challenge",
+                                    "details": "Bottles of different colours will be placed in a random arrangement. Each team will be shown a reference colour sequence and must arrange the bottles in exactly the same order within the given time. Teams that complete the sequence correctly and quickly will qualify for the next round."
+                                },
+                                {
+                                    "name": "Round 2: Mystery Bottle",
+                                    "details": "Participants must select mystery bottles containing hidden clues, riddles, or puzzles. Teams must solve the challenges using their logical thinking within the given time. Teams with the lowest scores will be eliminated."
+                                },
+                                {
+                                    "name": "Round 3: Bottle Tower Challenge",
+                                    "details": "Each team must build the tallest and most stable tower using the bottles provided. The tower must remain standing for a specified duration. Teams will be evaluated based on height, stability, and successful completion."
+                                },
+                                {
+                                    "name": "Round 4: Ultimate Bottle Challenge",
+                                    "details": "The top two teams will compete in the final round. They will face a series of quick-thinking puzzles, colour identification tasks, and logical challenges. The team that completes the challenges with the highest score will be declared the winner."
+                                }
                             ]
                         }
                     ]
