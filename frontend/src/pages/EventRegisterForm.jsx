@@ -198,7 +198,7 @@ const EventRegisterForm = () => {
                         </div>
                         <p className="rf-tip">
                             {max > 1
-                                ? <>Use friends&apos; <strong>GMRIT JNTU mails</strong> (<code>@gmrit.edu.in</code>) or STEPCONE emails so it shows in their profile too.</>
+                                ? <>Use friends&apos; <strong>GMRIT JNTU mails</strong> (<code>@gmrit.edu.in</code> / <code>@gmritdu.edu.in</code>) or STEPCONE emails so it shows in their profile too.</>
                                 : <>Use your registered STEPCONE / GMRIT JNTU email (external students need ₹500+ General Pass).</>}
                         </p>
                     </header>

@@ -42,7 +42,7 @@ if ($method === "POST") {
         $raisedQueryHtml = htmlspecialchars($raisedQuery, ENT_QUOTES, 'UTF-8');
 
 
-        if (strpos($email, '@gmrit.edu.in') !== false) {
+        if (strpos($email, '@gmrit.edu.in') !== false || strpos($email, '@gmritdu.edu.in') !== false) {
             $affiliated = "1";
         } else {
             $affiliated = "0";

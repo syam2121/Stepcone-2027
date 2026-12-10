@@ -134,7 +134,7 @@ if ($action === 'manual_register') {
                 'username' => $typedName ?: explode('@', $email)[0],
                 'email' => $email,
                 'mobile' => $mobile ?: '9999999999',
-                'affiliated' => str_ends_with($email, '@gmrit.edu.in') ? '1' : '0',
+                'affiliated' => (str_ends_with($email, '@gmrit.edu.in') || str_ends_with($email, '@gmritdu.edu.in')) ? '1' : '0',
             ];
         }
 

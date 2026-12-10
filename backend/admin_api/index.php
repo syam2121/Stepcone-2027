@@ -244,7 +244,7 @@ if ($action === 'query_reply') {
             $mail->SMTPAuth = true;
             $mail->SMTPSecure = 'tls';
             $mail->Port = 587;
-            if (strpos($to, '@gmrit.edu.in') !== false && !empty($CFG['smtp_outlook_user'])) {
+            if ((strpos($to, '@gmrit.edu.in') !== false || strpos($to, '@gmritdu.edu.in') !== false) && !empty($CFG['smtp_outlook_user'])) {
                 $mail->Host = 'smtp-mail.outlook.com';
                 $mail->Username = $CFG['smtp_outlook_user'];
                 $mail->Password = $CFG['smtp_outlook_pass'] ?? '';
