@@ -21,7 +21,7 @@
     }
   },
   "registrationPopup": {
-    "enabled": true,
+    "enabled": false,
     "title": "Registration Open",
     "subtitle": "STEPCONE 2027 registrations are live. Pick an event or general pass to apply now.",
     "showGeneral": true,
