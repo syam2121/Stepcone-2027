@@ -704,6 +704,63 @@
                                     "details": "Teams must travel across the campus and complete fun tasks at different locations to receive clues. Each clue may involve civil engineering questions, structural schematics, surveying puzzles, or ciphers. Teams must use their logical thinking to solve the challenges and identify the next location. The clues will ultimately lead teams to hidden keys. The first team to find the key and unlock the Treasure Box will be declared the winner, while the team finding the other key will be the runner-up."
                                 }
                             ]
+                        },
+                        {
+                            "id": 13,
+                            "dept": "CIVIL",
+                            "name": "Quantity Quest",
+                            "date": "",
+                            "poster": "",
+                            "ruleBook": "/EVENT_SOP/CE/Quantity_Quest_SOP.pdf",
+                            "description": "Quantity Quest is a technical event designed to test participants' basic civil engineering knowledge, understanding of construction materials, and skills in quantity estimation. The event consists of six rounds, progressing from basic concepts to practical estimation challenges. Participants are evaluated based on their technical knowledge, accuracy, problem-solving ability, and speed.",
+                            "facultyCoordinators": [],
+                            "studentCoordinators": [],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "1",
+                            "teamSize": 1,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "minTeamSize": 1,
+                            "duration": "1 day",
+                            "venue": "Civil Engineering Department, GMRIT",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Basic Knowledge",
+                                    "details": "This round tests participants' basic knowledge of civil engineering, building components, and fundamentals of quantity estimation through simple questions."
+                                },
+                                {
+                                    "name": "Round 2: Material Identification",
+                                    "details": "Participants identify common construction materials and understand their properties, uses, and applications in building construction."
+                                },
+                                {
+                                    "name": "Round 3: Quantity Calculation",
+                                    "details": "Participants solve basic problems related to measurements and estimation by calculating the quantities of materials required for different construction activities."
+                                },
+                                {
+                                    "name": "Round 4: Technical Challenge",
+                                    "details": "This round focuses on estimating material quantities for different building components using the given dimensions and technical information."
+                                },
+                                {
+                                    "name": "Round 5: Practical Estimation",
+                                    "details": "Participants apply their knowledge to real-time construction scenarios and prepare quantity estimates for the given tasks."
+                                },
+                                {
+                                    "name": "Round 6: Final Evaluation",
+                                    "details": "The final round evaluates participants based on the accuracy of their answers, speed, problem-solving skills, and overall technical knowledge. The best-performing participants are selected as winners."
+                                }
+                            ],
+                            "eventGuidelines": [
+                                "Participants should attend the workshop on time and follow the instructions given by the resource persons and organizers.",
+                                "Participants should bring the required stationery and learning materials for the practical activities.",
+                                "All participants must actively take part in the discussions and estimation exercises.",
+                                "Participants should handle any equipment or materials provided for the workshop carefully.",
+                                "Participants are expected to maintain discipline and cooperate with the organizing team throughout the workshop."
+                            ],
+                            "requirements": [
+                                "Required stationery and learning materials for the practical activities (brought by participants)"
+                            ]
                         }
                     ]
                 },
@@ -1119,68 +1176,6 @@
         {
             "eventType": "workshops",
             "departments": [
-                {
-                    "dept": "CIVIL",
-                    "events": [
-                        {
-                            "id": 13,
-                            "dept": "CIVIL",
-                            "name": "Quantity Quest",
-                            "date": "",
-                            "poster": "",
-                            "ruleBook": "/EVENT_SOP/CE/Quantity_Quest_SOP.pdf",
-                            "description": "Quantity Quest is a technical event designed to test participants' basic civil engineering knowledge, understanding of construction materials, and skills in quantity estimation. The event consists of six rounds, progressing from basic concepts to practical estimation challenges. Participants are evaluated based on their technical knowledge, accuracy, problem-solving ability, and speed.",
-                            "facultyCoordinators": [],
-                            "studentCoordinators": [],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "1",
-                            "teamSize": 1,
-                            "firstPrize": "to be informed",
-                            "secondPrize": "to be informed",
-                            "minTeamSize": 1,
-                            "duration": "1 day",
-                            "venue": "Civil Engineering Department, GMRIT",
-                            "rounds": [
-                                {
-                                    "name": "Round 1: Basic Knowledge",
-                                    "details": "This round tests participants' basic knowledge of civil engineering, building components, and fundamentals of quantity estimation through simple questions."
-                                },
-                                {
-                                    "name": "Round 2: Material Identification",
-                                    "details": "Participants identify common construction materials and understand their properties, uses, and applications in building construction."
-                                },
-                                {
-                                    "name": "Round 3: Quantity Calculation",
-                                    "details": "Participants solve basic problems related to measurements and estimation by calculating the quantities of materials required for different construction activities."
-                                },
-                                {
-                                    "name": "Round 4: Technical Challenge",
-                                    "details": "This round focuses on estimating material quantities for different building components using the given dimensions and technical information."
-                                },
-                                {
-                                    "name": "Round 5: Practical Estimation",
-                                    "details": "Participants apply their knowledge to real-time construction scenarios and prepare quantity estimates for the given tasks."
-                                },
-                                {
-                                    "name": "Round 6: Final Evaluation",
-                                    "details": "The final round evaluates participants based on the accuracy of their answers, speed, problem-solving skills, and overall technical knowledge. The best-performing participants are selected as winners."
-                                }
-                            ],
-                            "eventGuidelines": [
-                                "Participants should attend the workshop on time and follow the instructions given by the resource persons and organizers.",
-                                "Participants should bring the required stationery and learning materials for the practical activities.",
-                                "All participants must actively take part in the discussions and estimation exercises.",
-                                "Participants should handle any equipment or materials provided for the workshop carefully.",
-                                "Participants are expected to maintain discipline and cooperate with the organizing team throughout the workshop."
-                            ],
-                            "requirements": [
-                                "Required stationery and learning materials for the practical activities (brought by participants)"
-                            ]
-                        }
-                    ]
-                },
                 {
                     "dept": "MECH",
                     "events": [
