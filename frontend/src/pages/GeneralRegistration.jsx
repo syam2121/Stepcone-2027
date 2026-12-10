@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import PaymentLoadingAnimation from '../components/PaymentLoadingAnimation.jsx';
 import Navbar from '../components/Navbar.jsx';
 import './GeneralRegistration.css';
@@ -84,7 +83,6 @@ const GeneralRegistration = () => {
         </div>
 
         <div className="gr-foot">
-          <Link className="gr-later" to="/">Pay later</Link>
           <div className="gr-contact">
             <h3>Need help?</h3>
             {CONTACTS.map((c) => (
