@@ -69,6 +69,8 @@ export default function AdminCertificates() {
   const [awardPreset, setAwardPreset] = useState('PARTICIPATION');
   const [customAward, setCustomAward] = useState('');
   const [sendingBatch, setSendingBatch] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+  const [testEmail, setTestEmail] = useState('admin@gmrit.edu.in');
   const [dispatchProgress, setDispatchProgress] = useState('');
   const [busyPdf, setBusyPdf] = useState(false);
 
@@ -204,6 +206,11 @@ export default function AdminCertificates() {
     [filtered]
   );
 
+  const unemailedAttendedFiltered = useMemo(
+    () => eligibleAttendedFiltered.filter((r) => !r.emailed_at && r.cert_status !== 'revoked'),
+    [eligibleAttendedFiltered]
+  );
+
   const metrics = useMemo(() => {
     const totalPaid = rows.length;
     const totalAttended = rows.filter((r) => Number(r.attended || 0) === 1).length;
@@ -230,6 +237,34 @@ export default function AdminCertificates() {
       setSelectedIds(new Set());
     } else {
       setSelectedIds(new Set(eligibleAttendedFiltered.map((r) => r.id)));
+    }
+  };
+
+  const selectUnemailedAttended = () => {
+    setSelectedIds(new Set(unemailedAttendedFiltered.map((r) => r.id)));
+  };
+
+  const sendTestCertificate = async () => {
+    if (!studioCanvasRef.current) return;
+    setSendingTest(true);
+    try {
+      const image = studioCanvasRef.current.toDataURL('image/png');
+      const res = await axios.post(`${CERT_API}?action=test_send`, {
+        recipient_email: testEmail.trim(),
+        event_name: studioEvent,
+        award_label: effectiveAward,
+        recipient_name: 'Admin Preview Participant',
+        image,
+      });
+      if (res.data?.status === 'success') {
+        notify(res.data.message || `Test certificate sent to ${testEmail}`, 'ok');
+      } else {
+        notify(res.data?.message || 'Test email failed.', 'error');
+      }
+    } catch (e) {
+      notify(e?.response?.data?.message || 'Test certificate send failed.', 'error');
+    } finally {
+      setSendingTest(false);
     }
   };
 
@@ -573,6 +608,9 @@ export default function AdminCertificates() {
               {selectedIds.size === eligibleAttendedFiltered.length && eligibleAttendedFiltered.length > 0
                 ? 'Clear Selection'
                 : `Select All Attended (${eligibleAttendedFiltered.length})`}
+            </button>
+            <button type="button" className="cd-btn cd-btn--ghost" onClick={selectUnemailedAttended} disabled={!unemailedAttendedFiltered.length}>
+              Select Un-emailed Attended ({unemailedAttendedFiltered.length})
             </button>
             <button
               type="button"
@@ -964,13 +1002,31 @@ export default function AdminCertificates() {
                     : 'Exact 1600 × 1131 certificate rendered for email attachments & public verification.'}
                 </p>
               </div>
-              <button
-                type="button"
-                className="cd-btn cd-btn--ghost"
-                onClick={() => downloadCanvasPng(studioCanvasRef.current, `STEPCONE2027_${studioEvent.replace(/\s+/g, '_')}_Sample.png`)}
-              >
-                Download Sample PNG
-              </button>
+              <div className="cd-actions" style={{ gap: 8, alignItems: 'center' }}>
+                <input
+                  type="email"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                  placeholder="Test recipient email"
+                  aria-label="Test recipient email"
+                  style={{ width: 205, padding: '6px 10px' }}
+                />
+                <button
+                  type="button"
+                  className="cd-btn cd-btn--green"
+                  disabled={sendingTest}
+                  onClick={sendTestCertificate}
+                >
+                  {sendingTest ? 'Sending Test…' : 'Send Test Cert Email'}
+                </button>
+                <button
+                  type="button"
+                  className="cd-btn cd-btn--ghost"
+                  onClick={() => downloadCanvasPng(studioCanvasRef.current, `STEPCONE2027_${studioEvent.replace(/\s+/g, '_')}_Sample.png`)}
+                >
+                  Download Sample PNG
+                </button>
+              </div>
             </div>
             <canvas
               ref={studioCanvasRef}

@@ -26,6 +26,7 @@ export default function AdminRegistrations({ preset }) {
   const [selectedEvent, setSelectedEvent] = useState(preset?.eventName || '');
   const [branch, setBranch] = useState(preset?.branch || 'ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
+  const [termFilter, setTermFilter] = useState('ALL');
   const [affiliationFilter, setAffiliationFilter] = useState('ALL'); // ALL | 1 | 0
   const [attendedFilter, setAttendedFilter] = useState('ALL'); // ALL | YES | NO
   const [search, setSearch] = useState('');
@@ -39,9 +40,17 @@ export default function AdminRegistrations({ preset }) {
   const [error, setError] = useState('');
   const [busyPdf, setBusyPdf] = useState(false);
   const [markingId, setMarkingId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [opBusy, setOpBusy] = useState(false);
 
-  // Styled password reset modal (replaces browser prompt/confirm)
+  // Styled modals (replaces browser prompt/confirm)
   const [pwdModal, setPwdModal] = useState(null); // { email, name, password, notify, saving, result }
+  const [spotModal, setSpotModal] = useState(null);
+  const [editRegModal, setEditRegModal] = useState(null);
+  const [studentModal, setStudentModal] = useState(null);
+  const [verifyPassModal, setVerifyPassModal] = useState(null);
+  const [broadcastModal, setBroadcastModal] = useState(null);
+  const [deleteRegModal, setDeleteRegModal] = useState(null);
 
   useEffect(() => {
     if (!preset) return;
@@ -86,6 +95,7 @@ export default function AdminRegistrations({ preset }) {
         data = Array.isArray(res.data) ? res.data : [];
       }
       setRows(data);
+      setSelectedIds([]);
       setPage(1);
     } catch {
       setError('Failed to fetch records from backend.');
@@ -108,16 +118,24 @@ export default function AdminRegistrations({ preset }) {
       if (currentKind === 'event') {
         if (deptEventNames && !deptEventNames.has(r.Eventname)) return false;
         if (branch !== 'ALL' && String(r.Branch || r.branch || '').trim().toUpperCase() !== branch) return false;
+        if (termFilter !== 'ALL') {
+          const digits = String(r.Term || r.term || '').replace(/[^0-9]/g, '');
+          if (digits !== termFilter) return false;
+        }
         if (affiliationFilter !== 'ALL' && String(r.Affiliated ?? '') !== affiliationFilter) return false;
         if (attendedFilter === 'YES' && !Number(r.attended || 0)) return false;
         if (attendedFilter === 'NO' && Number(r.attended || 0)) return false;
       } else if (currentKind === 'student') {
         if (branch !== 'ALL' && String(r.branch || '').trim().toUpperCase() !== branch) return false;
+        if (termFilter !== 'ALL') {
+          const digits = String(r.term || '').replace(/[^0-9]/g, '');
+          if (digits !== termFilter) return false;
+        }
       }
       if (!q) return true;
       return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q));
     });
-  }, [rows, currentKind, deptEventNames, branch, affiliationFilter, attendedFilter, search]);
+  }, [rows, currentKind, deptEventNames, branch, termFilter, affiliationFilter, attendedFilter, search]);
 
   const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(filtered.length / pageSize));
   const pagedRows = useMemo(() => {
@@ -211,6 +229,170 @@ export default function AdminRegistrations({ preset }) {
     }
   };
 
+  const OPS_URL = `${BASE}stepcone_backend/sc_admin_ops.php`;
+
+  const toggleSelectRow = (id) => {
+    if (!id) return;
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const visibleSelectableIds = useMemo(
+    () => (currentKind === 'event' ? pagedRows.map((r) => Number(r.id)).filter(Boolean) : []),
+    [currentKind, pagedRows]
+  );
+  const allVisibleSelected = visibleSelectableIds.length > 0 && visibleSelectableIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelectAllVisible = () => {
+    if (allVisibleSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !visibleSelectableIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleSelectableIds])));
+    }
+  };
+
+  const resendMails = async (ids) => {
+    if (!ids.length) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, { action: 'resend_confirmation', ids });
+      if (res.data?.status === 'success') {
+        notify(`Sent ${res.data.sent || 0} email(s)${res.data.failed ? ` (${res.data.failed} failed)` : ''}.`, res.data.failed ? 'error' : 'ok');
+      } else {
+        notify(res.data?.message || 'Resend failed.', 'error');
+      }
+    } catch (e) {
+      notify(e?.response?.data?.message || 'Email request failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitDeleteRegs = async () => {
+    if (!deleteRegModal?.ids?.length) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, { action: 'delete_registrations', ids: deleteRegModal.ids });
+      if (res.data?.status === 'success') {
+        const delSet = new Set(deleteRegModal.ids);
+        setRows((prev) => prev.filter((r) => !delSet.has(Number(r.id))));
+        setSelectedIds((prev) => prev.filter((id) => !delSet.has(id)));
+        notify(`Deleted ${res.data.deleted ?? deleteRegModal.ids.length} registration row(s).`, 'ok');
+        setDeleteRegModal(null);
+      } else {
+        notify(res.data?.message || 'Delete failed.', 'error');
+      }
+    } catch (e) {
+      notify(e?.response?.data?.message || 'Delete request failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitBroadcast = async (e) => {
+    e.preventDefault();
+    if (!broadcastModal?.ids?.length) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, {
+        action: 'broadcast_email',
+        ids: broadcastModal.ids,
+        subject: broadcastModal.subject,
+        message: broadcastModal.message,
+        includeWhatsapp: !!broadcastModal.includeWhatsapp,
+      });
+      if (res.data?.status === 'success') {
+        notify(`Notice sent to ${res.data.sent || 0} recipient(s).`, res.data.failed ? 'error' : 'ok');
+        setBroadcastModal(null);
+      } else {
+        notify(res.data?.message || 'Broadcast failed.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Broadcast request failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitEditReg = async (e) => {
+    e.preventDefault();
+    if (!editRegModal) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, { action: 'update_registration', ...editRegModal });
+      if (res.data?.status === 'success') {
+        notify('Registration record updated.', 'ok');
+        setEditRegModal(null);
+        fetchData();
+      } else {
+        notify(res.data?.message || 'Update failed.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Update failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitSpotReg = async (e) => {
+    e.preventDefault();
+    if (!spotModal?.eventName) {
+      notify('Select an event.', 'error');
+      return;
+    }
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, { action: 'manual_register', ...spotModal });
+      if (res.data?.status === 'success') {
+        notify(`Spot registered ${res.data.rows} member(s) (${res.data.teamId}).`, 'ok');
+        setSpotModal(null);
+        if (currentKind === 'event') fetchData();
+      } else {
+        notify(res.data?.message || 'Spot registration failed.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Spot registration failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitCreateStudent = async (e) => {
+    e.preventDefault();
+    if (!studentModal) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, { action: 'create_student', ...studentModal });
+      if (res.data?.status === 'success') {
+        notify(`Student account saved (${res.data.email}).`, 'ok');
+        setStudentModal(null);
+        if (currentKind === 'student') fetchData();
+      } else {
+        notify(res.data?.message || 'Could not create student.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Student creation failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
+  const submitVerifyPass = async (e) => {
+    e.preventDefault();
+    if (!verifyPassModal) return;
+    setOpBusy(true);
+    try {
+      const res = await axios.post(OPS_URL, {
+        action: 'verify_external_pass',
+        email: verifyPassModal.email,
+        paid_amount: Number(verifyPassModal.paid_amount),
+      });
+      if (res.data?.status === 'success') {
+        notify(`Verified ₹${verifyPassModal.paid_amount} pass for ${verifyPassModal.email}`, 'ok');
+        setVerifyPassModal(null);
+        fetchData();
+      } else {
+        notify(res.data?.message || 'Verification failed.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Verification failed.', 'error');
+    }
+    setOpBusy(false);
+  };
+
   const buildExportShape = () => {
     if (currentKind === 'event') {
       const cols = ['#', 'Event', 'Name', 'Email', 'Mobile', 'Branch', 'Year', 'Type', 'Team Name', 'Team ID', 'Amount', 'Trans ID', 'Attended'];
@@ -293,6 +475,41 @@ export default function AdminRegistrations({ preset }) {
           <p className="ap-page-sub">Search, filter by branch/department/type, mark attendance, reset passwords, and export Excel or PDF.</p>
         </div>
         <div className="cd-actions">
+          <button
+            type="button"
+            className="cd-btn cd-btn--green"
+            onClick={() => setSpotModal({
+              eventName: (dataset === 'event' && selectedEvent) ? selectedEvent : (catalog.flatEvents[0]?.name || ''),
+              teamName: '',
+              members: [{ email: '', mobile: '', name: '' }],
+              amount: '',
+              transStatus: 'success',
+              attended: false,
+              sendMail: true,
+              allowMissing: true,
+            })}
+          >
+            + Spot Registration
+          </button>
+          <button
+            type="button"
+            className="cd-btn cd-btn--ghost"
+            onClick={() => setStudentModal({
+              affiliated: dataset === 'External' || dataset === 'six' || dataset === 'four' ? '0' : '1',
+              username: '',
+              email: '',
+              mobile: '',
+              branch: 'CSE',
+              term: '3',
+              gender: 'Male',
+              password: randomPwd(),
+              jntu: '',
+              clg_name: '',
+              paid_amount: '500',
+            })}
+          >
+            + Student Account
+          </button>
           <button type="button" className="cd-btn cd-btn--ghost" onClick={fetchData} disabled={loading}>
             {loading ? 'Loading...' : 'Refresh'}
           </button>
@@ -351,14 +568,26 @@ export default function AdminRegistrations({ preset }) {
           )}
 
           {currentKind !== 'bulk' && (
-            <label htmlFor="reg-branch">
-              Student Branch
-              <select id="reg-branch" name="branch" value={branch} onChange={(e) => { setBranch(e.target.value); setPage(1); }}>
-                {BRANCH_OPTIONS.map((b) => (
-                  <option key={b} value={b}>{b === 'ALL' ? 'All Branches' : b}</option>
-                ))}
-              </select>
-            </label>
+            <>
+              <label htmlFor="reg-branch">
+                Student Branch
+                <select id="reg-branch" name="branch" value={branch} onChange={(e) => { setBranch(e.target.value); setPage(1); }}>
+                  {BRANCH_OPTIONS.map((b) => (
+                    <option key={b} value={b}>{b === 'ALL' ? 'All Branches' : b}</option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="reg-term">
+                Year
+                <select id="reg-term" name="termFilter" value={termFilter} onChange={(e) => { setTermFilter(e.target.value); setPage(1); }}>
+                  <option value="ALL">All Years</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </label>
+            </>
           )}
 
           {currentKind === 'event' && (
@@ -425,6 +654,49 @@ export default function AdminRegistrations({ preset }) {
 
       {error && <p className="cd-error" role="alert">{error}</p>}
 
+      {currentKind === 'event' && !teamView && selectedIds.length > 0 && (
+        <div className="cd-sublist-box" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          <strong>{selectedIds.length} selected</strong>
+          <button type="button" className="cd-btn cd-btn--green" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+            disabled={markingId !== null || opBusy}
+            onClick={() => toggleAttendance(selectedIds, true)}>
+            Mark Present ✓
+          </button>
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+            disabled={markingId !== null || opBusy}
+            onClick={() => toggleAttendance(selectedIds, false)}>
+            Mark Absent
+          </button>
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+            disabled={opBusy}
+            onClick={() => resendMails(selectedIds)}>
+            Resend Mail + WhatsApp
+          </button>
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+            disabled={opBusy}
+            onClick={() => setBroadcastModal({
+              ids: selectedIds,
+              subject: 'STEPCONE 2027 — Event Update',
+              message: '',
+              includeWhatsapp: true,
+            })}>
+            Email Notice
+          </button>
+          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+            disabled={opBusy}
+            onClick={() => setDeleteRegModal({
+              ids: selectedIds,
+              labels: rows.filter((r) => selectedIds.includes(Number(r.id))).map((r) => `${r.name} (${r.Eventname})`),
+            })}>
+            Delete Selected
+          </button>
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 10px', fontSize: '.8rem', marginLeft: 'auto' }}
+            onClick={() => setSelectedIds([])}>
+            Clear
+          </button>
+        </div>
+      )}
+
       {/* Team-Grouped View */}
       {teamView && currentKind === 'event' ? (
         <div className="cd-table-wrap">
@@ -485,6 +757,9 @@ export default function AdminRegistrations({ preset }) {
             <table className="cd-table">
               <thead>
                 <tr>
+                  <th style={{ width: 32 }}>
+                    <input type="checkbox" checked={allVisibleSelected} onChange={toggleSelectAllVisible} aria-label="Select all visible rows" />
+                  </th>
                   <th>#</th>
                   <th>Participant</th>
                   <th>Event</th>
@@ -493,20 +768,26 @@ export default function AdminRegistrations({ preset }) {
                   <th>Team</th>
                   <th>Fee / Txn</th>
                   <th>Attended</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {pagedRows.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="cd-empty">
+                    <td colSpan={10} className="cd-empty">
                       {loading ? 'Loading registrations...' : (dataset === 'event' && !selectedEvent ? 'Select an event above to inspect registrations.' : 'No registrations match your filters.')}
                     </td>
                   </tr>
                 ) : (
                   pagedRows.map((r, idx) => {
                     const isPresent = Number(r.attended || 0) === 1;
+                    const rid = Number(r.id);
+                    const checked = rid > 0 && selectedIds.includes(rid);
                     return (
                       <tr key={r.id ?? idx}>
+                        <td>
+                          <input type="checkbox" checked={checked} onChange={() => toggleSelectRow(rid)} aria-label={`Select ${r.name}`} />
+                        </td>
                         <td>{(page - 1) * pageSize + idx + 1}</td>
                         <td className="cd-wrap">
                           <strong>{r.name}</strong>
@@ -535,6 +816,23 @@ export default function AdminRegistrations({ preset }) {
                           >
                             {isPresent ? 'Present ✓' : 'Mark'}
                           </button>
+                        </td>
+                        <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                          <button type="button" onClick={() => setEditRegModal({
+                            id: r.id,
+                            name: r.name || '',
+                            email: r.email || '',
+                            mobile: r.mobile || '',
+                            Teamname: r.Teamname || '',
+                            Eventname: r.Eventname || '',
+                            amount: String(r.amount ?? 0),
+                            TransStatus: r.TransStatus || 'success',
+                          })}>Edit</button>
+                          <button type="button" disabled={opBusy} onClick={() => resendMails([rid])}>Mail</button>
+                          <button type="button" className="cd-btn--danger" disabled={opBusy} onClick={() => setDeleteRegModal({
+                            ids: [rid],
+                            labels: [`${r.name} (${r.Eventname})`],
+                          })}>Del</button>
                         </td>
                       </tr>
                     );
@@ -584,10 +882,19 @@ export default function AdminRegistrations({ preset }) {
                         </span>
                         {r.paid_amount ? ` · ₹${r.paid_amount}` : ''}
                       </td>
-                      <td className="cd-row-actions">
+                      <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
                         <button type="button" onClick={() => openPwdModal(r.email, r.username)}>
                           Reset Password
                         </button>
+                        {dataset !== 'Internal' && (
+                          <button type="button" className="cd-btn--green" onClick={() => setVerifyPassModal({
+                            email: r.email,
+                            username: r.username,
+                            paid_amount: String(r.paid_amount === 700 || r.paid_amount === '700' ? 700 : 500),
+                          })}>
+                            Verify Pass
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -691,6 +998,264 @@ export default function AdminRegistrations({ preset }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Spot Registration Modal */}
+      {spotModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setSpotModal(null); }}>
+          <form className="sc-modal sc-modal--wide" onSubmit={submitSpotReg}>
+            <div className="ap-modal-head">
+              <h2>Spot / Manual Event Registration</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setSpotModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <div className="ap-modal-grid">
+              <label>
+                Event *
+                <select required value={spotModal.eventName} onChange={(e) => setSpotModal({ ...spotModal, eventName: e.target.value })}>
+                  <option value="">-- Choose an event --</option>
+                  {catalog.flatEvents.map((ev) => (
+                    <option key={ev.name} value={ev.name}>{ev.name} ({ev.dept})</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Team Name (optional)
+                <input value={spotModal.teamName} placeholder="Team Alpha" onChange={(e) => setSpotModal({ ...spotModal, teamName: e.target.value })} />
+              </label>
+              <label>
+                Fee Collected (₹ — blank uses event fee)
+                <input type="number" min={0} value={spotModal.amount} placeholder="Auto from event" onChange={(e) => setSpotModal({ ...spotModal, amount: e.target.value })} />
+              </label>
+              <label>
+                Payment Status
+                <select value={spotModal.transStatus} onChange={(e) => setSpotModal({ ...spotModal, transStatus: e.target.value })}>
+                  <option value="success">Paid / Verified (success)</option>
+                  <option value="pending">Pending</option>
+                </select>
+              </label>
+              <div className="ap-modal-full">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <strong style={{ fontSize: '.86rem' }}>Team Members ({spotModal.members.length}/6)</strong>
+                  {spotModal.members.length < 6 && (
+                    <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                      onClick={() => setSpotModal({ ...spotModal, members: [...spotModal.members, { email: '', mobile: '', name: '' }] })}>
+                      + Add Member
+                    </button>
+                  )}
+                </div>
+                <div className="ap-repeat-list">
+                  {spotModal.members.map((m, idx) => (
+                    <div key={idx} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr) auto' }}>
+                      <input type="email" required placeholder="Student Email *" value={m.email}
+                        onChange={(e) => setSpotModal({
+                          ...spotModal,
+                          members: spotModal.members.map((x, i) => (i === idx ? { ...x, email: e.target.value } : x)),
+                        })} />
+                      <input placeholder="Mobile (10 digits)" value={m.mobile}
+                        onChange={(e) => setSpotModal({
+                          ...spotModal,
+                          members: spotModal.members.map((x, i) => (i === idx ? { ...x, mobile: e.target.value } : x)),
+                        })} />
+                      <input placeholder="Name (optional)" value={m.name}
+                        onChange={(e) => setSpotModal({
+                          ...spotModal,
+                          members: spotModal.members.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)),
+                        })} />
+                      {spotModal.members.length > 1 && (
+                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
+                          onClick={() => setSpotModal({ ...spotModal, members: spotModal.members.filter((_, i) => i !== idx) })}>✕</button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="ap-modal-full cd-actions" style={{ gap: 16 }}>
+                <label className="cd-check"><input type="checkbox" checked={spotModal.attended} onChange={(e) => setSpotModal({ ...spotModal, attended: e.target.checked })} /> Mark Attended Immediately</label>
+                <label className="cd-check"><input type="checkbox" checked={spotModal.sendMail} onChange={(e) => setSpotModal({ ...spotModal, sendMail: e.target.checked })} /> Send Confirmation + WhatsApp Email</label>
+                <label className="cd-check"><input type="checkbox" checked={spotModal.allowMissing} onChange={(e) => setSpotModal({ ...spotModal, allowMissing: e.target.checked })} /> Allow Walk-in / Unregistered Emails</label>
+              </div>
+            </div>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setSpotModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="submit" className="cd-btn cd-btn--green" disabled={opBusy}>{opBusy ? 'Registering…' : 'Create Spot Registration'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Event Registration Modal */}
+      {editRegModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setEditRegModal(null); }}>
+          <form className="sc-modal" onSubmit={submitEditReg}>
+            <div className="ap-modal-head">
+              <h2>Edit Registration #{editRegModal.id}</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditRegModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <div className="ap-modal-grid">
+              <label>Name <input required value={editRegModal.name} onChange={(e) => setEditRegModal({ ...editRegModal, name: e.target.value })} /></label>
+              <label>Email <input type="email" required value={editRegModal.email} onChange={(e) => setEditRegModal({ ...editRegModal, email: e.target.value })} /></label>
+              <label>Mobile <input value={editRegModal.mobile} onChange={(e) => setEditRegModal({ ...editRegModal, mobile: e.target.value })} /></label>
+              <label>Team Name <input value={editRegModal.Teamname} onChange={(e) => setEditRegModal({ ...editRegModal, Teamname: e.target.value })} /></label>
+              <label className="ap-modal-full">
+                Event
+                <select value={editRegModal.Eventname} onChange={(e) => setEditRegModal({ ...editRegModal, Eventname: e.target.value })}>
+                  {!catalog.flatEvents.some((ev) => ev.name === editRegModal.Eventname) && (
+                    <option value={editRegModal.Eventname}>{editRegModal.Eventname}</option>
+                  )}
+                  {catalog.flatEvents.map((ev) => <option key={ev.name} value={ev.name}>{ev.name}</option>)}
+                </select>
+              </label>
+              <label>Amount (₹) <input type="number" min={0} value={editRegModal.amount} onChange={(e) => setEditRegModal({ ...editRegModal, amount: e.target.value })} /></label>
+              <label>
+                Transaction Status
+                <select value={editRegModal.TransStatus} onChange={(e) => setEditRegModal({ ...editRegModal, TransStatus: e.target.value })}>
+                  <option value="success">success</option>
+                  <option value="pending">pending</option>
+                  <option value="failed">failed</option>
+                </select>
+              </label>
+            </div>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditRegModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="submit" className="cd-btn" disabled={opBusy}>{opBusy ? 'Saving…' : 'Save Changes'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Create Student Account Modal */}
+      {studentModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setStudentModal(null); }}>
+          <form className="sc-modal" onSubmit={submitCreateStudent}>
+            <div className="ap-modal-head">
+              <h2>Add Student Account</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setStudentModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <div className="ap-modal-grid">
+              <label className="ap-modal-full">
+                Student Type
+                <select value={studentModal.affiliated} onChange={(e) => setStudentModal({ ...studentModal, affiliated: e.target.value })}>
+                  <option value="1">Internal (GMRIT Student)</option>
+                  <option value="0">External Student</option>
+                </select>
+              </label>
+              <label>Full Name * <input required value={studentModal.username} onChange={(e) => setStudentModal({ ...studentModal, username: e.target.value })} /></label>
+              <label>Email * <input type="email" required value={studentModal.email} onChange={(e) => setStudentModal({ ...studentModal, email: e.target.value })} /></label>
+              <label>Mobile <input value={studentModal.mobile} onChange={(e) => setStudentModal({ ...studentModal, mobile: e.target.value })} /></label>
+              <label>
+                Branch
+                <select value={studentModal.branch} onChange={(e) => setStudentModal({ ...studentModal, branch: e.target.value })}>
+                  {BRANCH_OPTIONS.filter((b) => b !== 'ALL').map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </label>
+              <label>
+                Year
+                <select value={studentModal.term} onChange={(e) => setStudentModal({ ...studentModal, term: e.target.value })}>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </label>
+              <label>
+                Gender
+                <select value={studentModal.gender} onChange={(e) => setStudentModal({ ...studentModal, gender: e.target.value })}>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </label>
+              {studentModal.affiliated === '1' ? (
+                <label className="ap-modal-full">JNTU / Roll Number <input value={studentModal.jntu} onChange={(e) => setStudentModal({ ...studentModal, jntu: e.target.value })} /></label>
+              ) : (
+                <>
+                  <label>College Name <input value={studentModal.clg_name} onChange={(e) => setStudentModal({ ...studentModal, clg_name: e.target.value })} /></label>
+                  <label>
+                    General Pass Package
+                    <select value={studentModal.paid_amount} onChange={(e) => setStudentModal({ ...studentModal, paid_amount: e.target.value })}>
+                      <option value="0">Unpaid (₹0)</option>
+                      <option value="500">₹500 Package (Verified)</option>
+                      <option value="700">₹700 Package (Verified)</option>
+                    </select>
+                  </label>
+                </>
+              )}
+              <label className="ap-modal-full">
+                Initial Password
+                <input required value={studentModal.password} onChange={(e) => setStudentModal({ ...studentModal, password: e.target.value })} />
+              </label>
+            </div>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setStudentModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="submit" className="cd-btn cd-btn--green" disabled={opBusy}>{opBusy ? 'Creating…' : 'Create Student'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Verify External Pass Modal */}
+      {verifyPassModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setVerifyPassModal(null); }}>
+          <form className="sc-modal" onSubmit={submitVerifyPass}>
+            <div className="ap-modal-head">
+              <h2>Verify External General Pass</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setVerifyPassModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <p className="cd-sub">Account: <code>{verifyPassModal.email}</code> ({verifyPassModal.username})</p>
+            <label>
+              Approved Pass Tier
+              <select value={verifyPassModal.paid_amount} onChange={(e) => setVerifyPassModal({ ...verifyPassModal, paid_amount: e.target.value })}>
+                <option value="500">₹500 Package</option>
+                <option value="700">₹700 Package</option>
+              </select>
+            </label>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setVerifyPassModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="submit" className="cd-btn cd-btn--green" disabled={opBusy}>{opBusy ? 'Verifying…' : 'Mark Pass Verified'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Broadcast Email Notice Modal */}
+      {broadcastModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setBroadcastModal(null); }}>
+          <form className="sc-modal" onSubmit={submitBroadcast}>
+            <div className="ap-modal-head">
+              <h2>Email Notice ({broadcastModal.ids.length} selected)</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBroadcastModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <div style={{ display: 'grid', gap: 10 }}>
+              <label>Subject * <input required value={broadcastModal.subject} onChange={(e) => setBroadcastModal({ ...broadcastModal, subject: e.target.value })} /></label>
+              <label>Message * <textarea rows={4} required value={broadcastModal.message} placeholder="Write venue/timing announcement..." onChange={(e) => setBroadcastModal({ ...broadcastModal, message: e.target.value })} /></label>
+              <label className="cd-check"><input type="checkbox" checked={broadcastModal.includeWhatsapp} onChange={(e) => setBroadcastModal({ ...broadcastModal, includeWhatsapp: e.target.checked })} /> Include event WhatsApp group link (when configured)</label>
+            </div>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBroadcastModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="submit" className="cd-btn" disabled={opBusy}>{opBusy ? 'Sending…' : 'Send Email Notice'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Registration Confirmation Modal */}
+      {deleteRegModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setDeleteRegModal(null); }}>
+          <div className="sc-modal">
+            <div className="ap-modal-head">
+              <h2>Confirm Registration Deletion</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setDeleteRegModal(null)} disabled={opBusy}>Close ✕</button>
+            </div>
+            <p className="cd-sub">Permanently delete {deleteRegModal.ids.length} registration record(s) from the database?</p>
+            <ul style={{ margin: '0 0 16px', paddingLeft: 18, maxHeight: 150, overflowY: 'auto', fontSize: '.86rem' }}>
+              {deleteRegModal.labels.slice(0, 12).map((lbl, i) => <li key={i}>{lbl}</li>)}
+              {deleteRegModal.labels.length > 12 && <li>…and {deleteRegModal.labels.length - 12} more</li>}
+            </ul>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setDeleteRegModal(null)} disabled={opBusy}>Cancel</button>
+              <button type="button" className="cd-btn cd-btn--danger" onClick={submitDeleteRegs} disabled={opBusy}>{opBusy ? 'Deleting…' : 'Delete Permanently'}</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

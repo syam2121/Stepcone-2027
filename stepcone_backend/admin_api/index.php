@@ -52,6 +52,22 @@ if ($action === 'audit_log') {
     out(['ok' => true, 'lines' => array_reverse(array_slice($lines, -100))]);
 }
 
+if ($action === 'change_admin_password') {
+    if ($method !== 'POST') fail('POST required', 405);
+    $b = body();
+    $cur = (string) ($b['current_password'] ?? '');
+    $next = (string) ($b['new_password'] ?? '');
+    if (!password_verify($cur, $CFG['admin_hash'])) fail('Current admin password is incorrect', 403);
+    if (strlen($next) < 8) fail('New admin password must be at least 8 characters');
+    $newCfg = $CFG;
+    $newCfg['admin_hash'] = password_hash($next, PASSWORD_BCRYPT, ['cost' => 12]);
+    $cfgPath = __DIR__ . '/config.php';
+    $phpOut = "<?php\nreturn " . var_export($newCfg, true) . ";\n";
+    if (@file_put_contents($cfgPath, $phpOut, LOCK_EX) === false) fail('Could not write config.php', 500);
+    audit('ADMIN_PASSWORD_CHANGED');
+    out(['ok' => true, 'token' => make_token($newCfg['secret'], 7 * 86400)]);
+}
+
 // Website content editor (events, prices, about pages). No database needed.
 require __DIR__ . '/content.php';
 if (handle_content_actions($action, $method)) exit;

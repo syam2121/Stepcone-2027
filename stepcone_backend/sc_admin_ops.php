@@ -1,0 +1,463 @@
+<?php
+// Admin-only Registration, Spot Entry, Email Broadcast & Student Account Operations API.
+require_once __DIR__ . '/utils/bootstrap.php';
+require_once __DIR__ . '/utils/features.php';
+require_once __DIR__ . '/utils/passwords.php';
+require_once __DIR__ . '/utils/event_mail.php';
+require __DIR__ . '/admin_guard.php';
+sc_json_headers('GET, POST', 'Content-Type, X-Admin-Token');
+
+Response::requireMethod('POST');
+$in = Response::input();
+$action = trim((string) ($_GET['action'] ?? ($in['action'] ?? '')));
+$db = sc_db();
+sc_attendance_ensure_cols($db);
+
+function sc_ops_site_url(): string
+{
+    $local = __DIR__ . '/local_test/config.local.php';
+    $cfgFile = is_file($local) ? $local : __DIR__ . '/admin_api/config.php';
+    $c = is_file($cfgFile) ? require $cfgFile : [];
+    return rtrim((string) ($c['site_url'] ?? 'http://localhost/stepcone'), '/');
+}
+
+function sc_ops_mailer()
+{
+    sc_load_phpmailer();
+    $local = __DIR__ . '/local_test/config.local.php';
+    $cfgFile = is_file($local) ? $local : __DIR__ . '/admin_api/config.php';
+    $c = is_file($cfgFile) ? require $cfgFile : [];
+    if (empty($c['smtp_user']) || empty($c['smtp_pass'])) {
+        throw new RuntimeException('SMTP mail credentials are not configured in admin_api/config.php.');
+    }
+    $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+    $mail->isSMTP();
+    $mail->SMTPAuth = true;
+    $mail->SMTPSecure = 'tls';
+    $mail->Port = 587;
+    $mail->Host = $c['smtp_host'] ?? 'smtp.gmail.com';
+    if (!empty($c['smtp_port'])) {
+        $mail->Port = (int) $c['smtp_port'];
+        $mail->SMTPAuth = false;
+        $mail->SMTPSecure = '';
+        $mail->SMTPAutoTLS = false;
+    }
+    $mail->Username = $c['smtp_user'] ?? '';
+    $mail->Password = $c['smtp_pass'] ?? '';
+    $mail->setFrom($c['smtp_from'] ?? ($c['smtp_user'] ?? ''), 'STEPCONE 2027 · GMRIT');
+    $mail->CharSet = 'UTF-8';
+    return $mail;
+}
+
+function sc_ops_send_with_fallback($mail): bool
+{
+    try {
+        return $mail->send();
+    } catch (Throwable $e) {
+        $local = __DIR__ . '/local_test/config.local.php';
+        $cfgFile = is_file($local) ? $local : __DIR__ . '/admin_api/config.php';
+        $c = is_file($cfgFile) ? require $cfgFile : [];
+        if (empty($c['smtp2_host']) || empty($c['smtp2_user']) || empty($c['smtp2_pass'])) {
+            throw $e;
+        }
+        $mail->Host = $c['smtp2_host'];
+        $mail->Port = (int) ($c['smtp2_port'] ?? 587);
+        $mail->SMTPAuth = true;
+        $mail->SMTPSecure = ($c['smtp2_secure'] ?? 'tls') === 'ssl' ? 'ssl' : 'tls';
+        $mail->Username = $c['smtp2_user'];
+        $mail->Password = $c['smtp2_pass'];
+        $mail->setFrom($c['smtp2_from'] ?? $c['smtp2_user'], 'STEPCONE 2027 · GMRIT');
+        return $mail->send();
+    }
+}
+
+if ($action === 'manual_register') {
+    $eventName = trim((string) ($in['eventName'] ?? ''));
+    $teamName = trim((string) ($in['teamName'] ?? ''));
+    $membersIn = is_array($in['members'] ?? null) ? $in['members'] : [];
+    $amount = trim((string) ($in['amount'] ?? '0'));
+    $transStatus = strtolower(trim((string) ($in['transStatus'] ?? 'success'))) === 'pending' ? 'pending' : 'success';
+    $attended = !empty($in['attended']) ? 1 : 0;
+    $sendMail = !empty($in['sendMail']) && $transStatus === 'success';
+    $allowMissing = !empty($in['allowMissing']);
+
+    if ($eventName === '' || $teamName === '' || !$membersIn) {
+        Response::error('Event name, team name, and at least one member are required.');
+    }
+
+    // Load live event definition to confirm fee if amount is blank
+    [, $evDoc] = sc_coord_load_events();
+    $foundEv = null;
+    foreach (($evDoc['events'] ?? []) as $cat) {
+        foreach (($cat['departments'] ?? []) as $dp) {
+            foreach (($dp['events'] ?? []) as $ev) {
+                if (trim((string) ($ev['name'] ?? '')) === $eventName) {
+                    $foundEv = $ev;
+                    break 3;
+                }
+            }
+        }
+    }
+    if ($amount === '' || !is_numeric($amount)) {
+        $amount = is_numeric($foundEv['registrationFee'] ?? null) ? (string) $foundEv['registrationFee'] : '0';
+    }
+    $amountStr = number_format((float) $amount, 2, '.', '');
+
+    $resolved = [];
+    $seenEmails = [];
+    foreach ($membersIn as $idx => $m) {
+        $email = strtolower(trim((string) ($m['email'] ?? '')));
+        $mobile = preg_replace('/\D+/', '', (string) ($m['mobile'] ?? ''));
+        if (strlen($mobile) === 12 && strpos($mobile, '91') === 0) $mobile = substr($mobile, 2);
+        if (strlen($mobile) === 11 && $mobile[0] === '0') $mobile = substr($mobile, 1);
+        $typedName = trim((string) ($m['name'] ?? ''));
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Response::error('Invalid email address on member #' . ($idx + 1) . '.');
+        }
+        if (isset($seenEmails[$email])) {
+            Response::error('Duplicate member email: ' . $email);
+        }
+        $seenEmails[$email] = true;
+
+        $stG = $db->prepare('SELECT username, email, mobile, affiliated FROM `gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+        $stG->execute([$email]);
+        $acct = $stG->fetch(PDO::FETCH_ASSOC);
+        if (!$acct) {
+            $stN = $db->prepare('SELECT username, email, mobile, affiliated FROM `non_gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+            $stN->execute([$email]);
+            $acct = $stN->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (!$acct) {
+            if (!$allowMissing) {
+                Response::error("Account $email does not exist in STEPCONE. Create student account first or tick 'Allow Unregistered Member'.");
+            }
+            $acct = [
+                'username' => $typedName ?: explode('@', $email)[0],
+                'email' => $email,
+                'mobile' => $mobile ?: '9999999999',
+                'affiliated' => str_ends_with($email, '@gmrit.edu.in') ? '1' : '0',
+            ];
+        }
+
+        $resolved[] = [
+            'affiliated' => (string) ($acct['affiliated'] ?? '1'),
+            'email' => (string) $acct['email'],
+            'name' => $typedName ?: (string) ($acct['username'] ?? $email),
+            'mobile' => $mobile ?: (string) ($acct['mobile'] ?? ''),
+        ];
+    }
+
+    $teamSize = count($resolved);
+    $txnid = 'ADMIN_SPOT_' . strtoupper(bin2hex(random_bytes(5)));
+    $insertedRows = [];
+
+    $db->query("SELECT GET_LOCK('stepcone_team_id', 10)");
+    try {
+        $row = $db->query('SELECT MAX(CAST(teamId AS UNSIGNED)) AS maxTeamId FROM `events`')->fetch(PDO::FETCH_ASSOC);
+        $nextTeamId = ($row && $row['maxTeamId']) ? ((int) $row['maxTeamId'] + 1) : 1729;
+
+        $ins = $db->prepare("INSERT INTO `events`
+            (Affiliated, Eventname, Teamname, Teamsize, email, name, mobile, teamId, amount, TransStatus, TransId, attended, attended_at, attended_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " . ($attended ? 'NOW()' : 'NULL') . ", " . ($attended ? "'admin'" : 'NULL') . ")");
+
+        foreach ($resolved as $mem) {
+            $ins->execute([
+                $mem['affiliated'],
+                $eventName,
+                $teamName,
+                (string) $teamSize,
+                $mem['email'],
+                $mem['name'],
+                $mem['mobile'],
+                (string) $nextTeamId,
+                $amountStr,
+                $transStatus,
+                $txnid,
+                $attended,
+            ]);
+            $insertedRows[] = [
+                'id' => (int) $db->lastInsertId(),
+                'teamId' => (string) $nextTeamId,
+                'Eventname' => $eventName,
+                'Teamname' => $teamName,
+                'name' => $mem['name'],
+                'email' => $mem['email'],
+                'mobile' => $mem['mobile'],
+                'amount' => $amountStr,
+                'TransStatus' => $transStatus,
+                'TransId' => $txnid,
+            ];
+        }
+    } finally {
+        $db->query("SELECT RELEASE_LOCK('stepcone_team_id')");
+    }
+
+    $mailInfo = ['sent' => 0, 'failed' => 0];
+    if ($sendMail && $insertedRows) {
+        try {
+            $waLink = sc_wa_get($eventName);
+            $mailInfo = sc_render_and_send_confirm_mails(
+                $insertedRows,
+                $waLink,
+                sc_ops_site_url() . '/profile',
+                fn() => sc_ops_mailer(),
+                fn($m) => sc_ops_send_with_fallback($m)
+            );
+        } catch (Throwable $me) {
+            $mailInfo['error'] = $me->getMessage();
+        }
+    }
+
+    sc_pw_audit("ADMIN_SPOT_REG event=$eventName team=$teamName count=$teamSize status=$transStatus");
+    Response::success('Spot registration saved.', [
+        'teamId' => $nextTeamId,
+        'txnid' => $txnid,
+        'rows' => $insertedRows,
+        'mail' => $mailInfo,
+    ]);
+}
+
+if ($action === 'update_registration') {
+    $id = (int) ($in['id'] ?? 0);
+    if ($id <= 0) Response::error('Valid registration ID is required.');
+
+    $name = trim((string) ($in['name'] ?? ''));
+    $email = strtolower(trim((string) ($in['email'] ?? '')));
+    $mobile = trim((string) ($in['mobile'] ?? ''));
+    $teamName = trim((string) ($in['Teamname'] ?? ''));
+    $eventName = trim((string) ($in['Eventname'] ?? ''));
+    $amount = trim((string) ($in['amount'] ?? ''));
+    $transStatus = strtolower(trim((string) ($in['TransStatus'] ?? 'success')));
+    if (!in_array($transStatus, ['success', 'pending', 'failed'], true)) {
+        Response::error('Invalid transaction status.');
+    }
+    if ($name === '' || $email === '' || $eventName === '') {
+        Response::error('Name, email, and event name are required.');
+    }
+
+    $st = $db->prepare("UPDATE `events`
+        SET name = :n, email = :em, mobile = :mob, Teamname = :tn, Eventname = :ev, amount = :amt, TransStatus = :ts
+        WHERE id = :id LIMIT 1");
+    $st->execute([
+        ':n' => $name,
+        ':em' => $email,
+        ':mob' => $mobile,
+        ':tn' => $teamName,
+        ':ev' => $eventName,
+        ':amt' => $amount,
+        ':ts' => $transStatus,
+        ':id' => $id,
+    ]);
+    sc_pw_audit("ADMIN_UPDATE_REG id=$id event=$eventName status=$transStatus");
+    Response::success('Registration record updated.', ['id' => $id]);
+}
+
+if ($action === 'delete_registrations') {
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['ids'] ?? [])), fn($n) => $n > 0)));
+    if (!$ids) Response::error('Select at least one registration row.');
+
+    $phs = implode(',', array_fill(0, count($ids), '?'));
+    try {
+        $chkCert = $db->query("SHOW TABLES LIKE 'certificates'")->fetchColumn();
+        if ($chkCert) {
+            $db->prepare("DELETE FROM `certificates` WHERE event_row_id IN ($phs)")->execute($ids);
+        }
+    } catch (Throwable $e) {
+        /* ignore if absent */
+    }
+    $st = $db->prepare("DELETE FROM `events` WHERE id IN ($phs)");
+    $st->execute($ids);
+    $deleted = $st->rowCount();
+    sc_pw_audit("ADMIN_DELETE_REG count=$deleted");
+    Response::success("Deleted $deleted registration record(s).", ['deleted' => $deleted]);
+}
+
+if ($action === 'resend_confirmation') {
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['ids'] ?? [])), fn($n) => $n > 0)));
+    if (!$ids) Response::error('Select at least one registration row.');
+    $phs = implode(',', array_fill(0, count($ids), '?'));
+    $st = $db->prepare("SELECT id, Eventname, Teamname, teamId, name, email, mobile, amount, TransId, TransStatus
+                        FROM `events` WHERE id IN ($phs) AND LOWER(TRIM(COALESCE(TransStatus,''))) = 'success'");
+    $st->execute($ids);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$rows) {
+        Response::error('No confirmed (paid) registration rows matched your selection.');
+    }
+
+    // Group rows cleanly by Eventname + teamId so each email lists proper team context and its event WhatsApp link
+    $groups = [];
+    foreach ($rows as $r) {
+        $k = trim((string) $r['Eventname']) . '||' . trim((string) ($r['teamId'] ?: $r['id']));
+        $groups[$k][] = $r;
+    }
+
+    $sent = 0;
+    $failed = 0;
+    $firstErr = '';
+    $profileUrl = sc_ops_site_url() . '/profile';
+
+    foreach ($groups as $grpRows) {
+        $evName = trim((string) $grpRows[0]['Eventname']);
+        $waLink = sc_wa_get($evName);
+        try {
+            $res = sc_render_and_send_confirm_mails(
+                $grpRows,
+                $waLink,
+                $profileUrl,
+                fn() => sc_ops_mailer(),
+                fn($m) => sc_ops_send_with_fallback($m)
+            );
+            $sent += (int) ($res['sent'] ?? 0);
+            $failed += (int) ($res['failed'] ?? 0);
+        } catch (Throwable $e) {
+            $failed += count($grpRows);
+            if ($firstErr === '') $firstErr = $e->getMessage();
+        }
+    }
+
+    sc_pw_audit("ADMIN_RESEND_CONFIRM sent=$sent failed=$failed");
+    Response::success("Confirmation emails sent: $sent" . ($failed ? " ($failed failed)" : '.'), [
+        'sent' => $sent,
+        'failed' => $failed,
+        'error' => $firstErr,
+    ]);
+}
+
+if ($action === 'broadcast_email') {
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['ids'] ?? [])), fn($n) => $n > 0)));
+    $subject = trim((string) ($in['subject'] ?? ''));
+    $message = trim((string) ($in['message'] ?? ''));
+    $includeWa = !empty($in['includeWhatsapp']);
+    if (!$ids) Response::error('Select recipients first.');
+    if ($subject === '' || $message === '') Response::error('Email subject and message body are required.');
+
+    $phs = implode(',', array_fill(0, count($ids), '?'));
+    $st = $db->prepare("SELECT id, name, email, Eventname, Teamname, teamId FROM `events` WHERE id IN ($phs) AND LOWER(TRIM(COALESCE(TransStatus,''))) = 'success'");
+    $st->execute($ids);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$rows) Response::error('No confirmed paid participants in selection.');
+
+    // Deduplicate recipient by (email + Eventname) so each participant gets clean event notice
+    $seen = [];
+    $targets = [];
+    foreach ($rows as $r) {
+        $em = strtolower(trim((string) ($r['email'] ?? '')));
+        if (!filter_var($em, FILTER_VALIDATE_EMAIL)) continue;
+        $key = $em . '|' . trim((string) $r['Eventname']);
+        if (isset($seen[$key])) continue;
+        $seen[$key] = true;
+        $targets[] = $r;
+    }
+    if (!$targets) Response::error('No valid recipient email addresses found.');
+
+    $sent = 0;
+    $failed = 0;
+    $lastErr = '';
+    $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+    foreach ($targets as $t) {
+        $evName = trim((string) ($t['Eventname'] ?? 'STEPCONE 2027'));
+        $waUrl = $includeWa ? sc_wa_get($evName) : '';
+        $recName = trim((string) ($t['name'] ?: $t['email']));
+        $msgHtml = nl2br($h($message));
+
+        try {
+            $mail = sc_ops_mailer();
+            $mail->addAddress(strtolower(trim((string) $t['email'])), $recName);
+            $mail->isHTML(true);
+            $mail->Subject = '[STEPCONE 2027] ' . $subject;
+            $waBlock = $waUrl !== ''
+                ? "<div style='margin:16px 0;padding:12px 16px;background:#ecfdf5;border:1px solid #86efac;border-radius:8px;'><strong>Event WhatsApp Group:</strong> <a href='" . $h($waUrl) . "'>Join WhatsApp Group</a></div>"
+                : '';
+            $mail->Body = "
+            <div style='font-family:Arial,sans-serif;line-height:1.6;color:#0f172a;max-width:620px;margin:0 auto;'>
+              <h2 style='color:#1a7a34;margin-bottom:6px;'>STEPCONE 2027 · " . $h($evName) . "</h2>
+              <p>Dear <strong>" . $h($recName) . "</strong>,</p>
+              <div style='padding:14px 16px;background:#f8fafc;border-left:4px solid #1d6fb8;border-radius:6px;'>$msgHtml</div>
+              $waBlock
+              <p style='margin-top:18px;font-size:12px;color:#64748b;'>Regards,<br><strong>STEPCONE 2027 Team · GMRIT, Rajam</strong></p>
+            </div>";
+            sc_ops_send_with_fallback($mail);
+            $sent++;
+        } catch (Throwable $e) {
+            $failed++;
+            $lastErr = $e->getMessage();
+        }
+    }
+
+    sc_pw_audit("ADMIN_BROADCAST sent=$sent failed=$failed subject=" . substr($subject, 0, 40));
+    Response::success("Broadcast complete: $sent sent" . ($failed ? ", $failed failed" : '.'), [
+        'sent' => $sent,
+        'failed' => $failed,
+        'error' => $lastErr,
+    ]);
+}
+
+if ($action === 'create_student') {
+    $affiliated = (string) ($in['affiliated'] ?? '1') === '0' ? '0' : '1';
+    $username = trim((string) ($in['username'] ?? ''));
+    $email = strtolower(trim((string) ($in['email'] ?? '')));
+    $mobile = preg_replace('/\D+/', '', (string) ($in['mobile'] ?? ''));
+    $branch = strtoupper(trim((string) ($in['branch'] ?? 'CSE')));
+    $term = trim((string) ($in['term'] ?? '3'));
+    $gender = strtoupper(trim((string) ($in['gender'] ?? 'M')));
+    $password = (string) ($in['password'] ?? '');
+    $jntu = strtoupper(trim((string) ($in['jntu'] ?? '')));
+    $clgName = trim((string) ($in['clg_name'] ?? ''));
+    $passAmount = (int) ($in['paid_amount'] ?? 0);
+
+    if ($username === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
+        Response::error('Valid full name, email, and password (min 6 characters) are required.');
+    }
+
+    $hash = password_hash($password, PASSWORD_BCRYPT);
+    if ($affiliated === '1') {
+        $chk = $db->prepare('SELECT id FROM `gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+        $chk->execute([$email]);
+        if ($chk->fetchColumn()) Response::error('GMRIT account already exists with this email.');
+        if ($jntu === '') $jntu = strtoupper(explode('@', $email)[0]);
+
+        $st = $db->prepare("INSERT INTO `gmrit` (username, jntuno, email, mobile, term, branch, gender, pass, affiliated)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, '1')");
+        $st->execute([$username, $jntu, $email, $mobile, $term, $branch, $gender, $hash]);
+    } else {
+        $chk = $db->prepare('SELECT id FROM `non_gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+        $chk->execute([$email]);
+        if ($chk->fetchColumn()) Response::error('External student account already exists with this email.');
+
+        $stepconeId = 'SC27E' . random_int(10000, 99999);
+        $paid = in_array($passAmount, [500, 700], true) ? $passAmount : 0;
+        $accom = $paid === 700 ? '1' : '0';
+        $tStatus = $paid > 0 ? 'success' : '';
+        $tId = $paid > 0 ? ('ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)))) : '';
+        $cols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        $clgCol = in_array('clg_name', $cols, true) ? 'clg_name' : (in_array('college', $cols, true) ? 'college' : 'clg_name');
+
+        $st = $db->prepare("INSERT INTO `non_gmrit` (username, `$clgCol`, email, mobile, term, branch, gender, pass, affiliated, accomodation, paid_amount, stepcone_id, TransStatus, TransId)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, '0', ?, ?, ?, ?, ?)");
+        $st->execute([$username, $clgName ?: 'External College', $email, $mobile, $term, $branch, $gender, $hash, $accom, (string) $paid, $stepconeId, $tStatus, $tId]);
+    }
+
+    sc_pw_audit("ADMIN_CREATE_STUDENT aff=$affiliated email=$email");
+    Response::success('Student account created.', ['email' => $email, 'affiliated' => $affiliated]);
+}
+
+if ($action === 'verify_external_pass') {
+    $email = strtolower(trim((string) ($in['email'] ?? '')));
+    $amount = (int) ($in['paid_amount'] ?? 500);
+    if (!in_array($amount, [500, 700], true)) Response::error('External pass amount must be 500 or 700.');
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) Response::error('Valid student email is required.');
+
+    $accom = $amount === 700 ? '1' : '0';
+    $txn = 'ADMIN_PASS_' . strtoupper(bin2hex(random_bytes(4)));
+    $st = $db->prepare("UPDATE `non_gmrit` SET paid_amount = :amt, accomodation = :ac, TransStatus = 'success', TransId = :tx WHERE LOWER(TRIM(email)) = :em LIMIT 1");
+    $st->execute([':amt' => (string) $amount, ':ac' => $accom, ':tx' => $txn, ':em' => $email]);
+    if ($st->rowCount() === 0) Response::error('External student not found with email: ' . $email);
+
+    sc_pw_audit("ADMIN_EXT_PASS email=$email amount=$amount");
+    Response::success("Verified ₹$amount General Pass for $email.", ['txnid' => $txn]);
+}
+
+Response::error('Unknown admin operation action.');

@@ -6,8 +6,12 @@ import { notify } from '../../../utils/notify';
 const CONTENT_FILES = ['siteConfig', 'events', 'aboutTeam', 'aboutDev'];
 
 export default function AdminSystem() {
-  const [subTab, setSubTab] = useState('health'); // health | db | snapshots | audit
+  const [subTab, setSubTab] = useState('health'); // health | db | snapshots | audit | security
   const [loading, setLoading] = useState(false);
+
+  // Admin password change
+  const [pwdForm, setPwdForm] = useState({ current_password: '', new_password: '', confirm_password: '' });
+  const [savingAdminPwd, setSavingAdminPwd] = useState(false);
 
   // Health & Site Switch
   const [health, setHealth] = useState(null);
@@ -177,6 +181,36 @@ export default function AdminSystem() {
     }
   };
 
+  const changeAdminPassword = async (e) => {
+    e.preventDefault();
+    if (!pwdForm.current_password || pwdForm.new_password.length < 8) {
+      notify('New admin password must be at least 8 characters.', 'error');
+      return;
+    }
+    if (pwdForm.new_password !== pwdForm.confirm_password) {
+      notify('New passwords do not match.', 'error');
+      return;
+    }
+    setSavingAdminPwd(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=change_admin_password`, {
+        current_password: pwdForm.current_password,
+        new_password: pwdForm.new_password,
+      });
+      if (res.data?.ok && res.data?.token) {
+        try { localStorage.setItem('adminToken', res.data.token); } catch { /* ignore */ }
+        setPwdForm({ current_password: '', new_password: '', confirm_password: '' });
+        notify('Admin portal password updated & session token refreshed.', 'ok');
+      } else {
+        notify(res.data?.error || 'Could not update password.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Password update failed.', 'error');
+    } finally {
+      setSavingAdminPwd(false);
+    }
+  };
+
   return (
     <div>
       <div className="ap-page-head">
@@ -207,6 +241,9 @@ export default function AdminSystem() {
         </button>
         <button type="button" className={`cd-tab ${subTab === 'audit' ? 'is-active' : ''}`} onClick={() => setSubTab('audit')}>
           Admin Audit Log
+        </button>
+        <button type="button" className={`cd-tab ${subTab === 'security' ? 'is-active' : ''}`} onClick={() => setSubTab('security')}>
+          Portal Security
         </button>
       </div>
 
@@ -430,6 +467,39 @@ export default function AdminSystem() {
           <div className="ap-log-box">
             {auditLines.length ? auditLines.join('\n') : 'No audit entries logged yet.'}
           </div>
+        </div>
+      )}
+
+      {subTab === 'security' && (
+        <div className="cd-card">
+          <div className="cd-head">
+            <div>
+              <h2>Change Admin Portal Password</h2>
+              <p className="cd-sub">Updates the bcrypt admin password stored in backend <code>config.php</code> and issues a fresh session token.</p>
+            </div>
+          </div>
+          <form onSubmit={changeAdminPassword} style={{ maxWidth: 440, display: 'grid', gap: 12 }}>
+            <label htmlFor="adm-cur-pwd">
+              Current Password
+              <input id="adm-cur-pwd" type="password" required value={pwdForm.current_password}
+                onChange={(e) => setPwdForm((p) => ({ ...p, current_password: e.target.value }))} />
+            </label>
+            <label htmlFor="adm-new-pwd">
+              New Password (min 8 characters)
+              <input id="adm-new-pwd" type="password" required minLength={8} value={pwdForm.new_password}
+                onChange={(e) => setPwdForm((p) => ({ ...p, new_password: e.target.value }))} />
+            </label>
+            <label htmlFor="adm-conf-pwd">
+              Confirm New Password
+              <input id="adm-conf-pwd" type="password" required minLength={8} value={pwdForm.confirm_password}
+                onChange={(e) => setPwdForm((p) => ({ ...p, confirm_password: e.target.value }))} />
+            </label>
+            <div className="cd-actions">
+              <button type="submit" className="cd-btn" disabled={savingAdminPwd}>
+                {savingAdminPwd ? 'Updating Password…' : 'Update Admin Password'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

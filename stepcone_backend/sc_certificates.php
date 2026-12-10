@@ -318,6 +318,50 @@ if ($action === 'issue_send') {
     ]);
 }
 
+if ($action === 'test_send') {
+    $toEmail = trim((string) ($in['recipient_email'] ?? ''));
+    if ($toEmail === '') {
+        global $CFG;
+        $toEmail = (string) ($CFG['admin_email'] ?? $CFG['smtp_user'] ?? 'stepcone@gmrit.edu.in');
+    }
+    if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        Response::error('Enter a valid destination email address.');
+    }
+    $evName = trim((string) ($in['event_name'] ?? 'DEFAULT'));
+    if ($evName === '' || $evName === 'DEFAULT') $evName = 'STEPCONE 2027 Sample Event';
+    $awardLabel = trim((string) ($in['award_label'] ?? 'PARTICIPATION')) ?: 'PARTICIPATION';
+    $recName = trim((string) ($in['recipient_name'] ?? 'Test Participant')) ?: 'Test Participant';
+    $pngBinary = null;
+    $rawImg = (string) ($in['image'] ?? '');
+    if ($rawImg !== '' && preg_match('#^data:image/png;base64,(.+)$#', $rawImg, $m)) {
+        $decoded = base64_decode($m[1], true);
+        if ($decoded !== false && strlen($decoded) <= 6 * 1024 * 1024 && substr($decoded, 0, 8) === "\x89PNG\r\n\x1a\n") {
+            $pngBinary = $decoded;
+        }
+    }
+    $sampleObj = [
+        'id' => 0,
+        'event_row_id' => 0,
+        'cert_id' => 'SC27-TEST-PREVIEW',
+        'Eventname' => $evName,
+        'teamId' => 'SC-TEST',
+        'team_name' => 'Demo Team',
+        'award_label' => $awardLabel,
+        'recipient_name' => $recName,
+        'recipient_email' => $toEmail,
+        'branch' => 'CSE',
+        'college' => 'GMR Institute of Technology',
+        'issued_at' => date('Y-m-d H:i:s'),
+    ];
+    try {
+        sc_cert_send_email($sampleObj, $pngBinary);
+        sc_pw_audit('CERT_TEST_MAIL to=' . $toEmail);
+        Response::success("Test certificate emailed to $toEmail.", ['recipient_email' => $toEmail]);
+    } catch (Throwable $e) {
+        Response::error('SMTP test send failed: ' . $e->getMessage());
+    }
+}
+
 if ($action === 'revoke' || $action === 'restore') {
     $certId = trim((string) ($in['cert_id'] ?? ''));
     if ($certId === '') Response::error('cert_id is required.');

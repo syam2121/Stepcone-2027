@@ -22,13 +22,6 @@ const DEFAULT_CFG = {
     centralOpen: true,
     departmentsOpen: { CSE: true, IT: true, AIML: true, AIDS: true, ECE: true, EEE: true, MECH: true, CIVIL: true },
   },
-  registrationPopup: {
-    enabled: true,
-    title: 'Registration Open',
-    subtitle: 'STEPCONE 2027 registrations are live. Pick an event or general pass to apply now.',
-    showGeneral: true,
-    featuredEvents: [],
-  },
 };
 
 const toLines = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v.trim() ? [v] : [])
@@ -112,6 +105,12 @@ const AdminSettings = () => {
   const [eventsRev, setEventsRev] = useState('none');
   const [evSearch, setEvSearch] = useState('');
   const [evDept, setEvDept] = useState('ALL');
+  const [evCategory, setEvCategory] = useState('ALL');
+  const [evStatus, setEvStatus] = useState('ALL');
+  const [selectedEvKeys, setSelectedEvKeys] = useState([]);
+  const [bulkCapInput, setBulkCapInput] = useState('');
+  const [liveTeamCounts, setLiveTeamCounts] = useState({});
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [savingCfg, setSavingCfg] = useState(false);
   const [savingEvents, setSavingEvents] = useState(false);
   const [uploadingEv, setUploadingEv] = useState('');
@@ -126,12 +125,20 @@ const AdminSettings = () => {
 
   const loadAll = useCallback(async () => {
     try {
-      const [cfgRes, evRes, waRes] = await Promise.all([
+      const [cfgRes, evRes, waRes, sumRes] = await Promise.all([
         axios.get(`${ADMIN_API}?action=content_get&name=siteConfig`),
         axios.get(`${ADMIN_API}?action=content_get&name=events`),
         axios.get('/stepcone/stepcone_backend/sc_whatsapp_links.php').catch(() => ({ data: { links: {} } })),
+        axios.get(`${ADMIN_API}?action=events_summary`).catch(() => ({ data: { events: [] } })),
       ]);
       if (waRes?.data?.links && typeof waRes.data.links === 'object' && !Array.isArray(waRes.data.links)) setWaLinks(waRes.data.links);
+      if (Array.isArray(sumRes?.data?.events)) {
+        const counts = {};
+        sumRes.data.events.forEach((ev) => {
+          if (ev?.name) counts[ev.name] = Number(ev.paid_teams || 0);
+        });
+        setLiveTeamCounts(counts);
+      }
 
       if (cfgRes.data?.data) {
         setCfg({
@@ -141,7 +148,6 @@ const AdminSettings = () => {
             ...(cfgRes.data.data.registrations || {}),
             departmentsOpen: { ...DEFAULT_CFG.registrations.departmentsOpen, ...(cfgRes.data.data.registrations?.departmentsOpen || {}) },
           },
-          registrationPopup: { ...DEFAULT_CFG.registrationPopup, ...(cfgRes.data.data.registrationPopup || {}) },
         });
       } else {
         const bundled = await fetch(`${BASE}Assets/siteConfig.json`).then((r) => r.json()).catch(() => DEFAULT_CFG);
@@ -152,7 +158,6 @@ const AdminSettings = () => {
             ...(bundled.registrations || {}),
             departmentsOpen: { ...DEFAULT_CFG.registrations.departmentsOpen, ...(bundled.registrations?.departmentsOpen || {}) },
           },
-          registrationPopup: { ...DEFAULT_CFG.registrationPopup, ...(bundled.registrationPopup || {}) },
         });
       }
       setCfgRev(cfgRes.data?.rev || 'none');
@@ -211,7 +216,15 @@ const AdminSettings = () => {
     (eventsData?.events || []).forEach((cat, ci) => {
       (cat.departments || []).forEach((dp, di) => {
         (dp.events || []).forEach((ev, ei) => {
-          list.push({ catIndex: ci, deptIndex: di, evIndex: ei, category: cat.eventType, dept: ev.dept || dp.dept, ev });
+          list.push({
+            key: `${ci}:${di}:${ei}`,
+            catIndex: ci,
+            deptIndex: di,
+            evIndex: ei,
+            category: cat.eventType,
+            dept: ev.dept || dp.dept,
+            ev,
+          });
         });
       });
     });
@@ -224,12 +237,16 @@ const AdminSettings = () => {
     const q = evSearch.trim().toLowerCase();
     return flatEvents.filter(({ category, dept, ev }) => {
       if (evDept !== 'ALL' && dept !== evDept) return false;
+      if (evCategory !== 'ALL' && category !== evCategory) return false;
+      const closed = ev.registrationClosed === true || String(ev.registrationFee || '').toLowerCase() === 'closed';
+      if (evStatus === 'open' && closed) return false;
+      if (evStatus === 'closed' && !closed) return false;
       if (!q) return true;
       return String(ev.name || '').toLowerCase().includes(q)
         || String(dept || '').toLowerCase().includes(q)
         || String(category || '').toLowerCase().includes(q);
     });
-  }, [flatEvents, evSearch, evDept]);
+  }, [flatEvents, evSearch, evDept, evCategory, evStatus]);
 
   const patchEvent = (catIndex, deptIndex, evIndex, patch) => {
     setEventsData((prev) => {
@@ -315,16 +332,83 @@ const AdminSettings = () => {
     setSavingWa(false);
   };
 
-  const toggleFeatured = (eventName) => {
-    setCfg((prev) => {
-      const cur = prev.registrationPopup?.featuredEvents || [];
-      const next = cur.includes(eventName) ? cur.filter((x) => x !== eventName) : [...cur, eventName];
-      return { ...prev, registrationPopup: { ...prev.registrationPopup, featuredEvents: next } };
-    });
+  const persistEventsData = async (nextEvents, successMessage) => {
+    setSavingEvents(true);
+    try {
+      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'events', data: nextEvents, rev: eventsRev });
+      if (r.data?.ok) {
+        setEventsData(nextEvents);
+        setEventsRev(r.data.rev);
+        refreshContentOverrides(true);
+        notify(successMessage, 'ok');
+        return true;
+      }
+      notify(r.data?.error || 'Could not save events.', 'error');
+    } catch (e) {
+      notify(e?.response?.data?.error || 'Could not save events.', 'error');
+    } finally {
+      setSavingEvents(false);
+    }
+    return false;
   };
 
-  const openEditorModal = (row) => {
-    setEditTab('basics');
+  const toggleAllDeptsOpen = (openState) => {
+    const nextDepts = {};
+    DEPTS.forEach((d) => { nextDepts[d] = !!openState; });
+    setCfg((prev) => ({
+      ...prev,
+      registrations: { ...prev.registrations, departmentsOpen: nextDepts },
+    }));
+  };
+
+  const toggleSelectEv = (key) => {
+    setSelectedEvKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  };
+
+  const allShownSelected = shownEvents.length > 0 && shownEvents.every((r) => selectedEvKeys.includes(r.key));
+  const toggleSelectAllShown = () => {
+    const shownKeys = shownEvents.map((r) => r.key);
+    if (allShownSelected) {
+      setSelectedEvKeys((prev) => prev.filter((k) => !shownKeys.includes(k)));
+    } else {
+      setSelectedEvKeys((prev) => Array.from(new Set([...prev, ...shownKeys])));
+    }
+  };
+
+  const applyBulkEventPatch = async (patchFn, successMsg) => {
+    if (!eventsData || !selectedEvKeys.length) return;
+    const keySet = new Set(selectedEvKeys);
+    const nextEvents = structuredClone(eventsData);
+    (nextEvents.events || []).forEach((cat, ci) => {
+      (cat.departments || []).forEach((dp, di) => {
+        (dp.events || []).forEach((ev, ei) => {
+          if (keySet.has(`${ci}:${di}:${ei}`)) patchFn(ev);
+        });
+      });
+    });
+    const ok = await persistEventsData(nextEvents, successMsg);
+    if (ok) setSelectedEvKeys([]);
+  };
+
+  const executeDeleteEvents = async () => {
+    if (!eventsData || !deleteConfirm?.items?.length) return;
+    const keySet = new Set(deleteConfirm.items.map((x) => x.key));
+    const nextEvents = structuredClone(eventsData);
+    (nextEvents.events || []).forEach((cat, ci) => {
+      (cat.departments || []).forEach((dp, di) => {
+        if (!Array.isArray(dp.events)) return;
+        dp.events = dp.events.filter((_, ei) => !keySet.has(`${ci}:${di}:${ei}`));
+      });
+    });
+    const ok = await persistEventsData(nextEvents, `Deleted ${deleteConfirm.items.length} event(s) from catalogue.`);
+    if (ok) {
+      setSelectedEvKeys((prev) => prev.filter((k) => !keySet.has(k)));
+      setDeleteConfirm(null);
+    }
+  };
+
+  const openEditorModal = (row, tab = 'basics') => {
+    setEditTab(tab);
     setEditDraft(buildEventDraft(
       row.catIndex,
       row.deptIndex,
@@ -334,6 +418,24 @@ const AdminSettings = () => {
       row.ev,
       waLinks[row.ev.name] || ''
     ));
+  };
+
+  const openCreateModal = () => {
+    const defaultCat = evCategory !== 'ALL' ? evCategory : 'central';
+    const defaultDept = evDept !== 'ALL' ? evDept : 'CSE';
+    setEditTab('basics');
+    setEditDraft({
+      ...buildEventDraft(-1, -1, -1, defaultCat, defaultDept, {
+        name: '',
+        dept: defaultDept,
+        registrationClosed: false,
+        registrationFee: '300',
+        teamTarget: 50,
+        minTeamSize: 1,
+        teamSize: 4,
+      }, ''),
+      isNew: true,
+    });
   };
 
   const saveEditorModal = async (e) => {
@@ -348,8 +450,9 @@ const AdminSettings = () => {
     setSavingModal(true);
     try {
       const nextEvents = structuredClone(eventsData);
-      const srcList = nextEvents.events[editDraft.catIndex].departments[editDraft.deptIndex].events;
-      const target = srcList[editDraft.evIndex];
+      const isNew = !!editDraft.isNew;
+      const srcList = !isNew ? nextEvents.events[editDraft.catIndex].departments[editDraft.deptIndex].events : null;
+      const target = isNew ? {} : srcList[editDraft.evIndex];
 
       target.name = cleanName;
       target.dept = editDraft.dept.trim();
@@ -402,11 +505,12 @@ const AdminSettings = () => {
         .filter((p) => p.name.trim() || p.details.trim())
         .map((p) => ({ name: p.name.trim(), details: p.details.trim() }));
 
-      if (editDraft.category && editDraft.category !== editDraft.origCategory) {
-        srcList.splice(editDraft.evIndex, 1);
-        let destCat = nextEvents.events.find((c) => c.eventType === editDraft.category);
+      if (isNew || (editDraft.category && editDraft.category !== editDraft.origCategory)) {
+        if (!isNew && srcList) srcList.splice(editDraft.evIndex, 1);
+        const catKey = editDraft.category || 'central';
+        let destCat = nextEvents.events.find((c) => c.eventType === catKey);
         if (!destCat) {
-          destCat = { eventType: editDraft.category, departments: [] };
+          destCat = { eventType: catKey, departments: [] };
           nextEvents.events.push(destCat);
         }
         if (!Array.isArray(destCat.departments)) destCat.departments = [];
@@ -430,7 +534,7 @@ const AdminSettings = () => {
       setEventsData(nextEvents);
       setEventsRev(r.data.rev);
 
-      if (editDraft.origName && cleanName !== editDraft.origName) {
+      if (!isNew && editDraft.origName && cleanName !== editDraft.origName) {
         await axios.post('/stepcone/stepcone_backend/sc_rename_event.php', {
           old_name: editDraft.origName,
           new_name: cleanName,
@@ -469,6 +573,15 @@ const AdminSettings = () => {
   const addListPerson = (field, template) => {
     setEditDraft((prev) => ({ ...prev, [field]: [...prev[field], template] }));
   };
+  const moveListPerson = (field, idx, dir) => {
+    setEditDraft((prev) => {
+      const next = [...prev[field]];
+      const swapIdx = idx + dir;
+      if (swapIdx < 0 || swapIdx >= next.length) return prev;
+      [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+      return { ...prev, [field]: next };
+    });
+  };
 
   return (
     <div>
@@ -481,11 +594,11 @@ const AdminSettings = () => {
         </div>
       </div>
 
-      {/* Registration Gates + Central Palette + Popup */}
+      {/* Registration Gates + Central Palette */}
       <section className="cd-card">
         <div className="cd-head">
           <div>
-            <h2>Registration Gates, Central Palette &amp; Alert Popup</h2>
+            <h2>Registration Gates &amp; Central Palette</h2>
             <p className="cd-sub" style={{ marginBottom: 0 }}>Saved live into <code>siteConfig.json</code> override and enforced by both the website and PHP payment gateways.</p>
           </div>
           <button type="button" className="cd-btn" onClick={saveSiteConfig} disabled={savingCfg}>
@@ -494,7 +607,15 @@ const AdminSettings = () => {
         </div>
 
         <div className="cd-sublist-box">
-          <strong style={{ display: 'block', marginBottom: 8 }}>Category &amp; Department Registration Switches</strong>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+            <strong>Category &amp; Department Registration Switches</strong>
+            <div className="cd-actions" style={{ gap: 6 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                onClick={() => toggleAllDeptsOpen(true)}>Open All Depts</button>
+              <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                onClick={() => toggleAllDeptsOpen(false)}>Close All Depts</button>
+            </div>
+          </div>
           <div className="cd-actions" style={{ gap: 18 }}>
             <label className="cd-check" htmlFor="gate-general">
               <input id="gate-general" type="checkbox" checked={!!cfg.registrations.generalOpen}
@@ -550,50 +671,6 @@ const AdminSettings = () => {
             ))}
           </div>
         </div>
-
-        <div className="cd-sublist-box">
-          <strong style={{ display: 'block', marginBottom: 6 }}>Available Registration Popup</strong>
-          <div className="cd-actions" style={{ gap: 18 }}>
-            <label className="cd-check" htmlFor="pop-enabled">
-              <input id="pop-enabled" type="checkbox" checked={!!cfg.registrationPopup.enabled}
-                onChange={(e) => setCfg({ ...cfg, registrationPopup: { ...cfg.registrationPopup, enabled: e.target.checked } })} />
-              Auto-show popup to visitors when registrations are open
-            </label>
-            <label className="cd-check" htmlFor="pop-general">
-              <input id="pop-general" type="checkbox" checked={!!cfg.registrationPopup.showGeneral}
-                onChange={(e) => setCfg({ ...cfg, registrationPopup: { ...cfg.registrationPopup, showGeneral: e.target.checked } })} />
-              Include General Registration button in popup
-            </label>
-          </div>
-          <div className="cd-grid" style={{ marginTop: 8 }}>
-            <label htmlFor="pop-title">
-              Popup Heading
-              <input id="pop-title" value={cfg.registrationPopup.title || ''}
-                onChange={(e) => setCfg({ ...cfg, registrationPopup: { ...cfg.registrationPopup, title: e.target.value } })} />
-            </label>
-            <label htmlFor="pop-sub">
-              Popup Subtitle
-              <input id="pop-sub" value={cfg.registrationPopup.subtitle || ''}
-                onChange={(e) => setCfg({ ...cfg, registrationPopup: { ...cfg.registrationPopup, subtitle: e.target.value } })} />
-            </label>
-          </div>
-          {flatEvents.length > 0 && (
-            <div style={{ marginTop: 10 }}>
-              <span style={{ fontSize: '.82rem', fontWeight: 600, color: '#4a5875' }}>
-                Featured Events in Popup ({(cfg.registrationPopup.featuredEvents || []).length} selected — leave empty to auto-show first open events):
-              </span>
-              <div style={{ maxHeight: 150, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 4, marginTop: 6, padding: 8, background: '#fff', border: '1px solid #e3e8f1', borderRadius: 10 }}>
-                {flatEvents.map(({ ev }, evPos) => (
-                  <label key={ev.name} className="cd-check" style={{ marginTop: 0, fontSize: '.8rem' }}>
-                    <input id={`adm-feat-${evPos}`} name={`featured_${evPos}`} type="checkbox" checked={(cfg.registrationPopup.featuredEvents || []).includes(ev.name)}
-                      onChange={() => toggleFeatured(ev.name)} />
-                    <span>{ev.name}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
       </section>
 
       {/* Event-wise Registration, Poster Colors, WhatsApp Links, SOPs & Full Details */}
@@ -606,6 +683,9 @@ const AdminSettings = () => {
             </p>
           </div>
           <div className="cd-actions">
+            <button type="button" className="cd-btn cd-btn--ghost" onClick={openCreateModal} disabled={!eventsData}>
+              + Add New Event
+            </button>
             <button type="button" className="cd-btn cd-btn--green" onClick={saveWaLinks} disabled={savingWa}>
               {savingWa ? 'Saving links…' : 'Save WhatsApp Links'}
             </button>
@@ -621,21 +701,80 @@ const AdminSettings = () => {
             <option value="ALL">All Departments ({flatEvents.length})</option>
             {deptNames.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
+          <select id="adm-ev-cat" value={evCategory} onChange={(e) => setEvCategory(e.target.value)} aria-label="Filter by category">
+            <option value="ALL">All Categories</option>
+            {CATEGORY_CHOICES.map(([val, lbl]) => <option key={val} value={val}>{lbl}</option>)}
+          </select>
+          <select id="adm-ev-status" value={evStatus} onChange={(e) => setEvStatus(e.target.value)} aria-label="Filter by status">
+            <option value="ALL">Open &amp; Closed</option>
+            <option value="open">Open Only</option>
+            <option value="closed">Closed Only</option>
+          </select>
         </div>
+
+        {selectedEvKeys.length > 0 && (
+          <div className="cd-sublist-box" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <strong>{selectedEvKeys.length} selected</strong>
+            <button type="button" className="cd-btn cd-btn--green" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+              disabled={savingEvents}
+              onClick={() => applyBulkEventPatch((ev) => { ev.registrationClosed = false; ev.registrationOpen = true; }, `Opened ${selectedEvKeys.length} event(s).`)}>
+              Open Selected
+            </button>
+            <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+              disabled={savingEvents}
+              onClick={() => applyBulkEventPatch((ev) => { ev.registrationClosed = true; ev.registrationOpen = false; }, `Closed ${selectedEvKeys.length} event(s).`)}>
+              Close Selected
+            </button>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <input type="number" min={0} placeholder="Slot cap" value={bulkCapInput} onChange={(e) => setBulkCapInput(e.target.value)}
+                style={{ width: 84, padding: '4px 8px' }} aria-label="Bulk slot cap" />
+              <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+                disabled={savingEvents || bulkCapInput === ''}
+                onClick={() => {
+                  const cap = Math.max(0, Number(bulkCapInput) || 0);
+                  applyBulkEventPatch((ev) => { ev.teamTarget = cap; }, `Set slot cap to ${cap} for ${selectedEvKeys.length} event(s).`);
+                }}>
+                Apply Cap
+              </button>
+            </div>
+            <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 11px', fontSize: '.8rem' }}
+              disabled={savingEvents}
+              onClick={() => {
+                const items = flatEvents.filter((r) => selectedEvKeys.includes(r.key)).map((r) => ({ key: r.key, name: r.ev.name }));
+                if (items.length) setDeleteConfirm({ items });
+              }}>
+              Delete Selected
+            </button>
+            <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 10px', fontSize: '.8rem', marginLeft: 'auto' }}
+              onClick={() => setSelectedEvKeys([])}>
+              Clear
+            </button>
+          </div>
+        )}
 
         <div className="cd-table-wrap">
           <table className="cd-table">
             <thead>
-              <tr><th>Dept</th><th>Category</th><th>Event Name</th><th>Status</th><th>Fee (₹)</th><th>Slot Cap</th><th>Poster Color</th><th>WhatsApp Invite Link</th><th>SOP PDF</th><th>Full Page</th></tr>
+              <tr>
+                <th style={{ width: 32 }}>
+                  <input type="checkbox" checked={allShownSelected} onChange={toggleSelectAllShown} aria-label="Select all visible events" />
+                </th>
+                <th>Dept</th><th>Category</th><th>Event Name</th><th>Status</th><th>Fee (₹)</th><th>Live / Slot Cap</th><th>Poster Color</th><th>WhatsApp Invite Link</th><th>SOP PDF</th><th>Manage</th>
+              </tr>
             </thead>
             <tbody>
               {shownEvents.map((row) => {
-                const { catIndex, deptIndex, evIndex, category, dept, ev } = row;
+                const { key, catIndex, deptIndex, evIndex, category, dept, ev } = row;
                 const closed = ev.registrationClosed === true || String(ev.registrationFee || '').toLowerCase() === 'closed';
                 const sopUrl = resolveRuleBookUrl(ev.ruleBook);
                 const fieldKey = `${catIndex}_${deptIndex}_${evIndex}`;
+                const checked = selectedEvKeys.includes(key);
+                const paidTeams = liveTeamCounts[ev.name];
                 return (
-                  <tr key={`${category}-${dept}-${ev.name}`}>
+                  <tr key={key}>
+                    <td>
+                      <input type="checkbox" checked={checked} onChange={() => toggleSelectEv(key)} aria-label={`Select ${ev.name}`} />
+                    </td>
                     <td><span className="cd-badge">{dept}</span></td>
                     <td>{String(category).toUpperCase()}</td>
                     <td className="cd-wrap"><strong>{ev.name}</strong></td>
@@ -650,10 +789,15 @@ const AdminSettings = () => {
                         onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { registrationFee: e.target.value })}
                         style={{ width: 68, padding: '5px 8px' }} />
                     </td>
-                    <td style={{ minWidth: 74 }}>
-                      <input id={`adm-cap-${fieldKey}`} name={`cap_${fieldKey}`} type="number" min={0} aria-label={`Slot cap teams for ${ev.name}`} value={ev.teamTarget ?? 0}
-                        onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { teamTarget: Math.max(0, Number(e.target.value) || 0) })}
-                        style={{ width: 66, padding: '5px 8px' }} />
+                    <td style={{ minWidth: 110 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <input id={`adm-cap-${fieldKey}`} name={`cap_${fieldKey}`} type="number" min={0} aria-label={`Slot cap teams for ${ev.name}`} value={ev.teamTarget ?? 0}
+                          onChange={(e) => patchEvent(catIndex, deptIndex, evIndex, { teamTarget: Math.max(0, Number(e.target.value) || 0) })}
+                          style={{ width: 62, padding: '5px 8px' }} />
+                        {typeof paidTeams === 'number' && (
+                          <span style={{ fontSize: '.74rem', color: '#475569', whiteSpace: 'nowrap' }}>{paidTeams} reg</span>
+                        )}
+                      </div>
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -681,10 +825,20 @@ const AdminSettings = () => {
                       </div>
                     </td>
                     <td>
-                      <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '5px 11px', fontSize: '.8rem', whiteSpace: 'nowrap' }}
-                        onClick={() => openEditorModal(row)}>
-                        Edit Details
-                      </button>
+                      <div className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                        <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 9px', fontSize: '.76rem' }}
+                          onClick={() => openEditorModal(row, 'coordinators')}>
+                          Coords
+                        </button>
+                        <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 9px', fontSize: '.76rem' }}
+                          onClick={() => openEditorModal(row, 'basics')}>
+                          Edit
+                        </button>
+                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '4px 9px', fontSize: '.76rem' }}
+                          onClick={() => setDeleteConfirm({ items: [{ key, name: ev.name }] })}>
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -701,9 +855,9 @@ const AdminSettings = () => {
             <div className="ap-modal-head">
               <div>
                 <span style={{ fontSize: '.78rem', fontWeight: 700, color: '#4f5625' }}>
-                  {String(editDraft.category || '').toUpperCase()} · {editDraft.dept}
+                  {editDraft.isNew ? 'NEW EVENT' : `${String(editDraft.category || '').toUpperCase()} · ${editDraft.dept}`}
                 </span>
-                <h2 id="ev-edit-title" style={{ margin: '2px 0 0' }}>{editDraft.name || 'Edit Event'}</h2>
+                <h2 id="ev-edit-title" style={{ margin: '2px 0 0' }}>{editDraft.name || (editDraft.isNew ? 'Create New Event' : 'Edit Event')}</h2>
               </div>
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditDraft(null)} disabled={savingModal}>Close ✕</button>
             </div>
@@ -736,16 +890,22 @@ const AdminSettings = () => {
                         onChange={(e) => setEditDraft({ ...editDraft, poster: e.target.value })} />
                     </label>
                     <div className="cd-actions">
-                      <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '6px 12px', fontSize: '.82rem' }}>
-                        {uploadingPoster ? 'Uploading Poster…' : 'Upload Poster Image'}
-                        <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
-                          onChange={(e) => { uploadAdminPoster(e.target.files?.[0]); e.target.value = ''; }} />
-                      </label>
-                      <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '6px 12px', fontSize: '.82rem' }}>
-                        {uploadingEv === editDraft.origName ? 'Uploading SOP…' : 'Upload Rule Book PDF'}
-                        <input type="file" accept="application/pdf,.pdf" style={{ display: 'none' }}
-                          onChange={(e) => { uploadAdminSop(editDraft.catIndex, editDraft.deptIndex, editDraft.evIndex, editDraft.origName, e.target.files?.[0]); e.target.value = ''; }} />
-                      </label>
+                      {!editDraft.isNew ? (
+                        <>
+                          <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '6px 12px', fontSize: '.82rem' }}>
+                            {uploadingPoster ? 'Uploading Poster…' : 'Upload Poster Image'}
+                            <input type="file" accept="image/webp,image/png,image/jpeg,image/avif" style={{ display: 'none' }}
+                              onChange={(e) => { uploadAdminPoster(e.target.files?.[0]); e.target.value = ''; }} />
+                          </label>
+                          <label className="cd-btn cd-btn--ghost" style={{ cursor: 'pointer', display: 'inline-flex', padding: '6px 12px', fontSize: '.82rem' }}>
+                            {uploadingEv === editDraft.origName ? 'Uploading SOP…' : 'Upload Rule Book PDF'}
+                            <input type="file" accept="application/pdf,.pdf" style={{ display: 'none' }}
+                              onChange={(e) => { uploadAdminSop(editDraft.catIndex, editDraft.deptIndex, editDraft.evIndex, editDraft.origName, e.target.files?.[0]); e.target.value = ''; }} />
+                          </label>
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '.78rem', color: '#64748b' }}>Save event first to upload poster/PDF files.</span>
+                      )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <input type="color" value={editDraft.posterColor || cfg.theme.primary || '#2563eb'}
                           onChange={(e) => setEditDraft({ ...editDraft, posterColor: e.target.value })}
@@ -939,15 +1099,23 @@ const AdminSettings = () => {
                   </div>
                   <div className="ap-repeat-list">
                     {editDraft.facultyCoordinators.map((p, i) => (
-                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto' }}>
+                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto' }}>
                         <input placeholder="Name" value={p.name}
                           onChange={(e) => updateListPerson('facultyCoordinators', i, 'name', e.target.value)} />
+                        <input placeholder="Designation" value={p.designation || ''}
+                          onChange={(e) => updateListPerson('facultyCoordinators', i, 'designation', e.target.value)} />
                         <input placeholder="Details (e.g. ph: 9492298254)" value={p.details}
                           onChange={(e) => updateListPerson('facultyCoordinators', i, 'details', e.target.value)} />
-                        <input placeholder="Photo path (e.g. /Assets/faculty/52202.webp)" value={p.photo || ''}
+                        <input placeholder="Photo (/Assets/faculty/...)" value={p.photo || ''}
                           onChange={(e) => updateListPerson('facultyCoordinators', i, 'photo', e.target.value)} />
-                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
-                          onClick={() => removeListPerson('facultyCoordinators', i)}>Remove</button>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
+                            onClick={() => moveListPerson('facultyCoordinators', i, -1)} aria-label="Move up">▲</button>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.facultyCoordinators.length - 1}
+                            onClick={() => moveListPerson('facultyCoordinators', i, 1)} aria-label="Move down">▼</button>
+                          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                            onClick={() => removeListPerson('facultyCoordinators', i)}>✕</button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -963,13 +1131,19 @@ const AdminSettings = () => {
                   </div>
                   <div className="ap-repeat-list">
                     {editDraft.studentCoordinators.map((p, i) => (
-                      <div key={i} className="ap-repeat-row">
+                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.2fr) auto' }}>
                         <input placeholder="Name" value={p.name}
                           onChange={(e) => updateListPerson('studentCoordinators', i, 'name', e.target.value)} />
                         <input placeholder="Details (e.g. 3rd year, ph: 9110705452)" value={p.details}
                           onChange={(e) => updateListPerson('studentCoordinators', i, 'details', e.target.value)} />
-                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
-                          onClick={() => removeListPerson('studentCoordinators', i)}>Remove</button>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
+                            onClick={() => moveListPerson('studentCoordinators', i, -1)} aria-label="Move up">▲</button>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.studentCoordinators.length - 1}
+                            onClick={() => moveListPerson('studentCoordinators', i, 1)} aria-label="Move down">▼</button>
+                          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                            onClick={() => removeListPerson('studentCoordinators', i)}>✕</button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -985,13 +1159,19 @@ const AdminSettings = () => {
                   </div>
                   <div className="ap-repeat-list">
                     {editDraft.externalJudges.map((p, i) => (
-                      <div key={i} className="ap-repeat-row">
+                      <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.2fr) auto' }}>
                         <input placeholder="Name" value={p.name}
                           onChange={(e) => updateListPerson('externalJudges', i, 'name', e.target.value)} />
                         <input placeholder="Details / affiliation" value={p.details}
                           onChange={(e) => updateListPerson('externalJudges', i, 'details', e.target.value)} />
-                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
-                          onClick={() => removeListPerson('externalJudges', i)}>Remove</button>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === 0}
+                            onClick={() => moveListPerson('externalJudges', i, -1)} aria-label="Move up">▲</button>
+                          <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 7px' }} disabled={i === editDraft.externalJudges.length - 1}
+                            onClick={() => moveListPerson('externalJudges', i, 1)} aria-label="Move down">▼</button>
+                          <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '5px 9px' }}
+                            onClick={() => removeListPerson('externalJudges', i)}>✕</button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1002,10 +1182,33 @@ const AdminSettings = () => {
             <div className="cd-actions" style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #e2e8f0', justifyContent: 'flex-end' }}>
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditDraft(null)} disabled={savingModal}>Cancel</button>
               <button type="submit" className="cd-btn" disabled={savingModal}>
-                {savingModal ? 'Saving Live…' : 'Save Event Details Live'}
+                {savingModal ? 'Saving Live…' : (editDraft.isNew ? 'Create Event Live' : 'Save Event Details Live')}
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {deleteConfirm && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !savingEvents) setDeleteConfirm(null); }}>
+          <div className="sc-modal">
+            <div className="ap-modal-head">
+              <h2>Confirm Event Deletion</h2>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setDeleteConfirm(null)} disabled={savingEvents}>Close ✕</button>
+            </div>
+            <p className="cd-sub">
+              Remove {deleteConfirm.items.length} event(s) from the live events catalogue? Historical registrations remain untouched in MySQL.
+            </p>
+            <ul style={{ margin: '0 0 16px', paddingLeft: 18, maxHeight: 160, overflowY: 'auto', fontSize: '.86rem' }}>
+              {deleteConfirm.items.map((x) => <li key={x.key}><strong>{x.name}</strong></li>)}
+            </ul>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setDeleteConfirm(null)} disabled={savingEvents}>Cancel</button>
+              <button type="button" className="cd-btn cd-btn--danger" onClick={executeDeleteEvents} disabled={savingEvents}>
+                {savingEvents ? 'Deleting…' : 'Delete Event(s)'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
