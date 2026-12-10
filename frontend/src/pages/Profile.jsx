@@ -13,6 +13,7 @@ const STATUS = { success: 'Confirmed', pending: 'Pending', failed: 'Failed' };
 const Profile = () => {
     const [userData, setUserData] = useState(null);
     const [events, setEvents] = useState([]);
+    const [eventsError, setEventsError] = useState('');
     const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState(false);
 
@@ -28,9 +29,25 @@ const Profile = () => {
     useEffect(() => {
         if (!email) return undefined;
         let cancelled = false;
+        setEventsError('');
         axios.post(`${BASE}stepcone_backend/checkevents.php`, { myemail: email })
-            .then((res) => { if (!cancelled) setEvents(Array.isArray(res.data?.events) ? res.data.events : []); })
-            .catch(() => { if (!cancelled) setEvents([]); });
+            .then((res) => {
+                if (cancelled) return;
+                if (Array.isArray(res.data?.events)) {
+                    setEvents(res.data.events);
+                    setEventsError('');
+                } else {
+                    setEvents([]);
+                    const msg = String(res.data?.message || '');
+                    if (msg && msg !== 'No events found for this email') setEventsError(msg);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setEvents([]);
+                    setEventsError('Could not load your registered events. Please refresh.');
+                }
+            });
         return () => { cancelled = true; };
     }, [email]);
 
@@ -107,8 +124,9 @@ const Profile = () => {
 
                         <section className="pf-card pf-events">
                             <h2>Registered events</h2>
+                            {eventsError && <p className="pf-error" role="alert">{eventsError}</p>}
                             {shown.length === 0 ? (
-                                <p className="pf-muted">You have not registered for any event yet.</p>
+                                !eventsError && <p className="pf-muted">You have not registered for any event yet.</p>
                             ) : (
                                 <ul>
                                     {shown.map((ev, i) => (
