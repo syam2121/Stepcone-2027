@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../utils/session.js';
 import './EventPage.css';
 import { posterFor } from '../utils/eventPosters.js';
 import { PATHS, BASE } from '../utils/paths.js';
-import { isEventClosed, findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
+import { findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 

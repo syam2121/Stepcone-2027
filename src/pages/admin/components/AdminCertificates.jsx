@@ -1002,14 +1002,14 @@ export default function AdminCertificates() {
                     : 'Exact 1600 × 1131 certificate rendered for email attachments & public verification.'}
                 </p>
               </div>
-              <div className="cd-actions" style={{ gap: 8, alignItems: 'center' }}>
+              <div className="cd-actions" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <input
                   type="email"
                   value={testEmail}
                   onChange={(e) => setTestEmail(e.target.value)}
                   placeholder="Test recipient email"
                   aria-label="Test recipient email"
-                  style={{ width: 205, padding: '6px 10px' }}
+                  style={{ width: 'min(220px, 100%)', padding: '6px 10px' }}
                 />
                 <button
                   type="button"

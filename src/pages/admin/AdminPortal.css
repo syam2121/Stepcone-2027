@@ -368,6 +368,8 @@ html[data-theme] .ap-shell .cd-card {
 }
 .ap-shell .sc-modal {
   width: min(480px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
   background: #ffffff !important;
   color: #172033 !important;
   border: 1px solid #dbe3ef !important;
@@ -498,7 +500,7 @@ html[data-theme] .ap-shell .cd-table th {
 .ap-shell .cd-table tbody tr:hover td { background: #f8fafc !important; }
 .ap-shell .cd-empty { color: #475569 !important; }
 
-.ap-shell .cd-row-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.ap-shell .cd-row-actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .ap-shell .cd-row-actions button,
 .ap-shell .cd-row-actions a {
   padding: 5px 11px;
@@ -512,14 +514,36 @@ html[data-theme] .ap-shell .cd-table th {
   text-decoration: none;
   white-space: nowrap;
 }
-.ap-shell .cd-row-actions button:hover,
+.ap-shell .cd-row-actions button:hover:not(:disabled),
 .ap-shell .cd-row-actions a:hover {
   background: #eff5e6 !important;
   border-color: #aebc7a !important;
   color: #3d451c !important;
 }
-.ap-shell .cd-row-actions .cd-yes { color: #166534 !important; border-color: #86efac !important; background: #f0fdf4 !important; }
-.ap-shell .cd-row-actions .cd-no { color: #991b1b !important; border-color: #fecaca !important; }
+.ap-shell .cd-row-actions .cd-yes,
+.ap-shell .cd-row-actions button.cd-btn--green {
+  color: #166534 !important;
+  border-color: #86efac !important;
+  background: #f0fdf4 !important;
+}
+.ap-shell .cd-row-actions button.cd-btn--green:hover:not(:disabled) {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+.ap-shell .cd-row-actions .cd-no,
+.ap-shell .cd-row-actions button.cd-btn--danger,
+.ap-shell .cd-row-actions button.is-danger {
+  color: #991b1b !important;
+  border-color: #fecaca !important;
+  background: #fef2f2 !important;
+}
+.ap-shell .cd-row-actions button.cd-btn--danger:hover:not(:disabled),
+.ap-shell .cd-row-actions button.is-danger:hover:not(:disabled) {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+}
 
 .ap-shell .cd-badge { display: inline-block; font-size: .73rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e2e8f0 !important; color: #1e293b !important; white-space: nowrap; }
 .ap-shell .cd-badge--pending { background: #fef3c7 !important; color: #92400e !important; }
@@ -547,15 +571,17 @@ html[data-theme] .ap-shell .cd-table th {
 
 .ap-split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(490px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
   gap: 16px;
   margin-bottom: 18px;
 }
+.ap-shell .cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px 14px; }
+.ap-shell .cd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 12px; margin-bottom: 18px; }
 @media (max-width: 600px) {
   .ap-split { grid-template-columns: 1fr; }
 }
 
-/* Toolbars cleanly allow wide search inputs */
+/* Toolbars cleanly allow wide search inputs without blowing out cards */
 .ap-shell .cd-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -564,8 +590,9 @@ html[data-theme] .ap-shell .cd-table th {
   margin-bottom: 14px;
 }
 .ap-shell .cd-toolbar > * {
-  flex: 1 1 240px;
-  max-width: none;
+  flex: 1 1 210px;
+  min-width: 0;
+  max-width: 100%;
 }
 .ap-shell .cd-toolbar .cd-toolbar-btn {
   flex: 0 0 auto;
@@ -663,6 +690,13 @@ html[data-theme] .ap-shell .cd-table th {
   align-items: center;
   gap: 8px;
 }
+.ap-shell input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #636b2f;
+  cursor: pointer;
+}
 
 /* Wide modal for Full Event Details editor inside AdminSettings */
 .sc-modal--wide {
@@ -731,8 +765,12 @@ html[data-theme] .ap-shell .cd-table th {
   border: 1px solid #e2e8f0;
   background: #f8fafc;
 }
+@media (max-width: 860px) {
+  .ap-shell .ap-repeat-row { grid-template-columns: 1fr !important; }
+}
 @media (max-width: 720px) {
   .ap-modal-grid,
-  .ap-modal-grid--3,
-  .ap-repeat-row { grid-template-columns: 1fr; }
+  .ap-modal-grid--3 { grid-template-columns: 1fr !important; }
+  .sc-modal--wide,
+  .ap-shell .sc-modal { padding: 16px !important; }
 }

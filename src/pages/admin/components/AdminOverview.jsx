@@ -5,7 +5,7 @@ import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
 
-export default function AdminOverview({ onNavigate, onInspectRegistrations, onEditEvent }) {
+export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('departments');
   const [search, setSearch] = useState('');

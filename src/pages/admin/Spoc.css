@@ -88,8 +88,8 @@ html[data-theme] .cd-page .cd-card {
 .cd-check { display: flex !important; align-items: center; gap: 8px; flex-direction: row; cursor: pointer; margin-top: 10px; color: #334155 !important; }
 .cd-check input { width: 16px; height: 16px; accent-color: #636b2f; }
 
-.cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 14px; }
-.cd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.cd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px 14px; }
+.cd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 12px; margin-bottom: 18px; }
 .cd-page .cd-kpi { background: #ffffff !important; border: 1px solid #dbe3ef !important; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(23, 32, 51, .04); }
 .cd-page .cd-kpi-label { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #475569 !important; margin: 0 0 4px; }
 .cd-page .cd-kpi-val { font-size: 1.55rem; font-weight: 800; color: #0f172a !important; margin: 0; }
@@ -147,16 +147,22 @@ html[data-theme] .cd-page .cd-table th {
 .cd-page .cd-table tbody tr:last-child td { border-bottom: 0; }
 .cd-page .cd-empty { text-align: center !important; color: #475569 !important; padding: 24px !important; }
 
-.cd-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.cd-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .cd-page .cd-row-actions button,
 .cd-page .cd-row-actions a {
   padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #0f172a !important;
   cursor: pointer; font-size: .79rem; font-weight: 600; text-decoration: none; white-space: nowrap;
 }
-.cd-page .cd-row-actions button:hover,
+.cd-page .cd-row-actions button:hover:not(:disabled),
 .cd-page .cd-row-actions a:hover { background: #eff5e6 !important; border-color: #aebc7a !important; color: #3d451c !important; }
-.cd-page .cd-row-actions .cd-yes { border-color: #86efac !important; color: #166534 !important; background: #f0fdf4 !important; }
-.cd-page .cd-row-actions .cd-no { border-color: #fecaca !important; color: #991b1b !important; }
+.cd-page .cd-row-actions .cd-yes,
+.cd-page .cd-row-actions button.cd-btn--green { border-color: #86efac !important; color: #166534 !important; background: #f0fdf4 !important; }
+.cd-page .cd-row-actions button.cd-btn--green:hover:not(:disabled) { border-color: #15803d !important; color: #ffffff !important; background: #15803d !important; }
+.cd-page .cd-row-actions .cd-no,
+.cd-page .cd-row-actions button.cd-btn--danger,
+.cd-page .cd-row-actions button.is-danger { border-color: #fecaca !important; color: #991b1b !important; background: #fef2f2 !important; }
+.cd-page .cd-row-actions button.cd-btn--danger:hover:not(:disabled),
+.cd-page .cd-row-actions button.is-danger:hover:not(:disabled) { border-color: #b91c1c !important; color: #ffffff !important; background: #b91c1c !important; }
 
 .cd-page .cd-badge { display: inline-block; font-size: .73rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e2e8f0 !important; color: #1e293b !important; white-space: nowrap; }
 .cd-page .cd-badge--pending { background: #fef3c7 !important; color: #92400e !important; }
@@ -210,7 +216,7 @@ html[data-theme] .cd-page .cd-table th {
   display: grid; place-items: center; padding: 16px;
 }
 .cd-page .sc-modal {
-  width: min(480px, 100%); background: #ffffff !important; color: #172033 !important; border-radius: 18px; padding: 22px 24px;
+  width: min(480px, 100%); max-height: 90vh; overflow-y: auto; background: #ffffff !important; color: #172033 !important; border-radius: 18px; padding: 22px 24px;
   border: 1px solid #dbe3ef !important; box-shadow: 0 24px 60px rgba(15, 23, 42, .24);
   animation: scModalIn .18s ease-out;
 }

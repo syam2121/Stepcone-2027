@@ -94,7 +94,7 @@ export default function StepconeAdmin({ initialSection }) {
         </div>
       }>
         {section === 'overview' && (
-          <AdminOverview onNavigate={selectSection} onInspectRegistrations={inspectRegistrations} onEditEvent={openEventEditor} />
+          <AdminOverview onInspectRegistrations={inspectRegistrations} onEditEvent={openEventEditor} />
         )}
         {section === 'registrations' && <AdminRegistrations preset={regPreset} />}
         {section === 'certificates' && <AdminCertificates />}
