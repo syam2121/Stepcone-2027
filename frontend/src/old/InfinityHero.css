@@ -56,7 +56,7 @@
   position: absolute;
   left: 0; right: 0; bottom: 0;
   width: 100%;
-  height: 22%;
+  height: 29%;
   opacity: .95;
   translate: calc(var(--mx, 0) * -8px) 0;
 }
@@ -72,7 +72,7 @@
 @keyframes infSpin { to { transform: rotate(360deg); } }
 @media (max-width: 768px) {
 .old-home .inf-loop { top: 46%; width: 112vw; }
-.old-home .inf-city { height: 16%; }
+.old-home .inf-city { height: 21%; }
 }
 @media (prefers-reduced-motion: reduce) {
 .old-home .inf-hero *,
