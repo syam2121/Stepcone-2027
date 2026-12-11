@@ -309,18 +309,11 @@ const EventsLanding = () => {
                                     <small>4 categories · Browse by track &amp; branch</small>
                                 </div>
 
-                                <div className="dept-flowchart" id="dept-dropdown">
-                                    {/* Level 2 SVG Flowchart Fork: Departmental -> 4 categories */}
-                                    <div className="dept-fork-lines" aria-hidden="true">
-                                        {lines?.fork ? (
-                                        <svg viewBox={`0 0 ${lines.forkW} 44`} preserveAspectRatio="none">
-                                            {lines.fork.map(([a, b], n) => <path key={'p' + n} pathLength="420" className="df-path" d={elbow(a, b, 14, 22, 44)} />)}
-                                            {lines.fork.map(([a, b], n) => <path key={'u' + n} pathLength="420" className={`df-pulse${n ? ` df-pulse--d${n}` : ''}`} d={elbow(a, b, 14, 22, 44)} />)}
-                                        </svg>
-                                    ) : null}
-                                    </div>
+                                <div className="central-stem" aria-hidden="true" />
 
-                                    <div className="dept-cat-nodes">
+                                <div className="central-flow-list dept-flow-list" id="dept-dropdown">
+                                    <p className="hover-dept-title">Departmental Events</p>
+                                    <div className="central-leaf-list">
                                         {departmentalCategories.map((category, k) => {
                                             const isActive = currentDeptCategory === category;
                                             const count = (eventsByType[category] || []).length;
@@ -328,43 +321,26 @@ const EventsLanding = () => {
                                                 <button
                                                     key={category}
                                                     type="button"
-                                                    style={{ '--k': k }}
-                                                    className={`flow-node-button dept-cat-node ${isActive ? 'active hovered' : ''}`}
+                                                    style={{ '--ci': k }}
+                                                    aria-pressed={isActive}
+                                                    className={`dept-leaf-node central-leaf-node dept-cat-row${isActive ? ' active' : ''}`}
                                                     onMouseEnter={() => handleCategoryHover(category)}
                                                     onFocus={() => handleCategoryHover(category)}
                                                     onClick={() => handleCategoryClick(category)}
                                                 >
-                                                    <div className="dept-node-top">
-                                                        <span>{categoryMeta[category].label}</span>
-                                                        <em className="dept-node-count">{count}</em>
-                                                    </div>
-                                                    <small>{categoryMeta[category].helper}</small>
+                                                    <span className="dept-leaf-name">
+                                                        {categoryMeta[category].label}
+                                                        <small>{categoryMeta[category].helper}</small>
+                                                    </span>
+                                                    <span className="dept-leaf-count">{count}</span>
                                                 </button>
                                             );
                                         })}
                                     </div>
 
-                                    {/* Level 2 -> Level 3 animated drop connector aligned to the active Category column */}
-                                    <div className="dept-leaf-bridge" style={{ '--active-col': activeColIndex, ...(lines?.stemX != null ? { '--stem-x': `${lines.stemX}px` } : {}) }} aria-hidden="true">
-                                        <span className="dept-bridge-stem" />
-                                        <span className="dept-bridge-bus" />
-                                    </div>
-
-                                    {/* Level 3 Flowchart Leaf Nodes: Departments inside the selected Category */}
                                     {departmentOptions.length > 0 && (
-                                        <div className="dept-leaf-stage" key={currentDeptCategory}>
-                                            <div className="dept-leaf-head">
-                                                <div>
-                                                    <p className="hover-dept-title">{categoryMeta[currentDeptCategory].label} → Departments</p>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    className="dept-all-cat-btn"
-                                                    onClick={() => navigate(`/events/${currentDeptCategory}`)}
-                                                >
-                                                    View all {categoryMeta[currentDeptCategory].label} →
-                                                </button>
-                                            </div>
+                                        <div className="dept-sub" key={currentDeptCategory}>
+                                            <p className="dept-sub-title">{categoryMeta[currentDeptCategory].label} → Departments</p>
                                             <div className="dept-leaf-grid">
                                                 {departmentOptions.map((cluster, ci) => (
                                                     <button
@@ -381,6 +357,14 @@ const EventsLanding = () => {
                                             </div>
                                         </div>
                                     )}
+
+                                    <button
+                                        type="button"
+                                        className="dept-all-cat-btn central-open-all"
+                                        onClick={() => navigate(`/events/${currentDeptCategory}`)}
+                                    >
+                                        View all {categoryMeta[currentDeptCategory].label} →
+                                    </button>
                                 </div>
                             </div>
                         </div>
