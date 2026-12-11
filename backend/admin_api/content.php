@@ -36,10 +36,11 @@ function content_validate(string $name, $data): void
                     if (!is_array($ev) || !is_string($ev['name'] ?? null) || trim($ev['name']) === '') fail('Every event needs a name');
                     if (array_key_exists('registrationFee', $ev)) {
                         $fee = $ev['registrationFee'];
-                        // A number such as 200, or a short word such as "closed" (the site uses that to shut an event).
-                        $okFee = (is_int($fee) || is_float($fee)) ? $fee >= 0
-                            : (is_string($fee) && (preg_match('/^\d+(\.\d{1,2})?$/', $fee) || preg_match('/^[A-Za-z ]{1,20}$/', $fee)));
-                        if (!$okFee) fail('Invalid fee for "' . $ev['name'] . '": use a number such as 200, or the word closed');
+                        // A number such as 200, a short word such as "closed" (the site uses that to shut an event),
+                        // or empty / null: the fee is not decided yet ("To be announced", registration stays blocked).
+                        $okFee = $fee === null || (is_int($fee) || is_float($fee)) ? ($fee === null || $fee >= 0)
+                            : (is_string($fee) && (trim($fee) === '' || preg_match('/^\d+(\.\d{1,2})?$/', $fee) || preg_match('/^[A-Za-z ]{1,20}$/', $fee)));
+                        if (!$okFee) fail('Invalid fee for "' . $ev['name'] . '": use a number such as 200, the word closed, or leave it empty');
                     }
                     if (isset($ev['posterColor']) && $ev['posterColor'] !== '') {
                         if (!is_string($ev['posterColor']) || !preg_match('/^#[0-9A-Fa-f]{3,8}$/', trim($ev['posterColor']))) {

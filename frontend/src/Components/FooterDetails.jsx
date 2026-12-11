@@ -46,7 +46,6 @@ const Footer = ({ visits }) => (
           <li><Link to="/events">Events</Link></li>
           <li><Link to="/events?view=all">All events</Link></li>
           <li><Link to="/aboutTeam">Event crew</Link></li>
-          <li><Link to="/verify">Verify certificate</Link></li>
           <li><Link to={DETAILS_PATH}>Detailed info</Link></li>
         </ul>
       </nav>

@@ -16,7 +16,6 @@ function sc_cert_default_fields(): array
         'body_text' => ['enabled' => false, 'x' => 50, 'y' => 61, 'fontSize' => 26, 'color' => '#1e293b', 'align' => 'center', 'bold' => false, 'uppercase' => false, 'maxWidth' => 76],
         'cert_id' => ['enabled' => true, 'x' => 20, 'y' => 89, 'fontSize' => 20, 'color' => '#0f172a', 'align' => 'left', 'bold' => true, 'uppercase' => true, 'maxWidth' => 38],
         'issued_date' => ['enabled' => true, 'x' => 80, 'y' => 89, 'fontSize' => 20, 'color' => '#334155', 'align' => 'right', 'bold' => false, 'uppercase' => false, 'maxWidth' => 35],
-        'verify_url' => ['enabled' => true, 'x' => 50, 'y' => 94, 'fontSize' => 16, 'color' => '#475569', 'align' => 'center', 'bold' => false, 'uppercase' => false, 'maxWidth' => 84],
     ];
 }
 
@@ -263,7 +262,6 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
     $evName = (string) $certRow['Eventname'];
     $recName = (string) $certRow['recipient_name'];
     $award = trim((string) ($certRow['award_label'] ?? 'PARTICIPATION')) ?: 'PARTICIPATION';
-    $verifyUrl = sc_cert_site_url() . '/verify?id=' . rawurlencode($certId);
     $h = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 
     $mail->Subject = 'STEPCONE 2027 Certificate: ' . $evName . ' (' . $certId . ')';
@@ -273,11 +271,9 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
       <p>Dear <strong>" . $h($recName) . "</strong>,</p>
       <p>Congratulations! Your <strong>" . $h($award) . "</strong> certificate for attending <strong>" . $h($evName) . "</strong> at STEPCONE 2027, GMR Institute of Technology, Rajam is attached to this email.</p>
       <div style='margin: 20px 0; padding: 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; text-align: center;'>
-        <div style='font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;'>Unique Certificate Verification ID</div>
+        <div style='font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;'>Certificate ID</div>
         <div style='font-size: 20px; font-weight: 800; color: #1d6fb8; margin: 6px 0 12px;'>" . $h($certId) . "</div>
-        <a href='" . $h($verifyUrl) . "' style='display:inline-block;padding:10px 22px;background:#1a7a34;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;'>Verify &amp; Download Certificate</a>
       </div>
-      <p style='font-size: 13px; color: #475569;'>Verify authenticity online anytime at: <a href='" . $h($verifyUrl) . "'>" . $h($verifyUrl) . "</a></p>
       <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
       <p style='text-align: center; font-size: 12px; color: #64748b;'>
         <strong>STEPCONE 2027 Team · GMRIT</strong><br>

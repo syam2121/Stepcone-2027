@@ -2,14 +2,6 @@
 const DEFAULT_W = 1600;
 const DEFAULT_H = 1131;
 
-function verifyHostPrefix() {
-  const baseNoSlash = String(import.meta.env.BASE_URL || '/stepcone/').replace(/\/$/, '');
-  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    return `${window.location.host}${baseNoSlash}`;
-  }
-  return `gmrit.edu.in${baseNoSlash || '/stepcone'}`;
-}
-
 export const DEFAULT_CERT_FIELDS = {
   recipient_name: { enabled: true, x: 50, y: 48, fontSize: 56, color: '#0f172a', align: 'center', bold: true, uppercase: false, maxWidth: 76 },
   event_name: { enabled: true, x: 50, y: 58, fontSize: 34, color: '#1d6fb8', align: 'center', bold: true, uppercase: false, maxWidth: 74 },
@@ -20,7 +12,6 @@ export const DEFAULT_CERT_FIELDS = {
   body_text: { enabled: false, x: 50, y: 61, fontSize: 26, color: '#1e293b', align: 'center', bold: false, uppercase: false, maxWidth: 76 },
   cert_id: { enabled: true, x: 20, y: 89, fontSize: 20, color: '#0f172a', align: 'left', bold: true, uppercase: true, maxWidth: 38 },
   issued_date: { enabled: true, x: 80, y: 89, fontSize: 20, color: '#334155', align: 'right', bold: false, uppercase: false, maxWidth: 35 },
-  verify_url: { enabled: true, x: 50, y: 94, fontSize: 16, color: '#475569', align: 'center', bold: false, uppercase: false, maxWidth: 84 },
 };
 
 const imageCache = new Map();
@@ -140,7 +131,6 @@ export async function renderCertificateToCanvas(canvas, template, data, options 
       body_text: bodyFilled,
       cert_id: `ID: ${certId}`,
       issued_date: issuedDate,
-      verify_url: `Verify: ${verifyHostPrefix()}/verify?id=${certId}`,
     };
 
     Object.entries(DEFAULT_CERT_FIELDS).forEach(([key, defCfg]) => {
@@ -308,9 +298,6 @@ export async function renderCertificateToCanvas(canvas, template, data, options 
   ctx.fillText(sigLeft, 400, footerY + 34);
   ctx.fillText(sigRight, W - 400, footerY + 34);
 
-  ctx.fillStyle = '#64748b';
-  ctx.font = '500 17px "Plus Jakarta Sans", "Mulish", Arial, sans-serif';
-  ctx.fillText(`Verify authenticity online at ${verifyHostPrefix()}/verify?id=${certId}`, W / 2, H - 72);
 
   return canvas.toDataURL('image/png');
 }

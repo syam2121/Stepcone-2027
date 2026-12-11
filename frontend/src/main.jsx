@@ -44,7 +44,6 @@ const Privacy_policy = lazy(() => import('./pages/Privacy_policy.jsx'));
 const Terms_conditions = lazy(() => import('./pages/Terms_conditions.jsx'));
 const Admin_Login = lazy(() => import('./pages/admin/Admin_Login.jsx'));
 const CheckoutEvent = lazy(() => import('./pages/CheckoutEvent.jsx'));
-const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate.jsx'));
 
 
 // Admin and treasurer pages: checked every time the route renders, so signing in or out takes effect at once.
@@ -85,7 +84,6 @@ createRoot(document.getElementById('root')).render(
           <Route path={PATHS.resetPassword} element={<ResetPassword />} />
           <Route path={PATHS.team} element={<AboutPage />} />
           <Route path={PATHS.about} element={<Details />} />
-          <Route path="/verify" element={<VerifyCertificate />} />
           {LEGACY_ROUTES.map((r) => <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />)}
           <Route path="/B90sc86-2025-adm-g19M98R" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R"><StepconeAdmin /></RequireAdmin>} />
           <Route path="/B90sc86-2025-adm-g19M98R/settings" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=settings" replace />} />

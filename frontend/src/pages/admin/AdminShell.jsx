@@ -16,7 +16,7 @@ export const ADMIN_SECTIONS = [
     items: [
       { id: 'overview', label: 'Overview & Analytics', route: ADMIN_BASE_PATH },
       { id: 'registrations', label: 'Registrations & Attendance', route: `${ADMIN_BASE_PATH}?tab=registrations` },
-      { id: 'certificates', label: 'Certificates & Verify', route: `${ADMIN_BASE_PATH}?tab=certificates` },
+      { id: 'certificates', label: 'Certificates', route: `${ADMIN_BASE_PATH}?tab=certificates` },
     ],
   },
   {

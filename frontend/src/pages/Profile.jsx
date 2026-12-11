@@ -148,12 +148,9 @@ const Profile = () => {
                                                 </a>
                                             )}
                                             {ev.TransStatus === 'success' && ev.certId && (
-                                                <Link
-                                                    to={`/verify?id=${encodeURIComponent(ev.certId)}`}
-                                                    className="pf-cert-link"
-                                                >
+                                                <span className="pf-cert-link" title="Your certificate is sent to your email">
                                                     Certificate ({ev.certId})
-                                                </Link>
+                                                </span>
                                             )}
                                         </li>
                                     ))}

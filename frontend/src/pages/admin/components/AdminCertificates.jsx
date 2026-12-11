@@ -18,7 +18,6 @@ const FIELD_META = [
   { key: 'body_text', label: 'Body Copy' },
   { key: 'cert_id', label: 'Certificate ID' },
   { key: 'issued_date', label: 'Issued Date' },
-  { key: 'verify_url', label: 'Verify URL' },
 ];
 
 const AWARD_PRESETS = ['PARTICIPATION', 'MERIT', '1ST PRIZE', '2ND PRIZE', '3RD PRIZE', 'WORKSHOP COMPLETION'];
@@ -276,7 +275,7 @@ export default function AdminCertificates() {
       return;
     }
     setSendingBatch(true);
-    setDispatchProgress('Generating verifiable SC27 certificate IDs…');
+    setDispatchProgress('Generating SC27 certificate IDs…');
     try {
       const prepRes = await axios.post(`${CERT_API}?action=prepare_ids`, {
         ids,
@@ -289,7 +288,7 @@ export default function AdminCertificates() {
       const preparedItems = prepRes.data.items;
 
       if (!sendMail) {
-        notify(`Generated ${preparedItems.length} unique verifiable SC27 certificate ID(s).`, 'ok');
+        notify(`Generated ${preparedItems.length} unique SC27 certificate ID(s).`, 'ok');
         await loadAll();
         return;
       }
@@ -524,7 +523,6 @@ export default function AdminCertificates() {
         </div>
         <div className="cd-actions">
           <button type="button" className="cd-btn cd-btn--ghost" onClick={loadAll} disabled={loading}>Refresh</button>
-          <a href={`${BASE}verify`} target="_blank" rel="noopener noreferrer" className="cd-btn cd-btn--green">Open Public Verifier ↗</a>
         </div>
       </div>
 
@@ -537,12 +535,12 @@ export default function AdminCertificates() {
         <div className="cd-kpi">
           <p className="cd-kpi-label">Certificates Issued</p>
           <p className="cd-kpi-val">{metrics.issued}</p>
-          <p className="cd-kpi-sub">Active verifiable IDs</p>
+          <p className="cd-kpi-sub">Unique certificate IDs</p>
         </div>
         <div className="cd-kpi">
           <p className="cd-kpi-label">Emailed to Participants</p>
           <p className="cd-kpi-val">{metrics.emailed}</p>
-          <p className="cd-kpi-sub">Delivered with verify link</p>
+          <p className="cd-kpi-sub">Sent with the certificate attached</p>
         </div>
         <div className="cd-kpi">
           <p className="cd-kpi-label">Pending Certificates</p>
@@ -641,7 +639,7 @@ export default function AdminCertificates() {
                   <th>Event</th>
                   <th>Branch / College</th>
                   <th>Attendance</th>
-                  <th>Certificate ID &amp; Verify</th>
+                  <th>Certificate ID</th>
                   <th>Email Status</th>
                   <th>Actions</th>
                 </tr>
@@ -686,16 +684,12 @@ export default function AdminCertificates() {
                         <td>
                           {r.cert_id ? (
                             <div style={{ display: 'grid', gap: 3 }}>
-                              <a
-                                href={`${BASE}verify?id=${encodeURIComponent(r.cert_id)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                              <span
                                 className={`cd-badge ${revoked ? 'cd-badge--rejected' : 'cd-badge--ok'}`}
-                                style={{ textDecoration: 'none', width: 'fit-content' }}
-                                title="Open live public verifier for this ID"
+                                style={{ width: 'fit-content' }}
                               >
-                                {r.cert_id}{revoked ? ' (Revoked)' : ' ↗'}
-                              </a>
+                                {r.cert_id}{revoked ? ' (Revoked)' : ''}
+                              </span>
                               {r.award_label && <small style={{ fontSize: '.72rem', color: 'var(--ap-text-2)' }}>{r.award_label}</small>}
                             </div>
                           ) : (
@@ -963,7 +957,7 @@ export default function AdminCertificates() {
                     <label className="cd-check">
                       <input type="checkbox" checked={draft.layout?.showQrBadge !== false}
                         onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, showQrBadge: e.target.checked } })} />
-                      <span>Show Certificate Verification Pill</span>
+                      <span>Show Certificate ID Pill</span>
                     </label>
                   </div>
 
@@ -978,7 +972,7 @@ export default function AdminCertificates() {
                       onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, bodyY: Number(e.target.value) } })} />
                   </label>
                   <label>
-                    Verification Pill Y ({draft.layout?.metaY ?? 72}%)
+                    Certificate ID Pill Y ({draft.layout?.metaY ?? 72}%)
                     <input type="range" min={58} max={82} value={draft.layout?.metaY ?? 72}
                       onChange={(e) => setDraft({ ...draft, layout: { ...draft.layout, metaY: Number(e.target.value) } })} />
                   </label>
@@ -999,7 +993,7 @@ export default function AdminCertificates() {
                 <p className="cd-sub" style={{ marginBottom: 0 }}>
                   {isCustomMode
                     ? `Click anywhere on the image to place "${FIELD_META.find((f) => f.key === activeField)?.label}" (red circle shows anchor).`
-                    : 'Exact 1600 × 1131 certificate rendered for email attachments & public verification.'}
+                    : 'Exact 1600 × 1131 certificate rendered for email attachments.'}
                 </p>
               </div>
               <div className="cd-actions" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1062,11 +1056,6 @@ export default function AdminCertificates() {
               style={{ width: '100%', height: 'auto', borderRadius: 12, border: '1px solid var(--ap-line-strong)', display: 'block', background: 'var(--ap-card)' }}
             />
             <div className="cd-actions" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
-              {previewRow.cert_id && (
-                <a href={`${BASE}verify?id=${encodeURIComponent(previewRow.cert_id)}`} target="_blank" rel="noopener noreferrer" className="cd-btn cd-btn--ghost">
-                  Open in Verifier ↗
-                </a>
-              )}
               <button
                 type="button"
                 className="cd-btn"

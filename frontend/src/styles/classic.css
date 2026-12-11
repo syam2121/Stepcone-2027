@@ -137,17 +137,6 @@ html[data-theme="classic"] .crew-page .faculty-tba {
   color: #7b979c;
 }
 
-/* Components/AboutSlider.css */
-html[data-theme="classic"] .slider-btn {
-  color: #ffffff;
-}
-html[data-theme="classic"] .slider-btn:hover {
-  background: rgba(214, 238, 236, 0.2);
-}
-html[data-theme="classic"] .swipe-hint-content {
-  color: #ffffff;
-}
-
 /* Components/Admin_Login.css */
 html[data-theme="classic"] .al-page {
   background: radial-gradient(60% 50% at 20% 10%, rgba(111, 220, 122, 0.14), transparent 70%), #06151c;
