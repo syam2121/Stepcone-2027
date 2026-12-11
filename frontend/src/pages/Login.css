@@ -137,3 +137,13 @@ body.lite .lg-spin { animation-duration: 1.2s !important; animation-iteration-co
   .lg-btn, .lg-wrap input, .lg-alt { transition: none; }
   .lg-btn:hover:not(:disabled) { transform: none; }
 }
+
+/* While signing in / signing up (button pressed and busy): keep the label readable in black, not faded white */
+html[data-theme] .lg-btn:disabled {
+  opacity: 1 !important;
+  background: #bfe8c8 !important;
+  color: #04130c !important;
+  box-shadow: none !important;
+  cursor: progress;
+}
+html[data-theme] .lg-btn:disabled .lg-spin { border-color: rgba(4, 19, 12, .2); border-top-color: #04130c; }
