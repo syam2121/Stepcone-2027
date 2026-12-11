@@ -149,13 +149,14 @@ const Grid = () => (
   </svg>
 );
 
-function Sheet({ spread }) {
+// show: false until the spread is within two pages of the open one, so the page does not download every photo at once
+function Sheet({ spread, show = true }) {
   return (
     <div className="jsc-sheet" style={{ background: spread.paper }}>
-      {spread.image ? (
+      {show && spread.image ? (
         <img className="jsc-bg" src={spread.image} alt="" draggable={false} decoding="async" style={{ maxWidth: 'none', objectPosition: spread.imagePosition }} />
       ) : null}
-      {spread.prints?.map((p, k) => (
+      {show && spread.prints?.map((p, k) => (
         <figure key={k} className="jsc-print" data-tape={p.tape ? '' : undefined}
           style={{ left: p.x + '%', top: p.y + '%', width: p.w + '%', transform: 'rotate(' + (p.rotate ?? 0) + 'deg)' }}>
           <img src={p.src} alt="" draggable={false} decoding="async" style={{ maxWidth: 'none' }} />
@@ -188,6 +189,16 @@ export default function JournalSpreadCarousel({
   const n = spreads.length;
   const start = clamp(Math.round(initialIndex), 0, Math.max(0, n - 1));
   const [index, setIndex] = React.useState(start);
+  // spreads whose photos have been loaded: the open one and two either side, kept once loaded (no blank flash going back)
+  const [loaded, setLoaded] = React.useState(() => new Set());
+  React.useEffect(() => {
+    setLoaded((prev) => {
+      let changed = false;
+      const next = new Set(prev);
+      for (let i = index - 2; i <= index + 2; i++) if (!next.has(i)) { next.add(i); changed = true; }
+      return changed ? next : prev;
+    });
+  }, [index]);
   const [reduced, setReduced] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
   const rootRef = React.useRef(null);
@@ -289,7 +300,7 @@ export default function JournalSpreadCarousel({
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(root);
     const id = window.setInterval(() => {
-      if (touched.current || !visible || document.hidden || drag.current || document.querySelector('.st-backdrop')) return;
+      if (touched.current || !visible || document.hidden || drag.current) return;
       go(target.current >= n - 1 ? 0 : target.current + 1);
     }, autoPlay);
     return () => { window.clearInterval(id); io.disconnect(); };
@@ -388,7 +399,7 @@ export default function JournalSpreadCarousel({
                 {s.alt ? <span className="jsc-sr">{s.alt}</span> : null}
                 {['l', 'r'].map((side, k) => (
                   <div key={side} ref={(el) => { pages.current[i * 2 + k] = el; }} className="jsc-page" data-side={side}>
-                    <Sheet spread={s} />
+                    <Sheet spread={s} show={loaded.has(i)} />
                     <div className="jsc-gutter" />
                     <div className="jsc-shade" />
                   </div>

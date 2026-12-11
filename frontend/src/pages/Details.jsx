@@ -5,7 +5,6 @@ import NavBar from "../components/Navbar.jsx";
 
 import PastGallery from '../components/PastGallery.jsx';
 import AboutJournal from '../components/AboutJournal.jsx';
-import AboutStories from '../components/AboutStories.jsx';
 
 
 const Details = () => {
@@ -29,7 +28,6 @@ const Details = () => {
     return (
         <>
             <NavBar />
-            <AboutStories />
             <div className="details-main p-3 p-sm-5">
                 <div className="details-content position-relative">
                     {/* Title Section */}

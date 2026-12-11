@@ -17,7 +17,7 @@ PREFIX = 'html[data-theme="classic"]'
 
 SKIP = ('bootstrap-lite', 'index.css', 'themeEffects',
         'modern.css', 'StartingPage', 'PosterPage', 'FlagshipLoop', 'SiteFooter', 'LoadingAnimation', 'PaymentLoading',
-        'classic', 'Classic', 'light.css', 'old/', 'pages/admin/', 'AboutStories')
+        'classic', 'Classic', 'light.css', 'old/', 'pages/admin/')
 
 BG = {'f8fafc': '#06151c', 'f8f9fa': '#06151c', 'ffffff': '#0b1f29', 'f1f5f9': '#112a36', 'eff5e6': '#112a36', 'f7f9f4': '#0b1f29',
       'e2e8f0': '#14303d', 'cbd5e1': '#2b434d', '636b2f': '#6fdc7a', '4f5625': '#5ccb69'}
