@@ -276,15 +276,15 @@
                             "description": "infraX is the flagship event of STEPCONE-2027, a two-day competition that brings Civil Engineering together with IoT. Under the theme \"Sense. Solve. Build the Future.\", teams identify a real civil infrastructure problem, build a sensor-based prototype, test and calibrate it for accuracy, and demonstrate a working solution. The event tests civil relevance, technical rigor, innovation and real-world impact, and only the strongest teams progress through each stage.\n\nThe event follows a Real Problem → Sensor → Data → Solution workflow, run as six stages (nodes) across two days (9 AM – 5 PM each day).",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. PVR Narendra Babu",
-                                    "details": "ph: 9085884469",
-                                    "photo": "/Assets/faculty/52322.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. K Naga Rajesh",
                                     "details": "ph: 9985878956",
                                     "photo": "/Assets/faculty/51372.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. PVR Narendra Babu",
+                                    "details": "ph: 9085884469",
+                                    "photo": "/Assets/faculty/52322.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -399,15 +399,15 @@
                                     "designation": "Professor"
                                 },
                                 {
-                                    "name": "Dr. Bappa Mondal",
-                                    "details": "ph: 9475019618",
-                                    "photo": "/Assets/faculty/52055.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. G. Sasidhar",
                                     "details": "ph: 8978998539",
                                     "photo": "/Assets/faculty/51742.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Bappa Mondal",
+                                    "details": "ph: 9475019618",
+                                    "photo": "/Assets/faculty/52055.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -492,15 +492,15 @@
                             "description": "Silicon Innovatex is a flagship 12-hour Verilog and VLSI design challenge that tests participants' knowledge of digital logic design, Verilog programming and semiconductor design methodologies.\n\nThe event has three challenging rounds: Verilog coding, then gate-level design, and finally a complete RTL-to-GDS implementation challenge. Teams must show problem-solving ability, logical thinking, technical knowledge and practical design skills within a limited time, while gaining hands-on exposure to real-world VLSI design practices.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. B. Vasudeva",
-                                    "details": "ph: 8885684828",
-                                    "photo": "/Assets/faculty/52298.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Mr. PV Murali Krishna",
                                     "details": "ph: 9014389158",
                                     "photo": "/Assets/faculty/51159.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. B. Vasudeva",
+                                    "details": "ph: 8885684828",
+                                    "photo": "/Assets/faculty/52298.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -777,12 +777,6 @@
                             "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. P. Kedar",
-                                    "details": "ph: 7675875479",
-                                    "photo": "/Assets/faculty/87014.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Mr. Ch. Rakesh",
                                     "details": "ph: 9963210214",
                                     "photo": "/Assets/faculty/83752.webp",
@@ -792,6 +786,12 @@
                                     "name": "Mr. Soubhagya Ranjan Nayak",
                                     "details": "ph: 7008291182",
                                     "photo": "/Assets/faculty/83751.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. P. Kedar",
+                                    "details": "ph: 7675875479",
+                                    "photo": "/Assets/faculty/87014.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -875,15 +875,15 @@
                                     "designation": "Associate Professor"
                                 },
                                 {
-                                    "name": "Ms. Sucheta Krupalini Moharana",
-                                    "details": "ph: 8926377363",
-                                    "photo": "/Assets/faculty/83848.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Mrs. P. Padmavathi",
                                     "details": "ph: 8790852034",
                                     "photo": "/Assets/faculty/52081.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Ms. Sucheta Krupalini Moharana",
+                                    "details": "ph: 8926377363",
+                                    "photo": "/Assets/faculty/83848.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -971,15 +971,15 @@
                             "description": "AquaFlow is a hands-on technical event built around one simple question: how do you turn dirty, muddy water into clear water using nothing more than a few humble materials and good engineering thinking? Under the tagline Design. Filter. Purify., each team will plan, build and demonstrate its own water filtration model on the event day.\n\nTeams will begin by designing their filter, deciding which materials to use, in what order to layer them, and how to keep the water moving smoothly without clogging the system. They will then pour a standard sample of muddy water through the model and collect what comes out at the other end. Finally, they will present the before-and-after comparison to the judges, supported by observations on water clarity, filtration efficiency and flow rate, and explain the working principle behind every layer they chose.\n\nEvaluation will depend on how well the filter performs, how original and practical the design is, how neatly the model is built, and how clearly the team can explain it. The event encourages students to connect classroom ideas in water and environmental engineering with creative, low-cost, real-world problem solving. AquaFlow is a filtration demonstration: clear-looking water is not automatically safe to drink, and the filtered water must not be consumed.\n\nDesign Smart. Filter Pure. Win Big!",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. D Upendra",
-                                    "details": "ph: 9158817580",
-                                    "photo": "/Assets/faculty/52290.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. Madhava Krishna Reddy",
                                     "details": "ph: 8500016419",
                                     "photo": "/Assets/faculty/51871.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. D Upendra",
+                                    "details": "ph: 9158817580",
+                                    "photo": "/Assets/faculty/52290.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -1069,12 +1069,6 @@
                                     "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Dr. D Upendra",
-                                    "details": "ph: 9158817580",
-                                    "photo": "/Assets/faculty/52290.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. Bimalendu Dash",
                                     "details": "ph: 8249034185",
                                     "photo": "/Assets/faculty/51542.webp",
@@ -1084,6 +1078,12 @@
                                     "name": "Dr. Pandimani",
                                     "details": "ph: 8919117823",
                                     "photo": "/Assets/faculty/52074.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. D Upendra",
+                                    "details": "ph: 9158817580",
+                                    "photo": "/Assets/faculty/52290.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -1215,15 +1215,15 @@
                             "description": "Quantity Quest is a technical event designed to test participants' basic civil engineering knowledge, understanding of construction materials, and skills in quantity estimation. The event consists of six rounds, progressing from basic concepts to practical estimation challenges. Participants are evaluated based on their technical knowledge, accuracy, problem-solving ability, and speed.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. N Nageswara Reddy",
-                                    "details": "ph: 9550843890",
-                                    "photo": "/Assets/faculty/52284.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. S. Athibaranan",
                                     "details": "ph: 7708719634",
                                     "photo": "/Assets/faculty/52127.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. N Nageswara Reddy",
+                                    "details": "ph: 9550843890",
+                                    "photo": "/Assets/faculty/52284.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -1731,15 +1731,15 @@
                             "description": "Prompt Pilot is a prompt engineering puzzle race. Teams work through five encrypted levels, and each level's password has to be found by steering an AI model with well-crafted prompts and sharp reasoning.\n\nThe levels move from semantic riddles and code-debugging prompts to constraint puzzles, a controlled jailbreak of a sandboxed mock agent, and a final multimodal vault. Teams are ranked by the highest level they unlock, with ties broken by time, and their prompt logs are also reviewed for clarity and efficiency.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. A. Sri Jyosthsna",
-                                    "details": "ph: 9985461569",
-                                    "photo": "/Assets/faculty/52326.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Mr. D. Srinuvasa Rao",
                                     "details": "ph: 6281236826",
                                     "photo": "/Assets/faculty/52222.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. A. Sri Jyosthsna",
+                                    "details": "ph: 9985461569",
+                                    "photo": "/Assets/faculty/52326.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -2046,15 +2046,15 @@
                             "description": "A hands-on workshop on embedded systems: the basics and objectives, safety guidelines, the development boards with their pins and key peripherals, connecting components safely with the power off, uploading code with Arduino IDE / Python / PlatformIO and reading the outputs, then testing and fixing wiring and code.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. N. Chandrasekhar",
-                                    "details": "ph: 9494589236",
-                                    "photo": "/Assets/faculty/52272.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Mr. BMS Srinivas",
                                     "details": "ph: 9441353765",
                                     "photo": "/Assets/faculty/50902.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. N. Chandrasekhar",
+                                    "details": "ph: 9494589236",
+                                    "photo": "/Assets/faculty/52272.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -2182,15 +2182,15 @@
                             "description": "A full-day, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. M Harshavardhan",
-                                    "details": "ph: 7416454242",
-                                    "photo": "/Assets/faculty/84662.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. N. Lakshmi Devi",
                                     "details": "ph: 8106226066",
                                     "photo": "/Assets/faculty/51362.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. M Harshavardhan",
+                                    "details": "ph: 7416454242",
+                                    "photo": "/Assets/faculty/84662.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -2260,15 +2260,15 @@
                             "description": "PredictX is a full-day, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mrs. S Geetha",
-                                    "details": "ph: 7659082845",
-                                    "photo": "/Assets/faculty/87017.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Ms. Ch. Bharathi",
                                     "details": "ph: 9989589905",
                                     "photo": "/Assets/faculty/52108.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mrs. S Geetha",
+                                    "details": "ph: 7659082845",
+                                    "photo": "/Assets/faculty/87017.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -2498,15 +2498,15 @@
                             "description": "MindRush is a lively, fast-paced event that brings together fun and brainwork. Teams of two will race through three rounds of emoji guessing, number puzzles, and code-breaking, where a bit of creativity, sharp observation, and quick thinking will matter more than anything else. The rounds start light and playful, then slowly turn into a real test of logic, with a few Civil Engineering terms hidden in the mix. Every team gets the same challenges, so it all comes down to how well the two of you think and work together under the clock.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. A. Priyanka",
-                                    "details": "ph: 8985021263",
-                                    "photo": "/Assets/faculty/52323.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "V. Priya",
                                     "details": "ph: 7402317672",
                                     "photo": "/Assets/faculty/52191.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. A. Priyanka",
+                                    "details": "ph: 8985021263",
+                                    "photo": "/Assets/faculty/52323.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -2917,15 +2917,15 @@
                             "description": "Electro Hunt is a fun spot event for individual participants from all branches. It builds observation skills, basic electrical awareness and quick thinking.\n\nThere are three levels: Word Hunt, where you find component names hidden in a letter grid; Components Hunt, where you identify components from pictures; and Match the Component, where you match each component with its function.\n\nNo advanced electrical knowledge is needed. The participant with the highest combined score across all three levels wins.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr R Ramakrishna",
-                                    "details": "ph: 9701588889",
-                                    "photo": "/Assets/faculty/50903.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. M. Venkatesh",
                                     "details": "ph: 9440735056",
                                     "photo": "/Assets/faculty/50901.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr R Ramakrishna",
+                                    "details": "ph: 9701588889",
+                                    "photo": "/Assets/faculty/50903.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -3219,15 +3219,15 @@
                             "description": "Sink or Swim is a lively prediction game on physics and intuition. Objects are shown one at a time and teams have 10 seconds to predict whether each one will float or sink, before it is dropped into a clear water tank in front of everyone.\n\nThe objects get trickier as the game goes on, from everyday items to deceptive ones like diet and regular soda cans or hollow metal shapes, ending in a head-to-head buzzer final.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. S. Ravi Shankar",
-                                    "details": "ph: 9849992941",
-                                    "photo": "/Assets/faculty/83847.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Ms. B. Padmaja",
                                     "details": "ph: 7416620642",
                                     "photo": "/Assets/faculty/52213.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. S. Ravi Shankar",
+                                    "details": "ph: 9849992941",
+                                    "photo": "/Assets/faculty/83847.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -3283,15 +3283,15 @@
                             "description": "Esports Arena is a BGMI squad tournament run under competitive esports rules. Squads of four play custom rooms on Erangel and Miramar and earn points for placement and eliminations.\n\nIt rewards teamwork, communication, strategy and composure under pressure, with a semi-final on Miramar and a grand final on Erangel for the top 16 squads.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. MD. Aamir Sohail",
-                                    "details": "ph: 8271640237",
-                                    "photo": "/Assets/faculty/84403.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Mr. Chanti",
                                     "details": "ph: 9704435199",
                                     "photo": "/Assets/faculty/52160.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. MD. Aamir Sohail",
+                                    "details": "ph: 8271640237",
+                                    "photo": "/Assets/faculty/84403.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],

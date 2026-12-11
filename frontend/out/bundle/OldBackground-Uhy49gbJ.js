@@ -1,1 +1,0 @@
-import{j as i}from"./index-S2Rt7VVg.js";import{L as o}from"./LivingCircuit-C6cijIM6.js";import"./react-Drw_hj5y.js";import"./theme-CVwr_CQl.js";const e=()=>i.jsx("div",{className:"old-home",children:i.jsx(o,{fixed:!0})});export{e as default};

@@ -4,6 +4,7 @@ import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../utils/session.js';
 import './EventPage.css';
 import { posterFor } from '../utils/eventPosters.js';
+import facultyJoined from '../data/facultyJoined.json';
 import { PATHS, BASE } from '../utils/paths.js';
 import { findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
@@ -18,7 +19,9 @@ const TBA = /^\s*(to be (informed|announced)|tba|-)?\s*$/i;
 
 // Fields shown in their own places on the page; anything else that is text or a list gets a section of its own.
 // Faculty order on the page: Professors first, then Associate Professors, then Assistant Professors, then anyone
-// without a designation. People of the same rank keep the order they were entered in.
+// without a designation. Within the same rank, whoever joined GMRIT earliest comes first (dates from the GMRIT
+// faculty directory, keyed by the faculty ID in the photo file name); people without a known date follow, in the
+// order they were entered.
 const facultyRank = (p) => {
   const d = String(p?.designation || '').toLowerCase();
   if (d.includes('associate')) return 2;
@@ -26,7 +29,13 @@ const facultyRank = (p) => {
   if (d.includes('professor') || d.includes('hod') || d.includes('dean') || d.includes('principal')) return 1;
   return 4;
 };
-const byRank = (list) => list.map((p, i) => [p, i]).sort((a, b) => facultyRank(a[0]) - facultyRank(b[0]) || a[1] - b[1]).map(([p]) => p);
+const joinedOn = (p) => {
+  const id = String(p?.photo || '').match(/faculty\/([^/.]+)\.webp/i)?.[1];
+  return (id && facultyJoined[id]?.joined) || '9999-12-31';
+};
+const byRank = (list) => list.map((p, i) => [p, i])
+  .sort((a, b) => facultyRank(a[0]) - facultyRank(b[0]) || joinedOn(a[0]).localeCompare(joinedOn(b[0])) || a[1] - b[1])
+  .map(([p]) => p);
 
 const HANDLED = new Set(['id', 'name', 'dept', 'image', 'ruleBook', 'description', 'facultyCoordinators', 'studentCoordinators',
   'externalJudges', 'teamTarget', 'externalTeamsTarget', 'internalTeamsTarget', 'registrationFee', 'teamSize', 'firstPrize',
