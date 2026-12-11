@@ -27,11 +27,16 @@ if ($action === 'login') {
     out(['ok' => true, 'token' => make_token($CFG['secret'], 7 * 86400)]);
 }
 
+// Public: is the treasurer dashboard turned on? (the /treasurer page shows a blank white page when it is off)
+if ($action === 'treasurer_status') {
+    out(['ok' => true, 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
+}
+
 // ---- Everything below needs a valid token ------------------------------
 require_auth($CFG);
 
 if ($action === 'status') {
-    out(['ok' => true, 'site_on' => !is_file(FLAG_FILE)]);
+    out(['ok' => true, 'site_on' => !is_file(FLAG_FILE), 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
 }
 
 if ($action === 'site') {
@@ -44,6 +49,18 @@ if ($action === 'site') {
     }
     audit('SITE ' . ($on ? 'ON' : 'OFF'));
     out(['ok' => true, 'site_on' => !is_file(FLAG_FILE)]);
+}
+
+if ($action === 'treasurer') {
+    if ($method !== 'POST') fail('POST required', 405);
+    $on = (bool) (body()['on'] ?? false);
+    if ($on) {
+        @unlink(TREASURER_OFF_FILE);
+    } else {
+        if (@file_put_contents(TREASURER_OFF_FILE, date('c')) === false) fail('Could not write switch file (check folder permissions)', 500);
+    }
+    audit('TREASURER ' . ($on ? 'ON' : 'OFF'));
+    out(['ok' => true, 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
 }
 
 if ($action === 'audit_log') {

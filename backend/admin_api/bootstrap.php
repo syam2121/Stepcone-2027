@@ -15,6 +15,7 @@ $CFG = require $cfgFile;
 
 const STATE_DIR = __DIR__ . '/state';
 const FLAG_FILE = STATE_DIR . '/site_off.flag';
+const TREASURER_OFF_FILE = STATE_DIR . '/treasurer_off.flag';   // present = the treasurer dashboard is turned off
 
 function cors(array $cfg): void
 {

@@ -43,6 +43,8 @@ const Details = lazy(() => import('./pages/Details.jsx'));
 const Privacy_policy = lazy(() => import('./pages/Privacy_policy.jsx'));
 const Terms_conditions = lazy(() => import('./pages/Terms_conditions.jsx'));
 const Admin_Login = lazy(() => import('./pages/admin/Admin_Login.jsx'));
+const TreasurerGate = lazy(() => import('./pages/admin/TreasurerDashboard.jsx'));
+const TreasurerScreen = lazy(() => import('./pages/admin/TreasurerDashboard.jsx').then((m) => ({ default: m.TreasurerScreen })));
 const CheckoutEvent = lazy(() => import('./pages/CheckoutEvent.jsx'));
 
 
@@ -92,8 +94,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/B90sc86-2025-adm-g19M98R/certificates" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=certificates" replace />} />
           <Route path="/B90sc86-2025-adm-g19M98R/stepcone-queries" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=queries" replace />} />
           <Route path="/90sc86-2025-adm-g19M98R/stepcone-queries" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=queries" replace />} />
-          <Route path="/treasurer-dashboard" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=finance" replace />} />
-          <Route path="/treasurer" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=finance" replace />} />
+          <Route path="/treasurer-dashboard" element={<Navigate to="/treasurer" replace />} />
+          <Route path="/treasurer" element={<TreasurerGate><RequireAdmin><TreasurerScreen /></RequireAdmin></TreasurerGate>} />
           <Route path="/treasurer-dashboard/stepcone-queries" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=queries" replace />} />
           <Route path="/admin-control/*" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=system" replace />} />
           <Route path="/spocs" element={<SpocDashboard />} />

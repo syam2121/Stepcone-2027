@@ -5,7 +5,6 @@ import AdminShell, { ADMIN_BASE_PATH } from './AdminShell';
 const AdminOverview = lazy(() => import('./components/AdminOverview'));
 const AdminRegistrations = lazy(() => import('./components/AdminRegistrations'));
 const AdminCertificates = lazy(() => import('./components/AdminCertificates'));
-const AdminFinance = lazy(() => import('./components/AdminFinance'));
 const AdminPeople = lazy(() => import('./components/AdminPeople'));
 const AdminSystem = lazy(() => import('./components/AdminSystem'));
 const AdminSettings = lazy(() => import('./AdminSettings'));
@@ -16,7 +15,6 @@ const VALID_SECTIONS = new Set([
   'overview',
   'registrations',
   'certificates',
-  'finance',
   'settings',
   'people',
   'spocs',
@@ -27,8 +25,7 @@ const VALID_SECTIONS = new Set([
 const SECTION_META = {
   overview: ['Overview & Analytics', 'Central, department, and event metrics across STEPCONE 2027'],
   registrations: ['Registrations & Attendance', 'Filter participants, reset passwords, mark attendance, and export reports'],
-  certificates: ['Certificates & Verification', 'Design templates, generate verifiable SC27 IDs, and email attended participants'],
-  finance: ['Finance & Treasurer', 'Revenue targets, external packages, pending approvals, and non-registered analytics'],
+  certificates: ['Certificates', 'Design templates, generate SC27 certificate IDs, and email attended participants'],
   settings: ['Events, Fees & Registration Gates', 'Add/edit events, prizes, coordinators, WhatsApp links, SOP PDFs, posters, slot caps, and theme gates'],
   people: ['Faculty, Team & Crew', 'Manage faculty convenors, department reps, and tech crew'],
   spocs: ['Department SPOCs', 'Approve department leads, assign coverage slots, and monitor coordination'],
@@ -52,8 +49,10 @@ export default function StepconeAdmin({ initialSection }) {
   const [regPreset, setRegPreset] = useState(null);
 
   useEffect(() => {
+    // Finance moved to its own Treasurer dashboard: old ?tab=finance links go there
+    if (new URLSearchParams(location.search).get('tab') === 'finance') { navigate('/treasurer', { replace: true }); return; }
     setSection(resolveInitialSection(initialSection, location.search));
-  }, [initialSection, location.search]);
+  }, [initialSection, location.search, navigate]);
 
   const selectSection = (next) => {
     if (!VALID_SECTIONS.has(next)) return;
@@ -98,7 +97,6 @@ export default function StepconeAdmin({ initialSection }) {
         )}
         {section === 'registrations' && <AdminRegistrations preset={regPreset} />}
         {section === 'certificates' && <AdminCertificates />}
-        {section === 'finance' && <AdminFinance onEditEvent={openEventEditor} />}
         {section === 'settings' && <AdminSettings focusEvent={focusEvent} />}
         {section === 'people' && <AdminPeople />}
         {section === 'spocs' && <AdminSpocs />}
