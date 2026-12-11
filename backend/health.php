@@ -21,6 +21,11 @@ try {
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $db->query('SELECT 1')->fetchColumn();
     $checks['database'] = ['ok' => true, 'ms' => (int) round((microtime(true) - $t) * 1000)];
+    // server setting that decides whether reused connections could read old data (the code switches it on per request)
+    try {
+        $checks['database']['server_autocommit'] = (int) $db->query('SELECT @@GLOBAL.autocommit')->fetchColumn();
+        $checks['database']['session_autocommit'] = (int) $db->query('SELECT @@SESSION.autocommit')->fetchColumn();
+    } catch (Throwable $e) { /* not important enough to fail the check */ }
 } catch (Throwable $e) {
     error_log('health: database: ' . $e->getMessage());
     $checks['database'] = ['ok' => false];

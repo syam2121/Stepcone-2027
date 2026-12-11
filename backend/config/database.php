@@ -43,6 +43,10 @@ function sc_pdo(): PDO
     $c = sc_conf();
     // persistent: the connection to the (remote) database is reused between requests instead of opened again each time
     $pdo = new PDO("mysql:host={$c['db_host']};" . (!empty($c['db_port']) ? "port={$c['db_port']};" : '') . "dbname={$c['db_name']};charset=utf8mb4", $c['db_user'], $c['db_pass'], [PDO::ATTR_PERSISTENT => true]);
+    // A reused (persistent) connection can still hold a read snapshot from an earlier request when the server runs
+    // with autocommit off: the admin panel and profile then keep seeing old data (new payments, edits made in
+    // phpMyAdmin). End any such snapshot and switch autocommit on, so every request reads the current data.
+    sc_fresh_session($pdo);
     sc_install_once($pdo);   // first run on a new server: create the tables and load the student logins (once)
     return $pdo;
 }
@@ -60,7 +64,24 @@ function sc_mysqli()
 {
     $c = sc_conf();
     if (!is_file(sc_install_marker())) { try { sc_pdo(); } catch (Throwable $e) { /* the mysqli connection below reports it */ } }
-    return @mysqli_connect('p:' . $c['db_host'], $c['db_user'], $c['db_pass'], $c['db_name'], (int) ($c['db_port'] ?? 3306));
+    $link = @mysqli_connect('p:' . $c['db_host'], $c['db_user'], $c['db_pass'], $c['db_name'], (int) ($c['db_port'] ?? 3306));
+    if ($link) {
+        // same as sc_fresh_session(): no stale snapshot left over from an earlier request on this reused connection
+        @mysqli_query($link, 'COMMIT');
+        @mysqli_autocommit($link, true);
+    }
+    return $link;
+}
+
+/** Ends any transaction left open on a reused connection and turns autocommit on (see sc_pdo). */
+function sc_fresh_session(PDO $pdo): void
+{
+    try {
+        $pdo->exec('COMMIT');
+        $pdo->exec('SET SESSION autocommit = 1');
+    } catch (Throwable $e) {
+        error_log('sc_fresh_session: ' . $e->getMessage());
+    }
 }
 
 require_once __DIR__ . '/install.php';
