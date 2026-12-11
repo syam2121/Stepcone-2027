@@ -1063,7 +1063,7 @@
     .flow-branches--split {
         grid-template-columns: 1fr 1fr;
         gap: 32px;
-        align-items: stretch;
+        align-items: start;
         width: min(1080px, 100%);
         margin-inline: auto;
     }
@@ -1072,15 +1072,10 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        height: 100%;
     }
     .central-branch > .flow-node-button,
     .departmental-branch > .dept-branch-head {
         width: min(320px, 100%);
-    }
-    .central-branch > .central-flow-list,
-    .departmental-branch > .central-flow-list {
-        flex: 1;
     }
 }
 .departmental-branch { align-items: center; }
@@ -1112,8 +1107,6 @@
     color: var(--t-text-2, #475569);
 }
 .dept-sub .dept-leaf-grid { justify-content: flex-start; }
-.central-branch > .central-flow-list > .central-open-all,
-.departmental-branch > .central-flow-list > .central-open-all { margin-top: auto; }
 /* hovered row or chip turns green: its name (and the category subtitle) take the dark text of the hover style */
 html[data-theme] .dept-leaf-node:hover .dept-leaf-name,
 html[data-theme] .dept-leaf-node:hover .dept-leaf-name * { color: inherit; }
