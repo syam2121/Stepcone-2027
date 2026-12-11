@@ -100,7 +100,7 @@ $notes = [
                 <div class="d-flex flex-wrap gap-2 mt-2">
                     <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-go">Go to Profile</a>
                     <?php if ($ok && $waLink !== ''): ?>
-                        <a href="<?php echo sc_h($waLink); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success text-white">Join Event WhatsApp Group</a>
+                        <a href="<?php echo sc_h($waLink); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success text-white">Join the WhatsApp group</a>
                     <?php endif; ?>
                 </div>
             </div>

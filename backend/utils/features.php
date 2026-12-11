@@ -11,12 +11,29 @@ function sc_wa_file(): string
     return dirname(__DIR__) . '/admin_api/content/whatsapp_links.json';
 }
 
-function sc_wa_load_all(): array
+/** WhatsApp group links shipped with the site (config/whatsapp_links.json, not reachable from a browser). */
+function sc_wa_defaults(): array
 {
-    $f = sc_wa_file();
+    $f = dirname(__DIR__) . '/config/whatsapp_links.json';
     if (!is_file($f)) return [];
     $data = json_decode((string) file_get_contents($f), true);
     return is_array($data) ? $data : [];
+}
+
+/** Every event's WhatsApp link: the shipped list, with anything set in the admin panel taking priority. */
+function sc_wa_load_all(): array
+{
+    $saved = [];
+    $f = sc_wa_file();
+    if (is_file($f)) {
+        $data = json_decode((string) file_get_contents($f), true);
+        if (is_array($data)) $saved = $data;
+    }
+    $all = sc_wa_defaults();
+    foreach ($saved as $k => $v) {
+        if (trim((string) $v) !== '') $all[$k] = $v;
+    }
+    return $all;
 }
 
 function sc_wa_get(string $eventName): string

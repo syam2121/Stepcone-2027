@@ -326,16 +326,16 @@ function sc_send_with_fallback(PHPMailer $mail): bool
     }
 }
 
-/** Private per-event WhatsApp invite URL configured in admin_api/content/whatsapp_links.json (or event fallback). */
+/** Private per-event WhatsApp invite URL: admin panel setting, then config/whatsapp_links.json, then the event's own field. */
 function sc_wa_event_link(string $eventName): string
 {
-    $f = __DIR__ . '/admin_api/content/whatsapp_links.json';
-    if (is_file($f)) {
+    // set in the admin panel first, then the list shipped with the site (config/whatsapp_links.json)
+    foreach ([__DIR__ . '/admin_api/content/whatsapp_links.json', __DIR__ . '/config/whatsapp_links.json'] as $f) {
+        if (!is_file($f)) continue;
         $map = json_decode((string) file_get_contents($f), true);
-        if (is_array($map)) {
-            $url = trim((string) ($map[trim($eventName)] ?? ''));
-            if ($url !== '' && preg_match('#^https://#i', $url)) return $url;
-        }
+        if (!is_array($map)) continue;
+        $url = trim((string) ($map[trim($eventName)] ?? ''));
+        if ($url !== '' && preg_match('#^https://#i', $url)) return $url;
     }
     $ev = sc_find_event($eventName);
     $fallback = is_array($ev) ? trim((string) ($ev['whatsappLink'] ?? '')) : '';
