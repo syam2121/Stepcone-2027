@@ -196,3 +196,12 @@
   .old-home .hero2-word i { opacity: 1; transform: none; filter: none; animation: none !important; }
   .old-home .hero2 :is(.hero2-word, .hero2-year) { animation: none !important; }
 }
+
+/* Equal side space: the text, the infinity loop, the stats bar and the header all sit one gutter in from the edges */
+@media (min-width: 992px) {
+  .old-home { --hero-gutter: clamp(32px, 5.5vw, 112px); }
+  .old-home .hero2-inner { width: 100%; padding-left: var(--hero-gutter); padding-right: var(--hero-gutter); }
+  .old-home .hero2 .inf-loop { left: calc(100% - var(--hero-gutter) - min(760px, 45vw) / 2); }
+  .old-home .hero2-stats { width: calc(100% - 2 * var(--hero-gutter)); }
+  body:has(.old-home) .nb-in { width: 100%; padding-left: clamp(32px, 5.5vw, 112px); padding-right: clamp(32px, 5.5vw, 112px); }
+}
