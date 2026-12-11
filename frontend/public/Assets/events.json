@@ -271,7 +271,7 @@
                             "dept": "CIVIL",
                             "name": "infraX – The Smart Civil Innovation Challenge",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/infraX.webp",
                             "ruleBook": "/EVENT_SOP/CE/infraX_The_Smart_Civil_Innovation_Challenge_SOP.pdf",
                             "description": "infraX is the flagship event of STEPCONE-2027, a two-day competition that brings Civil Engineering together with IoT. Under the theme \"Sense. Solve. Build the Future.\", teams identify a real civil infrastructure problem, build a sensor-based prototype, test and calibrate it for accuracy, and demonstrate a working solution. The event tests civil relevance, technical rigor, innovation and real-world impact, and only the strongest teams progress through each stage.\n\nThe event follows a Real Problem → Sensor → Data → Solution workflow, run as six stages (nodes) across two days (9 AM – 5 PM each day).",
                             "facultyCoordinators": [
@@ -966,7 +966,7 @@
                             "dept": "CIVIL",
                             "name": "AquaFlow",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/AquaFlow.webp",
                             "ruleBook": "/EVENT_SOP/CE/AquaFlow_SOP.pdf",
                             "description": "AquaFlow is a hands-on technical event built around one simple question: how do you turn dirty, muddy water into clear water using nothing more than a few humble materials and good engineering thinking? Under the tagline Design. Filter. Purify., each team will plan, build and demonstrate its own water filtration model on the event day.\n\nTeams will begin by designing their filter, deciding which materials to use, in what order to layer them, and how to keep the water moving smoothly without clogging the system. They will then pour a standard sample of muddy water through the model and collect what comes out at the other end. Finally, they will present the before-and-after comparison to the judges, supported by observations on water clarity, filtration efficiency and flow rate, and explain the working principle behind every layer they chose.\n\nEvaluation will depend on how well the filter performs, how original and practical the design is, how neatly the model is built, and how clearly the team can explain it. The event encourages students to connect classroom ideas in water and environmental engineering with creative, low-cost, real-world problem solving. AquaFlow is a filtration demonstration: clear-looking water is not automatically safe to drink, and the filtered water must not be consumed.\n\nDesign Smart. Filter Pure. Win Big!",
                             "facultyCoordinators": [
@@ -1058,7 +1058,7 @@
                             "dept": "CIVIL",
                             "name": "Bridge Forge",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/Bridge_Forge.webp",
                             "ruleBook": "/EVENT_SOP/CE/Bridge_Forge_SOP.pdf",
                             "description": "The primary objective of Bridge Forge is to evaluate students' fundamental knowledge of structural mechanics, truss load distribution, material efficiency, and precision craftsmanship. Participants should design an AutoCAD model and construct miniature scale model bridges using specified wooden/popsicle or bamboo sticks and adhesive, which are subsequently subjected to dead-weight load testing and vibration testing.",
                             "facultyCoordinators": [
@@ -1143,7 +1143,7 @@
                             "dept": "CIVIL",
                             "name": "Civil Quest",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/Civil_Quest.webp",
                             "ruleBook": "/EVENT_SOP/CE/Civil_Quest_SOP.pdf",
                             "description": "A Civil Engineering-based campus treasure hunt where every location clue requires solving a civil engineering question, structural schematic, or surveying puzzle.\n\nThe participant team should crack the questions related to civil engineering to find the location of the key. The first team which will find and open the box will be considered as winner.\n\nThink. Solve. Discover. Conquer!",
                             "facultyCoordinators": [
@@ -1210,7 +1210,7 @@
                             "dept": "CIVIL",
                             "name": "Quantity Quest",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/Quantity_Quest.webp",
                             "ruleBook": "/EVENT_SOP/CE/Quantity_Quest_SOP.pdf",
                             "description": "Quantity Quest is a technical event designed to test participants' basic civil engineering knowledge, understanding of construction materials, and skills in quantity estimation. The event consists of six rounds, progressing from basic concepts to practical estimation challenges. Participants are evaluated based on their technical knowledge, accuracy, problem-solving ability, and speed.",
                             "facultyCoordinators": [
@@ -2493,7 +2493,7 @@
                             "dept": "CIVIL",
                             "name": "MindRush",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/MindRush.webp",
                             "ruleBook": "/EVENT_SOP/CE/MindRush_SOP.pdf",
                             "description": "MindRush is a lively, fast-paced event that brings together fun and brainwork. Teams of two will race through three rounds of emoji guessing, number puzzles, and code-breaking, where a bit of creativity, sharp observation, and quick thinking will matter more than anything else. The rounds start light and playful, then slowly turn into a real test of logic, with a few Civil Engineering terms hidden in the mix. Every team gets the same challenges, so it all comes down to how well the two of you think and work together under the clock.",
                             "facultyCoordinators": [
@@ -2576,7 +2576,7 @@
                             "dept": "CIVIL",
                             "name": "Bottle Logic",
                             "date": "",
-                            "poster": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/Bottle_Logic.webp",
                             "ruleBook": "/EVENT_SOP/CE/Bottle_Logic_SOP.pdf",
                             "description": "Bottle Logic is a fast-paced, four-round challenge of observation, logic and teamwork. Teams start by recreating a colour sequence of bottles, move on to mystery bottles hiding clues and riddles, build the tallest stable bottle tower, and the top two teams meet in a final round of quick-thinking puzzles and colour identification tasks.\n\nThink Smart. Play Smart. Win Big!",
                             "facultyCoordinators": [
