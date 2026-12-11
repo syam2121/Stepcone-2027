@@ -869,16 +869,16 @@
                             "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Ms. Sucheta Krupalini Moharana",
-                                    "details": "ph: 8926377363",
-                                    "photo": "/Assets/faculty/83848.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. Ch. Shekar",
                                     "details": "ph: 9949006418",
                                     "photo": "/Assets/faculty/52204.webp",
                                     "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Ms. Sucheta Krupalini Moharana",
+                                    "details": "ph: 8926377363",
+                                    "photo": "/Assets/faculty/83848.webp",
+                                    "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Mrs. P. Padmavathi",
@@ -1148,16 +1148,16 @@
                             "description": "A Civil Engineering-based campus treasure hunt where every location clue requires solving a civil engineering question, structural schematic, or surveying puzzle.\n\nThe participant team should crack the questions related to civil engineering to find the location of the key. The first team which will find and open the box will be considered as winner.\n\nThink. Solve. Discover. Conquer!",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. BAV Ram Kumar",
-                                    "details": "ph: 9849556438",
-                                    "photo": "/Assets/faculty/51740.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. Arun Solomon",
                                     "details": "ph: 8903842670",
                                     "photo": "/Assets/faculty/52059.webp",
                                     "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Dr. BAV Ram Kumar",
+                                    "details": "ph: 9849556438",
+                                    "photo": "/Assets/faculty/51740.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1307,16 +1307,16 @@
                             "description": "Hydro Thrust tests participants' knowledge of rocket design, basic aerodynamics and thrust generation using water as a propellant. Teams design and launch water rockets powered by pressurised air and water, aiming for maximum range and flight duration.\n\nThe event has three rounds: an inspection round that checks each rocket's construction, design, stability and safety; a range challenge where the rocket must cover at least 50 metres at the given pressure; and a duration challenge for the longest possible flight time.\n\nIt offers hands-on exposure to aerodynamics, propulsion and rocket design while encouraging creativity, teamwork and safe engineering practice.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. U. Sudhakar",
-                                    "details": "ph: 9494473969",
-                                    "photo": "/Assets/faculty/50984.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. S. Ravibabu",
                                     "details": "ph: 9179637829",
                                     "photo": "/Assets/faculty/50729.webp",
                                     "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Dr. U. Sudhakar",
+                                    "details": "ph: 9494473969",
+                                    "photo": "/Assets/faculty/50984.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1401,16 +1401,16 @@
                             "description": "Machine Craft is a four-hour mechanical engineering challenge that tests participants' knowledge of mechanical components, tools, fasteners and assembly techniques.\n\nIt has three rounds: a quiz on mechanical basics and component identification, a hands-on round where teams assemble a dismantled mechanical unit with the tools and parts provided, and a final round in which the top five teams demonstrate their unit and explain its working principle, assembly sequence, safety and troubleshooting.\n\nThe event gives practical exposure to mechanical assembly and real-world engineering practice, rewarding teamwork, coordination and safe tool handling.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. Y. Shireesha",
-                                    "details": "ph: 7382072136",
-                                    "photo": "/Assets/faculty/51165.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. Ch. Vinodh Babu",
                                     "details": "ph: 9490202448",
                                     "photo": "/Assets/faculty/51070.webp",
                                     "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Dr. Y. Shireesha",
+                                    "details": "ph: 7382072136",
+                                    "photo": "/Assets/faculty/51165.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -1737,14 +1737,14 @@
                                     "designation": "Assistant Professor"
                                 },
                                 {
-                                    "name": "Mrs. Santhoshi",
-                                    "details": "ph: 9440669592"
-                                },
-                                {
                                     "name": "Mr. D. Srinuvasa Rao",
                                     "details": "ph: 6281236826",
                                     "photo": "/Assets/faculty/52222.webp",
                                     "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mrs. Santhoshi",
+                                    "details": "ph: 9440669592"
                                 }
                             ],
                             "studentCoordinators": [
@@ -2100,16 +2100,16 @@
                             "description": "Quantum Nexus is a three-hour introductory workshop on quantum technology and how it may shape the future.\n\nYou will learn how quantum computers differ from classical ones, the basics of qubits, superposition, entanglement and quantum gates, and simple quantum circuits and algorithms. The session also covers applications in healthcare, drug discovery, material science and secure communication.\n\nA hands-on session uses beginner-friendly simulation tools to build and observe a basic quantum circuit, followed by a look at current challenges and future career opportunities.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. P. Upendra",
-                                    "details": "ph: 6302982459",
-                                    "photo": "/Assets/faculty/51273.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
                                     "name": "Dr. M. Rambabu",
                                     "details": "ph: 9985456004",
                                     "photo": "/Assets/faculty/50243.webp",
                                     "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Dr. P. Upendra",
+                                    "details": "ph: 6302982459",
+                                    "photo": "/Assets/faculty/51273.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
@@ -2341,14 +2341,14 @@
                             "description": "CyberNex is a full-day, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Mr. I Siva Santosh",
-                                    "details": "ph: 9346536083 / 8096250688"
-                                },
-                                {
                                     "name": "Mr. Srinivas",
                                     "details": "ph: 9550322799",
                                     "photo": "/Assets/faculty/87536.webp",
                                     "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. I Siva Santosh",
+                                    "details": "ph: 9346536083 / 8096250688"
                                 }
                             ],
                             "studentCoordinators": [
@@ -3149,18 +3149,18 @@
                             "description": "Meme Mania is a timed meme-making contest about engineering and campus life: exam stress, coding bugs, placement season and hostel life. Participants make original memes in short sprints, and the best ones are screened for the audience.\n\nIt rewards relatable humour, original wit and clean design. Memes must be original and free of vulgarity, politics, religion or personal attacks.",
                             "facultyCoordinators": [
                                 {
+                                    "name": "Mr. Deepak",
+                                    "details": "ph: 7396736427",
+                                    "photo": "/Assets/faculty/87015.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
                                     "name": "Mr. Y Naga Pramod Kumar",
                                     "details": "ph: 9346881060"
                                 },
                                 {
                                     "name": "Ms. B. Soujanya",
                                     "details": "ph: 6301689915"
-                                },
-                                {
-                                    "name": "Mr. Deepak",
-                                    "details": "ph: 7396736427",
-                                    "photo": "/Assets/faculty/87015.webp",
-                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [

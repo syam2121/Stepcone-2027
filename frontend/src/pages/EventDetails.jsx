@@ -17,6 +17,17 @@ const CATEGORY_LABELS = { central: 'Central', signature: 'Signature', frontline:
 const TBA = /^\s*(to be (informed|announced)|tba|-)?\s*$/i;
 
 // Fields shown in their own places on the page; anything else that is text or a list gets a section of its own.
+// Faculty order on the page: Professors first, then Associate Professors, then Assistant Professors, then anyone
+// without a designation. People of the same rank keep the order they were entered in.
+const facultyRank = (p) => {
+  const d = String(p?.designation || '').toLowerCase();
+  if (d.includes('associate')) return 2;
+  if (d.includes('assistant')) return 3;
+  if (d.includes('professor') || d.includes('hod') || d.includes('dean') || d.includes('principal')) return 1;
+  return 4;
+};
+const byRank = (list) => list.map((p, i) => [p, i]).sort((a, b) => facultyRank(a[0]) - facultyRank(b[0]) || a[1] - b[1]).map(([p]) => p);
+
 const HANDLED = new Set(['id', 'name', 'dept', 'image', 'ruleBook', 'description', 'facultyCoordinators', 'studentCoordinators',
   'externalJudges', 'teamTarget', 'externalTeamsTarget', 'internalTeamsTarget', 'registrationFee', 'teamSize', 'firstPrize',
   'secondPrize', 'date', 'problemStatements', 'expectedNoOfParticipants', 'facultySpoc', 'schedule', 'rounds', 'agenda',
@@ -231,7 +242,7 @@ const EventDetails = () => {
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
       date: asList(event.date)[0] || '',
-      faculty: (event.facultyCoordinators || []).filter((p) => p && p.name),
+      faculty: byRank((event.facultyCoordinators || []).filter((p) => p && p.name)),
       students: (event.studentCoordinators || []).filter((p) => p && p.name),
       judges: (event.externalJudges || []).filter((p) => p && p.name),
     };
