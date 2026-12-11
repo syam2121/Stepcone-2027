@@ -8,7 +8,6 @@ import { PATHS, LEGACY_ROUTES, APP_BASE } from './utils/paths.js';
 
 import ScrollToTop from './components/ScrollToTop.jsx';
 import RouteTitle from './components/RouteTitle.jsx';
-import TechCrewPopup from './components/TechCrewPopup.jsx';
 import OfflineBar from './components/OfflineBar.jsx';
 import SiteBackground from './components/SiteBackground.jsx';
 import './utils/network.js';
@@ -68,7 +67,6 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter basename={APP_BASE.replace(/\/$/, '')}>
       <ScrollToTop />
       <RouteTitle />
-      <TechCrewPopup />
       <OfflineBar />
       <SiteBackground />
       <Suspense fallback={<RouteLoading />}>
