@@ -249,3 +249,15 @@ html:not([data-mode="light"]) body .details-main .details-text p { color: #fffff
 
 /* the STEPCONE 2026 journal at the top of the About page */
 .details-journal { width: min(1200px, 100%); margin: 8px auto 28px; }
+
+/* Larger text on the About page */
+.details-title { font-size: 2.6rem; }
+.details-text { font-size: 20px; line-height: 1.75; }
+@media (max-width: 768px) {
+    .details-title { font-size: 1.9rem; }
+    .details-text { font-size: 18px; line-height: 1.7; word-spacing: 2px; }
+}
+@media (max-width: 480px) {
+    .details-title { font-size: 1.6rem; }
+    .details-text { font-size: 17.5px; word-spacing: 0; }
+}

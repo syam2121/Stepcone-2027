@@ -202,3 +202,12 @@
 @media (max-width: 560px) { .pg .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
 .pg .pg-tile { min-height: 0; height: auto; }
 .pg .pg-tile img { position: absolute; inset: 0; }
+
+/* Larger text in the photo gallery */
+.pg .pg-eyebrow { font-size: 1rem; }
+.pg .pg-title { font-size: clamp(1.9rem, 3.8vw, 2.9rem); }
+.pg .pg-sub { font-size: 1.12rem; max-width: 60ch; }
+.pg .pg-cap-cat { font-size: .85rem; }
+.pg .pg-cap-text { font-size: 1rem; }
+.pg .pg-chip, .pg .pg-year { font-size: 1rem; }
+.pg-viewer .pg-v-cap { font-size: 1.05rem; }
