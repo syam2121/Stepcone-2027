@@ -92,6 +92,8 @@ const EventsLanding = () => {
 
     const [selectedCategory, setSelectedCategory] = useState('signature');
     const [hoveredCategory, setHoveredCategory] = useState(null);
+    const [selectedCentral, setSelectedCentral] = useState(0);
+    const [hoveredCentral, setHoveredCentral] = useState(null);
     const [isMobile, setIsMobile] = useState(false);
     const hoverTimeoutRef = useRef(null);
 
@@ -181,6 +183,24 @@ const EventsLanding = () => {
     };
 
     const activeColIndex = Math.max(0, departmentalCategories.indexOf(currentDeptCategory));
+    // Central side works like the departmental side: hover (desktop) or tap a card to show that event below it
+    const centralIndex = Math.min(
+        Math.max(0, (!isMobile && hoveredCentral !== null) ? hoveredCentral : selectedCentral),
+        Math.max(0, centralEvents.length - 1),
+    );
+    const currentCentral = centralEvents[centralIndex];
+    const shortName = (name = '') => String(name).replace(/\s*\([^)]*\)\s*$/, '').trim() || name;
+    const teamText = (ev) => {
+        const max = Number(ev?.teamSize) || 0, min = Number(ev?.minTeamSize) || max;
+        if (!max) return 'Team size TBA';
+        if (max === 1) return 'Individual';
+        return min && min !== max ? `${min}–${max} members` : `${max} members`;
+    };
+    const feeText = (ev) => {
+        if (!ev) return '';
+        if (ev.registrationClosed || String(ev.registrationFee || '').toLowerCase() === 'closed') return 'Closed';
+        return ev.registrationFee ? `₹${ev.registrationFee}` : 'TBA';
+    };
 
     // Connector lines are drawn from the real positions of the boxes, so they meet every box at its centre
     // whatever the screen width (fixed percentages drifted off the boxes).
@@ -193,8 +213,11 @@ const EventsLanding = () => {
         const measure = () => {
             const q = (s) => root.querySelector(s);
             const top = q('.flow-tree-connectors'), node = q('.flow-root-node'), cen = q('.central-branch > .flow-node-button'),
-                head = q('.dept-branch-head'), fork = q('.dept-fork-lines'), bridge = q('.dept-leaf-bridge'),
-                cards = [...root.querySelectorAll('.dept-cat-node')];
+                head = q('.dept-branch-head'), fork = q('.departmental-branch .dept-fork-lines'),
+                bridge = q('.departmental-branch .dept-leaf-bridge'),
+                cards = [...root.querySelectorAll('.departmental-branch .dept-cat-node')],
+                cfork = q('.central-branch .dept-fork-lines'), cbridge = q('.central-branch .dept-leaf-bridge'),
+                ccards = [...root.querySelectorAll('.central-branch .dept-cat-node')];
             const next = {};
             if (top && node && cen && head) {
                 const l = top.getBoundingClientRect().left;
@@ -208,6 +231,13 @@ const EventsLanding = () => {
             }
             const act = cards[activeColIndex];
             if (bridge && act) next.stemX = cx(act) - bridge.getBoundingClientRect().left;
+            if (cfork && cen && ccards.length) {
+                const l = cfork.getBoundingClientRect().left;
+                next.cforkW = Math.max(1, cfork.clientWidth);
+                next.cfork = ccards.map((c) => [cx(cen) - l, cx(c) - l]);
+            }
+            const cact = ccards[centralIndex];
+            if (cbridge && cact) next.cstemX = cx(cact) - cbridge.getBoundingClientRect().left;
             setLines((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
         };
         measure();
@@ -222,7 +252,7 @@ const EventsLanding = () => {
             ro.disconnect(); clearTimeout(late);
             window.removeEventListener('resize', measure); root.removeEventListener('animationend', measure);
         };
-    }, [activeColIndex, view, centralEvents.length]);
+    }, [activeColIndex, centralIndex, view, centralEvents.length]);
 
     // Rounded elbow from (x0, 0) down to yMid, across, then down to (x1, yEnd).
     const elbow = (x0, x1, yDrop, yMid, yEnd) => {
@@ -260,7 +290,7 @@ const EventsLanding = () => {
                                 </svg>
                             ) : null}
                         </div>
-                        <div className="flow-branches flow-branches--split">
+                        <div className="flow-branches flow-branches--split" style={{ '--split': `minmax(0, ${Math.max(1, centralEvents.length)}fr) minmax(0, ${departmentalCategories.length}fr)` }}>
                             <div className="central-branch">
                                 <button
                                     type="button"
@@ -271,35 +301,71 @@ const EventsLanding = () => {
                                     <small>{categoryMeta.central.helper} · {centralEvents.length} events</small>
                                 </button>
 
-                                <div className="central-stem" aria-hidden="true" />
+                                <div className="dept-flowchart cen-flowchart" onMouseLeave={() => { if (!isMobile) setHoveredCentral(null); }}>
+                                    <div className="dept-fork-lines" aria-hidden="true">
+                                        {lines?.cfork ? (
+                                            <svg viewBox={`0 0 ${lines.cforkW} 44`} preserveAspectRatio="none">
+                                                {lines.cfork.map(([a, b], n) => <path key={'p' + n} pathLength="420" className="df-path" d={elbow(a, b, 14, 22, 44)} />)}
+                                                {lines.cfork.map(([a, b], n) => <path key={'u' + n} pathLength="420" className={`df-pulse df-pulse--d${n % 4}`} d={elbow(a, b, 14, 22, 44)} />)}
+                                            </svg>
+                                        ) : null}
+                                    </div>
 
-                                <div className="central-flow-list">
-                                    <p className="hover-dept-title">Central Events</p>
                                     {centralEvents.length > 0 ? (
-                                        <div className="central-leaf-list">
-                                            {centralEvents.map((ev, ci) => (
-                                                <button
-                                                    key={ev.id || ev.name}
-                                                    type="button"
-                                                    className="dept-leaf-node central-leaf-node"
-                                                    style={{ '--ci': ci }}
-                                                    onClick={() => handleCentralEventOpen(ev)}
-                                                >
-                                                    <span className="dept-leaf-name">{ev.name}</span>
-                                                    <span className="dept-leaf-count">
-                                                        {ev.registrationClosed || String(ev.registrationFee || '').toLowerCase() === 'closed'
-                                                            ? 'Closed'
-                                                            : ev.registrationFee ? `₹${ev.registrationFee}` : 'Open'}
-                                                    </span>
-                                                </button>
-                                            ))}
-                                        </div>
+                                        <>
+                                            <div className="dept-cat-nodes cen-cards" style={{ '--n': centralEvents.length }}>
+                                                {centralEvents.map((ev, k) => (
+                                                    <button
+                                                        key={ev.id || ev.name}
+                                                        type="button"
+                                                        style={{ '--k': k }}
+                                                        title={ev.name}
+                                                        className={`flow-node-button dept-cat-node cen-node ${k === centralIndex ? 'active hovered' : ''}`}
+                                                        onMouseEnter={() => { if (!isMobile) setHoveredCentral(k); }}
+                                                        onFocus={() => { if (!isMobile) setHoveredCentral(k); }}
+                                                        onClick={() => setSelectedCentral(k)}
+                                                    >
+                                                        <div className="dept-node-top">
+                                                            <span>{shortName(ev.name)}</span>
+                                                        </div>
+                                                        <small>{teamText(ev)}</small>
+                                                    </button>
+                                                ))}
+                                            </div>
+
+                                            <div className="dept-leaf-bridge" style={{ '--active-col': centralIndex, ...(lines?.cstemX != null ? { '--stem-x': `${lines.cstemX}px` } : {}) }} aria-hidden="true">
+                                                <span className="dept-bridge-stem" />
+                                                <span className="dept-bridge-bus" />
+                                            </div>
+
+                                            {currentCentral && (
+                                                <div className="dept-leaf-stage cen-stage" key={currentCentral.id || currentCentral.name}>
+                                                    <div className="dept-leaf-head">
+                                                        <p className="hover-dept-title">{shortName(currentCentral.name)}</p>
+                                                        <button type="button" className="dept-all-cat-btn" onClick={() => handleCentralEventOpen(currentCentral)}>
+                                                            View event →
+                                                        </button>
+                                                    </div>
+                                                    {currentCentral.description && (
+                                                        <p className="cen-desc">{String(currentCentral.description).split(/\n+/)[0]}</p>
+                                                    )}
+                                                    <div className="dept-leaf-grid cen-facts">
+                                                        <span className="dept-leaf-node cen-fact"><span className="dept-leaf-name">{teamText(currentCentral)}</span></span>
+                                                        <span className="dept-leaf-node cen-fact"><span className="dept-leaf-name">Fee</span><span className="dept-leaf-count">{feeText(currentCentral)}</span></span>
+                                                        {Array.isArray(currentCentral.rounds) && currentCentral.rounds.length > 0 && (
+                                                            <span className="dept-leaf-node cen-fact"><span className="dept-leaf-name">Rounds</span><span className="dept-leaf-count">{currentCentral.rounds.length}</span></span>
+                                                        )}
+                                                        <button type="button" className="dept-leaf-node" onClick={handleCentralSelect}>
+                                                            <span className="dept-leaf-name">All central events</span>
+                                                            <span className="dept-leaf-count">{centralEvents.length}</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
                                     ) : (
                                         <p className="central-empty-note">Institute-wide events will appear here when scheduled.</p>
                                     )}
-                                    <button type="button" className="dept-all-cat-btn central-open-all" onClick={handleCentralSelect}>
-                                        View Central page →
-                                    </button>
                                 </div>
                             </div>
 

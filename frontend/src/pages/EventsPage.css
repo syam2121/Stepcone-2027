@@ -1062,3 +1062,50 @@
 html[data-theme] .dept-leaf-node:hover .dept-leaf-name,
 html[data-theme] .dept-leaf-node:hover .dept-leaf-name * { color: inherit; }
 html[data-mode="light"] .dept-leaf-node:hover { color: #ffffff; }
+
+/* ---- Central side built like the departmental side: Central box -> one card per central event -> details panel.
+        The width is shared by card count (5 central : 4 departmental) so every card is the same size. ---- */
+@media (min-width: 981px) {
+    .events-flow-wrapper { max-width: 1280px; }
+    .flow-branches--split {
+        grid-template-columns: var(--split, minmax(0, 5fr) minmax(0, 4fr));
+        gap: 26px;
+        width: 100%;
+    }
+}
+.central-branch .dept-flowchart { width: 100%; margin: 0; }
+.cen-cards { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+.dept-cat-nodes .flow-node-button.cen-node .dept-node-top span { line-height: 1.2; }
+.cen-stage .dept-leaf-head .hover-dept-title { text-transform: none; letter-spacing: 0; font-size: .98rem; }
+.cen-desc {
+    margin: 0 0 12px;
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--t-text-2, #475569);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.cen-facts { justify-content: flex-start !important; }
+.cen-fact { cursor: default; }
+.cen-fact:hover { transform: none !important; background: var(--t-raised, #f1f5f9) !important; color: var(--t-ink, #0f172a) !important; border-color: var(--t-line, rgba(15, 23, 42, .16)) !important; box-shadow: none !important; }
+
+/* a little smaller overall */
+.flow-branches--split .flow-node-button.central { width: min(250px, 100%); padding: .75rem 1.1rem; border-radius: 16px; }
+.flow-branches--split .flow-node-button.central span { font-size: 1.02rem; }
+.flow-branches--split .flow-node-button.central small { font-size: .74rem; }
+.dept-cat-nodes { gap: 10px; }
+.dept-cat-nodes .flow-node-button.dept-cat-node { padding: .62rem .7rem; border-radius: 13px; }
+.dept-cat-nodes .flow-node-button.dept-cat-node .dept-node-top span { font-size: .9rem; }
+.dept-cat-nodes .flow-node-button.dept-cat-node small { font-size: .72rem; }
+.dept-cat-nodes .dept-node-count { font-size: .68rem; padding: 1px 6px; }
+.dept-leaf-stage { padding: 14px 16px !important; }
+.dept-leaf-node { padding: 7px 12px; font-size: .8rem; }
+
+@media (max-width: 768px) {
+    .cen-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+    .cen-cards { grid-template-columns: 1fr; }
+}
