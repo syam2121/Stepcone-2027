@@ -154,5 +154,25 @@
   "Reels Challenge": {
     "registrationFee": "600",
     "feeUnit": null
+  },
+  "GPL Auction (GMRITDU Premier League)": {
+    "registrationFee": "",
+    "feeUnit": null
+  },
+  "Project Design Contest (PDC)": {
+    "registrationFee": "",
+    "feeUnit": null
+  },
+  "Startup Idea Contest (Innovation Challenge)": {
+    "registrationFee": "",
+    "feeUnit": null
+  },
+  "Technical Paper Presentation": {
+    "registrationFee": "",
+    "feeUnit": null
+  },
+  "Poster Presentation": {
+    "registrationFee": "",
+    "feeUnit": null
   }
 }

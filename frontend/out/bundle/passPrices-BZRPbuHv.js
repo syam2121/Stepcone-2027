@@ -1,0 +1,1 @@
+import{s as n}from"./index-Ba2cEWDo.js";const o={passOnly:600,withStay:800,bulkPassOnly:375,bulkWithStay:525};function r(){const a=n&&n.passPrices||{},t={...o};return Object.keys(o).forEach(i=>{const s=Number(a[i]);Number.isFinite(s)&&s>0&&(t[i]=s)}),t}export{o as P,r as p};
