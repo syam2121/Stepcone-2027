@@ -668,99 +668,6 @@
                             "note": "All participants receive a certificate of participation.",
                             "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email).",
                             "venue": "ECE Volleyball Ground"
-                        },
-                        {
-                            "id": 5,
-                            "dept": "EEE",
-                            "name": "ORBIT (One Rhythm, Boundless Ideas and Talent)",
-                            "date": "Day 1 (29 Jan 2027), overnight",
-                            "poster": "/Assets/events_info/POSTERS/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent.webp",
-                            "ruleBook": "/EVENT_SOP/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent_SOP.pdf",
-                            "description": "ORBIT is an overnight electrical hackathon where teams of four solve industry-oriented electrical engineering problem statements using research, creativity and teamwork.\n\nAfter a briefing, teams present an idea, build a working prototype or simulation in tools such as MATLAB, Tinkercad, Falstad or PSpice with guidance from coordinators, and finish with a presentation of their research and results.\n\nLaptops, phones and the internet are allowed. Music breaks, snacks and mini-challenges keep everyone going through the night.",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Dr S P Mishra",
-                                    "details": "ph: 9861425878",
-                                    "photo": "/Assets/faculty/51821.webp",
-                                    "designation": "Associate Professor"
-                                },
-                                {
-                                    "name": "Mr. M. Santhosh Kumar",
-                                    "details": "ph: 7702401817",
-                                    "photo": "/Assets/faculty/80409.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "K. Monika",
-                                    "details": "ph: 7382768105"
-                                },
-                                {
-                                    "name": "B. Lakshmi Narayana",
-                                    "details": "ph: 8688471194"
-                                },
-                                {
-                                    "name": "G. Dileep",
-                                    "details": "ph: 9652405363"
-                                }
-                            ],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "1000",
-                            "teamSize": 4,
-                            "firstPrize": "₹6,000",
-                            "secondPrize": "₹4,000",
-                            "minTeamSize": 4,
-                            "duration": "6-8 hours",
-                            "overnight": true,
-                            "rounds": [
-                                {
-                                    "name": "Round 1: Introduction",
-                                    "details": "Welcome, overview of the event, rules and guidelines, and briefing on the problem statements."
-                                },
-                                {
-                                    "name": "Round 2: Ideation & Concept Presentation",
-                                    "details": "Teams propose an idea or concept for the given problem statement and present it to the judges."
-                                },
-                                {
-                                    "name": "Round 3: Prototyping and Simulation",
-                                    "details": "Teams build a working prototype or simulation using tools such as MATLAB, Tinkercad, Falstad or PSpice. Coordinators are available for guidance."
-                                },
-                                {
-                                    "name": "Round 4: Presentation Preparation",
-                                    "details": "Teams prepare a PowerPoint presentation of their research, simulation results and proposed solution, with pictures, diagrams and concise key points."
-                                }
-                            ],
-                            "eventGuidelines": [
-                                "Participants are allowed to use phones, laptops, and internet services for research and task completion.",
-                                "Teams are not permitted to leave the event venue, except during designated break times.",
-                                "Teams must adhere to the time limits for each phase of the event. Delays may result in penalties.",
-                                "Plagiarism is strictly prohibited. All work must be original and created during the event.",
-                                "Respect the work of other teams - tampering, disrupting, or interfering with another team's progress will lead to disqualification.",
-                                "Maintain decorum and a professional attitude throughout the event."
-                            ],
-                            "requirements": [
-                                "Tools for prototyping and simulation: MATLAB, Tinkercad, Falstad or PSpice.",
-                                "Phones, laptops and internet (allowed for research and task completion).",
-                                "A PowerPoint presentation prepared by the team."
-                            ],
-                            "judgingCriteria": [
-                                "Research Quality: depth, relevance, and originality of research.",
-                                "Simulation Results: providing a working prototype with results.",
-                                "Presentation Effectiveness: use of visuals, diagrams, and clarity in communication.",
-                                "Team Collaboration: how well the team worked together to develop their solution."
-                            ],
-                            "highlights": [
-                                "Music Breaks (Throughout the Night): short energizing activities and music programs to keep participants engaged and alert.",
-                                "Snacks Provided: participants receive snacks during the event to maintain energy levels.",
-                                "Mini Challenges: small, technical-fun challenges in between to keep everyone awake, laughing, and learning at the same time."
-                            ],
-                            "note": "Night event running for 6–8 hours.",
-                            "registration": "Teams of 4 register together.",
-                            "time": "10:00 PM – 6:00 AM (30 Jan)",
-                            "venue": "Simulation Lab, 1st Floor, Block-3"
                         }
                     ]
                 },
@@ -1554,12 +1461,183 @@
                             ],
                             "note": "Prizes are given after the event concludes.",
                             "totalPrize": "₹6,000"
+                        },
+                        {
+                            "id": 24,
+                            "dept": "ECE",
+                            "name": "Paradox",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Paradox.webp",
+                            "ruleBook": "/EVENT_SOP/ECE/Paradox_SOP.pdf",
+                            "description": "PARADOX is an exciting technical challenge that tests logical thinking, technical knowledge, memory and problem-solving skills.\n\nFrom solving mysterious cases using technical clues and completing famous movie dialogues to a QR-based treasure hunt, the event combines technical knowledge, creativity, teamwork and quick thinking.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. T V S Divakar",
+                                    "details": "ph: 9440878379",
+                                    "photo": "/Assets/faculty/51487.webp",
+                                    "designation": "Associate Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "B. Vasanthi",
+                                    "details": "ph: 9177944677"
+                                },
+                                {
+                                    "name": "Swathi",
+                                    "details": "ph: 9581092919"
+                                },
+                                {
+                                    "name": "Sravani",
+                                    "details": "ph: 9154955049"
+                                },
+                                {
+                                    "name": "Laltha",
+                                    "details": "ph: 9703529390"
+                                },
+                                {
+                                    "name": "M. Aditya",
+                                    "details": "ph: 7702632317"
+                                }
+                            ],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "400",
+                            "teamSize": 2,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "minTeamSize": 2,
+                            "duration": "2 hours",
+                            "venue": "ECE Block",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Code Of Justice",
+                                    "details": "In this round, participants take on the role of police officers, CBI investigators, or detectives assigned to solve a mysterious case. They are presented with a series of technical questions, and each correctly solved question unlocks a clue related to the case. Participants must carefully collect, analyse, and connect all the clues to uncover the hidden truth. By using their technical knowledge, logical reasoning, and investigative skills, they must identify the culprit responsible for the crime."
+                                },
+                                {
+                                    "name": "Round 2: Dialogue Dash",
+                                    "details": "This is a fun and entertaining round designed to test participants' memory, spontaneity, and knowledge of movies. In this round, the beginning of a famous movie dialogue will be played or displayed to the participants. They must identify the dialogue and continue it with the correct subsequent words. Participants need to recall the original dialogue accurately and respond as quickly as possible."
+                                },
+                                {
+                                    "name": "Round 3: Code Treasure Hunt",
+                                    "details": "Each team will be given a QR code. After scanning it, a question or clue will appear. The answer to that question will guide the team to the location of the next QR code. Teams must continue solving as many QR-based questions as possible. The teams that solve the highest number of QR clues will qualify for the final round."
+                                },
+                                {
+                                    "name": "Final Round",
+                                    "details": "The team that decodes the signal accurately and quickly wins. Teams hunt for the transmitter and tune the frequency levels as the coordinators direct."
+                                }
+                            ],
+                            "eventGuidelines": [
+                                "Any damage or breakage done to the provided equipment by any member in the team is responsible for compensating the damage. (Offered by the event organizers).",
+                                "The team must hunt the transmitter within the provided boundaries.",
+                                "Follow the organizer's instructions to tune the frequency levels.",
+                                "If a team is unable to find the transmitter, the team should return the gadgets within the time frame specified."
+                            ],
+                            "judgingCriteria": [
+                                "The winners are determined by how quickly they decode the given encoded signal."
+                            ],
+                            "note": "Prizes are given after the event concludes.",
+                            "totalPrize": "₹6,000"
                         }
                     ]
                 },
                 {
                     "dept": "EEE",
                     "events": [
+                        {
+                            "id": 5,
+                            "dept": "EEE",
+                            "name": "ORBIT (One Rhythm, Boundless Ideas and Talent)",
+                            "date": "Day 1 (29 Jan 2027), overnight",
+                            "poster": "/Assets/events_info/POSTERS/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/ORBIT_One_Rhythm_Boundless_Ideas_and_Talent_SOP.pdf",
+                            "description": "ORBIT is an overnight electrical hackathon where teams of four solve industry-oriented electrical engineering problem statements using research, creativity and teamwork.\n\nAfter a briefing, teams present an idea, build a working prototype or simulation in tools such as MATLAB, Tinkercad, Falstad or PSpice with guidance from coordinators, and finish with a presentation of their research and results.\n\nLaptops, phones and the internet are allowed. Music breaks, snacks and mini-challenges keep everyone going through the night.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr S P Mishra",
+                                    "details": "ph: 9861425878",
+                                    "photo": "/Assets/faculty/51821.webp",
+                                    "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Mr. M. Santhosh Kumar",
+                                    "details": "ph: 7702401817",
+                                    "photo": "/Assets/faculty/80409.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "K. Monika",
+                                    "details": "ph: 7382768105"
+                                },
+                                {
+                                    "name": "B. Lakshmi Narayana",
+                                    "details": "ph: 8688471194"
+                                },
+                                {
+                                    "name": "G. Dileep",
+                                    "details": "ph: 9652405363"
+                                }
+                            ],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "1000",
+                            "teamSize": 4,
+                            "firstPrize": "₹6,000",
+                            "secondPrize": "₹4,000",
+                            "minTeamSize": 4,
+                            "duration": "6-8 hours",
+                            "overnight": true,
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Introduction",
+                                    "details": "Welcome, overview of the event, rules and guidelines, and briefing on the problem statements."
+                                },
+                                {
+                                    "name": "Round 2: Ideation & Concept Presentation",
+                                    "details": "Teams propose an idea or concept for the given problem statement and present it to the judges."
+                                },
+                                {
+                                    "name": "Round 3: Prototyping and Simulation",
+                                    "details": "Teams build a working prototype or simulation using tools such as MATLAB, Tinkercad, Falstad or PSpice. Coordinators are available for guidance."
+                                },
+                                {
+                                    "name": "Round 4: Presentation Preparation",
+                                    "details": "Teams prepare a PowerPoint presentation of their research, simulation results and proposed solution, with pictures, diagrams and concise key points."
+                                }
+                            ],
+                            "eventGuidelines": [
+                                "Participants are allowed to use phones, laptops, and internet services for research and task completion.",
+                                "Teams are not permitted to leave the event venue, except during designated break times.",
+                                "Teams must adhere to the time limits for each phase of the event. Delays may result in penalties.",
+                                "Plagiarism is strictly prohibited. All work must be original and created during the event.",
+                                "Respect the work of other teams - tampering, disrupting, or interfering with another team's progress will lead to disqualification.",
+                                "Maintain decorum and a professional attitude throughout the event."
+                            ],
+                            "requirements": [
+                                "Tools for prototyping and simulation: MATLAB, Tinkercad, Falstad or PSpice.",
+                                "Phones, laptops and internet (allowed for research and task completion).",
+                                "A PowerPoint presentation prepared by the team."
+                            ],
+                            "judgingCriteria": [
+                                "Research Quality: depth, relevance, and originality of research.",
+                                "Simulation Results: providing a working prototype with results.",
+                                "Presentation Effectiveness: use of visuals, diagrams, and clarity in communication.",
+                                "Team Collaboration: how well the team worked together to develop their solution."
+                            ],
+                            "highlights": [
+                                "Music Breaks (Throughout the Night): short energizing activities and music programs to keep participants engaged and alert.",
+                                "Snacks Provided: participants receive snacks during the event to maintain energy levels.",
+                                "Mini Challenges: small, technical-fun challenges in between to keep everyone awake, laughing, and learning at the same time."
+                            ],
+                            "note": "Night event running for 6–8 hours.",
+                            "registration": "Teams of 4 register together.",
+                            "time": "10:00 PM – 6:00 AM (30 Jan)",
+                            "venue": "Simulation Lab, 1st Floor, Block-3"
+                        },
                         {
                             "id": 12,
                             "dept": "EEE",
@@ -1958,83 +2036,6 @@
                             "judgingCriteria": [
                                 "A quiz will be conducted for the participants."
                             ]
-                        },
-                        {
-                            "id": 17,
-                            "dept": "ECE",
-                            "name": "Money Heist – The Great Share Market Heist",
-                            "date": "",
-                            "poster": "/Assets/events_info/POSTERS/ECE/Money_Heist_The_Great_Share_Market_Heist.webp",
-                            "ruleBook": "/EVENT_SOP/ECE/Money_Heist_The_Great_Share_Market_Heist_SOP.pdf",
-                            "description": "Ever wondered what it takes to pull off the perfect heist on Dalal Street?\n\nStep into the world of Money Heist, where every team becomes a crew of market masterminds. Bid for company shares, read the market through Bull and Bear clues, and outsmart rival teams to walk away with the biggest vault. It is a fast-paced, strategy-driven game of bidding, risk and prediction.\n\nNo prior knowledge of the stock market is required!",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Dr. D. Suresh",
-                                    "details": "ph: 9494011543",
-                                    "photo": "/Assets/faculty/50596.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "Mr. Sudheer",
-                                    "details": "ph: 9390845556"
-                                },
-                                {
-                                    "name": "Ravi Kumar",
-                                    "details": "ph: 9398470210"
-                                },
-                                {
-                                    "name": "Jai Adhitya",
-                                    "details": "ph: 9347913067"
-                                },
-                                {
-                                    "name": "Lahari",
-                                    "details": "ph: 9573815551"
-                                }
-                            ],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "200",
-                            "teamSize": 3,
-                            "firstPrize": "to be informed",
-                            "secondPrize": "to be informed",
-                            "minTeamSize": 2,
-                            "duration": "4 hours",
-                            "venue": "ECE Block",
-                            "rounds": [
-                                {
-                                    "name": "Round 1 – The Bidding Heist",
-                                    "details": "10 companies are displayed, each with 20 shares available. Teams bid for the shares of each company. The team with the highest bid wins the shares. Shares can only be bought in even numbers (2, 4, 6 ...)."
-                                },
-                                {
-                                    "name": "Round 2 – Market Reveal and Cards",
-                                    "details": "The organisers present the new share values of the companies. Each team then picks one card from three: Bull, Bear or Neutral. A Bull card carries a hint that a particular company's share value will rise. A Bear card carries a hint that a particular company's share value will fall. A Neutral card gives no direction."
-                                },
-                                {
-                                    "name": "Final Round – Predict and Bid",
-                                    "details": "After the last round, graphs of the share movements are shown. Each team bids on its choice and guesses what happens next, whether a company's shares will rise or fall. If the guess is correct, the bid amount is doubled. If it is wrong, the bid amount is lost."
-                                },
-                                {
-                                    "name": "Closing Market",
-                                    "details": "After the prediction round, teams may buy the remaining (unsold) company shares at the same rate."
-                                }
-                            ],
-                            "eventGuidelines": [
-                                "Each team must consist of exactly 2 members.",
-                                "Participants must attend the full session to be eligible for the certificate.",
-                                "Every team starts with ₹1,00,000 (1 lakh) as its heist fund.",
-                                "Decisions of the organisers regarding bids, share values and results are final."
-                            ],
-                            "judgingCriteria": [
-                                "The team with the highest total amount at the end of the game wins."
-                            ],
-                            "highlights": [
-                                "No prior knowledge of the stock market is required!"
-                            ],
-                            "note": "Each team starts with ₹1,00,000 of game money.",
-                            "totalPrize": "₹6,000"
                         },
                         {
                             "id": 18,
@@ -2825,81 +2826,80 @@
                             ]
                         },
                         {
-                            "id": 24,
+                            "id": 17,
                             "dept": "ECE",
-                            "name": "Paradox",
+                            "name": "Money Heist – The Great Share Market Heist",
                             "date": "",
-                            "poster": "/Assets/events_info/POSTERS/ECE/Paradox.webp",
-                            "ruleBook": "/EVENT_SOP/ECE/Paradox_SOP.pdf",
-                            "description": "PARADOX is an exciting technical challenge that tests logical thinking, technical knowledge, memory and problem-solving skills.\n\nFrom solving mysterious cases using technical clues and completing famous movie dialogues to a QR-based treasure hunt, the event combines technical knowledge, creativity, teamwork and quick thinking.",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Money_Heist_The_Great_Share_Market_Heist.webp",
+                            "ruleBook": "/EVENT_SOP/ECE/Money_Heist_The_Great_Share_Market_Heist_SOP.pdf",
+                            "description": "Ever wondered what it takes to pull off the perfect heist on Dalal Street?\n\nStep into the world of Money Heist, where every team becomes a crew of market masterminds. Bid for company shares, read the market through Bull and Bear clues, and outsmart rival teams to walk away with the biggest vault. It is a fast-paced, strategy-driven game of bidding, risk and prediction.\n\nNo prior knowledge of the stock market is required!",
                             "facultyCoordinators": [
                                 {
-                                    "name": "Dr. T V S Divakar",
-                                    "details": "ph: 9440878379",
-                                    "photo": "/Assets/faculty/51487.webp",
-                                    "designation": "Associate Professor"
+                                    "name": "Dr. D. Suresh",
+                                    "details": "ph: 9494011543",
+                                    "photo": "/Assets/faculty/50596.webp",
+                                    "designation": "Assistant Professor"
                                 }
                             ],
                             "studentCoordinators": [
                                 {
-                                    "name": "B. Vasanthi",
-                                    "details": "ph: 9177944677"
+                                    "name": "Mr. Sudheer",
+                                    "details": "ph: 9390845556"
                                 },
                                 {
-                                    "name": "Swathi",
-                                    "details": "ph: 9581092919"
+                                    "name": "Ravi Kumar",
+                                    "details": "ph: 9398470210"
                                 },
                                 {
-                                    "name": "Sravani",
-                                    "details": "ph: 9154955049"
+                                    "name": "Jai Adhitya",
+                                    "details": "ph: 9347913067"
                                 },
                                 {
-                                    "name": "Laltha",
-                                    "details": "ph: 9703529390"
-                                },
-                                {
-                                    "name": "M. Aditya",
-                                    "details": "ph: 7702632317"
+                                    "name": "Lahari",
+                                    "details": "ph: 9573815551"
                                 }
                             ],
                             "teamTarget": 0,
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
-                            "registrationFee": "400",
-                            "teamSize": 2,
+                            "registrationFee": "200",
+                            "teamSize": 3,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
                             "minTeamSize": 2,
-                            "duration": "2 hours",
+                            "duration": "4 hours",
                             "venue": "ECE Block",
                             "rounds": [
                                 {
-                                    "name": "Round 1: Code Of Justice",
-                                    "details": "In this round, participants take on the role of police officers, CBI investigators, or detectives assigned to solve a mysterious case. They are presented with a series of technical questions, and each correctly solved question unlocks a clue related to the case. Participants must carefully collect, analyse, and connect all the clues to uncover the hidden truth. By using their technical knowledge, logical reasoning, and investigative skills, they must identify the culprit responsible for the crime."
+                                    "name": "Round 1 – The Bidding Heist",
+                                    "details": "10 companies are displayed, each with 20 shares available. Teams bid for the shares of each company. The team with the highest bid wins the shares. Shares can only be bought in even numbers (2, 4, 6 ...)."
                                 },
                                 {
-                                    "name": "Round 2: Dialogue Dash",
-                                    "details": "This is a fun and entertaining round designed to test participants' memory, spontaneity, and knowledge of movies. In this round, the beginning of a famous movie dialogue will be played or displayed to the participants. They must identify the dialogue and continue it with the correct subsequent words. Participants need to recall the original dialogue accurately and respond as quickly as possible."
+                                    "name": "Round 2 – Market Reveal and Cards",
+                                    "details": "The organisers present the new share values of the companies. Each team then picks one card from three: Bull, Bear or Neutral. A Bull card carries a hint that a particular company's share value will rise. A Bear card carries a hint that a particular company's share value will fall. A Neutral card gives no direction."
                                 },
                                 {
-                                    "name": "Round 3: Code Treasure Hunt",
-                                    "details": "Each team will be given a QR code. After scanning it, a question or clue will appear. The answer to that question will guide the team to the location of the next QR code. Teams must continue solving as many QR-based questions as possible. The teams that solve the highest number of QR clues will qualify for the final round."
+                                    "name": "Final Round – Predict and Bid",
+                                    "details": "After the last round, graphs of the share movements are shown. Each team bids on its choice and guesses what happens next, whether a company's shares will rise or fall. If the guess is correct, the bid amount is doubled. If it is wrong, the bid amount is lost."
                                 },
                                 {
-                                    "name": "Final Round",
-                                    "details": "The team that decodes the signal accurately and quickly wins. Teams hunt for the transmitter and tune the frequency levels as the coordinators direct."
+                                    "name": "Closing Market",
+                                    "details": "After the prediction round, teams may buy the remaining (unsold) company shares at the same rate."
                                 }
                             ],
                             "eventGuidelines": [
-                                "Any damage or breakage done to the provided equipment by any member in the team is responsible for compensating the damage. (Offered by the event organizers).",
-                                "The team must hunt the transmitter within the provided boundaries.",
-                                "Follow the organizer's instructions to tune the frequency levels.",
-                                "If a team is unable to find the transmitter, the team should return the gadgets within the time frame specified."
+                                "Each team must consist of exactly 2 members.",
+                                "Participants must attend the full session to be eligible for the certificate.",
+                                "Every team starts with ₹1,00,000 (1 lakh) as its heist fund.",
+                                "Decisions of the organisers regarding bids, share values and results are final."
                             ],
                             "judgingCriteria": [
-                                "The winners are determined by how quickly they decode the given encoded signal."
+                                "The team with the highest total amount at the end of the game wins."
                             ],
-                            "note": "Prizes are given after the event concludes.",
+                            "highlights": [
+                                "No prior knowledge of the stock market is required!"
+                            ],
+                            "note": "Each team starts with ₹1,00,000 of game money.",
                             "totalPrize": "₹6,000"
                         }
                     ]
