@@ -285,6 +285,33 @@ function sc_is_registration_open(array $event): bool
 // ---- Output helpers ------------------------------------------------------
 
 /** Show a browser alert safely (no HTML/JS injection) and stop. */
+/**
+ * Easebuzz's own reason when it refuses to create a payment (e.g. "Invalid hash", "Merchant not activated"),
+ * short and safe to show: anything that looks like a key, salt or hash is removed.
+ */
+function sc_easebuzz_reason($raw, $httpStatus): string
+{
+    $msg = '';
+    $j = json_decode((string) $raw, true);
+    if (is_array($j)) {
+        foreach (['error_desc', 'message', 'error', 'msg'] as $k) {
+            if (!empty($j[$k]) && is_string($j[$k])) { $msg = $j[$k]; break; }
+        }
+        if ($msg === '' && isset($j['data']) && is_string($j['data'])) $msg = $j['data'];
+        if ($msg === '' && isset($j['data']) && is_array($j['data'])) {
+            foreach (['error_desc', 'message', 'error'] as $k) {
+                if (!empty($j['data'][$k]) && is_string($j['data'][$k])) { $msg = $j['data'][$k]; break; }
+            }
+        }
+    } elseif (is_string($raw)) {
+        $msg = trim(strip_tags($raw));
+    }
+    $msg = preg_replace('/[A-Za-z0-9]{20,}/', '***', (string) $msg);
+    $msg = trim(preg_replace('/\s+/', ' ', $msg));
+    if ($msg === '') $msg = 'no reason given';
+    return mb_substr($msg, 0, 160) . ' (HTTP ' . (int) $httpStatus . ')';
+}
+
 function sc_alert_exit(string $message, bool $goBack = true): void
 {
     $js = json_encode($message, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);

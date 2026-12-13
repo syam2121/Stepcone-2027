@@ -261,10 +261,10 @@ try {
     }
 
     error_log('g_reg_gateway: initiateLink HTTP ' . $s_l . ' | ' . substr((string) $r_l, 0, 300));
-    sc_alert_exit('Payment could not be started. Please try again in a few minutes.');
+    sc_alert_exit('Payment could not be started. Easebuzz says: ' . sc_easebuzz_reason($r_l, $s_l) . '. Please try again later or contact the help desk.');
     exit;
 
 } catch (Exception $e) {
-    error_log('g_reg_gateway: ' . $e->getMessage()); sc_alert_exit('Payment could not be started. Please try again in a few minutes.');
+    error_log('g_reg_gateway: ' . $e->getMessage()); sc_alert_exit('Payment could not be started: the server could not reach Easebuzz (' . mb_substr(preg_replace('/[A-Za-z0-9]{20,}/', '***', $e->getMessage()), 0, 120) . '). Please try again in a few minutes.');
     exit;
 }
