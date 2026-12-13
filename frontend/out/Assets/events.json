@@ -567,298 +567,6 @@
                             ]
                         }
                     ]
-                },
-                {
-                    "dept": "EEE",
-                    "events": [
-                        {
-                            "id": 4,
-                            "dept": "EEE",
-                            "name": "Drone Aero Rush",
-                            "date": "Day 1 (29 Jan 2027)",
-                            "poster": "/Assets/events_info/POSTERS/EEE/Drone_Aero_Rush.webp",
-                            "ruleBook": "/EVENT_SOP/EEE/Drone_Aero_Rush_SOP.pdf",
-                            "description": "Drone Aero Rush is the EEE flagship event that tests how well teams design, build and pilot their own drones.\n\nAcross three rounds, teams fly a remote-controlled drone through obstacle tracks of rings, cubes and other hurdles, carry payloads supplied by the organisers, and finally race a track with static and dynamic obstacles.\n\nPoints are awarded for every hurdle cleared and the completion time is recorded. The team with the highest score and the best time wins.",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Dr K Karthick",
-                                    "details": "ph: 9894821761",
-                                    "photo": "/Assets/faculty/51693.webp",
-                                    "designation": "Professor & Head-IQAC"
-                                },
-                                {
-                                    "name": "Dr. Ch. Hemanth Kumar",
-                                    "details": "ph: 6260606459",
-                                    "photo": "/Assets/faculty/50583.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "N. Sivamani",
-                                    "details": "ph: 9182774388"
-                                },
-                                {
-                                    "name": "M. Dharshini",
-                                    "details": "ph: 8519940243"
-                                },
-                                {
-                                    "name": "P. Jitendra Kumar",
-                                    "details": "ph: 9347079907"
-                                }
-                            ],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "2000",
-                            "teamSize": 5,
-                            "firstPrize": "₹10,000",
-                            "secondPrize": "₹8,000",
-                            "minTeamSize": 3,
-                            "time": "10:00AM - 4:00PM",
-                            "duration": "6 hours",
-                            "rounds": [
-                                {
-                                    "name": "Round 1: The Race Begins",
-                                    "details": "Fly one lap of a track with hurdles of different shapes (rings, cubes, spirals and more). Each hurdle cleared earns points and the lap time is recorded. If the drone falls, it restarts from the last checkpoint. Teams with the highest score in the shortest time qualify."
-                                },
-                                {
-                                    "name": "Round 2: Strongest Handling Capacity",
-                                    "details": "Carry a payload provided by the organisers (a cube-shaped box with a hook, about 50–600 g) from start to finish through the hurdles. There are three payloads in total. Points and time decide who qualifies."
-                                },
-                                {
-                                    "name": "Round 3: The Final War",
-                                    "details": "Qualified teams fly a lap through static and dynamic obstacles in the shortest possible time. The pilot stays at a fixed point while one teammate may follow the drone. Striking an obstacle costs points."
-                                }
-                            ],
-                            "eventGuidelines": [
-                                "Teams of 3 to 5 members. Each team needs a distinct, appropriate name and a team leader who is the contact for the organisers.",
-                                "The pilot must be a UG or PG student. The pilot cannot be changed during the event.",
-                                "A drone may take part only once, and a participant may be in only one team.",
-                                "International participants must submit their DGCA Unique Identification Number (UIN) and Unmanned Aircraft Operator Permit (UAOP).",
-                                "Fly only within the permitted area and within the pilot's line of sight; respect people's privacy at all times.",
-                                "Fully autonomous, autopilot or smart drones are not allowed, and drones may not use camera or vision data to sense their surroundings. FPV and third-person piloting are not allowed.",
-                                "Drones that exceed the specified size or weight limits will be disqualified.",
-                                "Teams get 15 minutes between matches. A drone that is not ready in the staging area when called may forfeit the match, so keep spare batteries.",
-                                "Do not damage the arena. Misbehaviour or breaking the rules leads to disqualification.",
-                                "The pilot is responsible for the drone's safety. The organisers are not responsible for any damage to drones.",
-                                "Coordinators may change round rules if required, and their decision is final. Contact them if anything is unclear."
-                            ],
-                            "requirements": [
-                                "Drone type: Tricopters, Quadcopters, Hex copters, or Octocopters. Quadcopters can be of any shape (plus-shaped, cross-shaped or H-shaped).",
-                                "Battery of the drone must be rechargeable or replaceable; there are no restrictions on batteries - any rechargeable battery with the respective features can be used.",
-                                "The drone must be made of PVC, plastic, or carbon fibre.",
-                                "The drone must be controlled by wi-fi / Bluetooth / RC; control range must be less than 200 metres.",
-                                "Drone length must be less than or equal to 80 cm, width less than or equal to 60 cm, height less than or equal to 15 cm.",
-                                "Drone weight should be less than or equal to 2 kg; flight altitude must be less than or equal to 100 meters.",
-                                "Round 2: teams have to design or bring drones able to hold the weights (payload weights are around 50-600 grams, provided with a hook-like structure)."
-                            ],
-                            "judgingCriteria": [
-                                "Winning: the team with the most points and the shortest time to finish Round 3 is declared the First Winner.",
-                                "Winning: the team with the second highest points and the second lowest time to complete Round 3 is declared the second Winner (runner).",
-                                "Winning: in Round 3, if a team earns more points but completes in a longer time, the event coordinators will judge on the total points of all rounds and the track completion duration in all rounds.",
-                                "Round 1 scoring: circular hurdle 10 points; low altitude square hurdle 15 points; hexagon hurdle 15 points; high altitude square hurdle 20 points; rectangular hurdle 20 points; irregular shape 20 points.",
-                                "Round 1 and 2: qualification for the next round is declared based on the points earned and the round's completion time.",
-                                "Round 1 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds.",
-                                "Round 2 scoring: 10 points for each hurdle crossed with the payload box; there are three payloads in total, and completing all hurdles with all three payloads earns 10 additional points.",
-                                "Round 2 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds; a team whose drone deviates from the track 3 times is disqualified.",
-                                "Round 3 scoring: each ring crossed by the drone earns 5 points; the time to complete the lap is noted.",
-                                "Round 3 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, or human interference occurs."
-                            ],
-                            "note": "All participants receive a certificate of participation.",
-                            "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email).",
-                            "venue": "ECE Volleyball Ground"
-                        }
-                    ]
-                },
-                {
-                    "dept": "CSE/IT/AI&ML/AI&DS",
-                    "events": [
-                        {
-                            "id": 27,
-                            "dept": "CSE/IT/AI&ML/AI&DS",
-                            "name": "Hack-Regen 5D – The Multi-Domain Innovation Hackathon",
-                            "date": "",
-                            "poster": "/Assets/events_info/POSTERS/CSE/Hack_Regen_5D.webp",
-                            "ruleBook": "/EVENT_SOP/CSE/Hack_Regen_5D_SOP.pdf",
-                            "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Mr. Ch. Rakesh",
-                                    "details": "ph: 9963210214",
-                                    "photo": "/Assets/faculty/83752.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
-                                    "name": "Mr. Soubhagya Ranjan Nayak",
-                                    "details": "ph: 7008291182",
-                                    "photo": "/Assets/faculty/83751.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
-                                    "name": "Mr. P. Kedar",
-                                    "details": "ph: 7675875479",
-                                    "photo": "/Assets/faculty/87014.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "B Shyam",
-                                    "details": "ph: 9550385124"
-                                },
-                                {
-                                    "name": "B. Sathyavathi",
-                                    "details": "ph: 8639499289"
-                                },
-                                {
-                                    "name": "P. Thanmai",
-                                    "details": "ph: 7702007215"
-                                },
-                                {
-                                    "name": "Yusuf Abdul",
-                                    "details": "ph: 9392112403"
-                                },
-                                {
-                                    "name": "I Yuvaraj Sri",
-                                    "details": "ph: 7396579666"
-                                },
-                                {
-                                    "name": "A. Shasaank",
-                                    "details": "ph: 7013306712"
-                                },
-                                {
-                                    "name": "A. Venkata Sai Jashwanth",
-                                    "details": "ph: 6304319176"
-                                },
-                                {
-                                    "name": "P. Swathi Sri",
-                                    "details": "ph: 7095468975"
-                                }
-                            ],
-                            "teamTarget": 50,
-                            "internalTeamsTarget": 20,
-                            "externalTeamsTarget": 30,
-                            "registrationFee": "1000",
-                            "teamSize": 4,
-                            "minTeamSize": 3,
-                            "firstPrize": "₹15,000",
-                            "secondPrize": "₹10,000",
-                            "duration": "Overnight sprint (10:00 PM – 8:00 AM)",
-                            "overnight": true,
-                            "rounds": [
-                                {
-                                    "name": "Kick-off and track selection",
-                                    "details": "On-campus reporting, ID verification and workstation allocation. Teams pick one problem statement from the 12 tracks and set up their environment and GitHub repository."
-                                },
-                                {
-                                    "name": "Overnight 12-hour development sprint",
-                                    "details": "Two in-person milestone reviews with the jury (architecture and data schema, then core logic and APIs), mentoring by domain experts, optimisation, security hardening and deployment."
-                                },
-                                {
-                                    "name": "Live demonstration and jury evaluation",
-                                    "details": "Code freeze, a 5-minute live demo of the deployed application, and a technical Q&A on scalability, efficiency and resilience before the winners are announced."
-                                }
-                            ],
-                            "requirements": [
-                                "A public or accessible GitHub repository, a live deployment URL and a 5-minute technical demo are required at the end.",
-                                "All code must be written during the hackathon; pre-built templates and proprietary systems are not allowed."
-                            ],
-                            "totalPrize": "₹25,000"
-                        },
-                        {
-                            "id": 28,
-                            "dept": "CSE/IT/AI&ML/AI&DS",
-                            "name": "WebNova – The AI × Web Innovation Hackathon",
-                            "date": "",
-                            "poster": "/Assets/events_info/POSTERS/CSE/Webnova.webp",
-                            "ruleBook": "/EVENT_SOP/CSE/WebNova_SOP.pdf",
-                            "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Dr. Ch. Shekar",
-                                    "details": "ph: 9949006418",
-                                    "photo": "/Assets/faculty/52204.webp",
-                                    "designation": "Associate Professor"
-                                },
-                                {
-                                    "name": "Mrs. P. Padmavathi",
-                                    "details": "ph: 8790852034",
-                                    "photo": "/Assets/faculty/52081.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
-                                    "name": "Ms. Sucheta Krupalini Moharana",
-                                    "details": "ph: 8926377363",
-                                    "photo": "/Assets/faculty/83848.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "L. Satyanarayana",
-                                    "details": "ph: 8179171413"
-                                },
-                                {
-                                    "name": "Ch. Gnaneswara Rao",
-                                    "details": "ph: 9110728550"
-                                },
-                                {
-                                    "name": "M. Yuva Sri",
-                                    "details": "ph: 7013953668"
-                                },
-                                {
-                                    "name": "N Susmitha",
-                                    "details": "ph: 6303119623"
-                                },
-                                {
-                                    "name": "V Pranathi",
-                                    "details": "ph: 9059484634"
-                                },
-                                {
-                                    "name": "P.V.N.P. GrishmaSri",
-                                    "details": "ph: 8247793015"
-                                },
-                                {
-                                    "name": "Ch. Bhanu Venkat",
-                                    "details": "ph: 6303582161"
-                                },
-                                {
-                                    "name": "G. Lahari",
-                                    "details": "ph: 9493673166"
-                                }
-                            ],
-                            "teamTarget": 50,
-                            "internalTeamsTarget": 20,
-                            "externalTeamsTarget": 30,
-                            "registrationFee": "1000",
-                            "teamSize": 4,
-                            "minTeamSize": 3,
-                            "firstPrize": "₹15,000",
-                            "secondPrize": "₹10,000",
-                            "duration": "Overnight",
-                            "overnight": true,
-                            "rounds": [
-                                {
-                                    "name": "Phase 1: Briefing and architecture kick-off",
-                                    "details": "Workstation allocation, Wi-Fi and API key set-up, reveal of the challenge tracks, and submission of the system design."
-                                },
-                                {
-                                    "name": "Phase 2: Full-stack development sprint",
-                                    "details": "Three checkpoints: UI wireframes and user flow, back-end APIs and database, then the AI or LLM integration with error handling."
-                                },
-                                {
-                                    "name": "Phase 3: Live jury defence and showcase",
-                                    "details": "Code freeze, a live demo of the deployed application, and jury questions on performance, responsiveness, maintainability and security."
-                                }
-                            ],
-                            "requirements": [
-                                "The web application must include at least one working AI, ML or NLP feature.",
-                                "The project must be deployed live (Vercel, Render, AWS, GCP, Azure or Firebase) by code freeze."
-                            ],
-                            "totalPrize": "₹25,000"
-                        }
-                    ]
                 }
             ]
         },
@@ -868,6 +576,91 @@
                 {
                     "dept": "CIVIL",
                     "events": [
+                        {
+                            "id": 7,
+                            "dept": "CIVIL",
+                            "name": "Bridge Forge",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CE/Bridge_Forge.webp",
+                            "ruleBook": "/EVENT_SOP/CE/Bridge_Forge_SOP.pdf",
+                            "description": "The primary objective of Bridge Forge is to evaluate students' fundamental knowledge of structural mechanics, truss load distribution, material efficiency, and precision craftsmanship. Participants should design an AutoCAD model and construct miniature scale model bridges using specified wooden/popsicle or bamboo sticks and adhesive, which are subsequently subjected to dead-weight load testing and vibration testing.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. BPRVS Priyatham",
+                                    "details": "ph: 8919369592",
+                                    "photo": "/Assets/faculty/51323.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Bimalendu Dash",
+                                    "details": "ph: 8249034185",
+                                    "photo": "/Assets/faculty/51542.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. Pandimani",
+                                    "details": "ph: 8919117823",
+                                    "photo": "/Assets/faculty/52074.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Dr. D Upendra",
+                                    "details": "ph: 9158817580",
+                                    "photo": "/Assets/faculty/52290.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "SSS Rama Reddy",
+                                    "details": "ph: 9063608897"
+                                },
+                                {
+                                    "name": "D. Haritha",
+                                    "details": "ph: 9032063422"
+                                },
+                                {
+                                    "name": "B. Santhi Priya",
+                                    "details": "ph: 8297634045"
+                                },
+                                {
+                                    "name": "R. Ram Sai Sharma",
+                                    "details": "ph: 9963263810"
+                                }
+                            ],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "600",
+                            "teamSize": 5,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "minTeamSize": 4,
+                            "duration": "8 hours",
+                            "venue": "CAD lab",
+                            "overnight": true,
+                            "eventGuidelines": [
+                                "Open to 1st, 2nd, 3rd, and 4th-year students across all engineering branches (Civil, Mechanical, EEE, CSE, ECE, IT, etc.) as well as external college participants.",
+                                "AutoCAD drafting is encouraged for precise drafting, but clean hand-drawn scale elevation and cross-sectional sketches are fully accepted to maintain a low entry barrier.",
+                                "Each team must consist of 4 to 5 members.",
+                                "Material Restrictions: Models must be constructed exclusively from standardized popsicles/bamboo sticks and PVA wood glue provided by the organizing committee. No metal reinforcements, epoxy resins, or thread wrapping are permitted.",
+                                "Dimensional Specifications: Clear span length: 30 cm to 45 cm; Maximum total length: 50 cm; Minimum clear roadway width: 5 cm (allowing a standardized block to pass through).",
+                                "Self-Weight Limit: Total bridge self-weight must not exceed 250 grams."
+                            ],
+                            "requirements": [
+                                "Standardized popsicle/bamboo sticks and PVA wood glue (provided by the organizing committee)",
+                                "AutoCAD model of the bridge (clean hand-drawn scale elevation and cross-sectional sketches are also accepted)"
+                            ],
+                            "judgingCriteria": [
+                                "Creativity & Innovation: uniqueness of the truss geometry, structural concept, and joint arrangement.",
+                                "Design Accuracy & Blueprinting: adherence of the physical model dimensions to the AutoCAD drawing.",
+                                "Construction Quality & Craftsmanship: neatness of glue application, member alignment, and joint stability.",
+                                "Load Capacity: the peak maximum load (in kg) carried by the bridge model prior to structural failure."
+                            ],
+                            "highlights": [
+                                "Destructive load testing is conducted live on the main outdoor stage area under high-intensity spotlights, with high spectator engagement."
+                            ]
+                        },
                         {
                             "id": 6,
                             "dept": "CIVIL",
@@ -959,91 +752,6 @@
                                 "Tagline: Design. Filter. Purify."
                             ],
                             "note": "Maximum 20 teams. Do not drink the filtered water."
-                        },
-                        {
-                            "id": 7,
-                            "dept": "CIVIL",
-                            "name": "Bridge Forge",
-                            "date": "",
-                            "poster": "/Assets/events_info/POSTERS/CE/Bridge_Forge.webp",
-                            "ruleBook": "/EVENT_SOP/CE/Bridge_Forge_SOP.pdf",
-                            "description": "The primary objective of Bridge Forge is to evaluate students' fundamental knowledge of structural mechanics, truss load distribution, material efficiency, and precision craftsmanship. Participants should design an AutoCAD model and construct miniature scale model bridges using specified wooden/popsicle or bamboo sticks and adhesive, which are subsequently subjected to dead-weight load testing and vibration testing.",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Mr. BPRVS Priyatham",
-                                    "details": "ph: 8919369592",
-                                    "photo": "/Assets/faculty/51323.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
-                                    "name": "Dr. Bimalendu Dash",
-                                    "details": "ph: 8249034185",
-                                    "photo": "/Assets/faculty/51542.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
-                                    "name": "Dr. Pandimani",
-                                    "details": "ph: 8919117823",
-                                    "photo": "/Assets/faculty/52074.webp",
-                                    "designation": "Assistant Professor"
-                                },
-                                {
-                                    "name": "Dr. D Upendra",
-                                    "details": "ph: 9158817580",
-                                    "photo": "/Assets/faculty/52290.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "SSS Rama Reddy",
-                                    "details": "ph: 9063608897"
-                                },
-                                {
-                                    "name": "D. Haritha",
-                                    "details": "ph: 9032063422"
-                                },
-                                {
-                                    "name": "B. Santhi Priya",
-                                    "details": "ph: 8297634045"
-                                },
-                                {
-                                    "name": "R. Ram Sai Sharma",
-                                    "details": "ph: 9963263810"
-                                }
-                            ],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "600",
-                            "teamSize": 5,
-                            "firstPrize": "to be informed",
-                            "secondPrize": "to be informed",
-                            "minTeamSize": 4,
-                            "duration": "8 hours",
-                            "venue": "CAD lab",
-                            "overnight": true,
-                            "eventGuidelines": [
-                                "Open to 1st, 2nd, 3rd, and 4th-year students across all engineering branches (Civil, Mechanical, EEE, CSE, ECE, IT, etc.) as well as external college participants.",
-                                "AutoCAD drafting is encouraged for precise drafting, but clean hand-drawn scale elevation and cross-sectional sketches are fully accepted to maintain a low entry barrier.",
-                                "Each team must consist of 4 to 5 members.",
-                                "Material Restrictions: Models must be constructed exclusively from standardized popsicles/bamboo sticks and PVA wood glue provided by the organizing committee. No metal reinforcements, epoxy resins, or thread wrapping are permitted.",
-                                "Dimensional Specifications: Clear span length: 30 cm to 45 cm; Maximum total length: 50 cm; Minimum clear roadway width: 5 cm (allowing a standardized block to pass through).",
-                                "Self-Weight Limit: Total bridge self-weight must not exceed 250 grams."
-                            ],
-                            "requirements": [
-                                "Standardized popsicle/bamboo sticks and PVA wood glue (provided by the organizing committee)",
-                                "AutoCAD model of the bridge (clean hand-drawn scale elevation and cross-sectional sketches are also accepted)"
-                            ],
-                            "judgingCriteria": [
-                                "Creativity & Innovation: uniqueness of the truss geometry, structural concept, and joint arrangement.",
-                                "Design Accuracy & Blueprinting: adherence of the physical model dimensions to the AutoCAD drawing.",
-                                "Construction Quality & Craftsmanship: neatness of glue application, member alignment, and joint stability.",
-                                "Load Capacity: the peak maximum load (in kg) carried by the bridge model prior to structural failure."
-                            ],
-                            "highlights": [
-                                "Destructive load testing is conducted live on the main outdoor stage area under high-intensity spotlights, with high spectator engagement."
-                            ]
                         },
                         {
                             "id": 8,
@@ -1304,78 +1012,6 @@
                     "dept": "ECE",
                     "events": [
                         {
-                            "id": 11,
-                            "dept": "ECE",
-                            "name": "Circuit Debugging",
-                            "date": "",
-                            "poster": "/Assets/events_info/POSTERS/ECE/Circuit_Debugging.webp",
-                            "ruleBook": "/EVENT_SOP/ECE/Circuit_Debugging_SOP.pdf",
-                            "description": "Circuit Debugging is a three-round technical event that connects digital logic theory with practical circuit debugging. Teams analyse logic circuits, identify faults and build conceptual knowledge under time pressure.\n\nFrom spotting errors in Boolean expressions and answering circuit-based questions to detecting faults and replacing dead components, the event rewards technical knowledge, accuracy, teamwork and quick thinking.",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Dr. T. Anil Kumar",
-                                    "details": "ph: 9492298254",
-                                    "photo": "/Assets/faculty/52202.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "Mr. R. Praveen Kumar",
-                                    "details": "ph: 7680091022"
-                                },
-                                {
-                                    "name": "Mr. Pratap",
-                                    "details": "ph: 9866512040"
-                                },
-                                {
-                                    "name": "Ms. Pravalika",
-                                    "details": "ph: 9110705452"
-                                },
-                                {
-                                    "name": "Mr. Joshitha",
-                                    "details": "ph: 8341601727"
-                                }
-                            ],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "400",
-                            "teamSize": 2,
-                            "firstPrize": "to be informed",
-                            "secondPrize": "to be informed",
-                            "minTeamSize": 1,
-                            "duration": "3 hours",
-                            "venue": "ECE Block",
-                            "rounds": [
-                                {
-                                    "name": "Round 1: Boolean Battle",
-                                    "details": "Break the logic. Rebuild the truth. Teams get a logic-circuit diagram, a deliberately incorrect Boolean expression and input values. They must find the error, derive the correct expression, calculate the output for the given inputs and explain the mistake. Duration: 40 mins."
-                                },
-                                {
-                                    "name": "Round 2: Fault Strike",
-                                    "details": "A series of circuit-related multiple-choice questions (four options, one correct), each answered within a time limit. Teams score on the number of correct answers; the round rewards accuracy and quick thinking. Duration: 40 mins."
-                                },
-                                {
-                                    "name": "Round 3: Operation Rewire",
-                                    "details": "Find the fault. Fix the flow. The top 10 teams from the earlier rounds get a faulty circuit with one or more errors or a dead component. They must test the circuit, find the fault and replace the dead component with the spares provided to get the correct output. Duration: 40 mins."
-                                }
-                            ],
-                            "eventGuidelines": [
-                                "Teams of 1-2 members from the same institution.",
-                                "Only students of Electrical and Electronics specialisations are eligible.",
-                                "Unauthorised reference material, internet and electronic devices are not allowed.",
-                                "Teams must keep strictly to the time limit of each round.",
-                                "Misconduct, malpractice or breaking the rules leads to immediate disqualification.",
-                                "The decisions of the judges and coordinators are final and binding."
-                            ],
-                            "judgingCriteria": [
-                                "Winners are determined by accuracy, effectiveness and how quickly they debug the circuits."
-                            ],
-                            "note": "Prizes are given after the event concludes.",
-                            "totalPrize": "₹6,000"
-                        },
-                        {
                             "id": 24,
                             "dept": "ECE",
                             "name": "Paradox",
@@ -1452,12 +1088,259 @@
                             ],
                             "note": "Prizes are given after the event concludes.",
                             "totalPrize": "₹6,000"
+                        },
+                        {
+                            "id": 11,
+                            "dept": "ECE",
+                            "name": "Circuit Debugging",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Circuit_Debugging.webp",
+                            "ruleBook": "/EVENT_SOP/ECE/Circuit_Debugging_SOP.pdf",
+                            "description": "Circuit Debugging is a three-round technical event that connects digital logic theory with practical circuit debugging. Teams analyse logic circuits, identify faults and build conceptual knowledge under time pressure.\n\nFrom spotting errors in Boolean expressions and answering circuit-based questions to detecting faults and replacing dead components, the event rewards technical knowledge, accuracy, teamwork and quick thinking.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. T. Anil Kumar",
+                                    "details": "ph: 9492298254",
+                                    "photo": "/Assets/faculty/52202.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Mr. R. Praveen Kumar",
+                                    "details": "ph: 7680091022"
+                                },
+                                {
+                                    "name": "Mr. Pratap",
+                                    "details": "ph: 9866512040"
+                                },
+                                {
+                                    "name": "Ms. Pravalika",
+                                    "details": "ph: 9110705452"
+                                },
+                                {
+                                    "name": "Mr. Joshitha",
+                                    "details": "ph: 8341601727"
+                                }
+                            ],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "400",
+                            "teamSize": 2,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "minTeamSize": 1,
+                            "duration": "3 hours",
+                            "venue": "ECE Block",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: Boolean Battle",
+                                    "details": "Break the logic. Rebuild the truth. Teams get a logic-circuit diagram, a deliberately incorrect Boolean expression and input values. They must find the error, derive the correct expression, calculate the output for the given inputs and explain the mistake. Duration: 40 mins."
+                                },
+                                {
+                                    "name": "Round 2: Fault Strike",
+                                    "details": "A series of circuit-related multiple-choice questions (four options, one correct), each answered within a time limit. Teams score on the number of correct answers; the round rewards accuracy and quick thinking. Duration: 40 mins."
+                                },
+                                {
+                                    "name": "Round 3: Operation Rewire",
+                                    "details": "Find the fault. Fix the flow. The top 10 teams from the earlier rounds get a faulty circuit with one or more errors or a dead component. They must test the circuit, find the fault and replace the dead component with the spares provided to get the correct output. Duration: 40 mins."
+                                }
+                            ],
+                            "eventGuidelines": [
+                                "Teams of 1-2 members from the same institution.",
+                                "Only students of Electrical and Electronics specialisations are eligible.",
+                                "Unauthorised reference material, internet and electronic devices are not allowed.",
+                                "Teams must keep strictly to the time limit of each round.",
+                                "Misconduct, malpractice or breaking the rules leads to immediate disqualification.",
+                                "The decisions of the judges and coordinators are final and binding."
+                            ],
+                            "judgingCriteria": [
+                                "Winners are determined by accuracy, effectiveness and how quickly they debug the circuits."
+                            ],
+                            "note": "Prizes are given after the event concludes.",
+                            "totalPrize": "₹6,000"
+                        },
+                        {
+                            "id": 17,
+                            "dept": "ECE",
+                            "name": "Money Heist – The Great Share Market Heist",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/ECE/Money_Heist_The_Great_Share_Market_Heist.webp",
+                            "ruleBook": "/EVENT_SOP/ECE/Money_Heist_The_Great_Share_Market_Heist_SOP.pdf",
+                            "description": "Ever wondered what it takes to pull off the perfect heist on Dalal Street?\n\nStep into the world of Money Heist, where every team becomes a crew of market masterminds. Bid for company shares, read the market through Bull and Bear clues, and outsmart rival teams to walk away with the biggest vault. It is a fast-paced, strategy-driven game of bidding, risk and prediction.\n\nNo prior knowledge of the stock market is required!",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. D. Suresh",
+                                    "details": "ph: 9494011543",
+                                    "photo": "/Assets/faculty/50596.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "Mr. Sudheer",
+                                    "details": "ph: 9390845556"
+                                },
+                                {
+                                    "name": "Jai Adhitya",
+                                    "details": "ph: 9347913067"
+                                },
+                                {
+                                    "name": "Ravi Kumar",
+                                    "details": "ph: 9398470210"
+                                },
+                                {
+                                    "name": "Lahari",
+                                    "details": "ph: 9573815551"
+                                }
+                            ],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "200",
+                            "teamSize": 3,
+                            "firstPrize": "to be informed",
+                            "secondPrize": "to be informed",
+                            "minTeamSize": 2,
+                            "duration": "4 hours",
+                            "venue": "ECE Block",
+                            "rounds": [
+                                {
+                                    "name": "Round 1 – The Bidding Heist",
+                                    "details": "10 companies are displayed, each with 20 shares available. Teams bid for the shares of each company. The team with the highest bid wins the shares. Shares can only be bought in even numbers (2, 4, 6 ...)."
+                                },
+                                {
+                                    "name": "Round 2 – Market Reveal and Cards",
+                                    "details": "The organisers present the new share values of the companies. Each team then picks one card from three: Bull, Bear or Neutral. A Bull card carries a hint that a particular company's share value will rise. A Bear card carries a hint that a particular company's share value will fall. A Neutral card gives no direction."
+                                },
+                                {
+                                    "name": "Final Round – Predict and Bid",
+                                    "details": "After the last round, graphs of the share movements are shown. Each team bids on its choice and guesses what happens next, whether a company's shares will rise or fall. If the guess is correct, the bid amount is doubled. If it is wrong, the bid amount is lost."
+                                },
+                                {
+                                    "name": "Closing Market",
+                                    "details": "After the prediction round, teams may buy the remaining (unsold) company shares at the same rate."
+                                }
+                            ],
+                            "eventGuidelines": [
+                                "Each team must consist of exactly 2 members.",
+                                "Participants must attend the full session to be eligible for the certificate.",
+                                "Every team starts with ₹1,00,000 (1 lakh) as its heist fund.",
+                                "Decisions of the organisers regarding bids, share values and results are final."
+                            ],
+                            "judgingCriteria": [
+                                "The team with the highest total amount at the end of the game wins."
+                            ],
+                            "highlights": [
+                                "No prior knowledge of the stock market is required!"
+                            ],
+                            "note": "Each team starts with ₹1,00,000 of game money.",
+                            "totalPrize": "₹6,000"
                         }
                     ]
                 },
                 {
                     "dept": "EEE",
                     "events": [
+                        {
+                            "id": 4,
+                            "dept": "EEE",
+                            "name": "Drone Aero Rush",
+                            "date": "Day 1 (29 Jan 2027)",
+                            "poster": "/Assets/events_info/POSTERS/EEE/Drone_Aero_Rush.webp",
+                            "ruleBook": "/EVENT_SOP/EEE/Drone_Aero_Rush_SOP.pdf",
+                            "description": "Drone Aero Rush is the EEE flagship event that tests how well teams design, build and pilot their own drones.\n\nAcross three rounds, teams fly a remote-controlled drone through obstacle tracks of rings, cubes and other hurdles, carry payloads supplied by the organisers, and finally race a track with static and dynamic obstacles.\n\nPoints are awarded for every hurdle cleared and the completion time is recorded. The team with the highest score and the best time wins.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr K Karthick",
+                                    "details": "ph: 9894821761",
+                                    "photo": "/Assets/faculty/51693.webp",
+                                    "designation": "Professor & Head-IQAC"
+                                },
+                                {
+                                    "name": "Dr. Ch. Hemanth Kumar",
+                                    "details": "ph: 6260606459",
+                                    "photo": "/Assets/faculty/50583.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "N. Sivamani",
+                                    "details": "ph: 9182774388"
+                                },
+                                {
+                                    "name": "M. Dharshini",
+                                    "details": "ph: 8519940243"
+                                },
+                                {
+                                    "name": "P. Jitendra Kumar",
+                                    "details": "ph: 9347079907"
+                                }
+                            ],
+                            "teamTarget": 0,
+                            "internalTeamsTarget": 0,
+                            "externalTeamsTarget": 0,
+                            "registrationFee": "2000",
+                            "teamSize": 5,
+                            "firstPrize": "₹10,000",
+                            "secondPrize": "₹8,000",
+                            "minTeamSize": 3,
+                            "time": "10:00AM - 4:00PM",
+                            "duration": "6 hours",
+                            "rounds": [
+                                {
+                                    "name": "Round 1: The Race Begins",
+                                    "details": "Fly one lap of a track with hurdles of different shapes (rings, cubes, spirals and more). Each hurdle cleared earns points and the lap time is recorded. If the drone falls, it restarts from the last checkpoint. Teams with the highest score in the shortest time qualify."
+                                },
+                                {
+                                    "name": "Round 2: Strongest Handling Capacity",
+                                    "details": "Carry a payload provided by the organisers (a cube-shaped box with a hook, about 50–600 g) from start to finish through the hurdles. There are three payloads in total. Points and time decide who qualifies."
+                                },
+                                {
+                                    "name": "Round 3: The Final War",
+                                    "details": "Qualified teams fly a lap through static and dynamic obstacles in the shortest possible time. The pilot stays at a fixed point while one teammate may follow the drone. Striking an obstacle costs points."
+                                }
+                            ],
+                            "eventGuidelines": [
+                                "Teams of 3 to 5 members. Each team needs a distinct, appropriate name and a team leader who is the contact for the organisers.",
+                                "The pilot must be a UG or PG student. The pilot cannot be changed during the event.",
+                                "A drone may take part only once, and a participant may be in only one team.",
+                                "International participants must submit their DGCA Unique Identification Number (UIN) and Unmanned Aircraft Operator Permit (UAOP).",
+                                "Fly only within the permitted area and within the pilot's line of sight; respect people's privacy at all times.",
+                                "Fully autonomous, autopilot or smart drones are not allowed, and drones may not use camera or vision data to sense their surroundings. FPV and third-person piloting are not allowed.",
+                                "Drones that exceed the specified size or weight limits will be disqualified.",
+                                "Teams get 15 minutes between matches. A drone that is not ready in the staging area when called may forfeit the match, so keep spare batteries.",
+                                "Do not damage the arena. Misbehaviour or breaking the rules leads to disqualification.",
+                                "The pilot is responsible for the drone's safety. The organisers are not responsible for any damage to drones.",
+                                "Coordinators may change round rules if required, and their decision is final. Contact them if anything is unclear."
+                            ],
+                            "requirements": [
+                                "Drone type: Tricopters, Quadcopters, Hex copters, or Octocopters. Quadcopters can be of any shape (plus-shaped, cross-shaped or H-shaped).",
+                                "Battery of the drone must be rechargeable or replaceable; there are no restrictions on batteries - any rechargeable battery with the respective features can be used.",
+                                "The drone must be made of PVC, plastic, or carbon fibre.",
+                                "The drone must be controlled by wi-fi / Bluetooth / RC; control range must be less than 200 metres.",
+                                "Drone length must be less than or equal to 80 cm, width less than or equal to 60 cm, height less than or equal to 15 cm.",
+                                "Drone weight should be less than or equal to 2 kg; flight altitude must be less than or equal to 100 meters.",
+                                "Round 2: teams have to design or bring drones able to hold the weights (payload weights are around 50-600 grams, provided with a hook-like structure)."
+                            ],
+                            "judgingCriteria": [
+                                "Winning: the team with the most points and the shortest time to finish Round 3 is declared the First Winner.",
+                                "Winning: the team with the second highest points and the second lowest time to complete Round 3 is declared the second Winner (runner).",
+                                "Winning: in Round 3, if a team earns more points but completes in a longer time, the event coordinators will judge on the total points of all rounds and the track completion duration in all rounds.",
+                                "Round 1 scoring: circular hurdle 10 points; low altitude square hurdle 15 points; hexagon hurdle 15 points; high altitude square hurdle 20 points; rectangular hurdle 20 points; irregular shape 20 points.",
+                                "Round 1 and 2: qualification for the next round is declared based on the points earned and the round's completion time.",
+                                "Round 1 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds.",
+                                "Round 2 scoring: 10 points for each hurdle crossed with the payload box; there are three payloads in total, and completing all hurdles with all three payloads earns 10 additional points.",
+                                "Round 2 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds; a team whose drone deviates from the track 3 times is disqualified.",
+                                "Round 3 scoring: each ring crossed by the drone earns 5 points; the time to complete the lap is noted.",
+                                "Round 3 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, or human interference occurs."
+                            ],
+                            "note": "All participants receive a certificate of participation.",
+                            "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email).",
+                            "venue": "ECE Volleyball Ground"
+                        },
                         {
                             "id": 5,
                             "dept": "EEE",
@@ -1642,6 +1525,190 @@
                 {
                     "dept": "CSE/IT/AI&ML/AI&DS",
                     "events": [
+                        {
+                            "id": 27,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "Hack-Regen 5D – The Multi-Domain Innovation Hackathon",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Hack_Regen_5D.webp",
+                            "ruleBook": "/EVENT_SOP/CSE/Hack_Regen_5D_SOP.pdf",
+                            "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Mr. Ch. Rakesh",
+                                    "details": "ph: 9963210214",
+                                    "photo": "/Assets/faculty/83752.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. Soubhagya Ranjan Nayak",
+                                    "details": "ph: 7008291182",
+                                    "photo": "/Assets/faculty/83751.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Mr. P. Kedar",
+                                    "details": "ph: 7675875479",
+                                    "photo": "/Assets/faculty/87014.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "B Shyam",
+                                    "details": "ph: 9550385124"
+                                },
+                                {
+                                    "name": "B. Sathyavathi",
+                                    "details": "ph: 8639499289"
+                                },
+                                {
+                                    "name": "P. Thanmai",
+                                    "details": "ph: 7702007215"
+                                },
+                                {
+                                    "name": "Yusuf Abdul",
+                                    "details": "ph: 9392112403"
+                                },
+                                {
+                                    "name": "I Yuvaraj Sri",
+                                    "details": "ph: 7396579666"
+                                },
+                                {
+                                    "name": "A. Shasaank",
+                                    "details": "ph: 7013306712"
+                                },
+                                {
+                                    "name": "A. Venkata Sai Jashwanth",
+                                    "details": "ph: 6304319176"
+                                },
+                                {
+                                    "name": "P. Swathi Sri",
+                                    "details": "ph: 7095468975"
+                                }
+                            ],
+                            "teamTarget": 50,
+                            "internalTeamsTarget": 20,
+                            "externalTeamsTarget": 30,
+                            "registrationFee": "1000",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "₹15,000",
+                            "secondPrize": "₹10,000",
+                            "duration": "Overnight sprint (10:00 PM – 8:00 AM)",
+                            "overnight": true,
+                            "rounds": [
+                                {
+                                    "name": "Kick-off and track selection",
+                                    "details": "On-campus reporting, ID verification and workstation allocation. Teams pick one problem statement from the 12 tracks and set up their environment and GitHub repository."
+                                },
+                                {
+                                    "name": "Overnight 12-hour development sprint",
+                                    "details": "Two in-person milestone reviews with the jury (architecture and data schema, then core logic and APIs), mentoring by domain experts, optimisation, security hardening and deployment."
+                                },
+                                {
+                                    "name": "Live demonstration and jury evaluation",
+                                    "details": "Code freeze, a 5-minute live demo of the deployed application, and a technical Q&A on scalability, efficiency and resilience before the winners are announced."
+                                }
+                            ],
+                            "requirements": [
+                                "A public or accessible GitHub repository, a live deployment URL and a 5-minute technical demo are required at the end.",
+                                "All code must be written during the hackathon; pre-built templates and proprietary systems are not allowed."
+                            ],
+                            "totalPrize": "₹25,000"
+                        },
+                        {
+                            "id": 28,
+                            "dept": "CSE/IT/AI&ML/AI&DS",
+                            "name": "WebNova – The AI × Web Innovation Hackathon",
+                            "date": "",
+                            "poster": "/Assets/events_info/POSTERS/CSE/Webnova.webp",
+                            "ruleBook": "/EVENT_SOP/CSE/WebNova_SOP.pdf",
+                            "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
+                            "facultyCoordinators": [
+                                {
+                                    "name": "Dr. Ch. Shekar",
+                                    "details": "ph: 9949006418",
+                                    "photo": "/Assets/faculty/52204.webp",
+                                    "designation": "Associate Professor"
+                                },
+                                {
+                                    "name": "Mrs. P. Padmavathi",
+                                    "details": "ph: 8790852034",
+                                    "photo": "/Assets/faculty/52081.webp",
+                                    "designation": "Assistant Professor"
+                                },
+                                {
+                                    "name": "Ms. Sucheta Krupalini Moharana",
+                                    "details": "ph: 8926377363",
+                                    "photo": "/Assets/faculty/83848.webp",
+                                    "designation": "Assistant Professor"
+                                }
+                            ],
+                            "studentCoordinators": [
+                                {
+                                    "name": "L. Satyanarayana",
+                                    "details": "ph: 8179171413"
+                                },
+                                {
+                                    "name": "Ch. Gnaneswara Rao",
+                                    "details": "ph: 9110728550"
+                                },
+                                {
+                                    "name": "M. Yuva Sri",
+                                    "details": "ph: 7013953668"
+                                },
+                                {
+                                    "name": "N Susmitha",
+                                    "details": "ph: 6303119623"
+                                },
+                                {
+                                    "name": "V Pranathi",
+                                    "details": "ph: 9059484634"
+                                },
+                                {
+                                    "name": "P.V.N.P. GrishmaSri",
+                                    "details": "ph: 8247793015"
+                                },
+                                {
+                                    "name": "Ch. Bhanu Venkat",
+                                    "details": "ph: 6303582161"
+                                },
+                                {
+                                    "name": "G. Lahari",
+                                    "details": "ph: 9493673166"
+                                }
+                            ],
+                            "teamTarget": 50,
+                            "internalTeamsTarget": 20,
+                            "externalTeamsTarget": 30,
+                            "registrationFee": "1000",
+                            "teamSize": 4,
+                            "minTeamSize": 3,
+                            "firstPrize": "₹15,000",
+                            "secondPrize": "₹10,000",
+                            "duration": "Overnight",
+                            "overnight": true,
+                            "rounds": [
+                                {
+                                    "name": "Phase 1: Briefing and architecture kick-off",
+                                    "details": "Workstation allocation, Wi-Fi and API key set-up, reveal of the challenge tracks, and submission of the system design."
+                                },
+                                {
+                                    "name": "Phase 2: Full-stack development sprint",
+                                    "details": "Three checkpoints: UI wireframes and user flow, back-end APIs and database, then the AI or LLM integration with error handling."
+                                },
+                                {
+                                    "name": "Phase 3: Live jury defence and showcase",
+                                    "details": "Code freeze, a live demo of the deployed application, and jury questions on performance, responsiveness, maintainability and security."
+                                }
+                            ],
+                            "requirements": [
+                                "The web application must include at least one working AI, ML or NLP feature.",
+                                "The project must be deployed live (Vercel, Render, AWS, GCP, Azure or Firebase) by code freeze."
+                            ],
+                            "totalPrize": "₹25,000"
+                        },
                         {
                             "id": 29,
                             "dept": "CSE/IT/AI&ML/AI&DS",
@@ -2834,83 +2901,6 @@
                             "judgingCriteria": [
                                 "A panel of judges, composed of domain experts and Stepcone organizers, evaluates based on a set of criteria such as innovativeness and skills, keeping other attributes in view."
                             ]
-                        },
-                        {
-                            "id": 17,
-                            "dept": "ECE",
-                            "name": "Money Heist – The Great Share Market Heist",
-                            "date": "",
-                            "poster": "/Assets/events_info/POSTERS/ECE/Money_Heist_The_Great_Share_Market_Heist.webp",
-                            "ruleBook": "/EVENT_SOP/ECE/Money_Heist_The_Great_Share_Market_Heist_SOP.pdf",
-                            "description": "Ever wondered what it takes to pull off the perfect heist on Dalal Street?\n\nStep into the world of Money Heist, where every team becomes a crew of market masterminds. Bid for company shares, read the market through Bull and Bear clues, and outsmart rival teams to walk away with the biggest vault. It is a fast-paced, strategy-driven game of bidding, risk and prediction.\n\nNo prior knowledge of the stock market is required!",
-                            "facultyCoordinators": [
-                                {
-                                    "name": "Dr. D. Suresh",
-                                    "details": "ph: 9494011543",
-                                    "photo": "/Assets/faculty/50596.webp",
-                                    "designation": "Assistant Professor"
-                                }
-                            ],
-                            "studentCoordinators": [
-                                {
-                                    "name": "Mr. Sudheer",
-                                    "details": "ph: 9390845556"
-                                },
-                                {
-                                    "name": "Jai Adhitya",
-                                    "details": "ph: 9347913067"
-                                },
-                                {
-                                    "name": "Ravi Kumar",
-                                    "details": "ph: 9398470210"
-                                },
-                                {
-                                    "name": "Lahari",
-                                    "details": "ph: 9573815551"
-                                }
-                            ],
-                            "teamTarget": 0,
-                            "internalTeamsTarget": 0,
-                            "externalTeamsTarget": 0,
-                            "registrationFee": "200",
-                            "teamSize": 3,
-                            "firstPrize": "to be informed",
-                            "secondPrize": "to be informed",
-                            "minTeamSize": 2,
-                            "duration": "4 hours",
-                            "venue": "ECE Block",
-                            "rounds": [
-                                {
-                                    "name": "Round 1 – The Bidding Heist",
-                                    "details": "10 companies are displayed, each with 20 shares available. Teams bid for the shares of each company. The team with the highest bid wins the shares. Shares can only be bought in even numbers (2, 4, 6 ...)."
-                                },
-                                {
-                                    "name": "Round 2 – Market Reveal and Cards",
-                                    "details": "The organisers present the new share values of the companies. Each team then picks one card from three: Bull, Bear or Neutral. A Bull card carries a hint that a particular company's share value will rise. A Bear card carries a hint that a particular company's share value will fall. A Neutral card gives no direction."
-                                },
-                                {
-                                    "name": "Final Round – Predict and Bid",
-                                    "details": "After the last round, graphs of the share movements are shown. Each team bids on its choice and guesses what happens next, whether a company's shares will rise or fall. If the guess is correct, the bid amount is doubled. If it is wrong, the bid amount is lost."
-                                },
-                                {
-                                    "name": "Closing Market",
-                                    "details": "After the prediction round, teams may buy the remaining (unsold) company shares at the same rate."
-                                }
-                            ],
-                            "eventGuidelines": [
-                                "Each team must consist of exactly 2 members.",
-                                "Participants must attend the full session to be eligible for the certificate.",
-                                "Every team starts with ₹1,00,000 (1 lakh) as its heist fund.",
-                                "Decisions of the organisers regarding bids, share values and results are final."
-                            ],
-                            "judgingCriteria": [
-                                "The team with the highest total amount at the end of the game wins."
-                            ],
-                            "highlights": [
-                                "No prior knowledge of the stock market is required!"
-                            ],
-                            "note": "Each team starts with ₹1,00,000 of game money.",
-                            "totalPrize": "₹6,000"
                         }
                     ]
                 },
