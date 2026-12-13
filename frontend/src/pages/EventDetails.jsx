@@ -4,7 +4,6 @@ import axios from 'axios';
 import { mayBeSignedIn, clearSignedInNote } from '../utils/session.js';
 import './EventPage.css';
 import { posterFor } from '../utils/eventPosters.js';
-import facultyJoined from '../data/facultyJoined.json';
 import { PATHS, BASE } from '../utils/paths.js';
 import { findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
@@ -18,24 +17,8 @@ const CATEGORY_LABELS = { central: 'Central', signature: 'Signature', frontline:
 const TBA = /^\s*(to be (informed|announced)|tba|-)?\s*$/i;
 
 // Fields shown in their own places on the page; anything else that is text or a list gets a section of its own.
-// Faculty order on the page: Professors first, then Associate Professors, then Assistant Professors, then anyone
-// without a designation. Within the same rank, whoever joined GMRIT earliest comes first (dates from the GMRIT
-// faculty directory, keyed by the faculty ID in the photo file name); people without a known date follow, in the
-// order they were entered.
-const facultyRank = (p) => {
-  const d = String(p?.designation || '').toLowerCase();
-  if (d.includes('associate')) return 2;
-  if (d.includes('assistant')) return 3;
-  if (d.includes('professor') || d.includes('hod') || d.includes('dean') || d.includes('principal')) return 1;
-  return 4;
-};
-const joinedOn = (p) => {
-  const id = String(p?.photo || '').match(/faculty\/([^/.]+)\.webp/i)?.[1];
-  return (id && facultyJoined[id]?.joined) || '9999-12-31';
-};
-const byRank = (list) => list.map((p, i) => [p, i])
-  .sort((a, b) => facultyRank(a[0]) - facultyRank(b[0]) || joinedOn(a[0]).localeCompare(joinedOn(b[0])) || a[1] - b[1])
-  .map(([p]) => p);
+// Faculty are shown in the order saved in the event data: the official GMRIT-DU hierarchy order
+// (STEPCONE_2027_All_Events_Master_Hierarchy.xlsx). Reorder them in the admin event editor if it ever changes.
 
 const HANDLED = new Set(['id', 'name', 'dept', 'image', 'ruleBook', 'description', 'facultyCoordinators', 'studentCoordinators',
   'externalJudges', 'teamTarget', 'externalTeamsTarget', 'internalTeamsTarget', 'registrationFee', 'teamSize', 'firstPrize',
@@ -251,7 +234,7 @@ const EventDetails = () => {
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
       date: asList(event.date)[0] || '',
-      faculty: byRank((event.facultyCoordinators || []).filter((p) => p && p.name)),
+      faculty: (event.facultyCoordinators || []).filter((p) => p && p.name),
       students: (event.studentCoordinators || []).filter((p) => p && p.name),
       judges: (event.externalJudges || []).filter((p) => p && p.name),
     };
