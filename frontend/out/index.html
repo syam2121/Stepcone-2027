@@ -4,7 +4,7 @@
 <head>
 
   <meta charset="UTF-8" />
-  <script>document.documentElement.setAttribute("data-theme","classic");try{var t=localStorage.getItem("sc-theme");if(t!=="classic"&&t!=="light")t=Math.random()<.5?"classic":"light";if(t==="light")document.documentElement.setAttribute("data-mode","light")}catch(e){if(Math.random()<.5)document.documentElement.setAttribute("data-mode","light")}</script>
+  <script>/* every visit opens in the black (dark) theme; a switch to light lasts only for this visit (this tab) */document.documentElement.setAttribute("data-theme","classic");try{localStorage.removeItem("sc-theme");if(sessionStorage.getItem("sc-theme")==="light")document.documentElement.setAttribute("data-mode","light")}catch(e){}</script>
   <meta name="robots" content="index, follow" />
   <meta name="description" content="STEPCONE 2027, 19th edition: Genesis to Regenesis. National level student technical project and paper contest exhibition at GMRIT, 29 and 30 January 2027." />
   <meta name="keywords"
@@ -172,7 +172,7 @@
     @media (max-width: 480px) { #boot .cr { bottom: 18px; font-size: .8rem; } #boot .sk { top: 12px; right: 12px; } }
     @media (prefers-reduced-motion: reduce) { #boot *, #boot { animation: none !important; transition: none !important; } #boot.quick .st { opacity: 1; } }
   </style>
-  <script type="module" crossorigin src="/stepcone/bundle/index-Ba2cEWDo.js"></script>
+  <script type="module" crossorigin src="/stepcone/bundle/index-1yQ7777T.js"></script>
   <link rel="modulepreload" crossorigin href="/stepcone/bundle/react-Drw_hj5y.js">
   <link rel="stylesheet" crossorigin href="/stepcone/bundle/index-jZ2hzu10.css">
 </head>
@@ -266,7 +266,7 @@
       }
       tick();
     })();
-  </script>
+  </script>
 
 </body>
 

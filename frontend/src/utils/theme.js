@@ -1,6 +1,6 @@
 // One design, two colour modes. The design is always the dark teal one (<html data-theme="classic">).
 // Light mode is that same design with every colour inverted (<html data-mode="light">, see inverted.css).
-// A visit starts in a random mode until the toggle is used; the choice is then kept in this browser (localStorage).
+// Every visit opens in the dark mode; using the toggle changes it for the rest of this visit only (sessionStorage).
 // index.html sets both attributes before the page paints, so there is no flash.
 import { useSyncExternalStore } from 'react';
 
@@ -20,7 +20,7 @@ export function applyTheme(theme) {
 }
 
 export function setTheme(theme) {
-  try { localStorage.setItem(KEY, theme); } catch { /* private mode: it lasts until the tab closes */ }
+  try { sessionStorage.setItem(KEY, theme); } catch { /* private mode: it lasts until the page reloads */ }
   applyTheme(theme);
   listeners.forEach((fn) => fn());
 }
