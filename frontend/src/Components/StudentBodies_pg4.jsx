@@ -4,9 +4,10 @@ import './StudentBodies.css';
 
 const ISTE = 'https://www.instagram.com/_iste_gmrit?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==';
 const EDC = 'https://www.instagram.com/edc_gmrit_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==';
+const ACM = 'https://www.instagram.com/acm_gmrit?evlk=emUwdmxqc2Rhd2xw';
 
 // each logo is one .incircleN class (its picture is set in MainPage.css)
-const ROW_A = [{ n: 2, href: ISTE }, { n: 6, href: EDC }, { n: 1 }, { n: 5 }, { n: 9 }];
+const ROW_A = [{ n: 2, href: ISTE }, { n: 6, href: EDC }, { n: 1 }, { n: 5, href: ACM }, { n: 9 }];
 const ROW_B = [{ n: 3 }, { n: 4 }, { n: 7 }, { n: 8, href: EDC }, { n: 10 }];
 
 const DRIFT = 14;       // pixels per second the rows move on their own (slow)
