@@ -44,3 +44,32 @@ html[data-mode="light"] .monitors-page .mon-chip:hover { background: #eef5f4; }
 html[data-mode="light"] .monitors-page .mon-chip.is-active { background: #e4f4e8; border-color: #1a7a34; }
 html[data-mode="light"] .monitors-page .mon-chip--branch.is-active { border-color: var(--bc); background: color-mix(in srgb, var(--bc) 14%, #ffffff); }
 html[data-mode="light"] .monitors-page .mon-hint { color: #3d5961; }
+
+/* sub-headings inside "Department SPOCs": Faculty SPOCs / Student SPOCs */
+.monitors-page .mon-sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 34px auto 18px;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #8fe3a0 !important;
+}
+.monitors-page .mon-sub span {
+  min-width: 26px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: .78rem;
+  letter-spacing: 0;
+  text-align: center;
+  color: #e9f3f1;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(214, 238, 236, .2);
+}
+.monitors-page .mon-sub::before, .monitors-page .mon-sub::after { content: ""; width: 40px; height: 1px; background: rgba(214, 238, 236, .25); }
+html[data-mode="light"] .monitors-page .mon-sub { color: #176b2e !important; }
+html[data-mode="light"] .monitors-page .mon-sub span { color: #0b1f29; background: #eef5f4; border-color: rgba(6, 21, 28, .16); }
+html[data-mode="light"] .monitors-page .mon-sub::before, html[data-mode="light"] .monitors-page .mon-sub::after { background: rgba(6, 21, 28, .25); }

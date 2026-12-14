@@ -36,6 +36,8 @@ export default function EventMonitors() {
     ...students.filter((p) => branchOf(p.dept) === b && isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
   ]), [faculty, students]);
   const shown = branch === 'ALL' ? spocs : spocs.filter((p) => p.b === branch);
+  const shownFaculty = shown.filter((p) => p.kind === 'faculty');
+  const shownStudents = shown.filter((p) => p.kind === 'student');
 
   const card = (p, i, extra = {}) => (
     <CrewCard
@@ -90,9 +92,23 @@ export default function EventMonitors() {
             ))}
           </div>
           <p className="mon-hint">The coloured line on the left of a card shows the person's branch.</p>
-          <div className="cc-grid">
-            {shown.map((p, i) => card(p, i, { branch: p.b, lines: [p.kind === 'faculty' ? p.role : `${p.b} · Student`] }))}
-          </div>
+          {shownFaculty.length > 0 && (
+            <>
+              <h2 className="mon-sub">Faculty SPOCs <span>{shownFaculty.length}</span></h2>
+              <div className="cc-grid">
+                {shownFaculty.map((p, i) => card(p, i, { branch: p.b, lines: [p.role] }))}
+              </div>
+            </>
+          )}
+
+          {shownStudents.length > 0 && (
+            <>
+              <h2 className="mon-sub">Student SPOCs <span>{shownStudents.length}</span></h2>
+              <div className="cc-grid">
+                {shownStudents.map((p, i) => card(p, i, { branch: p.b, lines: [`${p.b} · Student`] }))}
+              </div>
+            </>
+          )}
 
           {central.length > 0 && (
             <>
