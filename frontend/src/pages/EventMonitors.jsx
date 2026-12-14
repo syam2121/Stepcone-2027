@@ -1,5 +1,5 @@
 // Event Monitors: the student council and the department SPOCs (faculty SPOC, student SPOC and co-SPOC of every
-// branch), plus the student POCs of the central events. The data comes from aboutTeam.json (or the admin People tab).
+// branch). The data comes from aboutTeam.json (or the admin People tab).
 // A short coloured line on the left of each SPOC card shows its branch; the legend above the cards explains the colours
 // and filters them.
 import { useEffect, useMemo, useState } from 'react';
@@ -42,7 +42,6 @@ export default function EventMonitors() {
   const council = byRank(councilRank)(Array.isArray(aboutTeam.studentCouncil) ? aboutTeam.studentCouncil : []);
   const faculty = Array.isArray(aboutTeam.facultyRepresentatives) ? aboutTeam.facultyRepresentatives : [];
   const students = Array.isArray(aboutTeam.studentRepresentatives) ? aboutTeam.studentRepresentatives : [];
-  const central = Array.isArray(aboutTeam.centralSpocs) ? aboutTeam.centralSpocs : [];
 
   // faculty SPOCs follow the rank hierarchy; student SPOCs are grouped by branch (SPOC first, then co-SPOC)
   const spocs = useMemo(() => [
@@ -123,17 +122,6 @@ export default function EventMonitors() {
               <h2 className="mon-sub">Student SPOCs <span>{shownStudents.length}</span></h2>
               <div className="cc-grid">
                 {shownStudents.map((p, i) => card(p, i, { branch: p.b, lines: [`${p.b} · Student`] }))}
-              </div>
-            </>
-          )}
-
-          {central.length > 0 && (
-            <>
-              <div className="w-100 px-4 px-md-5 pb-4 pt-5">
-                <h1 className="about-title text-center fs-2 border-bottom pb-3">Central Event POCs</h1>
-              </div>
-              <div className="cc-grid">
-                {central.map((p, i) => card({ ...p, kind: 'student' }, i, { branch: branchOf(p.dept), lines: [p.role] }))}
               </div>
             </>
           )}
