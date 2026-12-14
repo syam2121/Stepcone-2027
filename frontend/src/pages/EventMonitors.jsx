@@ -63,8 +63,7 @@ export default function EventMonitors() {
       badge={p.designation}
       lines={extra.lines || [p.role]}
       email={p.mail}
-      showEmail={p.kind === 'faculty'}
-      phone={p.phone}
+      phone={extra.hidePhone ? undefined : p.phone}
       linkedin={p.linkedin}
       instagram={p.instagram}
       website={p.website}
@@ -89,7 +88,7 @@ export default function EventMonitors() {
                 <h1 className="about-title text-center fs-2 border-bottom pb-3">Student Council</h1>
               </div>
               <div className="cc-grid">
-                {council.map((p, i) => card(p, i))}
+                {council.map((p, i) => card(p, i, { hidePhone: true }))}
               </div>
             </>
           )}
