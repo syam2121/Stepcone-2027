@@ -18,13 +18,13 @@
                                 {
                                     "name": "Dr. V. Srinadh",
                                     "details": "ph: 9963331892",
-                                    "photo": "/stepcone/Assets/faculty/v_srinadh.webp",
+                                    "photo": "/Assets/faculty/v_srinadh.webp",
                                     "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. R. Cristin",
                                     "details": "ph: 9095051375",
-                                    "photo": "/stepcone/Assets/faculty/r_cristin.webp",
+                                    "photo": "/Assets/faculty/r_cristin.webp",
                                     "designation": "Associate Professor"
                                 },
                                 {
@@ -36,13 +36,13 @@
                                 {
                                     "name": "Mr. B.Sai Gopinadh",
                                     "details": "ph: 8977456321",
-                                    "photo": "/stepcone/Assets/faculty/b_sai_gopinadh.webp",
+                                    "photo": "/Assets/faculty/b_sai_gopinadh.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Mr. G. Surendar",
                                     "details": "ph: 9398591449",
-                                    "photo": "/stepcone/Assets/faculty/g_surendar.webp",
+                                    "photo": "/Assets/faculty/g_surendar.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -54,7 +54,7 @@
                                 {
                                     "name": "Mr. Suraj Soren",
                                     "details": "ph: 7077957427",
-                                    "photo": "/stepcone/Assets/faculty/suraj_soren.webp",
+                                    "photo": "/Assets/faculty/suraj_soren.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -70,7 +70,7 @@
                             ],
                             "registrationFee": "",
                             "teamSize": 2,
-                            "minTeamSize": 2,
+                            "minTeamSize": 1,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
                             "rounds": [
@@ -105,25 +105,25 @@
                                 {
                                     "name": "Dr. A.Sivasangari",
                                     "details": "ph: 9491091756",
-                                    "photo": "/stepcone/Assets/faculty/a_sivasangari.webp",
+                                    "photo": "/Assets/faculty/a_sivasangari.webp",
                                     "designation": "Associate Professor & Faculty In-charge of Girls Hostels"
                                 },
                                 {
                                     "name": "Dr. V.Manoj",
                                     "details": "ph: 9110555294",
-                                    "photo": "/stepcone/Assets/faculty/v_manoj.webp",
+                                    "photo": "/Assets/faculty/v_manoj.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Dr. K.Sivaprasad",
                                     "details": "ph: 7674991614",
-                                    "photo": "/stepcone/Assets/faculty/k_sivaprasad.webp",
+                                    "photo": "/Assets/faculty/k_sivaprasad.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Mr. S. Vinod Kumar",
                                     "details": "ph: 8008788345",
-                                    "photo": "/stepcone/Assets/faculty/s_vinod_kumar.webp",
+                                    "photo": "/Assets/faculty/s_vinod_kumar.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -135,7 +135,7 @@
                                 {
                                     "name": "Mr. Debanga Saikia",
                                     "details": "ph: 7002434176",
-                                    "photo": "/stepcone/Assets/faculty/debanga_saikia.webp",
+                                    "photo": "/Assets/faculty/debanga_saikia.webp",
                                     "designation": "Assistant Professor"
                                 }
                             ],
@@ -183,31 +183,31 @@
                                 {
                                     "name": "Dr. L.V.Suresh Kumar",
                                     "details": "ph: 9000799361",
-                                    "photo": "/stepcone/Assets/faculty/l_v_suresh_kumar.webp",
+                                    "photo": "/Assets/faculty/l_v_suresh_kumar.webp",
                                     "designation": "Associate Professor & Head - Innovation & Entrepreneurship"
                                 },
                                 {
                                     "name": "Dr. P.Kanchanamala",
                                     "details": "ph: 7893541017",
-                                    "photo": "/stepcone/Assets/faculty/p_kanchanamala.webp",
+                                    "photo": "/Assets/faculty/p_kanchanamala.webp",
                                     "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. M.Lakshmi Prasad",
                                     "details": "ph: 9121055670",
-                                    "photo": "/stepcone/Assets/faculty/m_lakshmi_prasad.webp",
+                                    "photo": "/Assets/faculty/m_lakshmi_prasad.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Mr. Pavan Nagendra",
                                     "details": "ph: 7993338109",
-                                    "photo": "/stepcone/Assets/faculty/pavan_nagendra.webp",
+                                    "photo": "/Assets/faculty/pavan_nagendra.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Mr. G. Suneel",
                                     "details": "ph: 9505841111",
-                                    "photo": "/stepcone/Assets/faculty/g_suneel.webp",
+                                    "photo": "/Assets/faculty/g_suneel.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -270,25 +270,25 @@
                                 {
                                     "name": "Dr. V. Vasudha Rani",
                                     "details": "ph: 9177377469",
-                                    "photo": "/stepcone/Assets/faculty/v_vasudha_rani.webp",
+                                    "photo": "/Assets/faculty/v_vasudha_rani.webp",
                                     "designation": "Associate Professor & Head - International & Outreach"
                                 },
                                 {
                                     "name": "Dr. P.N.L.Pavani",
                                     "details": "ph: 9701022808",
-                                    "photo": "/stepcone/Assets/faculty/p_n_l_pavani.webp",
+                                    "photo": "/Assets/faculty/p_n_l_pavani.webp",
                                     "designation": "Professor"
                                 },
                                 {
                                     "name": "Dr. Rajesh Kumar Patnaik",
                                     "details": "ph: 7978552746",
-                                    "photo": "/stepcone/Assets/faculty/rajesh_kumar_patnaik.webp",
+                                    "photo": "/Assets/faculty/rajesh_kumar_patnaik.webp",
                                     "designation": "Associate Professor"
                                 },
                                 {
                                     "name": "Dr. G.Nooka Raju",
                                     "details": "ph: 9959672818",
-                                    "photo": "/stepcone/Assets/faculty/g_nooka_raju.webp",
+                                    "photo": "/Assets/faculty/g_nooka_raju.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -306,7 +306,7 @@
                                 {
                                     "name": "Dr. Amol R Bute",
                                     "details": "ph: 7709968675",
-                                    "photo": "/stepcone/Assets/faculty/amol_r_bute.webp",
+                                    "photo": "/Assets/faculty/amol_r_bute.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -559,7 +559,7 @@
                             "internalTeamsTarget": 0,
                             "externalTeamsTarget": 0,
                             "registrationFee": "1500",
-                            "teamSize": 3,
+                            "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
                             "time": "10:00 pm to 6:00 am",
@@ -601,7 +601,8 @@
                                 "Round 3: CNC Programming - 100 Marks (correctness and efficiency of the program, simplicity of coding, timely completion, and genuine effort in preparation)",
                                 "There is no elimination in any round. Scores from all three rounds are summed; the team with the highest cumulative score is the winner and the next highest is the runner-up."
                             ],
-                            "note": "Report at least 30 minutes before the start."
+                            "note": "Report at least 30 minutes before the start.",
+                            "minTeamSize": 1
                         }
                     ]
                 },
@@ -806,7 +807,7 @@
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
-                            "minTeamSize": 2,
+                            "minTeamSize": 1,
                             "duration": "1 Day",
                             "venue": "Transportation Lab",
                             "rounds": [
@@ -1040,7 +1041,7 @@
                             "teamSize": 5,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
-                            "minTeamSize": 5,
+                            "minTeamSize": 1,
                             "duration": "4 hours",
                             "venue": "MCMT LAB (Mechanical Block)",
                             "rounds": [
@@ -1418,7 +1419,7 @@
                             "teamSize": 4,
                             "firstPrize": "₹6,000",
                             "secondPrize": "₹4,000",
-                            "minTeamSize": 4,
+                            "minTeamSize": 1,
                             "duration": "6-8 hours",
                             "overnight": true,
                             "rounds": [
@@ -1464,7 +1465,7 @@
                                 "Mini Challenges: small, technical-fun challenges in between to keep everyone awake, laughing, and learning at the same time."
                             ],
                             "note": "Night event running for 6–8 hours.",
-                            "registration": "Teams of 4 register together.",
+                            "registration": "1 to 4 members per team.",
                             "time": "10:00 PM – 6:00 AM (30 Jan)",
                             "venue": "Simulation Lab, 1st Floor, Block-3"
                         },
@@ -1507,7 +1508,7 @@
                             "teamSize": 3,
                             "firstPrize": "₹5,000",
                             "secondPrize": "₹3,000",
-                            "minTeamSize": 3,
+                            "minTeamSize": 1,
                             "rounds": [
                                 {
                                     "name": "Level 1: Buzzer Challenge",
@@ -1765,7 +1766,7 @@
                                 {
                                     "name": "Ms. K. Santhoshi",
                                     "details": "ph: 9440669592",
-                                    "photo": "/stepcone/Assets/faculty/k_santhoshi.webp",
+                                    "photo": "/Assets/faculty/k_santhoshi.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -1868,7 +1869,7 @@
                         {
                             "id": 15,
                             "dept": "MECH",
-                            "name": "CFD or Digital Twin Workshop",
+                            "name": "CFD Hands on Experience using ANSYS",
                             "date": "",
                             "poster": "/Assets/events_info/POSTERS/MECH/CFD_or_Digital_Twin_Workshop.webp",
                             "ruleBook": "/EVENT_SOP/MECH/CFD_or_Digital_Twin_Workshop_SOP.pdf",
@@ -2257,7 +2258,7 @@
                                     "name": "Mr. I.Sivasantosh",
                                     "details": "ph: 9346536083 / 8096250688",
                                     "designation": "Assistant Professor",
-                                    "photo": "/stepcone/Assets/faculty/i_siva_santosh.webp"
+                                    "photo": "/Assets/faculty/i_siva_santosh.webp"
                                 }
                             ],
                             "studentCoordinators": [
@@ -2505,7 +2506,7 @@
                             "teamSize": 2,
                             "firstPrize": "to be informed",
                             "secondPrize": "to be informed",
-                            "minTeamSize": 2,
+                            "minTeamSize": 1,
                             "duration": "1 day",
                             "venue": "Civil Seminar Hall",
                             "rounds": [
@@ -2694,7 +2695,8 @@
                                 "Round 1 - Tyre Inflation Race: criteria Speed and Accuracy; parameters: deviation from target PSI and total time taken; weightage 35%",
                                 "Round 2 - Nut & Bolt Assembly Puzzle: criteria Correctness and Speed; parameters: number of correctly matched assemblies minus penalties for wrong matches; weightage 35%",
                                 "Round 3 - Tech Hunt: identify the engineering components by solving puzzles; weightage 30%"
-                            ]
+                            ],
+                            "minTeamSize": 1
                         }
                     ]
                 },
@@ -2995,13 +2997,13 @@
                                 {
                                     "name": "Ms. B. Soujania",
                                     "details": "ph: 6301689915",
-                                    "photo": "/stepcone/Assets/faculty/b_soujania.webp",
+                                    "photo": "/Assets/faculty/b_soujania.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
                                     "name": "Mr.Y.Nagapramodkumar",
                                     "details": "ph: 9346881060",
-                                    "photo": "/stepcone/Assets/faculty/y_nagapramodkumar.webp",
+                                    "photo": "/Assets/faculty/y_nagapramodkumar.webp",
                                     "designation": "Assistant Professor"
                                 },
                                 {
@@ -3142,7 +3144,7 @@
                             "externalTeamsTarget": 25,
                             "registrationFee": "600",
                             "teamSize": 4,
-                            "minTeamSize": 4,
+                            "minTeamSize": 3,
                             "firstPrize": "₹4,000",
                             "secondPrize": "₹3,000",
                             "rounds": [

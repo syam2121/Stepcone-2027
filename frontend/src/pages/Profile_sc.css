@@ -92,3 +92,8 @@ html[data-theme="classic"]:not([data-mode="light"]) .pf-error { color: #fecaca; 
 .pf-pw summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: #4f5625; }
 .pf-pw form { display: grid; gap: 8px; margin-top: 6px; }
 .pf-pw input { width: 100%; padding: 10px 12px; border-radius: 10px; color: inherit; background: #ffffff; border: 1px solid rgba(15, 23, 42, .18); }
+.pf-bill-pass { margin-top: 10px; border-color: rgba(46, 139, 87, .45); color: #166534; background: rgba(46, 139, 87, .12); }
+.pf-bill-btn { margin-left: auto; border: 1px solid rgba(46, 139, 87, .4); background: rgba(46, 139, 87, .12); color: #166534; font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 7px; cursor: pointer; }
+.pf-bill-btn:hover { background: rgba(46, 139, 87, .22); }
+html[data-theme="classic"]:not([data-mode="light"]) .pf-bill-pass,
+html[data-theme="classic"]:not([data-mode="light"]) .pf-bill-btn { color: #86efac; border-color: rgba(134, 239, 172, .35); background: rgba(46, 139, 87, .2); }

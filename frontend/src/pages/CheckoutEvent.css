@@ -134,6 +134,26 @@
   cursor: not-allowed;
 }
 
+.co-btn--bill {
+  margin-top: 8px;
+  background: transparent;
+  color: var(--t-text-1, #0f172a);
+  border: 1px solid rgba(15, 23, 42, .22);
+}
+
+.co-btn--bill:hover:not(:disabled) {
+  background: rgba(15, 23, 42, .05);
+}
+
+html[data-theme="classic"]:not([data-mode="light"]) .co-btn--bill {
+  color: #e2e8f0;
+  border-color: rgba(214, 238, 236, .24);
+}
+
+html[data-theme="classic"]:not([data-mode="light"]) .co-btn--bill:hover:not(:disabled) {
+  background: rgba(214, 238, 236, .08);
+}
+
 .co-back {
   display: block;
   text-align: center;

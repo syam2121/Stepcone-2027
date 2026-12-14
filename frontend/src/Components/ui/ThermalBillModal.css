@@ -1,0 +1,208 @@
+.tbm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(6, 9, 10, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.tbm-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: #13181a;
+  color: #eef2f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+html[data-mode="light"] .tbm-dialog {
+  background: #ffffff;
+  color: #141a18;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.tbm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-mode="light"] .tbm-head {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+.tbm-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tbm-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.tbm-close {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: inherit;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+html[data-mode="light"] .tbm-close {
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+.tbm-stage-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #0c100f;
+  flex: 1 1 auto;
+}
+
+.tbm-stage {
+  width: 100%;
+  background: #0c100f;
+}
+
+/* Keep receipt ink dark charcoal on paper even under global classic dark-theme rules */
+html[data-theme="classic"] .tbm-stage [role="document"] div {
+  color: #1b1712;
+}
+html[data-theme="classic"] .tbm-stage [role="document"] span {
+  color: #1b1712 !important;
+}
+
+.tbm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html[data-mode="light"] .tbm-foot {
+  border-top-color: rgba(0, 0, 0, 0.08);
+}
+
+.tbm-btn {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tbm-btn:hover {
+  filter: brightness(1.08);
+}
+
+html[data-mode="light"] .tbm-btn {
+  border-color: rgba(0, 0, 0, 0.15);
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.tbm-btn--ghost {
+  background: transparent;
+}
+
+.tbm-btn--primary {
+  background: #2e8b57;
+  border-color: #2e8b57;
+  color: #ffffff !important;
+}
+
+.tbm-print-sheet {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .tbm-backdrop {
+    padding: 8px;
+  }
+  .tbm-head,
+  .tbm-foot {
+    padding: 10px 12px;
+  }
+  .tbm-btn {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}
+
+@media print {
+  body.tbm-printing-active * {
+    visibility: hidden !important;
+  }
+  body.tbm-printing-active .tbm-print-sheet,
+  body.tbm-printing-active .tbm-print-sheet * {
+    visibility: visible !important;
+  }
+  body.tbm-printing-active .tbm-print-sheet {
+    display: block !important;
+    position: fixed;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+    width: 340px;
+    background: #ffffff;
+    color: #111111;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 18px 16px;
+    border: 1px dashed #999;
+  }
+  .tbm-no-print {
+    display: none !important;
+  }
+  .tbm-ps-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tbm-ps-center {
+    text-align: center;
+  }
+  .tbm-ps-bold {
+    font-weight: 800;
+  }
+  .tbm-ps-double {
+    border-top: 1px solid #111;
+    border-bottom: 2px solid #111;
+    height: 4px;
+    margin: 6px 0;
+  }
+  .tbm-ps-dash {
+    border-top: 1px dashed #666;
+    margin: 6px 0;
+  }
+  .tbm-ps-blank {
+    height: 10px;
+  }
+}

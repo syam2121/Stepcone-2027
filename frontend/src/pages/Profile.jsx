@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { clearSignedInNote } from '../utils/session.js';
 import Navbar from '../components/Navbar';
 import { APP_BASE, BASE } from '../utils/paths.js';
 import { notify } from '../utils/notify.js';
+import ThermalBillModal from '../Components/ui/ThermalBillModal';
 import './Profile_sc.css';
 
 const STATUS = { success: 'Confirmed', pending: 'Pending', failed: 'Failed' };
@@ -16,6 +16,58 @@ const Profile = () => {
     const [eventsError, setEventsError] = useState('');
     const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [billModal, setBillModal] = useState(null);
+
+    useEffect(() => {
+        try {
+            const q = new URLSearchParams(window.location.search);
+            if (q.get('autobill') !== '1') return;
+            const kind = q.get('bill_type');
+            const txnid = q.get('txnid') || '';
+            const amt = Number(q.get('amount'));
+            const hasAmt = Number.isFinite(amt) && amt > 0;
+            const name = q.get('name') || '';
+            const mail = q.get('email') || '';
+            if (kind === 'pass') {
+                const sid = q.get('stepconeId') || '';
+                setBillModal({
+                    heading: 'General Pass — Payment Receipt',
+                    bill: {
+                        receiptNo: txnid || sid || 'PASS',
+                        category: 'General Pass',
+                        title: 'STEPCONE 2027 Pass',
+                        studentName: name,
+                        stepconeId: sid,
+                        email: mail,
+                        status: 'PAID',
+                        items: [{ label: 'Central Pass Fee', ...(hasAmt ? { amount: amt } : { amountText: 'PAID' }) }],
+                        ...(hasAmt ? { total: amt } : { totalText: 'PAID' }),
+                        note: 'Valid for STEPCONE 2027 entry',
+                    },
+                });
+            } else {
+                const evName = q.get('event') || 'Event';
+                const tId = q.get('teamId') || '';
+                const tName = q.get('teamName') || '';
+                setBillModal({
+                    heading: `${evName} — Payment Receipt`,
+                    bill: {
+                        receiptNo: txnid || tId || 'EVENT',
+                        category: 'Event Registration',
+                        title: evName,
+                        studentName: name,
+                        teamId: tId,
+                        email: mail,
+                        status: 'CONFIRMED',
+                        items: [{ label: evName, ...(hasAmt ? { amount: amt } : { amountText: 'PAID' }) }],
+                        ...(hasAmt ? { total: amt } : { totalText: 'PAID' }),
+                        note: tName ? `Team: ${tName}` : 'Payment confirmed',
+                    },
+                });
+            }
+            window.history.replaceState({}, '', window.location.pathname);
+        } catch { /* ignore */ }
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -109,6 +161,29 @@ const Profile = () => {
                                     </>
                                 )}
                             </dl>
+                            {external && paid && (
+                                <button
+                                    type="button"
+                                    className="pf-btn pf-bill-pass"
+                                    onClick={() => setBillModal({
+                                        heading: 'General Pass — Bill Receipt',
+                                        bill: {
+                                            receiptNo: user.TransId || user.stepcone_id || 'PASS',
+                                            category: 'General Pass',
+                                            title: 'STEPCONE 2027 Pass',
+                                            studentName: user.username,
+                                            stepconeId: user.stepcone_id,
+                                            email: user.email,
+                                            status: 'PAID',
+                                            items: [{ label: 'Central Pass Fee', amount: Number(user.paid_amount) || 0 }],
+                                            total: Number(user.paid_amount) || 0,
+                                            note: 'Valid for STEPCONE 2027 entry',
+                                        },
+                                    })}
+                                >
+                                    View Pass Bill
+                                </button>
+                            )}
                             <details className="pf-pw">
                                 <summary>Change password</summary>
                                 <form onSubmit={changePassword}>
@@ -153,6 +228,37 @@ const Profile = () => {
                                                     Certificate ({ev.certId})
                                                 </span>
                                             )}
+                                            {ev.TransStatus === 'success' && (
+                                                <button
+                                                    type="button"
+                                                    className="pf-bill-btn"
+                                                    onClick={() => {
+                                                        const amt = Number(ev.amount);
+                                                        const hasAmt = Number.isFinite(amt) && amt > 0;
+                                                        setBillModal({
+                                                            heading: `${ev.eventName || 'Event'} — Receipt`,
+                                                            bill: {
+                                                                receiptNo: ev.TransId || ev.teamId || `EV-${i + 1}`,
+                                                                category: 'Event Registration',
+                                                                title: ev.eventName || 'Event',
+                                                                studentName: user?.username,
+                                                                stepconeId: user?.stepcone_id,
+                                                                teamId: ev.teamId,
+                                                                email: user?.email,
+                                                                status: 'CONFIRMED',
+                                                                items: [{
+                                                                    label: ev.eventName || 'Registration Fee',
+                                                                    ...(hasAmt ? { amount: amt } : { amountText: 'PAID' }),
+                                                                }],
+                                                                ...(hasAmt ? { total: amt } : { totalText: 'PAID' }),
+                                                                note: ev.teamName ? `Team: ${ev.teamName}` : 'Confirmed registration',
+                                                            },
+                                                        });
+                                                    }}
+                                                >
+                                                    Bill
+                                                </button>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
@@ -161,6 +267,12 @@ const Profile = () => {
                     </div>
                 )}
             </main>
+            <ThermalBillModal
+                open={!!billModal}
+                onClose={() => setBillModal(null)}
+                bill={billModal?.bill}
+                heading={billModal?.heading}
+            />
         </>
     );
 };

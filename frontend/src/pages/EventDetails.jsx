@@ -98,8 +98,10 @@ const List = ({ items, tick }) => (
 function resolveCoordPhoto(raw = '') {
   const s = String(raw || '').trim();
   if (!s) return '';
-  if (/^https?:\/\//i.test(s) || s.startsWith(BASE) || s.startsWith('/stepcone/')) return s;
-  return `${BASE}${s.replace(/^\/+/, '')}`;
+  if (/^https?:\/\//i.test(s)) return s;
+  const clean = s.startsWith('/stepcone/') ? s.slice('/stepcone'.length) : s;
+  if (clean.startsWith(BASE)) return clean;
+  return `${BASE}${clean.replace(/^\/+/, '')}`;
 }
 
 const People = ({ people, kind }) => (

@@ -320,7 +320,7 @@ const EventRegisterForm = () => {
                         <span>
                             I agree to the{' '}
                             {event.ruleBook ? (
-                                <a href={`/stepcone/Assets/events_info${event.ruleBook}`} target="_blank" rel="noopener noreferrer">event rule book</a>
+                                <a href={`${BASE}Assets/events_info${event.ruleBook}`} target="_blank" rel="noopener noreferrer">event rule book</a>
                             ) : (
                                 <span>event guidelines</span>
                             )}
