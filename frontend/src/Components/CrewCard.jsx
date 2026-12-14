@@ -45,7 +45,7 @@ const ICONS = {
 
 const gmail = (address) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(address)}`;
 
-const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, lead = false }) => {
+const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, phone, branch, lead = false }) => {
   const [photoOpen, setPhotoOpen] = useState(false);
   const pending = !name || !String(name).trim();
   const who = pending ? 'this person' : name;
@@ -72,7 +72,7 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
   }, [photoOpen]);
 
   return (
-    <article className={`cc-card${lead ? ' cc-card--lead' : ''}${pending ? ' cc-card--pending' : ''}`}>
+    <article className={`cc-card${lead ? ' cc-card--lead' : ''}${pending ? ' cc-card--pending' : ''}${branch ? ' cc-card--branch' : ''}`} data-branch={branch || undefined}>
       {photo ? (
         <button
           type="button"
@@ -92,6 +92,7 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
       {badge && <p className="cc-badge">{badge}</p>}
       {visibleLines.map((line) => <p className="cc-line" key={line}>{line}</p>)}
       {showEmail && email && <a className="cc-mail" href={`mailto:${email}`}>{email}</a>}
+      {phone && <a className="cc-phone" href={`tel:+91${phone}`}>+91 {phone}</a>}
       {!showEmail && links.length > 0 && (
         <div className="cc-links">
           {links.map((l) => (

@@ -274,3 +274,38 @@ html[data-theme="classic"]:not([data-mode="light"]) .cc-modal-line { color: #a3b
   transition: transform .15s ease, border-color .15s ease;
 }
 .cc-modal-links .cc-link:hover { transform: translateY(-2px); border-color: var(--t-olive, #2563eb); }
+
+/* phone line under a card */
+.cc-grid .cc-phone {
+  margin-top: 8px;
+  font-size: .86rem;
+  font-weight: 700;
+  color: #1d6fb8;
+  text-decoration: none;
+  letter-spacing: .01em;
+}
+.cc-grid .cc-phone:hover { text-decoration: underline; }
+html[data-theme="classic"]:not([data-mode="light"]) .cc-grid .cc-phone { color: #8fe3a0; }
+
+/* Branch line: a short coloured bar on the left edge of a card shows which department the person belongs to
+   (the legend on the Event Monitors page explains the colours) */
+.cc-grid .cc-card--branch { --bc: #64748b; padding-left: 30px; }
+.cc-grid .cc-card--branch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22px;
+  bottom: 22px;
+  width: 5px;
+  border-radius: 0 6px 6px 0;
+  background: var(--bc);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--bc) 55%, transparent);
+}
+.cc-grid .cc-card[data-branch="CIVIL"] { --bc: #f59e0b; }
+.cc-grid .cc-card[data-branch="MECH"]  { --bc: #ef4444; }
+.cc-grid .cc-card[data-branch="ECE"]   { --bc: #3b82f6; }
+.cc-grid .cc-card[data-branch="EEE"]   { --bc: #14b8a6; }
+.cc-grid .cc-card[data-branch="CSE"]   { --bc: #8b5cf6; }
+.cc-grid .cc-card[data-branch="IT"]    { --bc: #ec4899; }
+.cc-grid .cc-card[data-branch="AIML"]  { --bc: #22c55e; }
+.cc-grid .cc-card[data-branch="AIDS"]  { --bc: #06b6d4; }

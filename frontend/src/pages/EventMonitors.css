@@ -1,0 +1,46 @@
+/* Event Monitors page: branch legend (chips) above the SPOC cards. The colours match the line on each card (CrewCard.css). */
+.monitors-page .mon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: min(980px, 100%);
+  margin: 0 auto 10px;
+  padding: 0 16px;
+}
+.monitors-page .mon-chip {
+  --bc: #64748b;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 238, 236, .24);
+  background: rgba(255, 255, 255, .04);
+  color: #e9f3f1;
+  font-weight: 700;
+  font-size: .86rem;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.monitors-page .mon-chip:not(.mon-chip--branch) { padding-left: 16px; }
+.monitors-page .mon-chip:hover { background: rgba(255, 255, 255, .09); transform: translateY(-1px); }
+.monitors-page .mon-chip.is-active { background: rgba(111, 220, 122, .16); border-color: #6fdc7a; }
+.monitors-page .mon-chip--branch.is-active { border-color: var(--bc); background: color-mix(in srgb, var(--bc) 18%, transparent); }
+.monitors-page .mon-swatch { width: 5px; height: 18px; border-radius: 3px; background: var(--bc); box-shadow: 0 0 10px color-mix(in srgb, var(--bc) 60%, transparent); }
+.monitors-page .mon-chip[data-branch="CIVIL"] { --bc: #f59e0b; }
+.monitors-page .mon-chip[data-branch="MECH"]  { --bc: #ef4444; }
+.monitors-page .mon-chip[data-branch="ECE"]   { --bc: #3b82f6; }
+.monitors-page .mon-chip[data-branch="EEE"]   { --bc: #14b8a6; }
+.monitors-page .mon-chip[data-branch="CSE"]   { --bc: #8b5cf6; }
+.monitors-page .mon-chip[data-branch="IT"]    { --bc: #ec4899; }
+.monitors-page .mon-chip[data-branch="AIML"]  { --bc: #22c55e; }
+.monitors-page .mon-chip[data-branch="AIDS"]  { --bc: #06b6d4; }
+.monitors-page .mon-hint { text-align: center; margin: 0 0 22px; font-size: .86rem; color: #a3bcbd; }
+
+html[data-mode="light"] .monitors-page .mon-chip { color: #0b1f29; background: #ffffff; border-color: rgba(6, 21, 28, .18); }
+html[data-mode="light"] .monitors-page .mon-chip:hover { background: #eef5f4; }
+html[data-mode="light"] .monitors-page .mon-chip.is-active { background: #e4f4e8; border-color: #1a7a34; }
+html[data-mode="light"] .monitors-page .mon-chip--branch.is-active { border-color: var(--bc); background: color-mix(in srgb, var(--bc) 14%, #ffffff); }
+html[data-mode="light"] .monitors-page .mon-hint { color: #3d5961; }

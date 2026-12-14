@@ -43,6 +43,7 @@ const Details = lazy(() => import('./pages/Details.jsx'));
 const Privacy_policy = lazy(() => import('./pages/Privacy_policy.jsx'));
 const Terms_conditions = lazy(() => import('./pages/Terms_conditions.jsx'));
 const Admin_Login = lazy(() => import('./pages/admin/Admin_Login.jsx'));
+const EventMonitors = lazy(() => import('./pages/EventMonitors.jsx'));
 const TreasurerGate = lazy(() => import('./pages/admin/TreasurerDashboard.jsx'));
 const TreasurerScreen = lazy(() => import('./pages/admin/TreasurerDashboard.jsx').then((m) => ({ default: m.TreasurerScreen })));
 const CheckoutEvent = lazy(() => import('./pages/CheckoutEvent.jsx'));
@@ -102,6 +103,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/spoc" element={<Navigate to="/spocs" replace />} />
           <Route path="/coordinator" element={<Navigate to="/spocs" replace />} />
           <Route path="/aboutTeam" element={<AboutPage />} />
+          <Route path="/event-monitors" element={<EventMonitors />} />
           <Route path="/privacypolicy" element={<Privacy_policy />} />
           <Route path="/termsconditions" element={<Terms_conditions />} />
           <Route path="/checkout" element={<CheckoutEvent />} />

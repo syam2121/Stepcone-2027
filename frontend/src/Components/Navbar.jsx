@@ -64,6 +64,7 @@ const Navbar = () => {
     { to: ABOUT, label: "About", match: (p) => p === ABOUT },
     { to: "/events", label: "Events", match: (p) => p.startsWith("/events") },
     { to: "/aboutTeam", label: "Event Crew", match: (p) => p === "/aboutTeam" },
+    { to: "/event-monitors", label: "Event Monitors", match: (p) => p === "/event-monitors" },
     showGeneral && { to: GENERAL, label: "General Reg.", match: (p) => p === GENERAL },
   ].filter(Boolean);
   const account = checkLoggedIn === "1"

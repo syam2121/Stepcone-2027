@@ -50,7 +50,7 @@ const AboutPage = () => {
                     <header className="crew-head">
                         <p className="crew-eyebrow">STEPCONE 2027 · Event crew</p>
                         <h1 className="crew-title">The people behind the fest</h1>
-                        <p className="crew-sub">Faculty convenors who lead STEPCONE, and the team that built this website.</p>
+                        <p className="crew-sub">Faculty convenors who lead STEPCONE, and the team that built this website. The student council and department SPOCs are on the Event Monitors page.</p>
                     </header>
 
                     <div className='w-100 px-4 px-md-5 pb-4' style={{ position: 'relative', zIndex: 1 }}>
@@ -85,50 +85,6 @@ const AboutPage = () => {
                                     badge={person.designation}
                                     lines={[person.role]}
                                     email={person.mail}
-                                    showEmail
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {Array.isArray(aboutTeam.facultyRepresentatives) && aboutTeam.facultyRepresentatives.length > 0 && (
-                    <div className='about-main' style={{ position: 'relative', zIndex: 1 }}>
-                        <div className='w-100 px-4 px-md-5 pb-4 pt-5'>
-                            <h1 className="about-title text-center fs-2 border-bottom pb-3">Faculty Representatives</h1>
-                        </div>
-                        <div className="cc-grid" data-aos="fade-up" style={{ position: 'relative', zIndex: 1 }}>
-                            {aboutTeam.facultyRepresentatives.map((person, index) => (
-                                <CrewCard
-                                    key={person.id ?? index}
-                                    name={person.name}
-                                    photo={photoFor(person.image)}
-                                    badge={person.designation || person.dept}
-                                    lines={[person.role, person.dept].filter(Boolean)}
-                                    email={person.mail}
-                                    lead={Boolean(person.featured)}
-                                    showEmail
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {Array.isArray(aboutTeam.studentRepresentatives) && aboutTeam.studentRepresentatives.length > 0 && (
-                    <div className='about-main' style={{ position: 'relative', zIndex: 1 }}>
-                        <div className='w-100 px-4 px-md-5 pb-4 pt-5'>
-                            <h1 className="about-title text-center fs-2 border-bottom pb-3">Student Representatives</h1>
-                        </div>
-                        <div className="cc-grid" data-aos="fade-up" style={{ position: 'relative', zIndex: 1 }}>
-                            {aboutTeam.studentRepresentatives.map((person, index) => (
-                                <CrewCard
-                                    key={person.id ?? index}
-                                    name={person.name}
-                                    photo={photoFor(person.image)}
-                                    badge={person.designation || person.dept}
-                                    lines={[person.role, person.dept].filter(Boolean)}
-                                    email={person.mail}
-                                    lead={Boolean(person.featured)}
                                     showEmail
                                 />
                             ))}
