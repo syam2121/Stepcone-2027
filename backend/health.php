@@ -62,8 +62,15 @@ if ($detail) {
     if (($today['otp_failed'] ?? 0) > 0) $warnings[] = ($today['otp_failed']) . ' OTP email(s) failed to send today.';
 }
 
-// mail test (admin only): can this server reach the mail account and sign in?
+// mail test (admin only): can this server reach every configured mail account in the pool and sign in?
 $smtpReport = null;
+$poolAccts = sc_smtp_accounts(false);
+$poolUsage = sc_smtp_usage_read();
+$poolSentTotal = 0;
+foreach ($poolAccts as $a) {
+    $poolSentTotal += (int) (($poolUsage['accounts'][$a['key']]['sent'] ?? 0));
+}
+
 if ($detail && isset($_GET['smtp'])) {
     sc_load_phpmailer();
     $conf = sc_conf();
@@ -74,21 +81,31 @@ if ($detail && isset($_GET['smtp'])) {
         $smtpReport['ports']["$h:$p"] = $fp ? 'reachable' : ('blocked or unreachable' . ($errstr ? " ($errstr)" : ''));
         if ($fp) fclose($fp);
     }
-    $accounts = ['main' => [$conf['smtp_host'] ?? 'smtp.gmail.com', 587, 'tls', $conf['smtp_user'] ?? '', $conf['smtp_pass'] ?? '']];
-    if (!empty($conf['smtp2_host'])) $accounts['backup'] = [$conf['smtp2_host'], (int) ($conf['smtp2_port'] ?? 587), ($conf['smtp2_secure'] ?? 'tls'), $conf['smtp2_user'] ?? '', $conf['smtp2_pass'] ?? ''];
-    if (!empty($conf['smtp_outlook_user']) && !empty($conf['smtp_outlook_pass'])) {   // the college mailbox, if it is in the settings
-        $accounts['college'] = ['smtp.office365.com', 587, 'tls', $conf['smtp_outlook_user'], $conf['smtp_outlook_pass']];
-    }
-    foreach ($accounts as $name => [$host, $port, $secure, $user, $pass]) {
+    foreach ($poolAccts as $i => $acct) {
+        $tag = ($i + 1) . ': ' . ($acct['user'] ?: $acct['label']) . ($acct['enabled'] ? '' : ' [disabled]');
         $m = new PHPMailer\PHPMailer\PHPMailer(true);
         try {
-            $m->isSMTP(); $m->Host = $host; $m->Port = $port; $m->SMTPSecure = $secure; $m->SMTPAuth = true;
-            $m->Username = $user; $m->Password = $pass; $m->Timeout = 12;
+            sc_smtp_apply($m, $acct, 'STEPCONE 2027');
+            $m->Timeout = 12;
             $m->smtpConnect();
             $m->smtpClose();
-            $smtpReport['accounts'][$name] = "signed in OK as $user";
+            $sentN = (int) (($poolUsage['accounts'][$acct['key']]['sent'] ?? 0));
+            $limN = (int) ($acct['daily_limit'] ?? 450);
+            $smtpReport['accounts'][$tag] = "signed in OK ({$sentN}/" . ($limN > 0 ? $limN : '∞') . " sent today)";
         } catch (Throwable $e) {
-            $smtpReport['accounts'][$name] = 'FAILED for ' . $user . ': ' . substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 220);
+            $smtpReport['accounts'][$tag] = 'FAILED for ' . $acct['user'] . ': ' . substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 220);
+        }
+    }
+    if (!empty($conf['smtp_outlook_user']) && !empty($conf['smtp_outlook_pass'])) {
+        $m = new PHPMailer\PHPMailer\PHPMailer(true);
+        try {
+            $m->isSMTP(); $m->Host = 'smtp.office365.com'; $m->Port = 587; $m->SMTPSecure = 'tls'; $m->SMTPAuth = true;
+            $m->Username = $conf['smtp_outlook_user']; $m->Password = $conf['smtp_outlook_pass']; $m->Timeout = 12;
+            $m->smtpConnect();
+            $m->smtpClose();
+            $smtpReport['accounts']['college (office365)'] = 'signed in OK as ' . $conf['smtp_outlook_user'];
+        } catch (Throwable $e) {
+            $smtpReport['accounts']['college (office365)'] = 'FAILED for ' . $conf['smtp_outlook_user'] . ': ' . substr(preg_replace('/\s+/', ' ', $e->getMessage()), 0, 220);
         }
     }
 }
@@ -96,7 +113,10 @@ if ($detail && isset($_GET['smtp'])) {
 http_response_code($ok ? 200 : 503);
 $out = ['status' => $ok ? 'ok' : 'degraded'];
 if ($detail) {
-    $out += ['checks' => $checks, 'last_backup' => $backup, 'mail_today' => $today, 'site_on' => !is_file($state . '/site_off.flag'),
+    $out += ['checks' => $checks, 'last_backup' => $backup, 'mail_today' => $today,
+        'mail_sent_today' => max($poolSentTotal, (int) (($today['otp_sent_main'] ?? 0) + ($today['otp_sent_backup'] ?? 0))),
+        'mail_pool_count' => count(array_filter($poolAccts, static fn($a) => !empty($a['enabled']))),
+        'site_on' => !is_file($state . '/site_off.flag'),
         'php' => PHP_VERSION, 'time' => date('c'), 'warnings' => $warnings];
     if ($smtpReport) $out['mail_test'] = $smtpReport;
 }

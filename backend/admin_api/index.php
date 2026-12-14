@@ -89,6 +89,249 @@ if ($action === 'change_admin_password') {
 require __DIR__ . '/content.php';
 if (handle_content_actions($action, $method)) exit;
 
+// ---- Multi-SMTP Mail Pool management (rotate across multiple mails dynamically) ---
+require_once dirname(__DIR__) . '/config/mail.php';
+
+function admin_smtp_pool_summary(): array
+{
+    $accounts = sc_smtp_accounts(false);
+    $usage = sc_smtp_usage_read();
+    $now = time();
+    $outAccounts = [];
+    $enabledCount = 0;
+    $sentTotal = 0;
+    $capTotal = 0;
+    foreach ($accounts as $a) {
+        $u = $usage['accounts'][$a['key']] ?? [];
+        $sent = (int) ($u['sent'] ?? 0);
+        $failed = (int) ($u['failed'] ?? 0);
+        $cool = (int) ($u['cooldown_until'] ?? 0);
+        $limit = (int) ($a['daily_limit'] ?? 450);
+        if (!empty($a['enabled'])) {
+            $enabledCount++;
+            $sentTotal += $sent;
+            if ($limit > 0) $capTotal += $limit;
+        }
+        $p = (string) ($a['pass'] ?? '');
+        $masked = $p !== '' ? str_repeat('*', max(4, strlen($p) - 4)) . substr($p, -4) : '';
+        $status = empty($a['enabled']) ? 'disabled'
+            : ($cool > $now ? 'cooldown'
+            : (($limit > 0 && $sent >= $limit) ? 'limit_reached' : 'ready'));
+        $outAccounts[] = [
+            'id' => $a['id'],
+            'key' => $a['key'],
+            'label' => $a['label'],
+            'host' => $a['host'],
+            'port' => $a['port'],
+            'secure' => $a['secure'],
+            'user' => $a['user'],
+            'pass_masked' => $masked,
+            'from' => $a['from'],
+            'daily_limit' => $limit,
+            'enabled' => (bool) $a['enabled'],
+            'source' => $a['source'],
+            'sent_today' => $sent,
+            'failed_today' => $failed,
+            'last_used' => (int) ($u['last_used'] ?? 0),
+            'cooldown_until' => $cool,
+            'last_error' => (string) ($u['last_error'] ?? ''),
+            'status' => $status,
+        ];
+    }
+    return [
+        'date' => $usage['date'] ?? date('Y-m-d'),
+        'enabled_count' => $enabledCount,
+        'sent_today_total' => $sentTotal,
+        'daily_capacity_total' => $capTotal,
+        'accounts' => $outAccounts,
+    ];
+}
+
+if ($action === 'smtp_pool_get') {
+    out(['ok' => true] + admin_smtp_pool_summary());
+}
+
+if ($action === 'smtp_pool_save') {
+    if ($method !== 'POST') fail('POST required', 405);
+    $b = body();
+    $op = trim((string) ($b['op'] ?? 'add'));
+    $poolFile = sc_smtp_pool_path();
+    $rawPool = is_file($poolFile) ? json_decode((string) @file_get_contents($poolFile), true) : null;
+    $list = is_array($rawPool['accounts'] ?? null) ? $rawPool['accounts'] : (is_array($rawPool) ? $rawPool : []);
+
+    if ($op === 'reset_usage') {
+        @unlink(sc_smtp_usage_path());
+        audit('SMTP_USAGE_RESET');
+        out(['ok' => true] + admin_smtp_pool_summary());
+    }
+
+    if ($op === 'delete') {
+        $id = trim((string) ($b['id'] ?? ''));
+        if ($id === '') fail('Account id required');
+        $list = array_values(array_filter($list, static fn($x) => ($x['id'] ?? '') !== $id));
+        if (@file_put_contents($poolFile, json_encode(['accounts' => $list], JSON_PRETTY_PRINT), LOCK_EX) === false) {
+            fail('Could not write smtp_pool.json', 500);
+        }
+        audit("SMTP_POOL_DELETE id=$id");
+        out(['ok' => true] + admin_smtp_pool_summary());
+    }
+
+    if ($op === 'toggle') {
+        $id = trim((string) ($b['id'] ?? ''));
+        $enabled = !empty($b['enabled']);
+        $found = false;
+        foreach ($list as &$item) {
+            if (($item['id'] ?? '') === $id) {
+                $item['enabled'] = $enabled;
+                $found = true;
+                break;
+            }
+        }
+        unset($item);
+        if (!$found) {
+            foreach (sc_smtp_accounts(false) as $a) {
+                if ($a['id'] === $id) {
+                    $a['enabled'] = $enabled;
+                    $a['source'] = 'pool';
+                    $list[] = $a;
+                    $found = true;
+                    break;
+                }
+            }
+        }
+        if (!$found) fail('SMTP account not found', 404);
+        if (@file_put_contents($poolFile, json_encode(['accounts' => $list], JSON_PRETTY_PRINT), LOCK_EX) === false) {
+            fail('Could not write smtp_pool.json', 500);
+        }
+        audit("SMTP_POOL_TOGGLE id=$id enabled=" . ($enabled ? '1' : '0'));
+        out(['ok' => true] + admin_smtp_pool_summary());
+    }
+
+    if ($op === 'bulk_add') {
+        $linesText = trim((string) ($b['lines'] ?? ''));
+        if ($linesText === '') fail('Paste one account per line: email, app_password');
+        $host = trim((string) ($b['host'] ?? 'smtp.gmail.com')) ?: 'smtp.gmail.com';
+        $port = max(1, (int) ($b['port'] ?? 587));
+        $secure = strtolower(trim((string) ($b['secure'] ?? ($port === 465 ? 'ssl' : 'tls'))));
+        $dailyLimit = max(0, (int) ($b['daily_limit'] ?? 450));
+        $added = 0;
+        foreach (preg_split('/\r\n|\r|\n/', $linesText) as $ln) {
+            $ln = trim($ln);
+            if ($ln === '' || $ln[0] === '#') continue;
+            $parts = preg_split('/\s*[,|;\t]\s*|\s{2,}/', $ln, 3);
+            if (count($parts) < 2) {
+                $parts = preg_split('/\s+/', $ln, 2);
+            }
+            $u = trim((string) ($parts[0] ?? ''));
+            $p = trim((string) ($parts[1] ?? ''));
+            if (stripos($host, 'gmail') !== false) $p = preg_replace('/\s+/', '', $p);
+            if ($u === '' || !filter_var($u, FILTER_VALIDATE_EMAIL) || $p === '') continue;
+            $id = substr(hash('sha256', $host . ':' . strtolower($u)), 0, 12);
+            $replaced = false;
+            foreach ($list as &$item) {
+                if (strtolower(trim((string) ($item['user'] ?? ''))) === strtolower($u) && strtolower(trim((string) ($item['host'] ?? 'smtp.gmail.com'))) === strtolower($host)) {
+                    $item['pass'] = $p;
+                    $item['port'] = $port;
+                    $item['secure'] = $secure;
+                    $item['daily_limit'] = $dailyLimit;
+                    $item['enabled'] = true;
+                    $replaced = true;
+                    break;
+                }
+            }
+            unset($item);
+            if (!$replaced) {
+                $list[] = [
+                    'id' => $id,
+                    'label' => $u,
+                    'host' => $host,
+                    'port' => $port,
+                    'secure' => $secure,
+                    'user' => $u,
+                    'pass' => $p,
+                    'from' => $u,
+                    'daily_limit' => $dailyLimit,
+                    'enabled' => true,
+                ];
+            }
+            $added++;
+        }
+        if ($added === 0) fail('No valid "email, app_password" lines found.');
+        if (@file_put_contents($poolFile, json_encode(['accounts' => $list], JSON_PRETTY_PRINT), LOCK_EX) === false) {
+            fail('Could not write smtp_pool.json', 500);
+        }
+        audit("SMTP_POOL_BULK_ADD count=$added");
+        out(['ok' => true, 'added' => $added] + admin_smtp_pool_summary());
+    }
+
+    $user = trim((string) ($b['user'] ?? ''));
+    $pass = trim((string) ($b['pass'] ?? ''));
+    $host = trim((string) ($b['host'] ?? 'smtp.gmail.com')) ?: 'smtp.gmail.com';
+    $port = max(1, (int) ($b['port'] ?? 587));
+    $secure = strtolower(trim((string) ($b['secure'] ?? ($port === 465 ? 'ssl' : 'tls'))));
+    if (!in_array($secure, ['tls', 'ssl', ''], true)) $secure = 'tls';
+    $from = trim((string) ($b['from'] ?? $user)) ?: $user;
+    $label = trim((string) ($b['label'] ?? $user)) ?: $user;
+    $dailyLimit = isset($b['daily_limit']) ? max(0, (int) $b['daily_limit']) : 450;
+    $enabled = array_key_exists('enabled', $b) ? (bool) $b['enabled'] : true;
+    $editId = trim((string) ($b['id'] ?? ''));
+
+    if ($user === '' || !filter_var($user, FILTER_VALIDATE_EMAIL)) {
+        fail('A valid sender email address is required.');
+    }
+    if (stripos($host, 'gmail') !== false && $pass !== '') {
+        $pass = preg_replace('/\s+/', '', $pass);
+    }
+
+    $updated = false;
+    if ($editId !== '') {
+        foreach ($list as &$item) {
+            if (($item['id'] ?? '') === $editId) {
+                $item['label'] = $label;
+                $item['host'] = $host;
+                $item['port'] = $port;
+                $item['secure'] = $secure;
+                $item['user'] = $user;
+                if ($pass !== '') $item['pass'] = $pass;
+                $item['from'] = $from;
+                $item['daily_limit'] = $dailyLimit;
+                $item['enabled'] = $enabled;
+                $updated = true;
+                break;
+            }
+        }
+        unset($item);
+    }
+    if (!$updated) {
+        if ($pass === '') {
+            foreach (sc_smtp_accounts(false) as $a) {
+                if (($editId !== '' && $a['id'] === $editId) || strtolower($a['user']) === strtolower($user)) {
+                    $pass = $a['pass'];
+                    break;
+                }
+            }
+        }
+        if ($pass === '') fail('SMTP password / Gmail App Password is required.');
+        $list[] = [
+            'id' => $editId !== '' ? $editId : substr(hash('sha256', $host . ':' . strtolower($user)), 0, 12),
+            'label' => $label,
+            'host' => $host,
+            'port' => $port,
+            'secure' => $secure,
+            'user' => $user,
+            'pass' => $pass,
+            'from' => $from,
+            'daily_limit' => $dailyLimit,
+            'enabled' => $enabled,
+        ];
+    }
+    if (@file_put_contents($poolFile, json_encode(['accounts' => $list], JSON_PRETTY_PRINT), LOCK_EX) === false) {
+        fail('Could not write smtp_pool.json', 500);
+    }
+    audit("SMTP_POOL_SAVE user=$user limit=$dailyLimit");
+    out(['ok' => true] + admin_smtp_pool_summary());
+}
+
 $pdo = db($CFG);
 
 if ($action === 'tables') {
@@ -252,40 +495,34 @@ if ($action === 'query_reply') {
     $emailSent = false;
     $to = trim((string) ($row['email'] ?? ''));
     if ($to !== '' && is_file(dirname(__DIR__) . '/phpmailer/src/PHPMailer.php')) {
-        require_once dirname(__DIR__) . '/phpmailer/src/Exception.php';
-        require_once dirname(__DIR__) . '/phpmailer/src/PHPMailer.php';
-        require_once dirname(__DIR__) . '/phpmailer/src/SMTP.php';
+        sc_load_phpmailer();
         try {
             $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-            $mail->isSMTP();
-            $mail->SMTPAuth = true;
-            $mail->SMTPSecure = 'tls';
-            $mail->Port = 587;
-            if ((strpos($to, '@gmrit.edu.in') !== false || strpos($to, '@gmritdu.edu.in') !== false) && !empty($CFG['smtp_outlook_user'])) {
-                $mail->Host = 'smtp-mail.outlook.com';
-                $mail->Username = $CFG['smtp_outlook_user'];
-                $mail->Password = $CFG['smtp_outlook_pass'] ?? '';
-                $mail->setFrom('stepcone@gmrit.edu.in', 'StepCone Team');
-            } else {
-                $mail->Host = $CFG['smtp_host'] ?? 'smtp.gmail.com';
-                if (!empty($CFG['smtp_port'])) {
-                    $mail->Port = (int) $CFG['smtp_port'];
-                    $mail->SMTPAuth = false;
-                    $mail->SMTPSecure = '';
-                    $mail->SMTPAutoTLS = false;
-                }
-                $mail->Username = $CFG['smtp_user'] ?? '';
-                $mail->Password = $CFG['smtp_pass'] ?? '';
-                $mail->setFrom($CFG['smtp_from'] ?? ($CFG['smtp_user'] ?? ''), 'StepCone Team');
-            }
             $mail->addAddress($to);
             $mail->isHTML(true);
+            $mail->CharSet = 'UTF-8';
             $mail->Subject = 'Response from STEPCONE Team';
             $uHtml = htmlspecialchars((string) ($row['username'] ?? 'Participant'), ENT_QUOTES, 'UTF-8');
             $qHtml = htmlspecialchars((string) ($row['query'] ?? ''), ENT_QUOTES, 'UTF-8');
             $rHtml = nl2br(htmlspecialchars($reply, ENT_QUOTES, 'UTF-8'));
             $mail->Body = "<p>Dear <strong>$uHtml</strong>,</p><p><strong>Your Query:</strong> $qHtml</p><p><strong>Our Reply:</strong> $rHtml</p><p>Best regards,<br><strong>StepCone Team</strong></p>";
-            $emailSent = $mail->send();
+            if ((strpos($to, '@gmrit.edu.in') !== false || strpos($to, '@gmritdu.edu.in') !== false) && !empty($CFG['smtp_outlook_user'])) {
+                try {
+                    $mail->isSMTP();
+                    $mail->SMTPAuth = true;
+                    $mail->SMTPSecure = 'tls';
+                    $mail->Port = 587;
+                    $mail->Host = 'smtp-mail.outlook.com';
+                    $mail->Username = $CFG['smtp_outlook_user'];
+                    $mail->Password = $CFG['smtp_outlook_pass'] ?? '';
+                    $mail->setFrom('stepcone@gmrit.edu.in', 'StepCone Team');
+                    $emailSent = $mail->send();
+                } catch (Throwable $oe) {
+                    $emailSent = sc_smtp_send($mail, 'StepCone Team');
+                }
+            } else {
+                $emailSent = sc_smtp_send($mail, 'StepCone Team');
+            }
         } catch (Throwable $e) {
             error_log('admin_api query_reply mail: ' . $e->getMessage());
         }

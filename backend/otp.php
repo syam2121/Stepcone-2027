@@ -75,19 +75,10 @@ if (count($sent) >= 8) { sc_rl_undo('otp_email_min', $emailKey); sc_rl_undo('otp
 $otp = random_int(100000, 999999);
 $safeName = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
 
-function build_otp_mail(string $email, string $safeName, int $otp, bool $backup)
+function build_otp_mail(string $email, string $safeName, int $otp)
 {
     $mail = new PHPMailer(true);
-    $mail->isSMTP();
-    $mail->SMTPAuth = true;
-    $mail->SMTPSecure = 'tls';
-    $mail->Port = 587;
     $mail->Timeout = 15;                         // a dead mail server must not hang the sign-up page
-    if ($backup) {
-        if (!sc_smtp_backup($mail)) return null;
-    } else {
-        sc_smtp($mail);
-    }
     $mail->addAddress($email);
     $mail->isHTML(true);
     $mail->Subject = 'StepCone Email OTP verification';
@@ -108,28 +99,16 @@ function build_otp_mail(string $email, string $safeName, int $otp, bool $backup)
     return $mail;
 }
 
-// 4. send: main account first, then the second one if there is one
+// 4. send dynamically through the configured SMTP mail pool (rotating + automatic failover)
 $delivered = false;
 $reason = '';
 try {
-    build_otp_mail($email, $safeName, $otp, false)->send();
+    sc_smtp_send(build_otp_mail($email, $safeName, $otp), 'StepCone Team');
     $delivered = true;
     sc_stat_inc('otp_sent_main');
 } catch (Throwable $e) {
     $reason = $e->getMessage();
-    error_log('otp.php main mail failed: ' . $reason);
-    try {
-        $second = build_otp_mail($email, $safeName, $otp, true);
-        if ($second) {
-            $second->send();
-            $delivered = true;
-            sc_stat_inc('otp_sent_backup');
-            sc_pw_audit('OTP_MAIL_MAIN_FAILED_USED_BACKUP');
-        }
-    } catch (Throwable $e2) {
-        $reason .= ' | backup: ' . $e2->getMessage();
-        error_log('otp.php backup mail failed: ' . $e2->getMessage());
-    }
+    error_log('otp.php mail pool failed: ' . $reason);
 }
 
 if (!$delivered) {

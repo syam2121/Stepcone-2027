@@ -33,7 +33,7 @@ if ($resp && !sc_is_success($resp) && $userEmail !== '') {
                     . "<hr style='border:none;height:1px;background:#ddd;margin:20px 0;'/>"
                     . "<p style='text-align:center;font-size:0.9em;color:#555;'><strong>StepCone Team</strong><br/>Email: <a href='mailto:stepcone@gmrit.edu.in'>stepcone@gmrit.edu.in</a><br/>Contact: +919494589359</p>"
                     . "</div>";
-                $mail->send();
+                sc_send_with_fallback($mail);
             } catch (Throwable $e) {
                 error_log('gr_payment_failure: mail failed: ' . $e->getMessage());
             }

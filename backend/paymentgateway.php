@@ -206,7 +206,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     $productinfo = 'EventRegistration';
 
     $udf1 = (string)$nextTeamId;
-    $udf2 = $eventName;
+    // Easebuzz rejects Unicode punctuation (en-dash, multiplication sign) and colons in udf2; callbacks resolve Eventname via TransId in DB.
+    $udf2 = strtr($eventName, ["\u{2013}" => '-', "\u{2014}" => '-', "\u{00D7}" => 'x', ':' => '-']);
+    $udf2 = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^A-Za-z0-9 .,()&\/-]+/', '-', $udf2)));
+    if ($udf2 === '') {
+        $udf2 = 'Event';
+    }
     $udf3 = $teamLeadEmail;
     // udf4..udf10 blank
     $udf4 = $udf5 = $udf6 = $udf7 = $udf8 = $udf9 = $udf10 = '';

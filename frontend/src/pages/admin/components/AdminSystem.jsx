@@ -18,6 +18,13 @@ export default function AdminSystem() {
   const [siteOn, setSiteOn] = useState(true);
   const [testingSmtp, setTestingSmtp] = useState(false);
 
+  // Multi-SMTP Mail Pool
+  const [smtpPool, setSmtpPool] = useState({ date: '', enabled_count: 0, sent_today_total: 0, daily_capacity_total: 0, accounts: [] });
+  const [smtpForm, setSmtpForm] = useState({ id: '', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 });
+  const [bulkLines, setBulkLines] = useState('');
+  const [bulkMode, setBulkMode] = useState(false);
+  const [savingPool, setSavingPool] = useState(false);
+
   // Audit Log
   const [auditLines, setAuditLines] = useState([]);
 
@@ -31,6 +38,23 @@ export default function AdminSystem() {
   const [dbData, setDbData] = useState({ columns: [], rows: [], total: 0, page: 1, limit: 25, editable: false, pk: 'id' });
   const [dbSearch, setDbSearch] = useState('');
   const [editRow, setEditRow] = useState(null);
+
+  const loadSmtpPool = useCallback(async () => {
+    try {
+      const res = await axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_get`);
+      if (res.data?.ok) {
+        setSmtpPool({
+          date: res.data.date || '',
+          enabled_count: Number(res.data.enabled_count || 0),
+          sent_today_total: Number(res.data.sent_today_total || 0),
+          daily_capacity_total: Number(res.data.daily_capacity_total || 0),
+          accounts: Array.isArray(res.data.accounts) ? res.data.accounts : [],
+        });
+      }
+    } catch {
+      /* pool panel optional */
+    }
+  }, []);
 
   const loadHealth = useCallback(async (withSmtp = false) => {
     if (withSmtp) setTestingSmtp(true);
@@ -46,13 +70,115 @@ export default function AdminSystem() {
       if (hl.status === 'fulfilled') {
         setHealth(hl.value.data);
       }
+      await loadSmtpPool();
     } catch {
       notify('Could not run health check.', 'error');
     } finally {
       setLoading(false);
       setTestingSmtp(false);
     }
-  }, []);
+  }, [loadSmtpPool]);
+
+  const applyPoolResp = (res, msg) => {
+    if (res.data?.ok) {
+      setSmtpPool({
+        date: res.data.date || '',
+        enabled_count: Number(res.data.enabled_count || 0),
+        sent_today_total: Number(res.data.sent_today_total || 0),
+        daily_capacity_total: Number(res.data.daily_capacity_total || 0),
+        accounts: Array.isArray(res.data.accounts) ? res.data.accounts : [],
+      });
+      notify(msg, 'ok');
+      return true;
+    }
+    notify(res.data?.error || 'Could not update SMTP pool.', 'error');
+    return false;
+  };
+
+  const saveSmtpAccount = async (e) => {
+    e.preventDefault();
+    if (!smtpForm.user.trim()) {
+      notify('Sender email address is required.', 'error');
+      return;
+    }
+    setSavingPool(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_save`, {
+        op: smtpForm.id ? 'update' : 'add',
+        ...smtpForm,
+      });
+      if (applyPoolResp(res, smtpForm.id ? 'SMTP account updated.' : 'Sender mail added to rotation pool.')) {
+        setSmtpForm({ id: '', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 });
+      }
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Could not save SMTP account.', 'error');
+    } finally {
+      setSavingPool(false);
+    }
+  };
+
+  const saveBulkSmtp = async (e) => {
+    e.preventDefault();
+    if (!bulkLines.trim()) {
+      notify('Paste at least one "email, app_password" line.', 'error');
+      return;
+    }
+    setSavingPool(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_save`, {
+        op: 'bulk_add',
+        lines: bulkLines,
+        host: smtpForm.host || 'smtp.gmail.com',
+        port: Number(smtpForm.port || 587),
+        secure: smtpForm.secure || 'tls',
+        daily_limit: Number(smtpForm.daily_limit ?? 450),
+      });
+      if (applyPoolResp(res, `Added/updated ${res.data?.added || 0} sender account(s) in SMTP pool.`)) {
+        setBulkLines('');
+        setBulkMode(false);
+      }
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Bulk import failed.', 'error');
+    } finally {
+      setSavingPool(false);
+    }
+  };
+
+  const togglePoolAccount = async (acct) => {
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_save`, {
+        op: 'toggle',
+        id: acct.id,
+        enabled: !acct.enabled,
+      });
+      applyPoolResp(res, `${acct.user} ${!acct.enabled ? 'enabled' : 'disabled'}.`);
+    } catch {
+      notify('Toggle failed.', 'error');
+    }
+  };
+
+  const deletePoolAccount = async (acct) => {
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_save`, {
+        op: 'delete',
+        id: acct.id,
+      });
+      applyPoolResp(res, `Removed ${acct.user} from SMTP pool.`);
+    } catch {
+      notify('Could not delete SMTP account.', 'error');
+    }
+  };
+
+  const resetPoolUsage = async () => {
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_save`, {
+        op: 'reset_usage',
+      });
+      applyPoolResp(res, 'Daily counters and temporary cooldowns cleared.');
+    } catch {
+      notify('Reset failed.', 'error');
+    }
+  };
 
   const toggleSite = async () => {
     const next = !siteOn;
@@ -272,13 +398,13 @@ export default function AdminSystem() {
                 </div>
                 <div className="cd-kpi">
                   <p className="cd-kpi-label">Mails Sent Today</p>
-                  <p className="cd-kpi-val">{health.mail_today ?? 0}</p>
+                  <p className="cd-kpi-val">{health.mail_sent_today ?? (typeof health.mail_today === 'number' ? health.mail_today : 0)}</p>
                   <p className="cd-kpi-sub">
                     {health.mail_test
                       ? (typeof health.mail_test === 'string'
                           ? health.mail_test
-                          : 'SMTP probes tested below')
-                      : 'Click Run Live SMTP Test'}
+                          : `${smtpPool.enabled_count || health.mail_pool_count || 1} active sender(s)`)
+                      : `${smtpPool.enabled_count || health.mail_pool_count || 1} active sender(s) · Click Live SMTP Test`}
                   </p>
                 </div>
                 <div className="cd-kpi">
@@ -343,6 +469,162 @@ export default function AdminSystem() {
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {subTab === 'health' && (
+        <div className="cd-card" style={{ marginTop: 16 }}>
+          <div className="cd-head">
+            <div>
+              <h2>Multi-SMTP Mail Pool ({smtpPool.enabled_count} Active · {smtpPool.sent_today_total}/{smtpPool.daily_capacity_total || '∞'} Sent Today)</h2>
+              <p className="cd-sub">All OTP, registration, certificate, and reply emails dynamically rotate across every enabled account (least-used first) and fail over automatically if any Gmail hits its daily quota (500/day free Gmail; 450 safe default cap).</p>
+            </div>
+            <div className="cd-actions">
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkMode((v) => !v)}>
+                {bulkMode ? 'Single Add Form' : 'Bulk Paste Mails'}
+              </button>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={resetPoolUsage}>
+                Reset Today&apos;s Counters
+              </button>
+            </div>
+          </div>
+
+          {!bulkMode ? (
+            <form onSubmit={saveSmtpAccount} className="cd-form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10, marginBottom: 16 }}>
+              <label className="cd-field">
+                <span>Sender Email (Gmail / Workspace)</span>
+                <input
+                  type="email"
+                  required
+                  placeholder="stepcone.mail2@gmail.com"
+                  value={smtpForm.user}
+                  onChange={(e) => setSmtpForm((f) => ({ ...f, user: e.target.value }))}
+                />
+              </label>
+              <label className="cd-field">
+                <span>16-Char App Password {smtpForm.id ? '(blank keeps current)' : ''}</span>
+                <input
+                  type="text"
+                  required={!smtpForm.id}
+                  placeholder="abcd efgh ijkl mnop"
+                  value={smtpForm.pass}
+                  onChange={(e) => setSmtpForm((f) => ({ ...f, pass: e.target.value }))}
+                />
+              </label>
+              <label className="cd-field">
+                <span>Daily Cap (0 = unlimited)</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="5000"
+                  value={smtpForm.daily_limit}
+                  onChange={(e) => setSmtpForm((f) => ({ ...f, daily_limit: Number(e.target.value || 0) }))}
+                />
+              </label>
+              <label className="cd-field">
+                <span>SMTP Host</span>
+                <input
+                  type="text"
+                  value={smtpForm.host}
+                  onChange={(e) => setSmtpForm((f) => ({ ...f, host: e.target.value }))}
+                />
+              </label>
+              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+                <button type="submit" className="cd-btn" disabled={savingPool}>
+                  {savingPool ? 'Saving...' : smtpForm.id ? 'Update Mail' : '+ Add Mail Account'}
+                </button>
+                {smtpForm.id && (
+                  <button
+                    type="button"
+                    className="cd-btn cd-btn--ghost"
+                    onClick={() => setSmtpForm({ id: '', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 })}
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={saveBulkSmtp} style={{ marginBottom: 16 }}>
+              <label className="cd-field">
+                <span>Paste one per line: <code>email@gmail.com, 16-char app password</code></span>
+                <textarea
+                  rows={4}
+                  placeholder={"stepcone.mail2@gmail.com, abcd efgh ijkl mnop\nstepcone.mail3@gmail.com, qrst uvwx yzab cdef"}
+                  value={bulkLines}
+                  onChange={(e) => setBulkLines(e.target.value)}
+                />
+              </label>
+              <div className="cd-actions" style={{ marginTop: 8 }}>
+                <button type="submit" className="cd-btn" disabled={savingPool}>
+                  {savingPool ? 'Importing...' : 'Import All Mail Accounts'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="cd-table-wrap">
+            <table className="cd-table">
+              <thead>
+                <tr>
+                  <th>Sender Email</th>
+                  <th>Host : Port</th>
+                  <th>Password</th>
+                  <th>Sent Today / Limit</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {smtpPool.accounts.length === 0 ? (
+                  <tr><td colSpan={6} className="cd-empty">No SMTP accounts found.</td></tr>
+                ) : smtpPool.accounts.map((a) => (
+                  <tr key={a.id}>
+                    <td>
+                      <strong>{a.user}</strong>
+                      <div className="cd-sub" style={{ fontSize: '0.75rem' }}>{a.source === 'config' ? 'From config.php' : 'Pool account'}</div>
+                    </td>
+                    <td>{a.host}:{a.port} ({a.secure || 'plain'})</td>
+                    <td><code>{a.pass_masked || 'none'}</code></td>
+                    <td><strong>{a.sent_today}</strong> / {a.daily_limit > 0 ? a.daily_limit : '∞'}</td>
+                    <td>
+                      <span className={`cd-badge ${a.status === 'ready' ? 'cd-badge--ok' : a.status === 'disabled' ? '' : 'cd-badge--rejected'}`}>
+                        {a.status === 'ready' ? 'Ready' : a.status === 'cooldown' ? 'Cooldown' : a.status === 'limit_reached' ? 'Limit Reached' : 'Disabled'}
+                      </span>
+                      {a.last_error && <div className="cd-sub" style={{ fontSize: '0.72rem', color: '#f87171', maxWidth: 220 }}>{a.last_error}</div>}
+                    </td>
+                    <td>
+                      <div className="cd-actions" style={{ gap: 6 }}>
+                        <button
+                          type="button"
+                          className="cd-btn cd-btn--ghost"
+                          onClick={() => setSmtpForm({ id: a.id, user: a.user, pass: '', host: a.host, port: a.port, secure: a.secure || 'tls', daily_limit: a.daily_limit })}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="cd-btn cd-btn--ghost"
+                          onClick={() => togglePoolAccount(a)}
+                        >
+                          {a.enabled ? 'Disable' : 'Enable'}
+                        </button>
+                        {a.source === 'pool' && (
+                          <button
+                            type="button"
+                            className="cd-btn cd-btn--danger"
+                            onClick={() => deletePoolAccount(a)}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

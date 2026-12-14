@@ -23,7 +23,7 @@ const photoFor = (key) => PHOTOS[key] || (/[/.]/.test(key || '') ? key : null);
 const AboutPage = () => {
     useContentVersion();
     useEffect(() => {
-        refreshContentOverrides(false);
+        refreshContentOverrides(true);
     }, []);
 
     useEffect(() => {

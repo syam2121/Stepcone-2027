@@ -44,18 +44,56 @@ const ICONS = {
 };
 
 const gmail = (address) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(address)}`;
+const normalizeSocialUrl = (raw = '', kind = '') => {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (kind === 'instagram') return `https://www.instagram.com/${s.replace(/^@+/, '').replace(/^instagram\.com\//i, '')}`;
+  if (kind === 'linkedin') {
+    if (/linkedin\.com/i.test(s)) return `https://${s.replace(/^\/+/, '')}`;
+    return `https://www.linkedin.com/in/${s.replace(/^@+/, '')}`;
+  }
+  return /^[\w.-]+\.[a-z]{2,}/i.test(s) ? `https://${s}` : s;
+};
 
-const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, phone, branch, lead = false }) => {
+const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, phone, branch, lead = false, uniformSocials = false }) => {
   const [photoOpen, setPhotoOpen] = useState(false);
   const pending = !name || !String(name).trim();
   const who = pending ? 'this person' : name;
   const visibleLines = lines.filter(Boolean);
+  const igUrl = normalizeSocialUrl(instagram, 'instagram');
+  const liUrl = normalizeSocialUrl(linkedin, 'linkedin');
+  const webUrl = normalizeSocialUrl(website, 'website');
   const links = [
     email && { key: 'mail', href: gmail(email), label: `Email ${who}`, icon: ICONS.mail },
-    linkedin && { key: 'linkedin', href: linkedin, label: `${who} on LinkedIn`, icon: ICONS.linkedin },
-    instagram && { key: 'instagram', href: instagram, label: `${who} on Instagram`, icon: ICONS.instagram },
-    website && { key: 'website', href: website, label: `${who}'s portfolio website`, icon: ICONS.website },
+    (igUrl || uniformSocials) && {
+      key: 'instagram',
+      href: igUrl,
+      label: igUrl ? `${who} on Instagram` : `${who}'s Instagram not added yet`,
+      icon: ICONS.instagram,
+    },
+    (liUrl || uniformSocials) && {
+      key: 'linkedin',
+      href: liUrl,
+      label: liUrl ? `${who} on LinkedIn` : `${who}'s LinkedIn not added yet`,
+      icon: ICONS.linkedin,
+    },
+    webUrl && { key: 'website', href: webUrl, label: `${who}'s portfolio website`, icon: ICONS.website },
   ].filter(Boolean);
+
+  const renderLinks = (cls) => (
+    <div className={cls}>
+      {links.map((l) => (l.href ? (
+        <a key={l.key} className={`cc-link cc-link--${l.key}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}>
+          {l.icon}
+        </a>
+      ) : (
+        <span key={l.key} className={`cc-link cc-link--${l.key} cc-link--empty`} role="img" aria-label={l.label} title={l.label}>
+          {l.icon}
+        </span>
+      )))}
+    </div>
+  );
 
   useEffect(() => {
     if (!photoOpen) return undefined;
@@ -93,15 +131,7 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
       {visibleLines.map((line) => <p className="cc-line" key={line}>{line}</p>)}
       {showEmail && email && <a className="cc-mail" href={`mailto:${email}`}>{email}</a>}
       {phone && <a className="cc-phone" href={`tel:+91${phone}`}>+91 {phone}</a>}
-      {!showEmail && links.length > 0 && (
-        <div className="cc-links">
-          {links.map((l) => (
-            <a key={l.key} className={`cc-link cc-link--${l.key}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}>
-              {l.icon}
-            </a>
-          ))}
-        </div>
-      )}
+      {!showEmail && links.length > 0 && renderLinks('cc-links')}
 
       {photoOpen && photo && createPortal(
         <div
@@ -130,15 +160,7 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
               {showEmail && email && (
                 <a className="cc-modal-mail" href={`mailto:${email}`}>{email}</a>
               )}
-              {!showEmail && links.length > 0 && (
-                <div className="cc-modal-links">
-                  {links.map((l) => (
-                    <a key={l.key} className={`cc-link cc-link--${l.key}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}>
-                      {l.icon}
-                    </a>
-                  ))}
-                </div>
-              )}
+              {!showEmail && links.length > 0 && renderLinks('cc-modal-links')}
             </div>
           </div>
         </div>,

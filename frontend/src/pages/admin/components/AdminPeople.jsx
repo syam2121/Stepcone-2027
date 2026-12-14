@@ -6,9 +6,11 @@ import { refreshContentOverrides } from '../../../utils/contentOverride';
 
 const TEAM_GROUPS = [
   { key: 'facultyConvenors', label: 'Faculty Convenors' },
+  { key: 'studentCouncil', label: 'Student Council' },
   { key: 'facultyCoordinators', label: 'Faculty Coordinators' },
-  { key: 'facultyRepresentatives', label: 'Faculty Representatives' },
-  { key: 'studentRepresentatives', label: 'Student Representatives' },
+  { key: 'facultyRepresentatives', label: 'Department Faculty SPOCs' },
+  { key: 'studentRepresentatives', label: 'Department Student SPOCs' },
+  { key: 'centralSpocs', label: 'Central Event Student POCs' },
   { key: 'culturalCoordinators', label: 'Cultural Coordinators' },
 ];
 
@@ -17,9 +19,11 @@ export default function AdminPeople() {
   const [groupKey, setGroupKey] = useState('facultyConvenors');
   const [teamDoc, setTeamDoc] = useState({
     facultyConvenors: [],
+    studentCouncil: [],
     facultyCoordinators: [],
     facultyRepresentatives: [],
     studentRepresentatives: [],
+    centralSpocs: [],
     culturalCoordinators: [],
   });
   const [devList, setDevList] = useState([]);
@@ -68,10 +72,13 @@ export default function AdminPeople() {
           tData = await axios.get(`${BASE}Assets/aboutTeam.json`).then((r) => r.data).catch(() => ({}));
         }
         setTeamDoc({
+          ...(tData && typeof tData === 'object' ? tData : {}),
           facultyConvenors: Array.isArray(tData?.facultyConvenors) ? tData.facultyConvenors : [],
+          studentCouncil: Array.isArray(tData?.studentCouncil) ? tData.studentCouncil : [],
           facultyCoordinators: Array.isArray(tData?.facultyCoordinators) ? tData.facultyCoordinators : [],
           facultyRepresentatives: Array.isArray(tData?.facultyRepresentatives) ? tData.facultyRepresentatives : [],
           studentRepresentatives: Array.isArray(tData?.studentRepresentatives) ? tData.studentRepresentatives : [],
+          centralSpocs: Array.isArray(tData?.centralSpocs) ? tData.centralSpocs : [],
           culturalCoordinators: Array.isArray(tData?.culturalCoordinators) ? tData.culturalCoordinators : [],
         });
       }
@@ -121,6 +128,7 @@ export default function AdminPeople() {
     try {
       const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_reset`, { name });
       if (res.data?.ok) {
+        refreshContentOverrides(true);
         notify(`Restored ${name} to base JSON.`, 'ok');
         loadContent();
       }
@@ -179,6 +187,9 @@ export default function AdminPeople() {
         designation: existing.designation || '',
         role: existing.role || '',
         mail: existing.mail || '',
+        instagram: existing.instagram || '',
+        linkedin: existing.linkedin || '',
+        website: existing.website || '',
         image: existing.image || '',
         featured: !!existing.featured,
       });
@@ -206,17 +217,23 @@ export default function AdminPeople() {
     e.preventDefault();
     if (!modal?.name?.trim()) return;
     if (modal.kind === 'team') {
+      const list = [...(teamDoc[groupKey] || [])];
+      const existing = modal.idx >= 0 ? (list[modal.idx] || {}) : {};
       const entry = {
+        ...existing,
         id: modal.id,
         name: modal.name.trim(),
         dept: modal.dept.trim(),
         designation: modal.designation.trim(),
         role: modal.role.trim(),
         mail: modal.mail.trim(),
+        instagram: (modal.instagram || '').trim(),
+        linkedin: (modal.linkedin || '').trim(),
+        website: (modal.website || '').trim(),
         image: modal.image.trim(),
         ...(modal.featured ? { featured: true } : {}),
       };
-      const list = [...(teamDoc[groupKey] || [])];
+      if (!modal.featured) delete entry.featured;
       if (modal.idx >= 0) list[modal.idx] = entry;
       else list.push(entry);
       const updated = { ...teamDoc, [groupKey]: list };
@@ -252,8 +269,8 @@ export default function AdminPeople() {
     <div>
       <div className="ap-page-head">
         <div>
-          <h1>Faculty, Representatives & Tech Crew</h1>
-          <p className="ap-page-sub">Manage featured people, faculty convenors, department reps, and developers with snapshot-backed overrides.</p>
+          <h1>Event Monitors, Faculty & Crew</h1>
+          <p className="ap-page-sub">Manage Student Council, Department SPOCs, Faculty Convenors, and Tech Crew live on the Event Monitors and Event Crew pages.</p>
         </div>
         <div className="cd-actions">
           <button type="button" className="cd-btn cd-btn--ghost" onClick={loadContent} disabled={loading}>Refresh</button>
@@ -343,6 +360,11 @@ export default function AdminPeople() {
                 </div>
                 <label htmlFor="ppl-t-role">Role Description<input id="ppl-t-role" name="role" value={modal.role} onChange={(e) => setModal((m) => ({ ...m, role: e.target.value }))} placeholder="Associate Professor - CSE" /></label>
                 <label htmlFor="ppl-t-mail">Email<input id="ppl-t-mail" name="mail" type="email" value={modal.mail} onChange={(e) => setModal((m) => ({ ...m, mail: e.target.value }))} /></label>
+                <div className="cd-grid">
+                  <label htmlFor="ppl-t-insta">Instagram (URL or @handle)<input id="ppl-t-insta" name="instagram" value={modal.instagram || ''} onChange={(e) => setModal((m) => ({ ...m, instagram: e.target.value }))} placeholder="@handle or https://instagram.com/..." /></label>
+                  <label htmlFor="ppl-t-li">LinkedIn (URL or handle)<input id="ppl-t-li" name="linkedin" value={modal.linkedin || ''} onChange={(e) => setModal((m) => ({ ...m, linkedin: e.target.value }))} placeholder="https://linkedin.com/in/..." /></label>
+                </div>
+                <label htmlFor="ppl-t-web">Portfolio / Website (optional)<input id="ppl-t-web" name="website" value={modal.website || ''} onChange={(e) => setModal((m) => ({ ...m, website: e.target.value }))} placeholder="https://..." /></label>
                 <label htmlFor="ppl-t-img">
                   Photo URL or Asset Key
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -365,6 +387,10 @@ export default function AdminPeople() {
                 </div>
                 <label htmlFor="ppl-d-tech">Role / Title<input id="ppl-d-tech" name="tech" value={modal.tech} onChange={(e) => setModal((m) => ({ ...m, tech: e.target.value }))} placeholder="Full Stack Developer" /></label>
                 <label htmlFor="ppl-d-email">Email<input id="ppl-d-email" name="email" type="email" value={modal.email} onChange={(e) => setModal((m) => ({ ...m, email: e.target.value }))} /></label>
+                <div className="cd-grid">
+                  <label htmlFor="ppl-d-insta">Instagram (URL or @handle)<input id="ppl-d-insta" name="instagram" value={modal.instagram || ''} onChange={(e) => setModal((m) => ({ ...m, instagram: e.target.value }))} /></label>
+                  <label htmlFor="ppl-d-li">LinkedIn (URL or handle)<input id="ppl-d-li" name="linkedin" value={modal.linkedin || ''} onChange={(e) => setModal((m) => ({ ...m, linkedin: e.target.value }))} /></label>
+                </div>
                 <label htmlFor="ppl-d-img">
                   Photo URL or Asset Key
                   <div style={{ display: 'flex', gap: 6 }}>
