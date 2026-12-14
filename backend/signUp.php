@@ -57,6 +57,7 @@ $branch = $userpostdata['branch'] ?? null;
 $gender = trim((string) ($userpostdata['gender'] ?? ''));
 $password = (string) ($userpostdata['password'] ?? '');
 $non_gmrit = trim((string) ($userpostdata['nongmrit_clg'] ?? ''));
+$referral = preg_replace('/[^A-Za-z0-9]/', '', (string) ($userpostdata['referral'] ?? ''));   // optional: a student-council referral code
 
 
 
@@ -154,6 +155,20 @@ function checkUser($db_conn, $table, $email)
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+// Optional referral code: blank is fine; a code that does not exist is refused so a typo is not silently lost.
+if ($referral !== '') {
+    require_once __DIR__ . '/utils/referrals.php';
+    try {
+        sc_ref_schema($db_conn);
+        if (!sc_ref_find($db_conn, $referral)) {
+            sendErrorResponse("That referral code is not valid. Check it, or leave it blank.");
+        }
+    } catch (PDOException $e) {
+        error_log('signUp referral check failed: ' . $e->getMessage());
+        $referral = '';   // never block a sign-up because the referral tables are unavailable
+    }
+}
+
 $checkInternal = checkUser($db_conn, 'gmrit', $useremail);
 $checkExternal = checkUser($db_conn, 'non_gmrit', $useremail);
 
@@ -192,6 +207,7 @@ $stmt->bindParam(':pass', $storedPass);
 
 if ($stmt->execute()) {
     unset($_SESSION['otp_ok_email'], $_SESSION['otp_ok_until']);
+    if ($referral !== '') sc_ref_record($db_conn, $referral, $useremail, $username, $affiliated === '1' ? '' : $non_gmrit, $affiliated);
     $safeName = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
     $safeEmail = htmlspecialchars($useremail, ENT_QUOTES, 'UTF-8');
     $loginUrl = htmlspecialchars(sc_site_base_url() . '/login', ENT_QUOTES, 'UTF-8');

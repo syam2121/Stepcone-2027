@@ -295,6 +295,10 @@ if ($action === 'query_reply') {
     out(['ok' => true, 'emailSent' => $emailSent]);
 }
 
+// Student-council referrals (members, codes, PINs, targets, referred sign-ups)
+require __DIR__ . '/referrals.php';
+if (handle_referral_actions($action, $method, $pdo)) exit;
+
 // Event-wise, team and bulk-registration actions
 require __DIR__ . '/events.php';
 if (handle_events_actions($action, $method, $pdo)) exit;

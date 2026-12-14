@@ -1,0 +1,72 @@
+[
+ {
+  "name": "G. Sreeja",
+  "designation": "President",
+  "photo": "/stepcone/Assets/about_info/council/sreeja.webp"
+ },
+ {
+  "name": "Ch. Manohar",
+  "designation": "President",
+  "photo": "/stepcone/Assets/about_info/council/manohar.webp"
+ },
+ {
+  "name": "P. Khyathi Hasini",
+  "designation": "Vice-President",
+  "photo": "/stepcone/Assets/about_info/council/khyathi.webp"
+ },
+ {
+  "name": "Abdul Zaffar",
+  "designation": "Vice-President",
+  "photo": "/stepcone/Assets/about_info/council/abdul.webp"
+ },
+ {
+  "name": "D. Sirisha",
+  "designation": "General Secretary",
+  "photo": "/stepcone/Assets/about_info/council/sirisha.webp"
+ },
+ {
+  "name": "Harsha Vardhan",
+  "designation": "General Secretary",
+  "photo": "/stepcone/Assets/about_info/council/harsha.webp"
+ },
+ {
+  "name": "A. Revanth",
+  "designation": "Joint Secretary 1",
+  "photo": "/stepcone/Assets/about_info/council/revanth.webp"
+ },
+ {
+  "name": "K. Mounika",
+  "designation": "Joint Secretary 1",
+  "photo": "/stepcone/Assets/about_info/council/mounika.webp"
+ },
+ {
+  "name": "Roshini",
+  "designation": "Joint Secretary 2",
+  "photo": "/stepcone/Assets/about_info/council/roshini.webp"
+ },
+ {
+  "name": "B. Sai Lokesh",
+  "designation": "Joint Secretary 2",
+  "photo": "/stepcone/Assets/about_info/council/lokesh.webp"
+ },
+ {
+  "name": "K. Jagan Mohan Naidu",
+  "designation": "Joint Secretary 3",
+  "photo": "/stepcone/Assets/about_info/council/jagan.webp"
+ },
+ {
+  "name": "Deepika",
+  "designation": "Joint Secretary 3",
+  "photo": "/stepcone/Assets/about_info/council/deepika.webp"
+ },
+ {
+  "name": "K. Sameera",
+  "designation": "Joint Secretary 4",
+  "photo": "/stepcone/Assets/about_info/council/sameera.webp"
+ },
+ {
+  "name": "Pavan Naidu",
+  "designation": "Joint Secretary 4",
+  "photo": "/stepcone/Assets/about_info/council/pavan.webp"
+ }
+]

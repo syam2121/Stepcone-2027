@@ -31,6 +31,7 @@ export const ADMIN_SECTIONS = [
     group: 'Operations & Support',
     items: [
       { id: 'spocs', label: 'Department SPOCs', route: `${ADMIN_BASE_PATH}?tab=spocs`, badgeKey: 'spocs' },
+      { id: 'referrals', label: 'Council Referrals', route: `${ADMIN_BASE_PATH}?tab=referrals` },
       { id: 'queries', label: 'Help Desk Queries', route: `${ADMIN_BASE_PATH}?tab=queries`, badgeKey: 'queries' },
     ],
   },
@@ -285,6 +286,7 @@ function NavIcon({ id }) {
     settings: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
     people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><circle cx="17.5" cy="9" r="2.5" /><path d="M16 14.2a5 5 0 0 1 5.5 4.8" /></>,
     spocs: <><path d="M12 3l8 4v5c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V7z" /><path d="M9 12l2 2 4-4" /></>,
+    referrals: <><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="6" r="2.6" /><circle cx="18" cy="18" r="2.6" /><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" /></>,
     queries: <><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></>,
     system: <><path d="M3 12h4l3-7 4 14 3-7h4" /></>,
     'spoc-portal': <><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,

@@ -9,6 +9,7 @@ const AdminPeople = lazy(() => import('./components/AdminPeople'));
 const AdminSystem = lazy(() => import('./components/AdminSystem'));
 const AdminSettings = lazy(() => import('./AdminSettings'));
 const AdminSpocs = lazy(() => import('./AdminSpocs'));
+const AdminReferrals = lazy(() => import('./components/AdminReferrals'));
 const Queries = lazy(() => import('./Queries'));
 
 const VALID_SECTIONS = new Set([
@@ -18,6 +19,7 @@ const VALID_SECTIONS = new Set([
   'settings',
   'people',
   'spocs',
+  'referrals',
   'queries',
   'system',
 ]);
@@ -29,6 +31,7 @@ const SECTION_META = {
   settings: ['Events, Fees & Registration Gates', 'Add/edit events, prizes, coordinators, WhatsApp links, SOP PDFs, posters, slot caps, and theme gates'],
   people: ['Faculty, Team & Crew', 'Manage faculty convenors, department reps, and tech crew'],
   spocs: ['Department SPOCs', 'Approve department leads, assign coverage slots, and monitor coordination'],
+  referrals: ['Student Council Referrals', 'Referral codes and PINs of the 14 council members, their targets, and every student they referred'],
   queries: ['Help Desk Queries', 'Review incoming participant questions and reply by email'],
   system: ['System Health & Recovery', 'Live SMTP diagnostics, site switch, config snapshots, DB browser, and audit log'],
 };
@@ -100,6 +103,7 @@ export default function StepconeAdmin({ initialSection }) {
         {section === 'settings' && <AdminSettings focusEvent={focusEvent} />}
         {section === 'people' && <AdminPeople />}
         {section === 'spocs' && <AdminSpocs />}
+        {section === 'referrals' && <AdminReferrals />}
         {section === 'queries' && <Queries />}
         {section === 'system' && <AdminSystem />}
       </Suspense>

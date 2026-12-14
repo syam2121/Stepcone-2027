@@ -23,10 +23,28 @@ const SignUp = () => {
     const [myEmail, setEmail] = useState({ email: "", username: "", affiliated: "" });
     const [formvalue, setFormvalue] = useState({
         username: "", affiliated: "", jntu: "", nongmrit_clg: "", email: "", otp: "",
-        mobile: "", year: "", branch: "", gender: "", password: "", profilepic: ""
+        mobile: "", year: "", branch: "", gender: "", password: "", profilepic: "",
+        referral: (new URLSearchParams(window.location.search).get("ref") || "").replace(/\D/g, "").slice(0, 4)
     });
+    // optional student-council referral code: { state: "idle" | "checking" | "ok" | "bad", name }
+    const [refInfo, setRefInfo] = useState({ state: "idle", name: "" });
 
     useEffect(() => () => clearInterval(timerRef.current), []);
+
+    // confirm the referral code as it is typed (a short pause after the last key); blank is fine
+    useEffect(() => {
+        const code = formvalue.referral;
+        if (code.length < 4) { setRefInfo({ state: "idle", name: "" }); return undefined; }
+        setRefInfo({ state: "checking", name: "" });
+        let stale = false;
+        const t = setTimeout(async () => {
+            try {
+                const res = await axios.get(`${BASE}stepcone_backend/referral_check.php`, { params: { code } });
+                if (!stale) setRefInfo(res.data && res.data.valid ? { state: "ok", name: res.data.name } : { state: "bad", name: "" });
+            } catch { if (!stale) setRefInfo({ state: "idle", name: "" }); }
+        }, 450);
+        return () => { stale = true; clearTimeout(t); };
+    }, [formvalue.referral]);
 
     const handleCollegeChange = (e) => {
         setClgBelongs(e.target.value);
@@ -134,6 +152,7 @@ const SignUp = () => {
         formData.append('branch', formvalue.branch);
         formData.append('gender', formvalue.gender);
         formData.append('password', formvalue.password);
+        formData.append('referral', formvalue.referral);
 
         try {
             const response = await axios.post(`${BASE}stepcone_backend/signUp.php`, formData);
@@ -290,6 +309,16 @@ const SignUp = () => {
                                                 {showPass ? "Hide" : "Show"}
                                             </button>
                                         </div>
+                                    </div>
+
+                                    <div className="lg-field">
+                                        <label htmlFor="su-ref">Referral code <span className="su-opt">Optional</span></label>
+                                        <input id="su-ref" type="text" name="referral" className="su-input" autoComplete="off" inputMode="numeric" pattern="\d{4}|" spellCheck={false}
+                                            maxLength={4} value={formvalue.referral} onChange={(e) => handleInput({ target: { name: "referral", value: e.target.value.replace(/\D/g, "").slice(0, 4) } })} placeholder="4-digit code" />
+                                        {refInfo.state === "ok" && <p className="su-hint su-ref-ok" role="status">Referred by {refInfo.name}</p>}
+                                        {refInfo.state === "bad" && <p className="su-hint su-ref-bad" role="status">This code is not valid. Check it, or leave it blank.</p>}
+                                        {refInfo.state === "checking" && <p className="su-hint" role="status">Checking the code…</p>}
+                                        {refInfo.state === "idle" && <p className="su-hint">Got a 4-digit code from a student council member? Add it here. You can skip this.</p>}
                                     </div>
                                 </>
                             )}

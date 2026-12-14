@@ -54,3 +54,12 @@ select.su-input option { color: #000; }
   .su-row { grid-template-columns: 1fr; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .su-input, .su-seg span { transition: none; } }
+
+/* optional referral code */
+.su-opt { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #475569; background: rgba(100, 116, 139, .14); border: 1px solid rgba(100, 116, 139, .3); vertical-align: 1px; }
+.su-ref-ok { color: #15803d; font-weight: 600; }
+.su-ref-bad { color: #b91c1c; font-weight: 600; }
+html[data-theme] .su-opt { color: #cbd5e1; background: rgba(148, 163, 184, .14); border-color: rgba(148, 163, 184, .3); }
+html[data-mode="light"] .su-opt { color: #475569; background: rgba(100, 116, 139, .12); border-color: rgba(100, 116, 139, .3); }
+html[data-theme]:not([data-mode="light"]) .su-ref-ok { color: #6fdc7a; }
+html[data-theme]:not([data-mode="light"]) .su-ref-bad { color: #fca5a5; }

@@ -1,0 +1,67 @@
+/* Student council referrals tab. Colours come from the admin tokens (--ap-*) so it follows the light / dark switch. */
+.rf { display: grid; gap: 22px; }
+.rf-top { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: space-between; }
+.rf-h { margin: 0; font-size: 1.25rem; color: var(--ap-ink); }
+.rf-sub { margin: 4px 0 0; color: var(--ap-text-2); font-size: .9rem; max-width: 70ch; line-height: 1.5; }
+.rf-top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.rf-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ap-text-3); }
+
+.rf-total { background: var(--ap-card); border: 1px solid var(--ap-line); border-radius: 16px; padding: 20px; box-shadow: var(--ap-shadow); display: grid; gap: 14px; }
+.rf-total-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; }
+.rf-big { display: flex; align-items: baseline; gap: 6px; color: var(--ap-ink); }
+.rf-big b { font-size: 2.4rem; line-height: 1; color: var(--ap-accent-text); }
+.rf-big span { font-size: 1.2rem; color: var(--ap-text-2); }
+.rf-big em { margin-left: 10px; font-style: normal; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--ap-accent-soft); color: var(--ap-accent-text); font-size: .85rem; }
+.rf-total-edit { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rf-num { width: 110px; height: 38px; border-radius: 10px; border: 1px solid var(--ap-line-strong); background: var(--ap-raised); color: var(--ap-ink); padding: 0 10px; font: inherit; }
+
+.rf-bar { height: 10px; border-radius: 999px; background: var(--ap-raised); box-shadow: inset 0 0 0 1px var(--ap-line); overflow: hidden; }
+.rf-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ap-accent), var(--ap-blue)); transition: width .5s ease; min-width: 0; }
+.rf-bar--big { height: 16px; }
+
+.rf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.rf-kpis > div { background: var(--ap-raised); border: 1px solid var(--ap-line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+.rf-kpis b { font-size: 1.3rem; color: var(--ap-ink); }
+.rf-kpis span { font-size: .76rem; color: var(--ap-text-2); }
+
+.rf-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.rf-seg { display: inline-flex; border: 1px solid var(--ap-line-strong); border-radius: 10px; overflow: hidden; }
+.rf-seg button { border: 0; background: var(--ap-card); color: var(--ap-text-2); padding: 8px 14px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.rf-seg button.is-on { background: var(--ap-accent-soft); color: var(--ap-accent-text); }
+
+.rf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.rf-card { background: var(--ap-card); border: 1px solid var(--ap-line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; box-shadow: var(--ap-shadow); align-content: start; }
+.rf-card.is-off { opacity: .6; }
+.rf-card-head { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; }
+.rf-ph { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--ap-raised); border: 2px solid var(--ap-accent-line); display: grid; place-items: center; font-weight: 800; color: var(--ap-accent-text); }
+.rf-ph img { width: 100%; height: 100%; object-fit: cover; }
+.rf-who h3 { margin: 0; font-size: 1rem; color: var(--ap-ink); line-height: 1.2; }
+.rf-who p { margin: 2px 0 0; font-size: .8rem; color: var(--ap-text-2); }
+.rf-pct { font-weight: 800; font-size: 1.05rem; color: var(--ap-accent-text); }
+
+.rf-code-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rf-code { border: 1px dashed var(--ap-accent-line); background: var(--ap-accent-soft); color: var(--ap-accent-text); border-radius: 10px; padding: 7px 12px; font: 800 1rem/1 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .08em; cursor: copy; }
+.rf-pin { display: inline-flex; align-items: center; gap: 8px; }
+.rf-pin-label { font-size: .7rem; font-weight: 800; letter-spacing: .1em; color: var(--ap-text-3); }
+.rf-pin-val { min-width: 64px; border: 1px solid var(--ap-line-strong); background: var(--ap-raised); color: var(--ap-ink); border-radius: 10px; padding: 7px 10px; font: 800 1rem/1 ui-monospace, Consolas, monospace; letter-spacing: .18em; cursor: pointer; }
+
+.rf-nums { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: .82rem; color: var(--ap-text-2); }
+.rf-nums b { color: var(--ap-ink); font-size: 1rem; }
+.rf-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .74rem; color: var(--ap-text-3); }
+.rf-lock { color: var(--ap-red); font-weight: 700; }
+
+.rf-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rf-target { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--ap-text-2); }
+.rf-target input { width: 72px; height: 34px; border-radius: 9px; border: 1px solid var(--ap-line-strong); background: var(--ap-raised); color: var(--ap-ink); padding: 0 8px; font: inherit; }
+.rf-actions .cd-btn { padding: 7px 11px; font-size: .78rem; }
+
+.rf-list { display: grid; gap: 12px; scroll-margin-top: 90px; }
+.rf-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-filters select, .rf-filters input { height: 38px; border-radius: 10px; border: 1px solid var(--ap-line-strong); background: var(--ap-card); color: var(--ap-ink); padding: 0 10px; font: inherit; font-size: .85rem; }
+.rf-filters input { min-width: 220px; }
+.rf-table-wrap { overflow-x: auto; }
+.rf-empty { text-align: center; padding: 22px !important; color: var(--ap-text-2); }
+@media (max-width: 560px) {
+  .rf-grid { grid-template-columns: 1fr; }
+  .rf-filters input { min-width: 0; flex: 1 1 100%; }
+}
