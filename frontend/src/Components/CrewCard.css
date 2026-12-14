@@ -309,3 +309,6 @@ html[data-theme="classic"]:not([data-mode="light"]) .cc-grid .cc-phone { color: 
 .cc-grid .cc-card[data-branch="IT"]    { --bc: #ec4899; }
 .cc-grid .cc-card[data-branch="AIML"]  { --bc: #22c55e; }
 .cc-grid .cc-card[data-branch="AIDS"]  { --bc: #06b6d4; }
+
+/* portrait photos (3:4): keep the face in the circle */
+.cc-grid .cc-photo img { object-position: center 18%; }

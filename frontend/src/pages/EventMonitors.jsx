@@ -17,6 +17,21 @@ const branchOf = (dept = '') => {
   const first = String(dept).trim().split(/\s|\(/)[0].toUpperCase().replace(/&/g, '');
   return BRANCHES.includes(first) ? first : '';
 };
+// Hierarchy: faculty by rank (Professor, Associate Professor, Assistant Professor); council by office
+// (President, Vice-President, General Secretary, Joint Secretary 1-4). Within one level the saved order is kept.
+const facultyRank = (p) => {
+  const r = `${p.role || ''} ${p.designation || ''}`.toLowerCase();
+  return /associate/.test(r) ? 1 : /assistant/.test(r) ? 2 : /professor/.test(r) ? 0 : 3;
+};
+const councilRank = (p) => {
+  const t = String(p.designation || '').toLowerCase();
+  if (t.startsWith('president')) return 1;
+  if (t.startsWith('vice')) return 2;
+  if (t.includes('general')) return 3;
+  const m = t.match(/joint secretary\s*(\d)/);
+  return m ? 3 + Number(m[1]) : 20;
+};
+const byRank = (rank) => (list) => list.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
 const isCo = (p) => /co/i.test(String(p.designation || '').replace(/spoc/i, ''));
 
 export default function EventMonitors() {
@@ -24,17 +39,19 @@ export default function EventMonitors() {
   const [branch, setBranch] = useState('ALL');
   useEffect(() => { refreshContentOverrides(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
 
-  const council = Array.isArray(aboutTeam.studentCouncil) ? aboutTeam.studentCouncil : [];
+  const council = byRank(councilRank)(Array.isArray(aboutTeam.studentCouncil) ? aboutTeam.studentCouncil : []);
   const faculty = Array.isArray(aboutTeam.facultyRepresentatives) ? aboutTeam.facultyRepresentatives : [];
   const students = Array.isArray(aboutTeam.studentRepresentatives) ? aboutTeam.studentRepresentatives : [];
   const central = Array.isArray(aboutTeam.centralSpocs) ? aboutTeam.centralSpocs : [];
 
-  // one flat list ordered by branch: faculty SPOC, student SPOC, then the co-SPOC(s)
-  const spocs = useMemo(() => BRANCHES.flatMap((b) => [
-    ...faculty.filter((p) => branchOf(p.dept) === b).map((p) => ({ ...p, b, kind: 'faculty' })),
-    ...students.filter((p) => branchOf(p.dept) === b && !isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
-    ...students.filter((p) => branchOf(p.dept) === b && isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
-  ]), [faculty, students]);
+  // faculty SPOCs follow the rank hierarchy; student SPOCs are grouped by branch (SPOC first, then co-SPOC)
+  const spocs = useMemo(() => [
+    ...byRank(facultyRank)(faculty).filter((p) => branchOf(p.dept)).map((p) => ({ ...p, b: branchOf(p.dept), kind: 'faculty' })),
+    ...BRANCHES.flatMap((b) => [
+      ...students.filter((p) => branchOf(p.dept) === b && !isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
+      ...students.filter((p) => branchOf(p.dept) === b && isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
+    ]),
+  ], [faculty, students]);
   const shown = branch === 'ALL' ? spocs : spocs.filter((p) => p.b === branch);
   const shownFaculty = shown.filter((p) => p.kind === 'faculty');
   const shownStudents = shown.filter((p) => p.kind === 'student');
