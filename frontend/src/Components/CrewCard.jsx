@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './CrewCard.css';
+import { getSiteConfig, useContentVersion } from '../utils/contentOverride.js';
 
 // One profile card for everyone on the Event Crew page (faculty, staff and developers).
 // Icons share one 24px grid, one stroke weight and one size, and sit centred in equal buttons.
@@ -57,6 +58,8 @@ const normalizeSocialUrl = (raw = '', kind = '') => {
 };
 
 const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, phone, branch, lead = false, uniformSocials = false }) => {
+  useContentVersion();   // re-draw when the admin changes which buttons are shown
+  const btn = { linkedin: true, instagram: true, website: true, mail: false, ...(getSiteConfig()?.crewButtons || {}) };
   const [photoOpen, setPhotoOpen] = useState(false);
   const pending = !name || !String(name).trim();
   const who = pending ? 'this person' : name;
@@ -64,7 +67,15 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
   const igUrl = normalizeSocialUrl(instagram, 'instagram');
   const liUrl = normalizeSocialUrl(linkedin, 'linkedin');
   const webUrl = normalizeSocialUrl(website, 'website');
-  const links = [
+  // Students (uniformSocials): exactly the same buttons on every card, in the same order, whether or not a link has been added yet.
+  // The admin panel (People > Buttons & Links) decides which of the four buttons exist.
+  const uniformLinks = [
+    btn.mail && email && { key: 'mail', href: gmail(email), label: `Email ${who}`, icon: ICONS.mail },
+    btn.linkedin && { key: 'linkedin', href: liUrl, label: liUrl ? `${who} on LinkedIn` : `${who}'s LinkedIn not added yet`, icon: ICONS.linkedin },
+    btn.instagram && { key: 'instagram', href: igUrl, label: igUrl ? `${who} on Instagram` : `${who}'s Instagram not added yet`, icon: ICONS.instagram },
+    btn.website && { key: 'website', href: webUrl, label: webUrl ? `${who}'s portfolio website` : `${who}'s portfolio not added yet`, icon: ICONS.website },
+  ].filter(Boolean);
+  const links = uniformSocials ? uniformLinks : [
     email && { key: 'mail', href: gmail(email), label: `Email ${who}`, icon: ICONS.mail },
     (igUrl || uniformSocials) && {
       key: 'instagram',

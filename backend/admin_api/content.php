@@ -90,6 +90,12 @@ function content_validate(string $name, $data): void
                 }
             }
         }
+        if (array_key_exists('crewButtons', $data)) {
+            if (!is_array($data['crewButtons'])) fail('"crewButtons" must be an object');
+            foreach ($data['crewButtons'] as $bk => $bv) {
+                if (!in_array($bk, ['linkedin', 'instagram', 'website', 'mail'], true) || !is_bool($bv)) fail('crewButtons.' . $bk . ' must be true or false');
+            }
+        }
         if (array_key_exists('registrationPopup', $data)) {
             $pop = $data['registrationPopup'];
             if (!is_array($pop)) fail('"registrationPopup" must be an object');

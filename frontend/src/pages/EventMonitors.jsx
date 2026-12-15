@@ -84,7 +84,7 @@ export default function EventMonitors() {
       instagram={p.instagram}
       website={p.website}
       branch={extra.branch}
-      uniformSocials
+      uniformSocials={p.kind !== 'faculty'}
     />
   );
 

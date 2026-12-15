@@ -14,8 +14,25 @@ const TEAM_GROUPS = [
   { key: 'culturalCoordinators', label: 'Cultural Coordinators' },
 ];
 
+const BUTTONS = [
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'website', label: 'Portfolio (globe)' },
+  { key: 'mail', label: 'Email' },
+];
+const LINK_GROUPS = [
+  { key: 'studentCouncil', label: 'Student Council' },
+  { key: 'studentRepresentatives', label: 'Department Student SPOCs' },
+  { key: 'centralSpocs', label: 'Central Event Student POCs' },
+];
+
 export default function AdminPeople() {
-  const [mode, setMode] = useState('aboutTeam'); // aboutTeam | aboutDev
+  const [mode, setMode] = useState('aboutTeam'); // aboutTeam | aboutDev | links
+  // which of the four buttons the student cards show (saved in siteConfig.crewButtons)
+  const [cfgDoc, setCfgDoc] = useState(null);
+  const [cfgRev, setCfgRev] = useState('none');
+  const [btnCfg, setBtnCfg] = useState({ linkedin: true, instagram: true, website: true, mail: false });
+  const [linksDirty, setLinksDirty] = useState(false);
   const [groupKey, setGroupKey] = useState('facultyConvenors');
   const [teamDoc, setTeamDoc] = useState({
     facultyConvenors: [],
@@ -82,6 +99,16 @@ export default function AdminPeople() {
           culturalCoordinators: Array.isArray(tData?.culturalCoordinators) ? tData.culturalCoordinators : [],
         });
       }
+      try {
+        const cRes = await axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=content_get&name=siteConfig`);
+        if (cRes.data?.ok) {
+          let cData = cRes.data.data;
+          if (!cData) cData = await axios.get(`${BASE}Assets/siteConfig.json`).then((r) => r.data).catch(() => ({}));
+          setCfgRev(cRes.data.rev || 'none');
+          setCfgDoc(cData && typeof cData === 'object' ? cData : {});
+          setBtnCfg({ linkedin: true, instagram: true, website: true, mail: false, ...((cData && cData.crewButtons) || {}) });
+        }
+      } catch { /* the buttons panel just stays on its defaults */ }
       if (dRes.data?.ok) {
         setDevRev(dRes.data.rev || 'none');
         let dData = dRes.data.data;
@@ -121,6 +148,41 @@ export default function AdminPeople() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const saveButtons = async (next) => {
+    const prev = btnCfg;
+    setBtnCfg(next);
+    setSaving(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=content_save`, {
+        name: 'siteConfig', data: { ...(cfgDoc || {}), crewButtons: next }, rev: cfgRev,
+      });
+      if (res.data?.ok) {
+        setCfgRev(res.data.rev || 'none');
+        setCfgDoc((d) => ({ ...(d || {}), crewButtons: next }));
+        refreshContentOverrides(true);
+        notify('Buttons updated on the website.', 'ok');
+      } else { setBtnCfg(prev); notify(res.data?.error || 'Could not save the buttons.', 'error'); }
+    } catch (err) {
+      setBtnCfg(prev); notify(err?.response?.data?.error || 'Could not save the buttons.', 'error');
+    } finally { setSaving(false); }
+  };
+
+  const setLink = (listKey, idx, field, value) => {
+    setLinksDirty(true);
+    if (listKey === 'dev') setDevList((l) => l.map((p, i) => (i === idx ? { ...p, [field]: value } : p)));
+    else setTeamDoc((d) => ({ ...d, [listKey]: (d[listKey] || []).map((p, i) => (i === idx ? { ...p, [field]: value } : p)) }));
+  };
+
+  const saveLinks = async () => {
+    const clean = (p) => ({ ...p, linkedin: (p.linkedin || '').trim(), instagram: (p.instagram || '').trim(), website: (p.website || '').trim() });
+    const team = { ...teamDoc };
+    LINK_GROUPS.forEach((g) => { team[g.key] = (teamDoc[g.key] || []).map(clean); });
+    await saveContent('aboutTeam', team);
+    await saveContent('aboutDev', devList.map(clean));
+    setTeamDoc(team);
+    setLinksDirty(false);
   };
 
   const resetToDefault = async (name) => {
@@ -274,8 +336,8 @@ export default function AdminPeople() {
         </div>
         <div className="cd-actions">
           <button type="button" className="cd-btn cd-btn--ghost" onClick={loadContent} disabled={loading}>Refresh</button>
-          <button type="button" className="cd-btn cd-btn--ghost" onClick={() => resetToDefault(mode)} disabled={saving}>Reset Override</button>
-          <button type="button" className="cd-btn" onClick={() => openModal(-1)}>+ Add Person</button>
+          {mode !== 'links' && <button type="button" className="cd-btn cd-btn--ghost" onClick={() => resetToDefault(mode)} disabled={saving}>Reset Override</button>}
+          {mode !== 'links' && <button type="button" className="cd-btn" onClick={() => openModal(-1)}>+ Add Person</button>}
         </div>
       </div>
 
@@ -285,6 +347,9 @@ export default function AdminPeople() {
         </button>
         <button type="button" className={`cd-tab ${mode === 'aboutDev' ? 'is-active' : ''}`} onClick={() => setMode('aboutDev')}>
           Tech Team ({devList.length})
+        </button>
+        <button type="button" className={`cd-tab ${mode === 'links' ? 'is-active' : ''}`} onClick={() => setMode('links')}>
+          Buttons & Links
         </button>
       </div>
 
@@ -303,6 +368,70 @@ export default function AdminPeople() {
         </div>
       )}
 
+      {mode === 'links' && (
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="cd-card" style={{ padding: 18 }}>
+            <h2 style={{ margin: '0 0 4px', fontSize: '1.05rem' }}>Buttons on every student card</h2>
+            <p className="ap-page-sub" style={{ margin: '0 0 12px' }}>
+              Student Council, Student SPOCs and the Tech Team all show the same buttons, in the same order. A button whose link is
+              not filled in yet shows greyed out. Switch a button off here to remove it from every student card at once.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              {BUTTONS.map((b) => (
+                <button
+                  key={b.key}
+                  type="button"
+                  role="switch"
+                  aria-checked={!!btnCfg[b.key]}
+                  className={`cd-btn ${btnCfg[b.key] ? '' : 'cd-btn--ghost'}`}
+                  disabled={saving}
+                  onClick={() => saveButtons({ ...btnCfg, [b.key]: !btnCfg[b.key] })}
+                >
+                  {btnCfg[b.key] ? '✓ ' : ''}{b.label}: {btnCfg[b.key] ? 'shown' : 'hidden'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="cd-actions" style={{ justifyContent: 'space-between' }}>
+            <p className="ap-page-sub" style={{ margin: 0 }}>Type a full link (https://...) or just the handle. Press Save when you are done.</p>
+            <button type="button" className="cd-btn" onClick={saveLinks} disabled={saving || !linksDirty}>{saving ? 'Saving…' : 'Save links'}</button>
+          </div>
+
+          {[...LINK_GROUPS.map((g) => ({ ...g, list: teamDoc[g.key] || [], listKey: g.key })), { key: 'dev', label: 'Tech Team', list: devList, listKey: 'dev' }].map((g) => (
+            <div className="cd-card" key={g.key}>
+              <div className="cd-table-wrap">
+                <table className="cd-table">
+                  <thead>
+                    <tr><th style={{ minWidth: 190 }}>{g.label} ({g.list.length})</th><th>LinkedIn</th><th>Instagram</th><th>Portfolio</th></tr>
+                  </thead>
+                  <tbody>
+                    {g.list.length === 0 && <tr><td colSpan={4} className="cd-empty">{loading ? 'Loading...' : 'No one in this section yet.'}</td></tr>}
+                    {g.list.map((p, idx) => (
+                      <tr key={p.id ?? idx}>
+                        <td className="cd-wrap"><strong>{p.name}</strong></td>
+                        {['linkedin', 'instagram', 'website'].map((f) => (
+                          <td key={f}>
+                            <input
+                              style={{ width: '100%', minWidth: 170 }}
+                              value={p[f] || ''}
+                              onChange={(e) => setLink(g.listKey, idx, f, e.target.value)}
+                              placeholder={f === 'website' ? 'https://...' : f === 'instagram' ? '@handle or link' : 'link or handle'}
+                              aria-label={`${p.name} ${f}`}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {mode !== 'links' && (
       <div className="cd-card">
         <div className="cd-table-wrap">
           <table className="cd-table">
@@ -346,6 +475,7 @@ export default function AdminPeople() {
           </table>
         </div>
       </div>
+      )}
 
       {modal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">

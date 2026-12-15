@@ -125,6 +125,7 @@ const AboutPage = () => {
                                 badge={person.tech}
                                 lines={[[person.Branch, person.year].filter(Boolean).join(' · ')]}
                                 email={person.email}
+                                uniformSocials
                                 linkedin={person.linkedin}
                                 instagram={person.instagram}
                                 website={person.website}

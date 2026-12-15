@@ -32,5 +32,11 @@
     "withStay": 800,
     "bulkPassOnly": 375,
     "bulkWithStay": 525
+  },
+  "crewButtons": {
+    "linkedin": true,
+    "instagram": true,
+    "website": true,
+    "mail": false
   }
 }
