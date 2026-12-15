@@ -111,3 +111,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .main h1 { font-size: 1.35rem; }
 }
 @media print { .topbar, .side, .toolbar, .dl, .pager, .noprint { display: none !important; } .layout { position: static; } .main { overflow: visible; } }
+
+/* 'Full admin panel' button in the top bar */
+.tbtn.full { background: #1a7a34; color: #fff; border-color: #1a7a34; }
+.tbtn.full.disabled { opacity: .5; }

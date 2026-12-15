@@ -14,5 +14,5 @@ if ($resp && !sc_is_success($resp) && $txnid !== '') {
 </head><body><div class="box"><strong>STEPCONE 2027 · College Bulk Registration</strong>
 <h2>Payment Not Completed</h2><p>The payment did not go through, so nothing was charged and no passes were given. You can try again from the Bulk Registration page.</p>
 <?php if ($txnid !== ''): ?><p>Transaction ID: <strong><?php echo sc_h($txnid); ?></strong></p><?php endif; ?>
-<p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 · +91 91107 80373</p>
+<p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 · +91 94942 75867</p>
 <a href="<?php echo sc_h(sc_site_url()); ?>/bulk-registration">Back to Bulk Registration</a></div></body></html>

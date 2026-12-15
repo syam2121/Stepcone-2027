@@ -57,7 +57,7 @@ const normalizeSocialUrl = (raw = '', kind = '') => {
   return /^[\w.-]+\.[a-z]{2,}/i.test(s) ? `https://${s}` : s;
 };
 
-const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, phone, branch, lead = false, uniformSocials = false }) => {
+const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, linkedin, instagram, website, phone, branch, lead = false, uniformSocials = false, referral = '' }) => {
   useContentVersion();   // re-draw when the admin changes which buttons are shown
   const btn = { linkedin: true, instagram: true, website: true, mail: false, ...(getSiteConfig()?.crewButtons || {}) };
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -140,6 +140,7 @@ const CrewCard = ({ name, photo, badge, lines = [], email, showEmail = false, li
       <h3 className="cc-name">{pending ? 'To be announced' : name}</h3>
       {badge && <p className="cc-badge">{badge}</p>}
       {visibleLines.map((line) => <p className="cc-line" key={line}>{line}</p>)}
+      {referral && <p className="cc-ref">Referral: <b>{referral}</b></p>}
       {showEmail && email && <a className="cc-mail" href={`mailto:${email}`}>{email}</a>}
       {phone && <a className="cc-phone" href={`tel:+91${phone}`}>+91 {phone}</a>}
       {!showEmail && links.length > 0 && renderLinks('cc-links')}

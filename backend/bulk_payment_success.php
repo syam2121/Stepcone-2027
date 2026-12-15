@@ -120,7 +120,7 @@ ob_start();
   </table>
   <p>Each student signs in at the STEPCONE website with their email (new accounts get a password by email) and registers for individual events from their profile.</p>
   <?php endif; ?>
-  <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini) · +91 91107 80373 (Pavan Naidu)</p><?php endif; ?>
+  <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini) · +91 94942 75867 (V. V. Pavan Naidu)</p><?php endif; ?>
   <a class="btn" href="<?php echo sc_h(sc_site_url()); ?>/"><?php echo $ok ? 'Back to STEPCONE' : 'Back to the website'; ?></a>
 </div></body></html>
 <?php

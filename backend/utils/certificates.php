@@ -261,7 +261,7 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
       <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
       <p style='text-align: center; font-size: 12px; color: #64748b;'>
         <strong>STEPCONE 2027 Team · GMRIT</strong><br>
-        Email: stepcone@gmrit.edu.in · Help desk: +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 91107 80373 (Pavan Naidu, Joint Secretary 4)
+        Email: stepcone@gmrit.edu.in · Help desk: +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 94942 75867 (V. V. Pavan Naidu, Joint Secretary 4)
       </p>
     </div>";
 

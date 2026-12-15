@@ -12,7 +12,8 @@
   function drop(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 
   var PER_PAGE = 25;
-  var state = { site: webSite || load('site'), token: load('token'), eventsJson: null, version: null, refresh: null, siteOn: true, pollTimer: null };
+  var DEFAULT_SITE = 'https://gmrit.edu.in/stepcone';
+  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, version: null, refresh: null, siteOn: true, pollTimer: null };
 
   // ---------- tiny DOM helper (text via textContent: database values can never inject HTML) ----------
   function h(tag, attrs, kids) {
@@ -174,6 +175,16 @@
     if (!native) return; // the website on/off switch exists only in the Android app
     api('status').then(function (j) { state.siteOn = j.site_on; drawPill(); }).catch(function () { /* ignore */ });
   }
+  // The complete website admin panel (every tab: registrations, certificates, events and fees, people, referrals, mail pool,
+  // treasurer switch...) opened inside the app. It needs the website to be ON; the switch above always works.
+  var fullEl;
+  function fullBtn() {
+    fullEl = h('button', { class: 'tbtn full', onclick: function () {
+      if (!state.siteOn) { toast('The website is OFF. Turn it ON to open the full admin panel.'); return; }
+      location.href = state.site.replace(/\/+$/, '') + '/admin';
+    } }, 'Full admin panel');
+    return fullEl;
+  }
   function drawPill() {
     var sw = h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Website on or off' });
     sw.checked = state.siteOn;
@@ -185,6 +196,7 @@
         .catch(function (e) { toast(e.message); sw.checked = !want; sw.disabled = false; });
     });
     pillEl.className = 'pill' + (state.siteOn ? '' : ' off');
+    if (fullEl) { fullEl.classList.toggle('disabled', !state.siteOn); fullEl.title = state.siteOn ? 'Open every admin tab' : 'Turn the website ON first'; }
     pillEl.replaceChildren(h('span', {}, 'Website '), h('span', { class: 'state' }, state.siteOn ? 'ON' : 'OFF'), h('label', { class: 'switch', style: 'margin:0' }, [sw, h('span')]));
   }
 
@@ -193,7 +205,7 @@
     var top = h('header', { class: 'topbar' }, [
       h('button', { class: 'burger', 'aria-label': 'Menu', onclick: function () { document.body.classList.toggle('nav-open'); } }, '☰'),
       h('img', { src: 'logo.png', alt: '' }), h('span', { class: 'brand' }, 'STEPCONE ADMIN'), h('span', { class: 'spacer' }),
-      native ? pillEl : null, h('button', { class: 'tbtn', onclick: logout }, 'Sign out')
+      native ? pillEl : null, native ? fullBtn() : null, h('button', { class: 'tbtn', onclick: logout }, 'Sign out')
     ]);
     sideEl = h('nav', { class: 'side', 'aria-label': 'Index' });
     mainEl = h('main', { class: 'main' });

@@ -63,3 +63,20 @@ html[data-theme] .su-opt { color: #cbd5e1; background: rgba(148, 163, 184, .14);
 html[data-mode="light"] .su-opt { color: #475569; background: rgba(100, 116, 139, .12); border-color: rgba(100, 116, 139, .3); }
 html[data-theme]:not([data-mode="light"]) .su-ref-ok { color: #6fdc7a; }
 html[data-theme]:not([data-mode="light"]) .su-ref-bad { color: #fca5a5; }
+
+/* institutional (college bulk) offer: a small scrolling strip on the sign-up card for external students */
+.su-offer { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; padding: 7px 10px 7px 7px; border-radius: 999px; text-decoration: none;
+  background: linear-gradient(90deg, rgba(26, 122, 52, .14), rgba(29, 111, 184, .12)); border: 1px solid rgba(26, 122, 52, .4); color: #1f3a44; overflow: hidden; }
+.su-offer:hover { border-color: #1a7a34; }
+.su-offer-tag { flex: none; padding: 4px 10px; border-radius: 999px; background: #1a7a34; color: #fff; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.su-offer-window { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.su-offer-track { display: inline-flex; white-space: nowrap; animation: su-offer-scroll 16s linear infinite; }
+.su-offer:hover .su-offer-track, .su-offer:focus-visible .su-offer-track { animation-play-state: paused; }
+.su-offer-set { display: inline-flex; align-items: center; gap: 12px; padding-right: 12px; font-size: .82rem; }
+.su-offer-set b { color: #176b2e; }
+.su-offer-set i { font-style: normal; opacity: .5; }
+@keyframes su-offer-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .su-offer-track { animation: none; } }
+html[data-theme]:not([data-mode="light"]) .su-offer { color: #e9f3f1; border-color: rgba(111, 220, 122, .45); background: linear-gradient(90deg, rgba(111, 220, 122, .14), rgba(56, 152, 236, .12)); }
+html[data-theme]:not([data-mode="light"]) .su-offer-tag { background: #6fdc7a; color: #04130c; }
+html[data-theme]:not([data-mode="light"]) .su-offer-set b { color: #6fdc7a; }

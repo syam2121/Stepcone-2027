@@ -412,3 +412,10 @@ html[data-mode="light"] .cc-tree-pill {
   background: linear-gradient(180deg, rgba(125, 176, 255, .75), rgba(52, 211, 153, .85));
   border-radius: 2px;
 }
+
+/* student council: the member's referral code under the badge */
+.cc-grid .cc-ref { margin: 8px 0 0; padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .02em;
+  color: #176b2e; background: rgba(26, 122, 52, .1); border: 1px dashed rgba(26, 122, 52, .45); }
+.cc-grid .cc-ref b { font-family: ui-monospace, Consolas, monospace; font-size: .95rem; letter-spacing: .12em; }
+html[data-theme]:not([data-mode="light"]) .cc-grid .cc-ref { color: #6fdc7a; background: rgba(111, 220, 122, .1); border-color: rgba(111, 220, 122, .45); }
+@media (max-width: 620px) { .cc-grid .cc-ref { font-size: .72rem; padding: 3px 9px; } .cc-grid .cc-ref b { font-size: .84rem; } }

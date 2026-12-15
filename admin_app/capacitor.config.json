@@ -3,7 +3,11 @@
   "appName": "Stepcone Admin",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": [
+      "gmrit.edu.in",
+      "*.gmrit.edu.in"
+    ]
   },
   "android": {
     "allowMixedContent": false

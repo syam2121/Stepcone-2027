@@ -183,6 +183,22 @@ const SignUp = () => {
                     <div className="lg-mark" aria-hidden="true"><img src={StepConeImg} alt="" /></div>
 
                     <h1 className="lg-title">Create your account</h1>
+                    {clgBelongs !== "1" && (
+                        <Link to="/bulk-registration" className="su-offer" aria-label="Institutional offer: 15% off for 10 or more students, 25% off for 20 or more. Open college bulk registration.">
+                            <span className="su-offer-tag">Institutional offer</span>
+                            <span className="su-offer-window" aria-hidden="true">
+                                <span className="su-offer-track">
+                                    {[0, 1].map((k) => (
+                                        <span className="su-offer-set" key={k}>
+                                            <span><b>15% off</b> for 10+ students from your college</span><i>•</i>
+                                            <span><b>25% off</b> for 20+ students</span><i>•</i>
+                                            <span>Register your whole group in one go →</span><i>•</i>
+                                        </span>
+                                    ))}
+                                </span>
+                            </span>
+                        </Link>
+                    )}
                     <p className="lg-sub">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
 
                     <ol className="su-steps" aria-label="Progress">

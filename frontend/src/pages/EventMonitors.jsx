@@ -10,6 +10,11 @@ import Navbar from '../components/Navbar.jsx';
 import FooterDetails from '../components/FooterDetails.jsx';
 import CrewCard from '../components/CrewCard.jsx';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
+import { BASE } from '../utils/paths.js';
+
+// council referral codes come from the database (backend/referral_codes.php); matched by photo file, then by name
+const normName = (s) => String(s || '').toLowerCase().replace(/^(dr|mr|ms|mrs)\.?\s*/, '').replace(/[^a-z]/g, '');
+const photoKey = (s) => String(s || '').split('/').pop().toLowerCase();
 
 const BRANCHES = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE', 'IT', 'AIML', 'AIDS'];
 const photoFor = (key) => (/[/.]/.test(key || '') ? key : null);
@@ -77,6 +82,20 @@ export default function EventMonitors() {
   const shownFaculty = shown.filter((p) => p.kind === 'faculty');
   const shownStudents = shown.filter((p) => p.kind === 'student');
 
+  const [refCodes, setRefCodes] = useState([]);
+  useEffect(() => {
+    let live = true;
+    fetch(`${BASE}stepcone_backend/referral_codes.php`, { cache: 'no-cache' })
+      .then((r) => r.json()).then((j) => { if (live && j && Array.isArray(j.codes)) setRefCodes(j.codes); })
+      .catch(() => { /* no codes shown if the server cannot be reached */ });
+    return () => { live = false; };
+  }, []);
+  const codeFor = (p) => {
+    const byPhoto = refCodes.find((c) => c.photo && p.image && photoKey(c.photo) === photoKey(p.image));
+    const byName = refCodes.find((c) => normName(c.name) === normName(p.name));
+    return (byPhoto || byName || {}).code || '';
+  };
+
   const card = (p, i, extra = {}) => (
     <CrewCard
       key={`${p.id ?? i}-${p.name}`}
@@ -90,6 +109,7 @@ export default function EventMonitors() {
       website={p.website}
       branch={extra.branch}
       uniformSocials={p.kind !== 'faculty'}
+      referral={extra.council ? codeFor(p) : ''}
     />
   );
 
@@ -115,7 +135,7 @@ export default function EventMonitors() {
                     {tIdx > 0 && <div className="cc-tree-stem" aria-hidden="true" />}
                     <div className="cc-tree-pill">{tier.label}</div>
                     <div className={`cc-grid${gridMod(tier.items.length, tier.cols)}`}>
-                      {tier.items.map((p, i) => card(p, i, { lines: [] }))}
+                      {tier.items.map((p, i) => card(p, i, { lines: [], council: true }))}
                     </div>
                   </div>
                 ))}
