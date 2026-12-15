@@ -27,20 +27,6 @@ function rowProblems(s) {
   return p;
 }
 
-// "Name, email, mobile, branch, year, gender" per line (tabs from Excel or commas)
-function parsePaste(text) {
-  const norm = (v) => String(v || '').trim();
-  return text.split(/\r?\n/).map((line) => line.split(/\t|,/).map(norm)).filter((c) => c.some(Boolean)).map((c) => {
-    const branch = norm(c[3]).toUpperCase().replace('AI&ML', 'AIML').replace('AI&DS', 'AIDS').replace('MECHANICAL', 'MECH');
-    const year = (norm(c[4]).match(/[1-4]/) || [''])[0];
-    const g = norm(c[5]).toUpperCase()[0];
-    return {
-      name: c[0] || '', email: (c[1] || '').toLowerCase(), mobile: (c[2] || '').replace(/\D/g, '').slice(-10),
-      branch: BRANCHES.includes(branch) ? branch : '', year, gender: g === 'M' || g === 'F' ? g : '',
-    };
-  }).filter((s) => !/^name$/i.test(s.name));      // skip a header row
-}
-
 export default function BulkRegistration() {
   useContentVersion();
   const cfg = getSiteConfig() || {};
@@ -52,7 +38,6 @@ export default function BulkRegistration() {
   const [coord, setCoord] = useState({ college: '', city: '', coordinatorName: '', coordinatorRole: 'Faculty', coordinatorEmail: '', coordinatorMobile: '' });
   const [pkg, setPkg] = useState('pass');
   const [rows, setRows] = useState(() => Array.from({ length: minimum }, blank));
-  const [paste, setPaste] = useState(null);       // null = closed, string = open
   const [errors, setErrors] = useState([]);
   const [busy, setBusy] = useState(false);
   const [showProblems, setShowProblems] = useState(false);
@@ -68,12 +53,6 @@ export default function BulkRegistration() {
   const setRow = (i, k, v) => setRows((r) => r.map((s, j) => (j === i ? { ...s, [k]: v } : s)));
   const addRows = (n) => setRows((r) => [...r, ...Array.from({ length: n }, blank)].slice(0, BULK_MAX));
   const removeRow = (i) => setRows((r) => (r.length > 1 ? r.filter((_, j) => j !== i) : [blank()]));
-  const applyPaste = () => {
-    const list = parsePaste(paste || '');
-    if (!list.length) { setPaste(null); return; }
-    setRows((r) => [...r.filter(filled), ...list].slice(0, BULK_MAX));
-    setPaste(null);
-  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -170,7 +149,6 @@ export default function BulkRegistration() {
               <div className="br-row-head">
                 <h2><span>3</span> Students <small>{count} added</small></h2>
                 <div className="br-actions">
-                  <button type="button" className="br-btn br-btn--ghost" onClick={() => setPaste('')}>Paste from Excel</button>
                   <button type="button" className="br-btn br-btn--ghost" onClick={() => addRows(5)}>+ 5 rows</button>
                   <button type="button" className="br-btn br-btn--ghost" onClick={() => addRows(1)}>+ Add student</button>
                 </div>
@@ -230,20 +208,6 @@ export default function BulkRegistration() {
               </button>
             </section>
           </form>
-        )}
-
-        {paste !== null && (
-          <div className="br-modal-bg" role="dialog" aria-modal="true" aria-label="Paste students" onClick={(e) => { if (e.target === e.currentTarget) setPaste(null); }}>
-            <div className="br-modal">
-              <h2>Paste the student list</h2>
-              <p className="br-hint">Copy the rows from Excel or Google Sheets in this column order: <b>Name, Email, Mobile, Branch, Year, Gender</b> (M/F). One student per line.</p>
-              <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={10} placeholder={'Ravi Kumar\travi@gmail.com\t9876543210\tCSE\t3\tM'} autoFocus />
-              <div className="br-actions">
-                <button type="button" className="br-btn br-btn--ghost" onClick={() => setPaste(null)}>Cancel</button>
-                <button type="button" className="br-btn" onClick={applyPaste}>Add {parsePaste(paste).length} students</button>
-              </div>
-            </div>
-          </div>
         )}
 
         <form ref={formRef} method="post" action={`${BASE}stepcone_backend/bulk_reg_gateway.php`} style={{ display: 'none' }}>
