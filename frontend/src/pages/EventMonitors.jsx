@@ -39,10 +39,15 @@ const gridMod = (count, maxCols = 4) => {
   return c === 1 ? ' cc-grid--1' : c === 2 ? ' cc-grid--2' : c === 3 ? ' cc-grid--3' : c >= 8 ? ' cc-grid--8' : c >= 4 ? ' cc-grid--4' : '';
 };
 
+// Student council: one row per office, two cards in every row, on a laptop and on a phone alike.
 const COUNCIL_TIERS = [
   { label: 'Presidents', cols: 2, match: (t) => t.startsWith('president') },
-  { label: 'Vice-Presidents & General Secretaries', cols: 4, match: (t) => t.startsWith('vice') || t.includes('general') },
-  { label: 'Joint Secretaries 1–4', cols: 8, match: (t) => /joint secretary\s*[1-4]\b/.test(t) },
+  { label: 'Vice-Presidents', cols: 2, match: (t) => t.startsWith('vice') },
+  { label: 'General Secretaries', cols: 2, match: (t) => t.includes('general') },
+  { label: 'Joint Secretaries 1', cols: 2, match: (t) => /joint secretary\s*1\b/.test(t) },
+  { label: 'Joint Secretaries 2', cols: 2, match: (t) => /joint secretary\s*2\b/.test(t) },
+  { label: 'Joint Secretaries 3', cols: 2, match: (t) => /joint secretary\s*3\b/.test(t) },
+  { label: 'Joint Secretaries 4', cols: 2, match: (t) => /joint secretary\s*4\b/.test(t) },
 ];
 
 export default function EventMonitors() {
