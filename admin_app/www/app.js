@@ -196,6 +196,7 @@
         .catch(function (e) { toast(e.message); sw.checked = !want; sw.disabled = false; });
     });
     pillEl.className = 'pill' + (state.siteOn ? '' : ' off');
+    var fb = document.querySelector('.fullbar'); if (fb) { fb.classList.toggle('disabled', !state.siteOn); fb.textContent = state.siteOn ? 'Open the full admin panel  →' : 'Full admin panel: turn the website ON first'; }
     if (fullEl) { fullEl.classList.toggle('disabled', !state.siteOn); fullEl.title = state.siteOn ? 'Open every admin tab' : 'Turn the website ON first'; }
     pillEl.replaceChildren(h('span', {}, 'Website '), h('span', { class: 'state' }, state.siteOn ? 'ON' : 'OFF'), h('label', { class: 'switch', style: 'margin:0' }, [sw, h('span')]));
   }
@@ -209,7 +210,9 @@
     ]);
     sideEl = h('nav', { class: 'side', 'aria-label': 'Index' });
     mainEl = h('main', { class: 'main' });
-    app.replaceChildren(top, h('div', { class: 'layout' }, [sideEl, mainEl]));
+    // on a phone the top bar is too narrow for the button: a full-width bar under it instead
+    var fullBar = native ? h('button', { class: 'fullbar', onclick: function () { if (fullEl) fullEl.click(); } }, 'Open the full admin panel  →') : null;
+    app.replaceChildren(top, fullBar, h('div', { class: 'layout' }, [sideEl, mainEl]));
     if (native) { drawPill(); refreshSiteState(); }
     buildSidebar();
     startPoll();
