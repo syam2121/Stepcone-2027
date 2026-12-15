@@ -29,7 +29,7 @@ const SECTION_META = {
   registrations: ['Registrations & Attendance', 'Filter participants, reset passwords, mark attendance, and export reports'],
   certificates: ['Certificates', 'Design templates, generate SC27 certificate IDs, and email attended participants'],
   settings: ['Events, Fees & Registration Gates', 'Add/edit events, prizes, coordinators, WhatsApp links, SOP PDFs, posters, slot caps, and theme gates'],
-  people: ['Faculty, Team & Crew', 'Manage faculty convenors, department reps, and tech crew'],
+  people: ['Event Monitors & Crew', 'Manage Student Council, Department SPOCs, Faculty Convenors, and Tech Crew live'],
   spocs: ['Department SPOCs', 'Approve department leads, assign coverage slots, and monitor coordination'],
   referrals: ['Student Council Referrals', 'Referral codes and PINs of the 14 council members, their targets, and every student they referred'],
   queries: ['Help Desk Queries', 'Review incoming participant questions and reply by email'],

@@ -51,7 +51,7 @@ html[data-mode="light"] .monitors-page .mon-hint { color: #3d5961; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 34px auto 18px;
+  margin: 14px auto 18px;
   font-size: 1.05rem !important;
   font-weight: 800 !important;
   letter-spacing: .14em;

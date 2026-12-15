@@ -3,6 +3,7 @@ import { useLocation, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { posterForName } from '../utils/eventPosters.js';
 import { BASE } from '../utils/paths.js';
+import ThermalBillModal from '../Components/ui/ThermalBillModal';
 import './CheckoutEvent.css';
 
 // Compact checkout confirmation card: poster + team summary side-by-side on desktop, stacked on mobile.
@@ -11,6 +12,7 @@ const CheckoutEvent = () => {
   const saved = () => { try { return JSON.parse(sessionStorage.getItem('sc-checkout') || 'null') || undefined; } catch { return undefined; } };
   const data = location.state?.formDataValue || saved();
   const [loading, setLoading] = useState(false);
+  const [billOpen, setBillOpen] = useState(false);
 
   if (!data) {
     return (
@@ -70,10 +72,33 @@ const CheckoutEvent = () => {
             <button type="button" className="co-btn" onClick={pay} disabled={loading || total === null}>
               {loading ? 'Opening payment…' : 'Proceed to payment'}
             </button>
+            <button type="button" className="co-btn co-btn--bill" onClick={() => setBillOpen(true)} disabled={total === null}>
+              Preview Bill Receipt
+            </button>
             <Link className="co-back" to={-1}>← Edit details</Link>
           </div>
         </div>
       </main>
+      <ThermalBillModal
+        open={billOpen}
+        onClose={() => setBillOpen(false)}
+        heading="Checkout — Bill Preview"
+        bill={{
+          receiptNo: 'PREVIEW',
+          category: 'Event Checkout',
+          title: data.eventName || 'Event',
+          studentName: data.teamLead,
+          teamId: data.teamName || '',
+          email: data.email || '',
+          status: 'PENDING PAYMENT',
+          items: [
+            { label: data.eventName || 'Registration Fee', amount: total || 0 },
+            ...(team.length > 1 ? [{ label: `Team (${team.length} members)`, amountText: 'Included' }] : []),
+          ],
+          total: total || 0,
+          note: 'Complete payment to confirm slot',
+        }}
+      />
     </>
   );
 };

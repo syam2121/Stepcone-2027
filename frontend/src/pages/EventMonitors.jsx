@@ -34,14 +34,31 @@ const councilRank = (p) => {
 const byRank = (rank) => (list) => list.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
 const isCo = (p) => /co/i.test(String(p.designation || '').replace(/spoc/i, ''));
 
+const gridMod = (count, maxCols = 4) => {
+  const c = Math.min(count || 0, maxCols);
+  return c === 1 ? ' cc-grid--1' : c === 2 ? ' cc-grid--2' : c === 3 ? ' cc-grid--3' : c >= 8 ? ' cc-grid--8' : c >= 4 ? ' cc-grid--4' : '';
+};
+
+const COUNCIL_TIERS = [
+  { label: 'Presidents', cols: 2, match: (t) => t.startsWith('president') },
+  { label: 'Vice-Presidents & General Secretaries', cols: 4, match: (t) => t.startsWith('vice') || t.includes('general') },
+  { label: 'Joint Secretaries 1–4', cols: 8, match: (t) => /joint secretary\s*[1-4]\b/.test(t) },
+];
+
 export default function EventMonitors() {
-  useContentVersion();
+  const contentVer = useContentVersion();
   const [branch, setBranch] = useState('ALL');
-  useEffect(() => { refreshContentOverrides(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
+  useEffect(() => { refreshContentOverrides(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
 
   const council = byRank(councilRank)(Array.isArray(aboutTeam.studentCouncil) ? aboutTeam.studentCouncil : []);
   const faculty = Array.isArray(aboutTeam.facultyRepresentatives) ? aboutTeam.facultyRepresentatives : [];
   const students = Array.isArray(aboutTeam.studentRepresentatives) ? aboutTeam.studentRepresentatives : [];
+
+  const councilTiers = useMemo(() => COUNCIL_TIERS.map((tier) => ({
+    label: tier.label,
+    cols: tier.cols,
+    items: council.filter((p) => tier.match(String(p.designation || '').toLowerCase())),
+  })).filter((tier) => tier.items.length > 0), [contentVer, council.length]);
 
   // faculty SPOCs follow the rank hierarchy; student SPOCs are grouped by branch (SPOC first, then co-SPOC)
   const spocs = useMemo(() => [
@@ -50,7 +67,7 @@ export default function EventMonitors() {
       ...students.filter((p) => branchOf(p.dept) === b && !isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
       ...students.filter((p) => branchOf(p.dept) === b && isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
     ]),
-  ], [faculty, students]);
+  ], [contentVer, faculty, students]);
   const shown = branch === 'ALL' ? spocs : spocs.filter((p) => p.b === branch);
   const shownFaculty = shown.filter((p) => p.kind === 'faculty');
   const shownStudents = shown.filter((p) => p.kind === 'student');
@@ -61,13 +78,13 @@ export default function EventMonitors() {
       name={p.name}
       photo={photoFor(p.image)}
       badge={p.designation}
-      lines={extra.lines || [p.role]}
+      lines={extra.lines ?? (p.role ? [p.role] : [])}
       email={p.mail}
-      phone={extra.hidePhone ? undefined : p.phone}
       linkedin={p.linkedin}
       instagram={p.instagram}
       website={p.website}
       branch={extra.branch}
+      uniformSocials
     />
   );
 
@@ -77,28 +94,36 @@ export default function EventMonitors() {
       <div className="about-page-shell crew-page monitors-page">
         <div className="about-main" style={{ position: 'relative', zIndex: 1 }}>
           <header className="crew-head">
-            <p className="crew-eyebrow">STEPCONE 2027 · Event monitors</p>
-            <h1 className="crew-title">The monitors of the fest</h1>
-            <p className="crew-sub">The student council and the department SPOCs who keep every event on track.</p>
+            <p className="crew-eyebrow">STEPCONE 2027</p>
+            <h1 className="crew-title">Event Monitors</h1>
+            <p className="crew-sub">Student Council leadership and department SPOCs.</p>
           </header>
 
-          {council.length > 0 && (
+          {councilTiers.length > 0 && (
             <>
-              <div className="w-100 px-4 px-md-5 pb-4">
+              <div className="w-100 px-4 px-md-5 pb-3">
                 <h1 className="about-title text-center fs-2 border-bottom pb-3">Student Council</h1>
               </div>
-              <div className="cc-grid">
-                {council.map((p, i) => card(p, i, { hidePhone: true }))}
+              <div className="cc-tree">
+                {councilTiers.map((tier, tIdx) => (
+                  <div key={tier.label} className="cc-tree-node">
+                    {tIdx > 0 && <div className="cc-tree-stem" aria-hidden="true" />}
+                    <div className="cc-tree-pill">{tier.label}</div>
+                    <div className={`cc-grid${gridMod(tier.items.length, tier.cols)}`}>
+                      {tier.items.map((p, i) => card(p, i, { lines: [] }))}
+                    </div>
+                  </div>
+                ))}
               </div>
             </>
           )}
 
-          <div className="w-100 px-4 px-md-5 pb-4 pt-5">
+          <div className="w-100 px-4 px-md-5 pb-3 pt-5">
             <h1 className="about-title text-center fs-2 border-bottom pb-3">Department SPOCs</h1>
           </div>
           <div className="mon-legend" role="group" aria-label="Filter SPOCs by branch">
             <button type="button" className={`mon-chip${branch === 'ALL' ? ' is-active' : ''}`} aria-pressed={branch === 'ALL'} onClick={() => setBranch('ALL')}>
-              All branches
+              All
             </button>
             {BRANCHES.map((b) => (
               <button key={b} type="button" data-branch={b} className={`mon-chip mon-chip--branch${branch === b ? ' is-active' : ''}`} aria-pressed={branch === b} onClick={() => setBranch(branch === b ? 'ALL' : b)}>
@@ -106,24 +131,30 @@ export default function EventMonitors() {
               </button>
             ))}
           </div>
-          <p className="mon-hint">The coloured line on the left of a card shows the person's branch.</p>
-          {shownFaculty.length > 0 && (
-            <>
-              <h2 className="mon-sub">Faculty SPOCs <span>{shownFaculty.length}</span></h2>
-              <div className="cc-grid">
-                {shownFaculty.map((p, i) => card(p, i, { branch: p.b, lines: [p.role] }))}
-              </div>
-            </>
-          )}
 
-          {shownStudents.length > 0 && (
-            <>
-              <h2 className="mon-sub">Student SPOCs <span>{shownStudents.length}</span></h2>
-              <div className="cc-grid">
-                {shownStudents.map((p, i) => card(p, i, { branch: p.b, lines: [`${p.b} · Student`] }))}
+          <div className="cc-tree">
+            {shownFaculty.length > 0 && (
+              <div className="cc-tree-node">
+                <h2 className="mon-sub">Faculty SPOCs <span>{shownFaculty.length}</span></h2>
+                <div className={`cc-grid${gridMod(shownFaculty.length, 4)}`}>
+                  {shownFaculty.map((p, i) => card(p, i, { branch: p.b, lines: [p.role] }))}
+                </div>
               </div>
-            </>
-          )}
+            )}
+
+            {shownFaculty.length > 0 && shownStudents.length > 0 && (
+              <div className="cc-tree-stem" aria-hidden="true" />
+            )}
+
+            {shownStudents.length > 0 && (
+              <div className="cc-tree-node">
+                <h2 className="mon-sub">Student SPOCs <span>{shownStudents.length}</span></h2>
+                <div className={`cc-grid${gridMod(shownStudents.length, 8)}`}>
+                  {shownStudents.map((p, i) => card(p, i, { branch: p.b, lines: [`${p.b} · Student`] }))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <FooterDetails />

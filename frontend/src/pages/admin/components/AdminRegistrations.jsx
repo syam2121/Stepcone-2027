@@ -6,6 +6,7 @@ import { notify } from '../../../utils/notify';
 import { BRANCH_OPTIONS, loadEventsCatalog } from './eventsCatalog';
 import { passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
+import ThermalBillModal from '../../../Components/ui/ThermalBillModal';
 
 const DATASETS = [
   { id: 'allevents', label: 'All Paid Event Registrations', kind: 'event' },
@@ -56,6 +57,9 @@ export default function AdminRegistrations({ preset }) {
   const [bulkModal, setBulkModal] = useState(null);
   const [bulkCsvText, setBulkCsvText] = useState('');
   const [bulkDelModal, setBulkDelModal] = useState(null);
+  const [billModal, setBillModal] = useState(null);
+
+  const openBill = (heading, bill) => setBillModal({ heading, bill });
 
   useEffect(() => {
     if (!preset) return;
@@ -1014,6 +1018,18 @@ export default function AdminRegistrations({ preset }) {
                             amount: String(r.amount ?? 0),
                             TransStatus: r.TransStatus || 'success',
                           })}>Edit</button>
+                          <button type="button" onClick={() => openBill(`${r.Eventname || 'Event'} — Receipt`, {
+                            receiptNo: r.TransId || `REG-${r.id}`,
+                            category: 'Event Registration',
+                            title: r.Eventname || 'Event',
+                            studentName: r.name,
+                            teamId: r.teamId || r.Teamname,
+                            email: r.email,
+                            status: String(r.TransStatus || 'success').toUpperCase(),
+                            items: [{ label: r.Eventname || 'Event Fee', amount: Number(r.amount) || 0 }],
+                            total: Number(r.amount) || 0,
+                            note: r.Teamname ? `Team: ${r.Teamname}` : 'STEPCONE 2027 Event',
+                          })}>Bill</button>
                           <button type="button" disabled={opBusy} onClick={() => resendMails([rid])}>Mail</button>
                           <button type="button" className="cd-btn--danger" disabled={opBusy} onClick={() => setDeleteRegModal({
                             ids: [rid],
@@ -1072,6 +1088,21 @@ export default function AdminRegistrations({ preset }) {
                         <button type="button" onClick={() => openPwdModal(r.email, r.username)}>
                           Reset Password
                         </button>
+                        {dataset !== 'Internal' && Number(r.paid_amount) > 0 && (
+                          <button type="button" onClick={() => openBill(`Pass Receipt — ${r.username}`, {
+                            receiptNo: r.TransId || r.stepcone_id || `PASS-${r.id || ''}`,
+                            category: 'External Student Pass',
+                            title: 'Central Pass',
+                            studentName: r.username,
+                            stepconeId: r.stepcone_id,
+                            college: r.clg_name,
+                            email: r.email,
+                            status: 'PAID',
+                            items: [{ label: 'Central Pass Fee', amount: Number(r.paid_amount) || 0 }],
+                            total: Number(r.paid_amount) || 0,
+                            note: r.stepcone_id ? `ID: ${r.stepcone_id}` : 'STEPCONE 2027 Pass',
+                          })}>Bill</button>
+                        )}
                         {dataset !== 'Internal' && (
                           <button type="button" className="cd-btn--green" onClick={() => setVerifyPassModal({
                             email: r.email,
@@ -1141,6 +1172,21 @@ export default function AdminRegistrations({ preset }) {
                         </td>
                         <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
                           <button type="button" onClick={() => openBulkEditModal(r)}>Roster / Edit</button>
+                          <button type="button" onClick={() => openBill(`Bulk Referral Bill — ${r.college || ''}`, {
+                            receiptNo: r.txnid || `BULK-${bid}`,
+                            date: r.date || '',
+                            category: 'Bulk College Pass',
+                            title: `Pkg INR ${r.package || '-'}`,
+                            studentName: r.faculty || r.college,
+                            college: r.college,
+                            status: isPaid ? 'PAID' : 'PENDING',
+                            items: [{
+                              label: `${r.count ?? studentsList.length} Students @ ₹${r.package || 0}`,
+                              amount: Number(r.amount_paid) || 0,
+                            }],
+                            total: Number(r.amount_paid) || 0,
+                            note: 'Bulk registration receipt',
+                          })}>Bill</button>
                           {!isPaid && (
                             <button type="button" className="cd-btn--green" disabled={opBusy} onClick={() => approvePendingBulk(r)}>
                               Approve
@@ -1665,6 +1711,13 @@ export default function AdminRegistrations({ preset }) {
           </div>
         </div>
       )}
+
+      <ThermalBillModal
+        open={!!billModal}
+        onClose={() => setBillModal(null)}
+        bill={billModal?.bill}
+        heading={billModal?.heading}
+      />
     </div>
   );
 }
