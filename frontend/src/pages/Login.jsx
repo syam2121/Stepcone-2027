@@ -132,6 +132,10 @@ const Login = () => {
 
                             <div className="lg-or"><span>New to STEPCONE?</span></div>
                             <Link className="lg-alt" to={PATHS.signup}>Create an account</Link>
+                            <Link className="lg-bulk" to="/bulk-registration">
+                                <b>Registering a group from another college?</b>
+                                <span>College bulk registration: 15% off for 10+ students, 25% off for 20+.</span>
+                            </Link>
                         </form>
                     ) : (
                         <form onSubmit={sendLink}>

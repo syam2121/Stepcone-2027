@@ -147,3 +147,14 @@ html[data-theme] .lg-btn:disabled {
   cursor: progress;
 }
 html[data-theme] .lg-btn:disabled .lg-spin { border-color: rgba(4, 19, 12, .2); border-top-color: #04130c; }
+
+/* link to College Bulk Registration (sign-in page and the sign-up "Another college" step) */
+.lg-bulk { display: grid; gap: 3px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none; text-align: left;
+  border: 1px dashed rgba(26, 122, 52, .55); background: rgba(26, 122, 52, .07); color: #1f3a44; transition: background-color .15s ease, border-color .15s ease; }
+.lg-bulk b { color: #176b2e; font-size: .92rem; }
+.lg-bulk span { font-size: .8rem; line-height: 1.4; }
+.lg-bulk:hover { background: rgba(26, 122, 52, .13); border-color: #1a7a34; }
+.lg-bulk--inline { margin-top: 10px; }
+html[data-theme]:not([data-mode="light"]) .lg-bulk { border-color: rgba(111, 220, 122, .5); background: rgba(111, 220, 122, .08); color: #cfe0de; }
+html[data-theme]:not([data-mode="light"]) .lg-bulk b { color: #6fdc7a; }
+html[data-theme]:not([data-mode="light"]) .lg-bulk:hover { background: rgba(111, 220, 122, .15); border-color: #6fdc7a; }

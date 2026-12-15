@@ -231,6 +231,10 @@ const SignUp = () => {
                                             <label htmlFor="su-college">College name</label>
                                             <input id="su-college" type="text" name="nongmrit_clg" className="su-input" autoComplete="organization"
                                                 value={formvalue.nongmrit_clg} onChange={handleInput} required placeholder="Your college" />
+                                            <Link className="lg-bulk lg-bulk--inline" to="/bulk-registration">
+                                                <b>Coming with 10 or more students?</b>
+                                                <span>Your college can register everyone at once: 15% off for 10+, 25% off for 20+.</span>
+                                            </Link>
                                         </div>
                                     )}
 

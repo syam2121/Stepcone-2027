@@ -66,7 +66,6 @@ const Navbar = () => {
     { to: "/aboutTeam", label: "Event Crew", match: (p) => p === "/aboutTeam" },
     { to: "/event-monitors", label: "Event Monitors", match: (p) => p === "/event-monitors" },
     showGeneral && { to: GENERAL, label: "General Reg.", match: (p) => p === GENERAL },
-    { to: "/bulk-registration", label: "Bulk Reg.", match: (p) => p === "/bulk-registration" },
   ].filter(Boolean);
   const account = checkLoggedIn === "1"
     ? { to: PROFILE, label: "Profile", active: location.pathname === PROFILE }
