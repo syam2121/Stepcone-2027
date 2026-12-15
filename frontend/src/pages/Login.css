@@ -68,7 +68,7 @@
 .lg-wrap input:focus { outline: none; border-color: #4f5625; background: #ffffff; box-shadow: 0 0 0 4px rgba(99, 107, 47, .22); }
 .lg-wrap input:focus ~ .lg-icon, .lg-wrap:focus-within .lg-icon { color: #4f5625; }
 /* the browser's autofill must not turn the field white */
-.lg-wrap input:-webkit-autofill { -webkit-text-fill-color: #0f172a; box-shadow: 0 0 0 100px #f1f5f9 inset; caret-color: #fff; }
+.lg-wrap input:-webkit-autofill { -webkit-text-fill-color: #0f172a; box-shadow: 0 0 0 100px #f1f5f9 inset; caret-color: #0f172a; }
 
 .lg-eye {
   position: absolute; right: 6px; top: 50%; transform: translateY(-50%);

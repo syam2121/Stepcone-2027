@@ -1140,6 +1140,8 @@ html[data-theme="classic"] .lg-wrap:focus-within .lg-icon {
 }
 html[data-theme="classic"] .lg-wrap input:-webkit-autofill {
   -webkit-text-fill-color: #e9f3f1;
+  box-shadow: 0 0 0 100px #0b1f29 inset;
+  caret-color: #e9f3f1;
 }
 html[data-theme="classic"] .lg-eye {
   color: #7b979c;
@@ -1573,6 +1575,8 @@ html[data-theme="classic"] .su-input:focus {
 }
 html[data-theme="classic"] .su-input:-webkit-autofill {
   -webkit-text-fill-color: #e9f3f1;
+  box-shadow: 0 0 0 100px #0b1f29 inset;
+  caret-color: #e9f3f1;
 }
 html[data-theme="classic"] .su-seg span {
   color: #e9f3f1;

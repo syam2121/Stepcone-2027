@@ -838,6 +838,8 @@ html[data-theme="classic"][data-mode="light"] .lg-wrap:focus-within .lg-icon {
 }
 html[data-theme="classic"][data-mode="light"] .lg-wrap input:-webkit-autofill {
   -webkit-text-fill-color: #0b1f29;
+  box-shadow: 0 0 0 100px #ffffff inset;
+  caret-color: #0b1f29;
 }
 html[data-theme="classic"][data-mode="light"] .lg-eye {
   color: #556e74;
@@ -1123,6 +1125,8 @@ html[data-theme="classic"][data-mode="light"] .su-input:focus {
 }
 html[data-theme="classic"][data-mode="light"] .su-input:-webkit-autofill {
   -webkit-text-fill-color: #0b1f29;
+  box-shadow: 0 0 0 100px #ffffff inset;
+  caret-color: #0b1f29;
 }
 html[data-theme="classic"][data-mode="light"] .su-hint {
   color: #556e74;
@@ -2376,6 +2380,8 @@ html[data-theme="classic"][data-mode="light"] .lg-wrap:focus-within .lg-icon {
 }
 html[data-theme="classic"][data-mode="light"] .lg-wrap input:-webkit-autofill {
   -webkit-text-fill-color: #0b1f29;
+  box-shadow: 0 0 0 100px #ffffff inset;
+  caret-color: #0b1f29;
 }
 html[data-theme="classic"][data-mode="light"] .lg-eye {
   color: #3d5961;
@@ -2787,6 +2793,8 @@ html[data-theme="classic"][data-mode="light"] .su-input:focus {
 }
 html[data-theme="classic"][data-mode="light"] .su-input:-webkit-autofill {
   -webkit-text-fill-color: #0b1f29;
+  box-shadow: 0 0 0 100px #ffffff inset;
+  caret-color: #0b1f29;
 }
 html[data-theme="classic"][data-mode="light"] .su-seg span {
   color: #0b1f29;
@@ -3790,3 +3798,15 @@ html[data-theme="classic"][data-mode="light"] :is(.details-main, .events-page, .
 html[data-theme="classic"][data-mode="light"] .sf-logo b, html[data-theme="classic"][data-mode="light"] .sf .r { color: #15803d; }
 html[data-theme="classic"][data-mode="light"] .flow-node-button.central { background: linear-gradient(135deg, #15803d, #0369a1) !important; }
 
+
+/* Browser autofill (saved email / password) everywhere else: Chrome paints autofilled fields light blue with dark
+   text, which hides the text on the dark design. Delay Chrome's colours forever so each field keeps its own
+   background and text colour. The login and sign-up pages also set an exact fill above. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+input:autofill { transition: background-color 600000s 0s, color 600000s 0s; }
