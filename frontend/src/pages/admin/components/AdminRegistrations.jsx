@@ -32,6 +32,7 @@ export default function AdminRegistrations({ preset }) {
   const [termFilter, setTermFilter] = useState('ALL');
   const [affiliationFilter, setAffiliationFilter] = useState('ALL'); // ALL | 1 | 0
   const [attendedFilter, setAttendedFilter] = useState('ALL'); // ALL | YES | NO
+  const [evCountFilter, setEvCountFilter] = useState('ALL'); // students: ALL | 0 | 1+ | 1 | 2 | 3+ | 5+
   const [search, setSearch] = useState('');
   const [teamView, setTeamView] = useState(false);
   const [page, setPage] = useState(1);
@@ -141,11 +142,27 @@ export default function AdminRegistrations({ preset }) {
           const digits = String(r.term || '').replace(/[^0-9]/g, '');
           if (digits !== termFilter) return false;
         }
+        if (evCountFilter !== 'ALL') {
+          const n = Number(r.event_count || 0);
+          if (evCountFilter === '0' && n !== 0) return false;
+          if (evCountFilter === '1+' && n < 1) return false;
+          if (evCountFilter === '1' && n !== 1) return false;
+          if (evCountFilter === '2' && n !== 2) return false;
+          if (evCountFilter === '3+' && n < 3) return false;
+          if (evCountFilter === '5+' && n < 5) return false;
+        }
       }
       if (!q) return true;
       return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q));
     });
-  }, [rows, currentKind, deptEventNames, branch, termFilter, affiliationFilter, attendedFilter, search]);
+  }, [rows, currentKind, deptEventNames, branch, termFilter, affiliationFilter, attendedFilter, evCountFilter, search]);
+
+  const evCountStats = useMemo(() => {
+    if (currentKind !== 'student') return null;
+    const s = { total: rows.length, none: 0, some: 0, regs: 0 };
+    rows.forEach((r) => { const n = Number(r.event_count || 0); if (n) { s.some += 1; s.regs += n; } else s.none += 1; });
+    return s;
+  }, [rows, currentKind]);
 
   const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(filtered.length / pageSize));
   const pagedRows = useMemo(() => {
@@ -581,12 +598,12 @@ export default function AdminRegistrations({ preset }) {
     if (currentKind === 'student') {
       const isExt = dataset !== 'Internal';
       const cols = isExt
-        ? ['#', 'Name', 'Email', 'Mobile', 'College', 'Branch', 'Year', 'Stepcone ID', 'Paid', 'Status', 'Trans ID']
-        : ['#', 'Name', 'JNTU No', 'Email', 'Mobile', 'Branch', 'Year', 'Gender', 'Status', 'Trans ID'];
+        ? ['#', 'Name', 'Email', 'Mobile', 'College', 'Branch', 'Year', 'Stepcone ID', 'Paid', 'Status', 'Trans ID', 'Event regs', 'Events']
+        : ['#', 'Name', 'JNTU No', 'Email', 'Mobile', 'Branch', 'Year', 'Gender', 'Status', 'Trans ID', 'Event regs', 'Events'];
       const out = filtered.map((r, i) => (
         isExt
-          ? [i + 1, r.username, r.email, r.mobile, r.clg_name || '-', r.branch || '-', r.term || '-', r.stepcone_id || '-', r.paid_amount ?? 0, r.TransStatus || '-', r.TransId || '-']
-          : [i + 1, r.username, r.jntu || r.jntuno || '-', r.email, r.mobile, r.branch || '-', r.term || '-', r.gender || '-', r.TransStatus || '-', r.TransId || '-']
+          ? [i + 1, r.username, r.email, r.mobile, r.clg_name || '-', r.branch || '-', r.term || '-', r.stepcone_id || '-', r.paid_amount ?? 0, r.TransStatus || '-', r.TransId || '-', Number(r.event_count || 0), r.event_names || '-']
+          : [i + 1, r.username, r.jntu || r.jntuno || '-', r.email, r.mobile, r.branch || '-', r.term || '-', r.gender || '-', r.TransStatus || '-', r.TransId || '-', Number(r.event_count || 0), r.event_names || '-']
       ));
       return { cols, out };
     }
@@ -783,6 +800,21 @@ export default function AdminRegistrations({ preset }) {
             </>
           )}
 
+          {currentKind === 'student' && (
+            <label htmlFor="reg-evcount">
+              Event registrations
+              <select id="reg-evcount" name="evCountFilter" value={evCountFilter} onChange={(e) => { setEvCountFilter(e.target.value); setPage(1); }}>
+                <option value="ALL">All students</option>
+                <option value="0">Not registered for any event</option>
+                <option value="1+">Registered (1 or more events)</option>
+                <option value="1">Exactly 1 event</option>
+                <option value="2">Exactly 2 events</option>
+                <option value="3+">3 or more events</option>
+                <option value="5+">5 or more events</option>
+              </select>
+            </label>
+          )}
+
           <label htmlFor="reg-search" style={{ gridColumn: 'span 1' }}>
             Search
             <input
@@ -799,6 +831,13 @@ export default function AdminRegistrations({ preset }) {
         <div className="cd-actions" style={{ marginTop: 12, justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="cd-badge cd-badge--ok">{filtered.length} matching records</span>
+            {evCountStats && evCountStats.total > 0 && (
+              <span style={{ fontSize: '.82rem', color: 'var(--ap-text-2)' }}>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '3px 9px', fontSize: '.8rem' }}
+                  onClick={() => { setEvCountFilter('0'); setPage(1); }}>{evCountStats.none} not registered</button>
+                {' '}for any event · {evCountStats.some} registered ({evCountStats.regs} event registrations) of {evCountStats.total} students
+              </span>
+            )}
             {currentKind === 'event' && (
               <label htmlFor="reg-team-view" className="cd-check" style={{ marginTop: 0 }}>
                 <input id="reg-team-view" name="teamView" type="checkbox" checked={teamView} onChange={(e) => setTeamView(e.target.checked)} />
@@ -1053,12 +1092,13 @@ export default function AdminRegistrations({ preset }) {
                   <th>{dataset === 'Internal' ? 'JNTU No' : 'College / Stepcone ID'}</th>
                   <th>Branch / Yr</th>
                   <th>Payment</th>
+                  <th>Events</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {pagedRows.length === 0 ? (
-                  <tr><td colSpan={6} className="cd-empty">{loading ? 'Loading students...' : 'No students match your filters.'}</td></tr>
+                  <tr><td colSpan={7} className="cd-empty">{loading ? 'Loading students...' : 'No students match your filters.'}</td></tr>
                 ) : (
                   pagedRows.map((r, idx) => (
                     <tr key={r.id ?? r.email ?? idx}>
@@ -1083,6 +1123,14 @@ export default function AdminRegistrations({ preset }) {
                           {r.TransStatus || 'unpaid'}
                         </span>
                         {r.paid_amount ? ` · ₹${r.paid_amount}` : ''}
+                      </td>
+                      <td className="cd-wrap" style={{ maxWidth: 240 }}>
+                        {Number(r.event_count || 0) > 0 ? (
+                          <>
+                            <span className="cd-badge cd-badge--ok">{r.event_count} event{Number(r.event_count) === 1 ? '' : 's'}</span>
+                            <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)', marginTop: 3 }}>{r.event_names}</div>
+                          </>
+                        ) : <span className="cd-badge cd-badge--pending">Not registered</span>}
                       </td>
                       <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
                         <button type="button" onClick={() => openPwdModal(r.email, r.username)}>

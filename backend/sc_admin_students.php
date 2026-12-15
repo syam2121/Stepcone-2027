@@ -73,6 +73,25 @@ if ($method === "POST") {
         $userEvent = checkevent($db_conn, 'non_gmrit', $branch, $package, $studGet);
     }
 
+    // How many events each student is registered for (paid registrations; every team member has an own row,
+    // so members count as well as team leads). Used by the "Event registrations" filter in the admin.
+    if ($userEvent) {
+        $counts = [];
+        try {
+            $q = $db_conn->query("SELECT LOWER(TRIM(email)) AS e, COUNT(*) AS c, GROUP_CONCAT(DISTINCT Eventname ORDER BY Eventname SEPARATOR ', ') AS names
+                FROM events WHERE TransStatus = 'success' AND email IS NOT NULL AND email <> '' GROUP BY LOWER(TRIM(email))");
+            foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c) $counts[$c['e']] = $c;
+        } catch (Throwable $e) {
+            error_log('sc_admin_students event counts: ' . $e->getMessage());
+        }
+        foreach ($userEvent as &$r) {
+            $hit = $counts[strtolower(trim((string) ($r['email'] ?? '')))] ?? null;
+            $r['event_count'] = $hit ? (int) $hit['c'] : 0;
+            $r['event_names'] = $hit ? (string) $hit['names'] : '';
+        }
+        unset($r);
+    }
+
     //  echo $userEvent;
     if ($userEvent) {
         // If data is found, return success with event data
