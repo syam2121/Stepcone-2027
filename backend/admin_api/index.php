@@ -121,6 +121,7 @@ function admin_smtp_pool_summary(): array
             'id' => $a['id'],
             'key' => $a['key'],
             'label' => $a['label'],
+            'transport' => $a['transport'] ?? 'smtp',
             'host' => $a['host'],
             'port' => $a['port'],
             'secure' => $a['secure'],
@@ -207,6 +208,34 @@ if ($action === 'smtp_pool_save') {
         out(['ok' => true] + admin_smtp_pool_summary());
     }
 
+    if ($op === 'test_send') {
+        // send one real test email from one chosen account (not the rotation), so a new Outlook / server-mail
+        // sender can be checked before real emails depend on it
+        $id = trim((string) ($b['id'] ?? ''));
+        $to = trim((string) ($b['to'] ?? ''));
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) fail('Enter the email address to send the test to.');
+        $acct = null;
+        foreach (sc_smtp_accounts(false) as $a) { if ($a['id'] === $id) { $acct = $a; break; } }
+        if (!$acct) fail('Mail account not found', 404);
+        sc_load_phpmailer();
+        $m = new PHPMailer\PHPMailer\PHPMailer(true);
+        try {
+            sc_smtp_apply($m, $acct, 'STEPCONE 2027');
+            $m->addAddress($to);
+            $m->isHTML(true);
+            $m->Subject = 'STEPCONE 2027 - test email from ' . $acct['user'];
+            $m->Body = '<p>This is a test email from the STEPCONE 2027 admin panel.</p><p>Sender account: <strong>' . htmlspecialchars($acct['user']) . '</strong> ('
+                . htmlspecialchars(($acct['transport'] ?? 'smtp') === 'phpmail' ? 'server mail' : $acct['host']) . ')</p><p>If you can read this, the account can send emails.</p>';
+            $m->send();
+            audit('SMTP_TEST_SEND ok user=' . $acct['user'] . ' to=' . $to);
+            out(['ok' => true, 'message' => 'Test email sent from ' . $acct['user'] . ' to ' . $to . '. Check that inbox (and spam).']);
+        } catch (Throwable $e) {
+            $msg = substr(preg_replace('/\s+/', ' ', $e->getMessage() . ' ' . ($m->ErrorInfo ?? '')), 0, 300);
+            audit('SMTP_TEST_SEND failed user=' . $acct['user']);
+            out(['ok' => false, 'error' => 'Could not send from ' . $acct['user'] . ': ' . $msg]);
+        }
+    }
+
     if ($op === 'bulk_add') {
         $linesText = trim((string) ($b['lines'] ?? ''));
         if ($linesText === '') fail('Paste one account per line: email, app_password');
@@ -266,6 +295,7 @@ if ($action === 'smtp_pool_save') {
 
     $user = trim((string) ($b['user'] ?? ''));
     $pass = trim((string) ($b['pass'] ?? ''));
+    $transport = ($b['transport'] ?? 'smtp') === 'phpmail' ? 'phpmail' : 'smtp';
     $host = trim((string) ($b['host'] ?? 'smtp.gmail.com')) ?: 'smtp.gmail.com';
     $port = max(1, (int) ($b['port'] ?? 587));
     $secure = strtolower(trim((string) ($b['secure'] ?? ($port === 465 ? 'ssl' : 'tls'))));
@@ -296,6 +326,7 @@ if ($action === 'smtp_pool_save') {
                 $item['from'] = $from;
                 $item['daily_limit'] = $dailyLimit;
                 $item['enabled'] = $enabled;
+                $item['transport'] = $transport;
                 $updated = true;
                 break;
             }
@@ -311,9 +342,11 @@ if ($action === 'smtp_pool_save') {
                 }
             }
         }
-        if ($pass === '') fail('SMTP password / Gmail App Password is required.');
+        if ($pass === '' && $transport !== 'phpmail') fail('Enter the password (Gmail: 16-character app password; Outlook: the account password or app password).');
+        if ($transport === 'phpmail') { $host = 'server mail'; $port = 0; $secure = ''; $pass = ''; }
         $list[] = [
-            'id' => $editId !== '' ? $editId : substr(hash('sha256', $host . ':' . strtolower($user)), 0, 12),
+            'transport' => $transport,
+            'id' => $editId !== '' ? $editId : substr(hash('sha256', ($transport === 'phpmail' ? 'phpmail' : $host) . ':' . strtolower($user)), 0, 12),
             'label' => $label,
             'host' => $host,
             'port' => $port,

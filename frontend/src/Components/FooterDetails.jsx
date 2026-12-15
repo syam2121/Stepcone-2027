@@ -3,6 +3,8 @@ import './SiteFooter.css';
 import stepconeLogo from '/Assets/STEPCONE[1].webp';
 import { PATHS, BASE, IS_LITE_PATH } from '../utils/paths.js';
 import FooterAsk from './FooterAsk.jsx';
+import { helpDeskContacts, telHref } from '../utils/helpDesk.js';
+import { useContentVersion } from '../utils/contentOverride.js';
 
 const DETAILS_PATH = PATHS.about;
 const MAP_URL = 'https://www.google.co.in/maps/place/GMR+Institute+of+Technology/@18.4621944,83.6675039,14.77z/data=!4m6!3m5!1s0x3a3c772724754cc9:0xcf876cd74c2b6b01!8m2!3d18.4664551!4d83.6607752!16s%2Fm%2F02qh6jk';
@@ -19,7 +21,9 @@ const Ico = ({ className = '', children }) => (
 );
 
 // Site-wide footer. `visits` (optional) shows the page visit counter in the bottom bar.
-const Footer = ({ visits }) => (
+const Footer = ({ visits }) => {
+  useContentVersion(); // re-render when the admin changes the help desk numbers
+  return (
   <footer className="sf">
     <div className="sf-inner">
       <div className="sf-brand">
@@ -57,8 +61,9 @@ const Footer = ({ visits }) => (
         <ul>
           <li><a href="mailto:stepcone@gmrit.edu.in"><Ico className="sf-ico--mail"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></Ico>stepcone@gmrit.edu.in</a></li>
           <li><a href="mailto:stepcone2027@gmail.com"><Ico className="sf-ico--mail"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></Ico>stepcone2027@gmail.com</a></li>
-          <li><a href="tel:+918074474892" aria-label="Help desk: P. Khyathi Hasini, Vice-President, +91 80744 74892"><Ico className="sf-ico--phone"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></Ico><span>Help desk · P. Khyathi Hasini (Vice-President)<br /><b>+91 80744 74892</b></span></a></li>
-          <li><a href="tel:+919494275867" aria-label="Help desk: V. V. Pavan Naidu, Joint Secretary 4, +91 94942 75867"><Ico className="sf-ico--phone"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></Ico><span>Help desk · V. V. Pavan Naidu (Joint Secretary 4)<br /><b>+91 94942 75867</b></span></a></li>
+          {helpDeskContacts().map((c) => (
+            <li key={c.phone}><a href={telHref(c.phone)} aria-label={`Help desk: ${c.name}${c.role ? `, ${c.role}` : ''}, ${c.phone}`}><Ico className="sf-ico--phone"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></Ico><span>Help desk · {c.name}{c.role ? ` (${c.role})` : ''}<br /><b>{c.phone}</b></span></a></li>
+          ))}
         </ul>
       </div>
 
@@ -103,6 +108,7 @@ const Footer = ({ visits }) => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

@@ -48,5 +48,17 @@
       "min": 20,
       "percent": 25
     }
+  ],
+  "helpDesk": [
+    {
+      "name": "P. Khyathi Hasini",
+      "role": "Vice-President",
+      "phone": "+91 80744 74892"
+    },
+    {
+      "name": "V. V. Pavan Naidu",
+      "role": "Joint Secretary 4",
+      "phone": "+91 94942 75867"
+    }
   ]
 }

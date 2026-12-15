@@ -5,6 +5,18 @@ import { notify } from '../../../utils/notify';
 
 const CONTENT_FILES = ['siteConfig', 'events', 'aboutTeam', 'aboutDev'];
 
+// Mail providers for the sender pool. Picking one fills in the server settings.
+const MAIL_PROVIDERS = [
+  { id: 'gmail', label: 'Gmail / Google Workspace', host: 'smtp.gmail.com', port: 587, secure: 'tls', pass: '16-char App Password', hint: 'Google account > Security > 2-Step Verification > App passwords.' },
+  { id: 'm365', label: 'Outlook - Microsoft 365 / college mail', host: 'smtp.office365.com', port: 587, secure: 'tls', pass: 'Outlook password (or app password)', hint: 'e.g. stepcone@gmrit.edu.in. SMTP sending (SMTP AUTH) must be allowed for this mailbox by the college Microsoft 365 admin.' },
+  { id: 'outlook', label: 'Outlook.com / Hotmail', host: 'smtp-mail.outlook.com', port: 587, secure: 'tls', pass: 'Outlook password (or app password)', hint: 'With two-step verification on, create an app password at account.microsoft.com > Security.' },
+  { id: 'phpmail', label: 'Server mail (PHP mail)', transport: 'phpmail', host: 'server mail', port: 0, secure: '', pass: '', hint: "Sends through the hosting server's own mail system: no password. Use a From address on the website's domain (e.g. noreply@gmrit.edu.in) so it is not marked as spam." },
+  { id: 'custom', label: 'Other SMTP server', host: '', port: 587, secure: 'tls', pass: 'SMTP password', hint: 'Enter the host, port and security your mail provider gives you.' },
+];
+const providerOf = (a) => (a.transport === 'phpmail' ? 'phpmail'
+  : (MAIL_PROVIDERS.find((p) => p.host && p.host === String(a.host || '').toLowerCase()) || { id: 'custom' }).id);
+const EMPTY_SMTP = { id: '', provider: 'gmail', transport: 'smtp', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 };
+
 export default function AdminSystem() {
   const [subTab, setSubTab] = useState('health'); // health | db | snapshots | audit | security
   const [loading, setLoading] = useState(false);
@@ -20,7 +32,7 @@ export default function AdminSystem() {
 
   // Multi-SMTP Mail Pool
   const [smtpPool, setSmtpPool] = useState({ date: '', enabled_count: 0, sent_today_total: 0, daily_capacity_total: 0, accounts: [] });
-  const [smtpForm, setSmtpForm] = useState({ id: '', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 });
+  const [smtpForm, setSmtpForm] = useState({ ...EMPTY_SMTP });
   const [bulkLines, setBulkLines] = useState('');
   const [bulkMode, setBulkMode] = useState(false);
   const [savingPool, setSavingPool] = useState(false);
@@ -108,7 +120,7 @@ export default function AdminSystem() {
         ...smtpForm,
       });
       if (applyPoolResp(res, smtpForm.id ? 'SMTP account updated.' : 'Sender mail added to rotation pool.')) {
-        setSmtpForm({ id: '', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 });
+        setSmtpForm({ ...EMPTY_SMTP });
       }
     } catch (err) {
       notify(err?.response?.data?.error || 'Could not save SMTP account.', 'error');
@@ -141,6 +153,19 @@ export default function AdminSystem() {
       notify(err?.response?.data?.error || 'Bulk import failed.', 'error');
     } finally {
       setSavingPool(false);
+    }
+  };
+
+  const sendTestMail = async (acct) => {
+    const to = window.prompt(`Send a test email from ${acct.user} to which address?`, '');
+    if (!to) return;
+    notify(`Sending a test email from ${acct.user}...`, 'info');
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=smtp_pool_save`, { op: 'test_send', id: acct.id, to: to.trim() });
+      if (res.data?.ok) notify(res.data.message || 'Test email sent.', 'ok');
+      else notify(res.data?.error || 'The test email could not be sent.', 'error');
+    } catch (err) {
+      notify(err?.response?.data?.error || 'The test email could not be sent.', 'error');
     }
   };
 
@@ -477,7 +502,7 @@ export default function AdminSystem() {
           <div className="cd-head">
             <div>
               <h2>Multi-SMTP Mail Pool ({smtpPool.enabled_count} Active · {smtpPool.sent_today_total}/{smtpPool.daily_capacity_total || '∞'} Sent Today)</h2>
-              <p className="cd-sub">All OTP, registration, certificate, and reply emails dynamically rotate across every enabled account (least-used first) and fail over automatically if any Gmail hits its daily quota (500/day free Gmail; 450 safe default cap).</p>
+              <p className="cd-sub">All OTP, registration, certificate and reply emails rotate across every enabled sender: Gmail, Outlook (Microsoft 365 / Outlook.com) or the server's own PHP mail. The least-used sender goes first, and if one fails or hits its daily limit (Gmail about 500/day, Outlook about 300/day by default 450 cap here) the next one is used automatically. Use "Send test" after adding a sender.</p>
             </div>
             <div className="cd-actions">
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkMode((v) => !v)}>
@@ -491,26 +516,41 @@ export default function AdminSystem() {
 
           {!bulkMode ? (
             <form onSubmit={saveSmtpAccount} className="cd-form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10, marginBottom: 16 }}>
+              <label className="cd-field" style={{ gridColumn: '1 / -1' }}>
+                <span>Provider</span>
+                <select
+                  value={smtpForm.provider || 'gmail'}
+                  onChange={(e) => {
+                    const p = MAIL_PROVIDERS.find((x) => x.id === e.target.value) || MAIL_PROVIDERS[0];
+                    setSmtpForm((f) => ({ ...f, provider: p.id, transport: p.transport || 'smtp', host: p.id === 'custom' ? '' : p.host, port: p.port, secure: p.secure }));
+                  }}
+                >
+                  {MAIL_PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </select>
+                <small className="cd-sub">{(MAIL_PROVIDERS.find((x) => x.id === (smtpForm.provider || 'gmail')) || MAIL_PROVIDERS[0]).hint}</small>
+              </label>
               <label className="cd-field">
-                <span>Sender Email (Gmail / Workspace)</span>
+                <span>{smtpForm.provider === 'phpmail' ? 'From address' : 'Sender email'}</span>
                 <input
                   type="email"
                   required
-                  placeholder="stepcone.mail2@gmail.com"
+                  placeholder={smtpForm.provider === 'phpmail' ? 'noreply@gmrit.edu.in' : smtpForm.provider === 'm365' ? 'stepcone@gmrit.edu.in' : 'stepcone.mail2@gmail.com'}
                   value={smtpForm.user}
                   onChange={(e) => setSmtpForm((f) => ({ ...f, user: e.target.value }))}
                 />
               </label>
+              {smtpForm.provider !== 'phpmail' && (
               <label className="cd-field">
-                <span>16-Char App Password {smtpForm.id ? '(blank keeps current)' : ''}</span>
+                <span>{(MAIL_PROVIDERS.find((x) => x.id === (smtpForm.provider || 'gmail')) || MAIL_PROVIDERS[0]).pass} {smtpForm.id ? '(blank keeps current)' : ''}</span>
                 <input
                   type="text"
                   required={!smtpForm.id}
-                  placeholder="abcd efgh ijkl mnop"
+                  placeholder={smtpForm.provider === 'gmail' || !smtpForm.provider ? 'abcd efgh ijkl mnop' : 'password'}
                   value={smtpForm.pass}
                   onChange={(e) => setSmtpForm((f) => ({ ...f, pass: e.target.value }))}
                 />
               </label>
+              )}
               <label className="cd-field">
                 <span>Daily Cap (0 = unlimited)</span>
                 <input
@@ -521,14 +561,24 @@ export default function AdminSystem() {
                   onChange={(e) => setSmtpForm((f) => ({ ...f, daily_limit: Number(e.target.value || 0) }))}
                 />
               </label>
-              <label className="cd-field">
-                <span>SMTP Host</span>
-                <input
-                  type="text"
-                  value={smtpForm.host}
-                  onChange={(e) => setSmtpForm((f) => ({ ...f, host: e.target.value }))}
-                />
-              </label>
+              {smtpForm.provider === 'custom' && (
+                <>
+                  <label className="cd-field">
+                    <span>SMTP host</span>
+                    <input type="text" required value={smtpForm.host} placeholder="smtp.example.com" onChange={(e) => setSmtpForm((f) => ({ ...f, host: e.target.value }))} />
+                  </label>
+                  <label className="cd-field">
+                    <span>Port</span>
+                    <input type="number" min="1" value={smtpForm.port} onChange={(e) => setSmtpForm((f) => ({ ...f, port: Number(e.target.value || 587) }))} />
+                  </label>
+                  <label className="cd-field">
+                    <span>Security</span>
+                    <select value={smtpForm.secure} onChange={(e) => setSmtpForm((f) => ({ ...f, secure: e.target.value }))}>
+                      <option value="tls">STARTTLS (587)</option><option value="ssl">SSL (465)</option><option value="">None</option>
+                    </select>
+                  </label>
+                </>
+              )}
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
                 <button type="submit" className="cd-btn" disabled={savingPool}>
                   {savingPool ? 'Saving...' : smtpForm.id ? 'Update Mail' : '+ Add Mail Account'}
@@ -537,7 +587,7 @@ export default function AdminSystem() {
                   <button
                     type="button"
                     className="cd-btn cd-btn--ghost"
-                    onClick={() => setSmtpForm({ id: '', user: '', pass: '', host: 'smtp.gmail.com', port: 587, secure: 'tls', daily_limit: 450 })}
+                    onClick={() => setSmtpForm({ ...EMPTY_SMTP })}
                   >
                     Cancel
                   </button>
@@ -547,7 +597,16 @@ export default function AdminSystem() {
           ) : (
             <form onSubmit={saveBulkSmtp} style={{ marginBottom: 16 }}>
               <label className="cd-field">
-                <span>Paste one per line: <code>email@gmail.com, 16-char app password</code></span>
+                <span>Provider of the pasted accounts</span>
+                <select
+                  value={['gmail', 'm365', 'outlook'].includes(smtpForm.provider) ? smtpForm.provider : 'gmail'}
+                  onChange={(ev) => { const p = MAIL_PROVIDERS.find((x) => x.id === ev.target.value); setSmtpForm((f) => ({ ...f, provider: p.id, transport: 'smtp', host: p.host, port: p.port, secure: p.secure })); }}
+                >
+                  {MAIL_PROVIDERS.filter((p) => ['gmail', 'm365', 'outlook'].includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </select>
+              </label>
+              <label className="cd-field">
+                <span>Paste one per line: <code>email, password</code></span>
                 <textarea
                   rows={4}
                   placeholder={"stepcone.mail2@gmail.com, abcd efgh ijkl mnop\nstepcone.mail3@gmail.com, qrst uvwx yzab cdef"}
@@ -568,7 +627,7 @@ export default function AdminSystem() {
               <thead>
                 <tr>
                   <th>Sender Email</th>
-                  <th>Host : Port</th>
+                  <th>Provider</th>
                   <th>Password</th>
                   <th>Sent Today / Limit</th>
                   <th>Status</th>
@@ -584,7 +643,10 @@ export default function AdminSystem() {
                       <strong>{a.user}</strong>
                       <div className="cd-sub" style={{ fontSize: '0.75rem' }}>{a.source === 'config' ? 'From config.php' : 'Pool account'}</div>
                     </td>
-                    <td>{a.host}:{a.port} ({a.secure || 'plain'})</td>
+                    <td>
+                      {(MAIL_PROVIDERS.find((p) => p.id === providerOf(a)) || MAIL_PROVIDERS[4]).label}
+                      <div className="cd-sub" style={{ fontSize: '0.72rem' }}>{a.transport === 'phpmail' ? 'no password' : `${a.host}:${a.port} (${a.secure || 'plain'})`}</div>
+                    </td>
                     <td><code>{a.pass_masked || 'none'}</code></td>
                     <td><strong>{a.sent_today}</strong> / {a.daily_limit > 0 ? a.daily_limit : '∞'}</td>
                     <td>
@@ -598,9 +660,12 @@ export default function AdminSystem() {
                         <button
                           type="button"
                           className="cd-btn cd-btn--ghost"
-                          onClick={() => setSmtpForm({ id: a.id, user: a.user, pass: '', host: a.host, port: a.port, secure: a.secure || 'tls', daily_limit: a.daily_limit })}
+                          onClick={() => { setBulkMode(false); setSmtpForm({ id: a.id, provider: providerOf(a), transport: a.transport || 'smtp', user: a.user, pass: '', host: a.host, port: a.port, secure: a.secure || '', daily_limit: a.daily_limit }); }}
                         >
                           Edit
+                        </button>
+                        <button type="button" className="cd-btn cd-btn--ghost" onClick={() => sendTestMail(a)} title="Send one test email from this account">
+                          Send test
                         </button>
                         <button
                           type="button"

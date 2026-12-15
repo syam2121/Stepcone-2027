@@ -16,6 +16,11 @@ const CATEGORY_CHOICES = [
   ['onsite', 'On-site'],
   ['workshops', 'Workshops'],
 ];
+const DEFAULT_HELP_DESK = [
+  { name: 'P. Khyathi Hasini', role: 'Vice-President', phone: '+91 80744 74892' },
+  { name: 'V. V. Pavan Naidu', role: 'Joint Secretary 4', phone: '+91 94942 75867' },
+];
+
 const DEFAULT_CFG = {
   theme: { primary: '#2563eb', secondary: '#f97316', accent: '#10b981', centralBg: '#060a12', centralAccent: '#2563eb' },
   registrations: {
@@ -159,6 +164,8 @@ const AdminSettings = ({ focusEvent = '' }) => {
 
       if (cfgRes.data?.data) {
         setCfg({
+          ...cfgRes.data.data,
+          helpDesk: Array.isArray(cfgRes.data.data.helpDesk) ? cfgRes.data.data.helpDesk : DEFAULT_HELP_DESK,
           theme: { ...DEFAULT_CFG.theme, ...(cfgRes.data.data.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(cfgRes.data.data.passPrices || {}) },
           registrations: {
@@ -170,6 +177,8 @@ const AdminSettings = ({ focusEvent = '' }) => {
       } else {
         const bundled = await fetch(`${BASE}Assets/siteConfig.json`).then((r) => r.json()).catch(() => DEFAULT_CFG);
         setCfg({
+          ...bundled,
+          helpDesk: Array.isArray(bundled.helpDesk) ? bundled.helpDesk : DEFAULT_HELP_DESK,
           theme: { ...DEFAULT_CFG.theme, ...(bundled.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(bundled.passPrices || {}) },
           registrations: {
@@ -201,9 +210,16 @@ const AdminSettings = ({ focusEvent = '' }) => {
       notify(`Enter a whole-rupee price for "${badPrice[1]}" before saving.`, 'error');
       return;
     }
+    const desk = (cfg.helpDesk || []).map((c) => ({ name: String(c.name || '').trim(), role: String(c.role || '').trim(), phone: String(c.phone || '').trim() }))
+      .filter((c) => c.name || c.role || c.phone);
+    const badDesk = desk.find((c) => !c.name || c.phone.replace(/\D/g, '').length < 10);
+    if (badDesk) {
+      notify(`Help desk: every row needs a name and a phone number with at least 10 digits${badDesk.name ? ` (check ${badDesk.name})` : ''}.`, 'error');
+      return;
+    }
     setSavingCfg(true);
     try {
-      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: cfg, rev: cfgRev });
+      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk }, rev: cfgRev });
       if (r.data?.ok) {
         setCfgRev(r.data.rev);
         refreshContentOverrides(true);
@@ -715,6 +731,31 @@ const AdminSettings = ({ focusEvent = '' }) => {
               </label>
             ))}
           </div>
+        </div>
+
+        <div className="cd-sublist-box">
+          <strong>Footer Help Desk Numbers</strong>
+          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Shown in the Contact column of the footer on every page, and in the FAQ answer "How can I raise a query?". Phone numbers become tap-to-call links. Edit, then press Save Site Configuration.</p>
+          {(cfg.helpDesk || []).map((c, i) => (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(140px,1.3fr) minmax(120px,1fr) minmax(140px,1fr) auto', gap: 8, alignItems: 'end', marginBottom: 8 }}>
+              {[['name', 'Name', 'P. Khyathi Hasini'], ['role', 'Role (optional)', 'Vice-President'], ['phone', 'Phone', '+91 80744 74892']].map(([k, label, ph]) => (
+                <label key={k} htmlFor={`hd-${k}-${i}`} style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+                  {label}
+                  <input id={`hd-${k}-${i}`} name={`helpdesk_${k}_${i}`} value={c[k] || ''} placeholder={ph} inputMode={k === 'phone' ? 'tel' : undefined}
+                    onChange={(e) => setCfg({ ...cfg, helpDesk: cfg.helpDesk.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)) })} />
+                </label>
+              ))}
+              <div className="cd-actions" style={{ gap: 4 }}>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '6px 9px' }} disabled={i === 0} aria-label={`Move ${c.name || 'row'} up`}
+                  onClick={() => { const l = [...cfg.helpDesk]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; setCfg({ ...cfg, helpDesk: l }); }}>↑</button>
+                <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 9px' }} aria-label={`Remove ${c.name || 'row'}`}
+                  onClick={() => setCfg({ ...cfg, helpDesk: cfg.helpDesk.filter((_, j) => j !== i) })}>Remove</button>
+              </div>
+            </div>
+          ))}
+          {(cfg.helpDesk || []).length === 0 && <p className="cd-sub">No numbers: the footer will show only the email addresses.</p>}
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ marginTop: 4 }}
+            onClick={() => setCfg({ ...cfg, helpDesk: [...(cfg.helpDesk || []), { name: '', role: '', phone: '' }] })}>+ Add number</button>
         </div>
 
         <div className="cd-sublist-box">

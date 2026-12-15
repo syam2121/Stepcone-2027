@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import "./Faq.css";
 import { passPrices } from '../utils/passPrices.js';
+import { helpDeskContacts, telHref } from '../utils/helpDesk.js';
+import { useContentVersion } from '../utils/contentOverride.js';
 
 const FaqBox = () => {
   const [openItem, setOpenItem] = useState(null);
+  useContentVersion(); // help desk numbers can change from the admin
 
   const handleToggle = (index) => {
     setOpenItem(openItem === index ? null : index);
@@ -136,7 +139,9 @@ const FaqBox = () => {
             className={`accordion-collapse collapse ${openItem === 7 ? "show" : ""}`}
           >
             <div className="accordion-body text-warning-emphasis px-3">
-              Scroll to the bottom of any page, type your question in "Have a question?" and press "Send message" (sign in first). Our team will reply to your email. You can also call the help desk: Manohar (3rd year, Civil) on +91 63000 74335 or Kyathi (3rd year, AI&DS) on +91 80744 74892.
+              Scroll to the bottom of any page, type your question in "Have a question?" and press "Send message" (sign in first). Our team will reply to your email. {helpDeskContacts().length > 0 && <>You can also call the help desk: {helpDeskContacts().map((c, i, all) => (
+                <span key={c.phone}>{i > 0 && (i === all.length - 1 ? ' or ' : ', ')}{c.name}{c.role ? ` (${c.role})` : ''} on <a href={telHref(c.phone)}>{c.phone}</a></span>
+              ))}.</>}
             </div>
           </div>
         </div>

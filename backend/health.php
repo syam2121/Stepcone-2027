@@ -75,7 +75,7 @@ if ($detail && isset($_GET['smtp'])) {
     sc_load_phpmailer();
     $conf = sc_conf();
     $smtpReport = ['ports' => [], 'accounts' => []];
-    foreach ([['smtp.gmail.com', 587], ['smtp.gmail.com', 465], ['smtp.office365.com', 587]] as [$h, $p]) {
+    foreach ([['smtp.gmail.com', 587], ['smtp.gmail.com', 465], ['smtp.office365.com', 587], ['smtp-mail.outlook.com', 587]] as [$h, $p]) {
         $errno = 0; $errstr = '';
         $fp = @fsockopen($h, $p, $errno, $errstr, 6);
         $smtpReport['ports']["$h:$p"] = $fp ? 'reachable' : ('blocked or unreachable' . ($errstr ? " ($errstr)" : ''));
@@ -83,6 +83,10 @@ if ($detail && isset($_GET['smtp'])) {
     }
     foreach ($poolAccts as $i => $acct) {
         $tag = ($i + 1) . ': ' . ($acct['user'] ?: $acct['label']) . ($acct['enabled'] ? '' : ' [disabled]');
+        if (($acct['transport'] ?? 'smtp') === 'phpmail') {
+            $smtpReport['accounts'][$tag] = function_exists('mail') ? 'server mail (PHP mail): no sign-in to test; use "Send test" in the mail pool' : 'FAILED: PHP mail() is disabled on this server';
+            continue;
+        }
         $m = new PHPMailer\PHPMailer\PHPMailer(true);
         try {
             sc_smtp_apply($m, $acct, 'STEPCONE 2027');

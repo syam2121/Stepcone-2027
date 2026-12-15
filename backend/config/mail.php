@@ -12,7 +12,7 @@ function sc_mail_conf(): array
     if (function_exists('sc_cfg')) {
         return sc_cfg();
     }
-    $local = dirname(__DIR__) . '/local_test/config.local.php';
+    $local = dirname(__DIR__, 2) . '/local_test/config.local.php';   // repo root; never present on the server
     $f = is_file($local) ? $local : dirname(__DIR__) . '/admin_api/config.php';
     return is_file($f) ? (require $f) : [];
 }
@@ -37,6 +37,24 @@ function sc_smtp_norm_acct(array $raw, string $source = 'pool'): ?array
     $user = trim((string) ($raw['user'] ?? ($raw['smtp_user'] ?? '')));
     $pass = (string) ($raw['pass'] ?? ($raw['smtp_pass'] ?? ''));
     $plain = !empty($raw['plain']);
+    // transport: 'smtp' (Gmail, Outlook / Microsoft 365, any SMTP server) or 'phpmail' (the hosting server's own
+    // mail system through PHP mail(); no password; 'user' is the From address, usually one on the website's domain)
+    $transport = strtolower(trim((string) ($raw['transport'] ?? 'smtp')));
+    if (!in_array($transport, ['smtp', 'phpmail'], true)) $transport = 'smtp';
+    if ($transport === 'phpmail') {
+        if ($user === '') return null;
+        $from = trim((string) ($raw['from'] ?? $user)) ?: $user;
+        $acct = [
+            'id' => trim((string) ($raw['id'] ?? '')) ?: substr(hash('sha256', $source . ':phpmail:' . $user), 0, 12),
+            'label' => trim((string) ($raw['label'] ?? '')) ?: $user,
+            'host' => 'server mail', 'port' => 0, 'secure' => '', 'user' => $user, 'pass' => '', 'from' => $from,
+            'daily_limit' => isset($raw['daily_limit']) ? max(0, (int) $raw['daily_limit']) : 450,
+            'enabled' => array_key_exists('enabled', $raw) ? (bool) $raw['enabled'] : true,
+            'plain' => false, 'source' => $source, 'transport' => 'phpmail',
+        ];
+        $acct['key'] = 'phpmail|' . strtolower($user);
+        return $acct;
+    }
     if ($user === '' || ($pass === '' && !$plain)) {
         return null;
     }
@@ -65,6 +83,7 @@ function sc_smtp_norm_acct(array $raw, string $source = 'pool'): ?array
         'enabled' => array_key_exists('enabled', $raw) ? (bool) $raw['enabled'] : true,
         'plain' => $plain,
         'source' => $source,
+        'transport' => 'smtp',
     ];
     $acct['key'] = sc_smtp_acct_key($acct);
     return $acct;
@@ -225,6 +244,14 @@ function sc_smtp_pick_order(array $accounts): array
 
 function sc_smtp_apply($mail, array $acct, string $fromName = 'StepCone Team'): void
 {
+    if (($acct['transport'] ?? 'smtp') === 'phpmail') {
+        // the server's own mail system (PHP mail() / sendmail): no sign-in
+        $mail->isMail();
+        $mail->CharSet = 'UTF-8';
+        $mail->Sender = $acct['from'] ?: $acct['user'];   // envelope sender, helps delivery
+        $mail->setFrom($acct['from'] ?: $acct['user'], $fromName);
+        return;
+    }
     $mail->isSMTP();
     $mail->Host = $acct['host'];
     $mail->Port = (int) $acct['port'];
