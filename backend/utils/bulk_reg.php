@@ -161,8 +161,27 @@ function sc_bulk_clean_coordinator(array $in): array
     return [$c, $errors];
 }
 
-/** Text kept in bulk_registrations.faculty so the admin panel shows who paid. */
-function sc_bulk_coordinator_label(array $c): string
+/**
+ * Optional student-council referral code for the whole group. Returns [code, error]: code is '' when none was given.
+ * Every student in a paid group is then counted as a referral for that council member.
+ */
+function sc_bulk_referral(PDO $db, array $in): array
 {
-    return mb_substr($c['name'] . ' (' . $c['role'] . ') · ' . $c['email'] . ' · ' . $c['mobile'] . ($c['city'] !== '' ? ' · ' . $c['city'] : ''), 0, 255);
+    $code = preg_replace('/\D/', '', (string) ($in['referral'] ?? ''));
+    if ($code === '') return ['', null];
+    require_once __DIR__ . '/referrals.php';
+    try {
+        sc_ref_schema($db);
+        $m = sc_ref_find($db, $code);
+        return $m ? [$m['code'], null] : ['', 'That referral code is not valid. Check it, or leave it blank.'];
+    } catch (Throwable $e) {
+        error_log('bulk referral check failed: ' . $e->getMessage());
+        return ['', null];   // never block a bulk registration because the referral tables are unavailable
+    }
+}
+
+/** Text kept in bulk_registrations.faculty so the admin panel shows who paid. */
+function sc_bulk_coordinator_label(array $c, string $referral = ''): string
+{
+    return mb_substr($c['name'] . ' (' . $c['role'] . ') · ' . $c['email'] . ' · ' . $c['mobile'] . ($c['city'] !== '' ? ' · ' . $c['city'] : '') . ($referral !== '' ? ' · referral ' . $referral : ''), 0, 255);
 }

@@ -66,6 +66,10 @@ if ($resp && $bulk) {
                     $made++;
                 }
                 $s['stepcone_id'] = $sid;
+                if (!empty($s['ref'])) {   // the group's referral code: each student counts for that council member
+                    require_once __DIR__ . '/utils/referrals.php';
+                    sc_ref_record($db, (string) $s['ref'], $email, (string) $s['name'], (string) $bulk['college'], '0');
+                }
                 $mailQueue[] = ['name' => $s['name'], 'email' => $email, 'sid' => $sid, 'pwd' => $pwd];
             }
             unset($s);

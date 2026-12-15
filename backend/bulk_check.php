@@ -13,9 +13,10 @@ try {
     $db = sc_bulk_pdo();
     [$coord, $cErr] = sc_bulk_clean_coordinator($in);
     [$students, $sErr] = sc_bulk_clean_students($db, (array) ($in['students'] ?? []));
+    [$refCode, $refErr] = sc_bulk_referral($db, $in);
     $stay = ($in['package'] ?? '') === 'stay';
     $q = sc_bulk_quote(count($students), $stay);
-    $errors = array_merge($cErr ? ['Please fill: ' . implode(', ', $cErr)] : [], $sErr, (!$sErr && !$q['ok']) ? [$q['error']] : []);
+    $errors = array_merge($cErr ? ['Please fill: ' . implode(', ', $cErr)] : [], $refErr ? [$refErr] : [], $sErr, (!$sErr && !$q['ok']) ? [$q['error']] : []);
     echo json_encode(['ok' => !$errors, 'errors' => $errors, 'quote' => $q, 'count' => count($students)]);
 } catch (Throwable $e) {
     error_log('bulk_check: ' . $e->getMessage());

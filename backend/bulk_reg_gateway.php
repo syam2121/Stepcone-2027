@@ -21,6 +21,8 @@ try {
     [$coord, $cErr] = sc_bulk_clean_coordinator($in);
     [$students, $sErr] = sc_bulk_clean_students($db, (array) ($in['students'] ?? []));
     if ($cErr) sc_alert_exit('Please fill: ' . implode(', ', $cErr) . '.');
+    [$refCode, $refErr] = sc_bulk_referral($db, $in);
+    if ($refErr) sc_alert_exit($refErr);
     if ($sErr) sc_alert_exit("Please fix the student list:\n" . implode("\n", array_slice($sErr, 0, 8)) . (count($sErr) > 8 ? "\n…and " . (count($sErr) - 8) . ' more' : ''));
     $stay = ($in['package'] ?? '') === 'stay';
     $q = sc_bulk_quote(count($students), $stay);
@@ -30,8 +32,8 @@ try {
     // package = the pass bought (600 pass only / 800 with stay); amount_paid = what the college pays in total
     $db->prepare("INSERT INTO bulk_registrations (txnid, college, faculty, amount_paid, package, student_count, students_json, reg_date, status)
                   VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), 'Pending')")
-       ->execute([$txnid, $coord['college'], sc_bulk_coordinator_label($coord), (string) $q['total'], (string) $q['base'], (string) count($students),
-                  json_encode(array_map(fn($s) => $s + ['perHead' => $q['perHead'], 'stay' => $stay ? 1 : 0], $students), JSON_UNESCAPED_UNICODE)]);
+       ->execute([$txnid, $coord['college'], sc_bulk_coordinator_label($coord, $refCode), (string) $q['total'], (string) $q['base'], (string) count($students),
+                  json_encode(array_map(fn($s) => $s + ['perHead' => $q['perHead'], 'stay' => $stay ? 1 : 0] + ($refCode !== '' ? ['ref' => $refCode] : []), $students), JSON_UNESCAPED_UNICODE)]);
 } catch (Throwable $e) {
     error_log('bulk_reg_gateway: ' . $e->getMessage());
     sc_alert_exit('The bulk registration could not be saved. Please try again in a few minutes.');

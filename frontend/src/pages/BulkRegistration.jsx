@@ -1,7 +1,7 @@
 // College bulk registration: one coordinator registers 10 or more students from another college for the
 // General Registration pass at a group discount (15% for 10-19 students, 25% for 20 or more), and pays once.
 // The server checks the list again and works out the real price (backend/utils/bulk_reg.php).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import Navbar from '../components/Navbar.jsx';
 import FooterDetails from '../components/FooterDetails.jsx';
@@ -37,6 +37,21 @@ export default function BulkRegistration() {
 
   const [coord, setCoord] = useState({ college: '', city: '', coordinatorName: '', coordinatorRole: 'Faculty', coordinatorEmail: '', coordinatorMobile: '' });
   const [pkg, setPkg] = useState('pass');
+  // optional student-council referral code (4 digits): every student in the paid group counts for that member
+  const [referral, setReferral] = useState(() => (new URLSearchParams(window.location.search).get('ref') || '').replace(/\D/g, '').slice(0, 4));
+  const [refInfo, setRefInfo] = useState({ state: 'idle', name: '' });
+  useEffect(() => {
+    if (referral.length < 4) { setRefInfo({ state: 'idle', name: '' }); return undefined; }
+    setRefInfo({ state: 'checking', name: '' });
+    let stale = false;
+    const t = setTimeout(async () => {
+      try {
+        const res = await axios.get(`${BASE}stepcone_backend/referral_check.php`, { params: { code: referral } });
+        if (!stale) setRefInfo(res.data && res.data.valid ? { state: 'ok', name: res.data.name } : { state: 'bad', name: '' });
+      } catch { if (!stale) setRefInfo({ state: 'idle', name: '' }); }
+    }, 400);
+    return () => { stale = true; clearTimeout(t); };
+  }, [referral]);
   const [rows, setRows] = useState(() => Array.from({ length: minimum }, blank));
   const [errors, setErrors] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -62,11 +77,12 @@ export default function BulkRegistration() {
     if (coord.coordinatorName.trim().length < 2) local.push('Enter the coordinator\'s name.');
     if (!EMAIL.test(coord.coordinatorEmail.trim())) local.push('Enter the coordinator\'s email (the receipt goes there).');
     if (!/^[6-9]\d{9}$/.test(coord.coordinatorMobile.replace(/\D/g, '').slice(-10))) local.push('Enter the coordinator\'s 10-digit mobile number.');
+    if (referral && (referral.length !== 4 || refInfo.state === 'bad')) local.push('The referral code is not valid. Check it, or leave it blank.');
     badRows.forEach((p, i) => { if (p.length) local.push(`Student ${i + 1}: check ${p.join(', ')}.`); });
     if (count < minimum) local.push(`Add at least ${minimum} students (you have ${count}).`);
     if (local.length) { setErrors(local); window.scrollTo({ top: document.getElementById('br-errors')?.offsetTop - 90 || 0, behavior: 'smooth' }); return; }
 
-    const payload = { ...coord, package: pkg, students: used.map((s) => ({ ...s, mobile: s.mobile.replace(/\D/g, '').slice(-10) })) };
+    const payload = { ...coord, referral, package: pkg, students: used.map((s) => ({ ...s, mobile: s.mobile.replace(/\D/g, '').slice(-10) })) };
     setBusy(true); setErrors([]);
     try {
       const { data } = await axios.post(`${BASE}stepcone_backend/bulk_check.php`, payload);
@@ -124,6 +140,15 @@ export default function BulkRegistration() {
                 </label>
                 <label>Coordinator email<input type="email" value={coord.coordinatorEmail} onChange={(e) => setCoord({ ...coord, coordinatorEmail: e.target.value })} placeholder="Receipt goes here" required /></label>
                 <label>Coordinator mobile<input type="tel" inputMode="numeric" value={coord.coordinatorMobile} onChange={(e) => setCoord({ ...coord, coordinatorMobile: e.target.value })} placeholder="10-digit number" required /></label>
+                <label>
+                  <span>Referral code <span className="br-opt">Optional</span></span>
+                  <input inputMode="numeric" maxLength={4} value={referral} onChange={(e) => setReferral(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="4-digit code" className={refInfo.state === 'bad' ? 'is-bad' : ''} aria-describedby="br-ref-hint" />
+                  <span id="br-ref-hint" className={`br-ref br-ref--${refInfo.state}`} role="status">
+                    {refInfo.state === 'ok' ? `Referred by ${refInfo.name}` : refInfo.state === 'bad' ? 'This code is not valid. Check it, or leave it blank.'
+                      : refInfo.state === 'checking' ? 'Checking the code…' : 'From a STEPCONE student council member, if you have one.'}
+                  </span>
+                </label>
               </div>
             </section>
 

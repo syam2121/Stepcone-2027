@@ -73,3 +73,9 @@ html[data-mode="light"] .br-page { --br-bg: #f3f8f8; --br-card: #ffffff; --br-ra
 .br-grid { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 .br-pkgs { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 @media (max-width: 640px) { .br-summary { position: static; } }
+
+/* optional referral code */
+.br-opt { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .64rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--br-dim); border: 1px solid var(--br-line); vertical-align: 1px; }
+.br-ref { font-size: .78rem; font-weight: 600; color: var(--br-dim); }
+.br-ref--ok { color: var(--br-acc); }
+.br-ref--bad { color: var(--br-bad); }
