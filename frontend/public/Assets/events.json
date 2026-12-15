@@ -3037,8 +3037,8 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 2,
-              "minTeamSize": 1,
+              "teamSize": 4,
+              "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
@@ -3097,8 +3097,8 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 2,
-              "minTeamSize": 1,
+              "teamSize": 4,
+              "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
