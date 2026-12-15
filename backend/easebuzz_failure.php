@@ -40,7 +40,7 @@ if ($resp && $lead && !sc_is_success($resp)) {
                 Contact: +919494589359
             </p>
         </div>";
-            $mail->send();
+            sc_send_with_fallback($mail);
         } catch (Throwable $e) {
             error_log('easebuzz_failure: mail failed: ' . $e->getMessage());
         }

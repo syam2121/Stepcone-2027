@@ -52,7 +52,7 @@ if ($notify) {
             . "<p style='font-size: 18px; letter-spacing: 2px;'><strong>" . htmlspecialchars($plain, ENT_QUOTES, 'UTF-8') . "</strong></p>"
             . "<p>Best regards,<br><strong>StepCone Team</strong></p></div>";
         $mail->AltBody = "Your StepCone password was reset. Temporary password: $plain  (change it from your profile after signing in)";
-        $mail->send();
+        sc_smtp_send($mail, 'StepCone Team');
         $emailed = true;
     } catch (Throwable $e) {
         error_log('[admin reset] mail: ' . $e->getMessage());

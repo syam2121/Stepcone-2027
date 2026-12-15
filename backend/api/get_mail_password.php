@@ -68,7 +68,7 @@ try {
   </div>
 </div>";
     $mail->AltBody = "Reset your StepCone password (valid 30 minutes): $link";
-    $mail->send();
+    sc_smtp_send($mail, 'StepCone Team');
     Response::success($generic);
 } catch (Throwable $e) {
     error_log('[reset] mail: ' . $e->getMessage());

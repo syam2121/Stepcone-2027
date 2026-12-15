@@ -231,29 +231,13 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
         throw new RuntimeException('Invalid recipient email.');
     }
 
-    $local = dirname(__DIR__) . '/local_test/config.local.php';
-    $cfgFile = is_file($local) ? $local : dirname(__DIR__) . '/admin_api/config.php';
-    $c = is_file($cfgFile) ? require $cfgFile : [];
-    if (empty($c['smtp_user']) || empty($c['smtp_pass'])) {
-        throw new RuntimeException('SMTP mail credentials are not configured in admin_api/config.php.');
+    require_once dirname(__DIR__) . '/config/mail.php';
+    if (!sc_smtp_accounts(true)) {
+        throw new RuntimeException('SMTP mail credentials are not configured in admin_api/config.php or SMTP pool.');
     }
 
     sc_load_phpmailer();
     $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
-    $mail->isSMTP();
-    $mail->SMTPAuth = true;
-    $mail->SMTPSecure = 'tls';
-    $mail->Port = 587;
-    $mail->Host = $c['smtp_host'] ?? 'smtp.gmail.com';
-    if (!empty($c['smtp_port'])) {
-        $mail->Port = (int) $c['smtp_port'];
-        $mail->SMTPAuth = false;
-        $mail->SMTPSecure = '';
-        $mail->SMTPAutoTLS = false;
-    }
-    $mail->Username = $c['smtp_user'] ?? '';
-    $mail->Password = $c['smtp_pass'] ?? '';
-    $mail->setFrom($c['smtp_from'] ?? ($c['smtp_user'] ?? ''), 'STEPCONE 2027 · GMRIT');
     $mail->CharSet = 'UTF-8';
     $mail->addAddress($to, (string) ($certRow['recipient_name'] ?? 'Participant'));
     $mail->isHTML(true);
@@ -277,7 +261,7 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
       <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
       <p style='text-align: center; font-size: 12px; color: #64748b;'>
         <strong>STEPCONE 2027 Team · GMRIT</strong><br>
-        Email: stepcone@gmrit.edu.in · Help desk: +91 63000 74335 (Manohar) · +91 80744 74892 (Kyathi)
+        Email: stepcone@gmrit.edu.in · Help desk: +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 91107 80373 (Pavan Naidu, Joint Secretary 4)
       </p>
     </div>";
 
@@ -286,19 +270,5 @@ function sc_cert_send_email(array $certRow, ?string $pngBinary = null): bool
         $mail->addStringAttachment($pngBinary, 'STEPCONE2027_' . trim($safeSlug, '_') . '.png', 'base64', 'image/png');
     }
 
-    try {
-        return $mail->send();
-    } catch (Throwable $e) {
-        if (!empty($c['smtp2_host']) && !empty($c['smtp2_user']) && !empty($c['smtp2_pass'])) {
-            $mail->Host = $c['smtp2_host'];
-            $mail->Port = (int) ($c['smtp2_port'] ?? 587);
-            $mail->SMTPAuth = true;
-            $mail->SMTPSecure = ($c['smtp2_secure'] ?? 'tls') === 'ssl' ? 'ssl' : 'tls';
-            $mail->Username = $c['smtp2_user'];
-            $mail->Password = $c['smtp2_pass'];
-            $mail->setFrom($c['smtp2_from'] ?? $c['smtp2_user'], 'STEPCONE 2027 · GMRIT');
-            return $mail->send();
-        }
-        throw $e;
-    }
+    return sc_smtp_send($mail, 'STEPCONE 2027 · GMRIT');
 }

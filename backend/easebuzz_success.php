@@ -46,6 +46,17 @@ if ($resp && $lead) {
 }
 
 $ok = in_array($outcome, ['paid', 'already'], true);
+$billUrl = $ok ? sc_site_url() . '/profile?' . http_build_query([
+    'autobill' => '1',
+    'bill_type' => 'event',
+    'txnid' => $txnid,
+    'event' => $event_name,
+    'teamId' => $team_id,
+    'teamName' => $lead['Teamname'] ?? '',
+    'amount' => $amount_db,
+    'name' => $lead['name'] ?? '',
+    'email' => $lead['email'] ?? '',
+]) : sc_site_url() . '/profile';
 $titles = [
     'paid' => 'Payment Successful',
     'already' => 'Payment Successful',
@@ -95,10 +106,10 @@ $notes = [
                     <?php if ($amount_db !== ''): ?><p><strong>Amount:</strong> ₹<?php echo sc_h($amount_db); ?></p><?php endif; ?>
                     <?php if ($txnid !== ''): ?><p><strong>Transaction ID (txnid):</strong> <?php echo sc_h($txnid); ?></p><?php endif; ?>
                     <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
-                    <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 63000 74335 (Manohar) · +91 80744 74892 (Kyathi)</p><?php endif; ?>
+                    <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 91107 80373 (Pavan Naidu, Joint Secretary 4)</p><?php endif; ?>
                 </div>
                 <div class="d-flex flex-wrap gap-2 mt-2">
-                    <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-go">Go to Profile</a>
+                    <a href="<?php echo sc_h($billUrl); ?>" target="_top" class="btn btn-go"><?php echo $ok ? 'View Bill Receipt' : 'Go to Profile'; ?></a>
                     <?php if ($ok && $waLink !== ''): ?>
                         <a href="<?php echo sc_h($waLink); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success text-white">Join the WhatsApp group</a>
                     <?php endif; ?>
@@ -109,5 +120,13 @@ $notes = [
             </div>
         </div>
     </div>
+    <?php if ($ok): ?>
+    <script>
+      setTimeout(function () {
+        var dest = <?php echo json_encode($billUrl, JSON_UNESCAPED_SLASHES); ?>;
+        try { (window.top || window).location.href = dest; } catch (e) { window.location.href = dest; }
+      }, 1200);
+    </script>
+    <?php endif; ?>
 </body>
 </html>

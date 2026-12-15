@@ -17,9 +17,10 @@ set_exception_handler(function (Throwable $e) {
         . '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:24px;border:1px solid #ddd;border-radius:12px">'
         . '<h2 style="margin-top:0">Something went wrong</h2>'
         . '<p>We could not finish this step. If money was taken from your account, it is safe: contact the STEPCONE help desk '
-        . '(stepcone2027@gmail.com, +91 63000 74335 Manohar or +91 80744 74892 Kyathi) with the transaction ID from your bank or payment app. Please do not pay again.</p></div>';
+        . '(stepcone2027@gmail.com, +91 80744 74892 P. Khyathi Hasini (Vice-President) or +91 91107 80373 Pavan Naidu (Joint Secretary 4)) with the transaction ID from your bank or payment app. Please do not pay again.</p></div>';
 });
 
+require_once __DIR__ . '/config/mail.php';
 use PHPMailer\PHPMailer\PHPMailer;
 
 function sc_cfg(): array
@@ -326,31 +327,10 @@ function sc_h($v): string
 
 // ---- Mail ----------------------------------------------------------------
 
-/** Sends a prepared PHPMailer message, falling back to secondary SMTP if configured and primary fails. */
-function sc_send_with_fallback(PHPMailer $mail): bool
+/** Sends a prepared PHPMailer message using dynamic multi-account SMTP rotation + failover. */
+function sc_send_with_fallback(PHPMailer $mail, string $fromName = 'StepCone Team'): bool
 {
-    try {
-        return $mail->send();
-    } catch (Throwable $e) {
-        error_log('pay_common primary SMTP failed: ' . $e->getMessage());
-        $c = sc_cfg();
-        if (empty($c['smtp2_host']) || empty($c['smtp2_user']) || empty($c['smtp2_pass'])) {
-            throw $e;
-        }
-        $mail->Host = $c['smtp2_host'];
-        $mail->Port = (int) ($c['smtp2_port'] ?? 587);
-        $mail->SMTPAuth = true;
-        $mail->SMTPSecure = ($c['smtp2_secure'] ?? 'tls') === 'ssl' ? 'ssl' : 'tls';
-        $mail->Username = $c['smtp2_user'];
-        $mail->Password = $c['smtp2_pass'];
-        $mail->setFrom($c['smtp2_from'] ?? $c['smtp2_user'], 'StepCone Team');
-        if (!empty($c['smtp2_plain'])) {
-            $mail->SMTPAuth = false;
-            $mail->SMTPSecure = '';
-            $mail->SMTPAutoTLS = false;
-        }
-        return $mail->send();
-    }
+    return sc_smtp_send($mail, $fromName);
 }
 
 /** Private per-event WhatsApp invite URL: admin panel setting, then config/whatsapp_links.json, then the event's own field. */
@@ -369,25 +349,16 @@ function sc_wa_event_link(string $eventName): string
     return ($fallback !== '' && preg_match('#^https://#i', $fallback)) ? $fallback : '';
 }
 
-/** A PHPMailer object set up with the STEPCONE sender account from the config. */
+/** A PHPMailer object pre-wired with the next ready sender account from the SMTP pool. */
 function sc_mailer(): PHPMailer
 {
-    require_once __DIR__ . '/phpmailer/src/Exception.php';
-    require_once __DIR__ . '/phpmailer/src/PHPMailer.php';
-    require_once __DIR__ . '/phpmailer/src/SMTP.php';
-    $c = sc_cfg();
+    sc_load_phpmailer();
     $mail = new PHPMailer(true);
     $mail->isSMTP();
     $mail->SMTPAuth = true;
     $mail->SMTPSecure = 'tls';
     $mail->Port = 587;
-    $mail->Host = $c['smtp_host'] ?? 'smtp.gmail.com';
-    if (!empty($c['smtp_port'])) {
-        $mail->Port = (int) $c['smtp_port']; $mail->SMTPAuth = false; $mail->SMTPSecure = ''; $mail->SMTPAutoTLS = false;
-    }
-    $mail->Username = $c['smtp_user'] ?? '';
-    $mail->Password = $c['smtp_pass'] ?? '';
-    $mail->setFrom($c['smtp_from'] ?? ($c['smtp_user'] ?? ''), 'StepCone Team');
+    sc_smtp($mail, 'StepCone Team');
     $mail->CharSet = 'UTF-8';
     return $mail;
 }

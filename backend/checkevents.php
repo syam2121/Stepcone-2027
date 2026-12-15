@@ -27,7 +27,7 @@ function sc_fetch_student_events(PDO $db, string $email, bool $withAttendance, b
     $attCol = $withAttendance ? "e.attended" : "0 AS attended";
     if ($withCerts) {
         $sql = "
-            SELECT e.id, e.Eventname, e.Teamname, e.teamId, e.TransStatus, e.amount, $attCol,
+            SELECT e.id, e.Eventname, e.Teamname, e.teamId, e.TransStatus, e.amount, e.TransId, $attCol,
                    c.cert_id, c.status AS cert_status
             FROM `events` e
             LEFT JOIN `certificates` c ON c.event_row_id = e.id AND c.status = 'issued'
@@ -38,7 +38,7 @@ function sc_fetch_student_events(PDO $db, string $email, bool $withAttendance, b
         ";
     } else {
         $sql = "
-            SELECT e.id, e.Eventname, e.Teamname, e.teamId, e.TransStatus, e.amount, $attCol,
+            SELECT e.id, e.Eventname, e.Teamname, e.teamId, e.TransStatus, e.amount, e.TransId, $attCol,
                    NULL AS cert_id, NULL AS cert_status
             FROM `events` e
             WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(:e))
@@ -98,6 +98,7 @@ try {
             "teamId" => $row['teamId'],
             "TransStatus" => $txStatus,
             "amount" => $row['amount'],
+            "TransId" => $row['TransId'] ?? '',
             "attended" => $attended ? 1 : 0,
             "certId" => ($attended && !empty($row['cert_id'])) ? (string) $row['cert_id'] : '',
             // WhatsApp group link is strictly exposed ONLY after confirmed registration completion.

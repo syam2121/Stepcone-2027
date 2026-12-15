@@ -81,7 +81,7 @@ if ($resp && $student) {
                 Contact: +919494589359
             </p>
         </div>";
-                $mail->send();
+                sc_send_with_fallback($mail);
             } catch (Throwable $e) {
                 error_log('gr_payment_success: mail failed: ' . $e->getMessage());
             }
@@ -102,6 +102,15 @@ if ($resp && $userEmail !== '') {
     }
 }
 $ok = in_array($outcome, ['paid', 'already'], true);
+$billUrl = $ok ? sc_site_url() . '/profile?' . http_build_query([
+    'autobill' => '1',
+    'bill_type' => 'pass',
+    'txnid' => $txnid,
+    'stepconeId' => $stepcone_id,
+    'amount' => $amount_db,
+    'name' => $student['username'] ?? '',
+    'email' => $userEmail ?: ($student['email'] ?? ''),
+]) : sc_site_url() . '/profile';
 $title = $ok ? 'Payment Successful!' : ($outcome === 'failed' ? 'Payment Not Completed' : 'We Could Not Confirm This Payment');
 $note = [
     'paid' => 'Your general registration is complete. A confirmation email is on its way.',
@@ -142,12 +151,20 @@ $note = [
         <?php if ($ok): ?><p><strong>Stepcone ID:</strong> <?php echo sc_h($stepcone_id ?: 'Pending'); ?></p><?php endif; ?>
         <?php if ($txnid !== ''): ?><p><strong>Transaction ID (txnid):</strong> <?php echo sc_h($txnid); ?></p><?php endif; ?>
         <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
-        <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 63000 74335 (Manohar) · +91 80744 74892 (Kyathi)</p><?php endif; ?>
+        <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 91107 80373 (Pavan Naidu, Joint Secretary 4)</p><?php endif; ?>
       </div>
-      <a href="<?php echo sc_h(sc_site_url()); ?>/profile" class="btn btn-success">Go to Profile</a>
+      <a href="<?php echo sc_h($billUrl); ?>" target="_top" class="btn btn-success"><?php echo $ok ? 'View Bill Receipt' : 'Go to Profile'; ?></a>
     </div>
     <div><img src="./server_assets/<?php echo $ok ? 'pay_success.png' : 'pay_failure.jpg'; ?>" alt="" style="width:260px"/></div>
   </div>
 </div>
+<?php if ($ok): ?>
+<script>
+  setTimeout(function () {
+    var dest = <?php echo json_encode($billUrl, JSON_UNESCAPED_SLASHES); ?>;
+    try { (window.top || window).location.href = dest; } catch (e) { window.location.href = dest; }
+  }, 1200);
+</script>
+<?php endif; ?>
 </body>
 </html>
