@@ -247,10 +247,12 @@
       "id": 302,
       "name": "R. Mounika",
       "dept": "CIVIL",
-      "image": "",
+      "image": "/stepcone/Assets/about_info/spocs/mounika_r.webp",
       "mail": "24341A0195@gmrit.edu.in",
       "designation": "Student Co-SPOC",
-      "role": "CIVIL"
+      "role": "CIVIL",
+      "instagram": "https://www.instagram.com/itzzmouni",
+      "linkedin": "https://www.linkedin.com/in/mounika-rambariki-a57516361"
     },
     {
       "id": 303,
