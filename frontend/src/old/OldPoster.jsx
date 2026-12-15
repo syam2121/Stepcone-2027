@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import stepconePoster from '/Assets/stepcone_poster_2027.webp'
 import AnimatedText from './AnimatedText'
 import './OldPoster.css'
@@ -55,11 +54,11 @@ const PosterPage_pg3 = () => {
 
                 {/* Image */}
                 <div className='poster-img pt-3 px-2'>
-                  <Link to="/events?view=all" className="poster-link-wrap" aria-label="Explore all STEPCONE 2027 events">
+                  <a href="https://www.instagram.com/gmritdu_student_council" target="_blank" rel="noopener noreferrer" className="poster-link-wrap" aria-label="STEPCONE 2027 poster: open the GMRIT DU Student Council on Instagram" title="GMRIT DU Student Council on Instagram">
                     <img src={stepconePoster} alt="STEPCONE 2027 Poster" className='poster-image w-100 mb-3 mx-3' />
                     <div className='poster-image-overlay'></div>
-                    <span className="poster-cta-pill">Click poster to explore events →</span>
-                  </Link>
+                    <span className="poster-cta-pill">Follow the Student Council on Instagram →</span>
+                  </a>
                 </div>
 
               </div>
