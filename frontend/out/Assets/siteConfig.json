@@ -38,5 +38,15 @@
     "instagram": true,
     "website": true,
     "mail": false
-  }
+  },
+  "bulkDiscounts": [
+    {
+      "min": 10,
+      "percent": 15
+    },
+    {
+      "min": 20,
+      "percent": 25
+    }
+  ]
 }

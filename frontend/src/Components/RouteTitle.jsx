@@ -10,6 +10,7 @@ const PAGES = {
   [PATHS.team]: ['Event crew', 'The faculty convenors and the team behind STEPCONE 2027.'],
   '/aboutTeam': ['Event crew', 'The faculty convenors and the team behind STEPCONE 2027.'],
   '/council-referrals': ['Council referrals', 'Student council members check their STEPCONE 2027 referral progress.'],
+  '/bulk-registration': ['Bulk registration', 'Register 10 or more students from your college for STEPCONE 2027 at a group discount.'],
   '/event-monitors': ['Event monitors', 'The student council and the department SPOCs who monitor STEPCONE 2027 events.'],
   [PATHS.eventForm]: ['Event registration', 'Register your team for a STEPCONE 2027 event.'],
   [PATHS.eventDetails]: ['Event details', 'Details, rules and registration for a STEPCONE 2027 event.'],

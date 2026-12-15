@@ -38,6 +38,7 @@ const SpocDashboard = lazy(() => import('./pages/admin/SpocDashboard.jsx'));
 const EventRegisterForm = lazy(() => import('./pages/EventRegisterForm.jsx'));
 const InvalidPage = lazy(() => import('./pages/InvalidPage.jsx'));
 const GeneralRegistration = lazy(() => import('./pages/GeneralRegistration.jsx'));
+const BulkRegistration = lazy(() => import('./pages/BulkRegistration.jsx'));
 const StepconeAdmin = lazy(() => import('./pages/admin/StepconeAdmin.jsx'));
 const Details = lazy(() => import('./pages/Details.jsx'));
 const Privacy_policy = lazy(() => import('./pages/Privacy_policy.jsx'));
@@ -81,6 +82,7 @@ createRoot(document.getElementById('root')).render(
           <Route path={PATHS.eventDetails} element={<EventDetails />} />
           <Route path={PATHS.register} element={<Navigate to="/events?view=all" replace />} />
           <Route path={PATHS.general} element={<GeneralRegistration />} />
+          <Route path="/bulk-registration" element={<BulkRegistration />} />
           <Route path={PATHS.eventForm} element={<EventRegisterForm />} />
           <Route path={PATHS.signup} element={<SignUp />} />
           <Route path={PATHS.login} element={<Login />} />

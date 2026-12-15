@@ -90,6 +90,12 @@ function content_validate(string $name, $data): void
                 }
             }
         }
+        if (array_key_exists('bulkDiscounts', $data)) {
+            if (!is_array($data['bulkDiscounts'])) fail('"bulkDiscounts" must be a list');
+            foreach ($data['bulkDiscounts'] as $t) {
+                if (!is_array($t) || (int) ($t['min'] ?? 0) < 2 || (float) ($t['percent'] ?? 0) <= 0 || (float) ($t['percent'] ?? 0) >= 100) fail('Each bulk discount needs "min" (2 or more students) and "percent" (1-99)');
+            }
+        }
         if (array_key_exists('crewButtons', $data)) {
             if (!is_array($data['crewButtons'])) fail('"crewButtons" must be an object');
             foreach ($data['crewButtons'] as $bk => $bv) {
