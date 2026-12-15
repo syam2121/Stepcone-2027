@@ -124,7 +124,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
         sc_alert_exit("This event allows at most $maxTeam member(s) per team.");
     }
     $teamSize = count($emails);
-    $amountStr = sc_money($fee);
+    // fee label "Per person" (feeUnit in events.json / admin editor): every team member pays the fee
+    $perPerson = (bool) preg_match('/person|participant|member|head|candidate/i', (string) ($event['feeUnit'] ?? ''));
+    $amountStr = sc_money($perPerson ? $fee * $teamSize : $fee);
 
     // mobile numbers typed on the form, in the same order as $emails (team lead first).
     // Older pages did not send them: then the number saved on each member's account is used.

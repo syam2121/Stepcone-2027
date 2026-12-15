@@ -4,6 +4,7 @@ import { posterFor } from '../utils/eventPosters.js';
 import { PATHS } from '../utils/paths.js';
 import { useContentVersion } from '../utils/contentOverride.js';
 import { getEventSlotInfo } from '../utils/eventStatus.js';
+import { isPerPerson } from '../utils/eventFee.js';
 import './EventCard.css';
 
 const EventCard = ({ event, category = 'central', activeDepartment = null }) => {
@@ -68,7 +69,7 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
             <span className="ec-dept">{event.dept || 'STEPCONE'}</span>
             <span className="ec-right">
               {!slotInfo.closed && !slotInfo.full && feeRaw && (
-                <span className="ec-fee">₹{feeRaw}</span>
+                <span className="ec-fee">₹{feeRaw}{isPerPerson(event) ? '/person' : ''}</span>
               )}
               <span className="ec-arrow" aria-hidden="true">→</span>
             </span>

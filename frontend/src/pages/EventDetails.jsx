@@ -193,7 +193,7 @@ const EventDetails = () => {
     const blocked = closed || slotInfo.full;
     const feeText = (closed || slotInfo.full)
       ? 'Registrations closed'
-      : fee ? `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}` : 'To be announced';
+      : fee ? (/person|participant|member|head|candidate/i.test(String(event.feeUnit || '')) ? `₹${fee} per person` : `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}`) : 'To be announced';
     const recommendations = (slotInfo.full || closed)
       ? getRecommendedDeptEvents(eventsData, event, 4)
       : [];

@@ -93,7 +93,8 @@ const CheckoutEvent = () => {
           status: 'PENDING PAYMENT',
           items: [
             { label: data.eventName || 'Registration Fee', amount: total || 0 },
-            ...(team.length > 1 ? [{ label: `Team (${team.length} members)`, amountText: 'Included' }] : []),
+            ...(data.perPerson ? [{ label: `₹${data.perPerson} per person × ${team.length}`, amountText: `₹${total || 0}` }]
+              : team.length > 1 ? [{ label: `Team (${team.length} members)`, amountText: 'Included' }] : []),
           ],
           total: total || 0,
           note: 'Complete payment to confirm slot',

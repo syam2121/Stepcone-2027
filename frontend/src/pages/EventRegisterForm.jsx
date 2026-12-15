@@ -7,6 +7,7 @@ import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvent
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { PATHS, BASE } from '../utils/paths.js';
+import { isPerPerson, teamFee } from '../utils/eventFee.js';
 import { passPrices } from '../utils/passPrices.js';
 
 const REG_PATH = '/events?view=all';
@@ -183,7 +184,8 @@ const EventRegisterForm = () => {
             phones: allPhones.map(cleanPhone),
             eventName: event.name,
             teamSize: people,
-            amount: event.registrationFee,
+            amount: teamFee(event, people),
+            ...(isPerPerson(event) ? { perPerson: Number(event.registrationFee) } : {}),
         };
         try { sessionStorage.setItem('sc-checkout', JSON.stringify(formDataValue)); } catch { /* private mode */ }
         navigate('/checkout', { state: { formDataValue } });
