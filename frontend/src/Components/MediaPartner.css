@@ -46,3 +46,9 @@ html body .mp-name span { color: #64748b !important; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .mp-logo--dance::before, .mp-logo--dance img { animation: none; } }
 /* three across: keep every heading on one line so the three logos sit level */
 @media (min-width: 981px) { .mp-grid .mp-heading h2 { white-space: nowrap; font-size: clamp(1rem, 1.45vw, 1.3rem); } }
+
+/* partner cards: lift and glow on hover; the logo floats up a little */
+.mp-card { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .35s ease; }
+.mp-card:hover { transform: translateY(-8px); border-color: rgba(111, 220, 122, .55); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45), 0 0 0 1px rgba(111, 220, 122, .35), 0 0 34px -6px rgba(111, 220, 122, .35); }
+.mp-card:hover .mp-logo { transform: translateY(-4px) scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .mp-card, .mp-card:hover, .mp-card:hover .mp-logo { transform: none; transition: none; } }

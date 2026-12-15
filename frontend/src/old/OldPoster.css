@@ -559,3 +559,19 @@
 
 /* intro paragraph under the poster: white in the dark theme */
 html:not([data-mode="light"]) .poster-text p.text-secondary { color: #ffffff !important; }
+
+/* pointer tilt + glare (set by OldPoster.jsx on mouse / trackpad devices) */
+.old-home .poster-img-container.is-tilting .poster-img-frame,
+.old-home .poster-img-container.is-tilting:hover .poster-img-frame {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(18px);
+  transition: transform .12s ease-out;
+}
+.old-home .poster-img-container .poster-img-frame { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.old-home .poster-sheen {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; mix-blend-mode: soft-light;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%);
+  transition: opacity .35s ease;
+}
+.old-home .poster-img-container.is-tilting .poster-sheen { opacity: 1; }
+.old-home .poster-link-wrap { position: relative; display: block; }
+@media (prefers-reduced-motion: reduce) { .old-home .poster-sheen { display: none; } }

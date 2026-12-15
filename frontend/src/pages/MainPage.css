@@ -475,3 +475,15 @@
         width: 100%;
     }
 }
+/* ---- home entrances (utils/homeReveal.js) ---- */
+.reveal-on [data-reveal] {
+  opacity: 0;
+  transition: opacity .75s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.16, .84, .3, 1), filter .75s ease;
+  transition-delay: calc(var(--ri, 0) * 110ms);
+  will-change: opacity, transform;
+}
+.reveal-on [data-reveal="up"] { transform: translateY(34px) scale(.985); }
+.reveal-on [data-reveal="left"] { transform: translateX(-46px); filter: blur(4px); }
+.reveal-on [data-reveal="right"] { transform: translateX(46px) scale(.97); filter: blur(4px); }
+.reveal-on [data-reveal="fade"] { transform: translateY(14px); }
+.reveal-on [data-reveal].is-in { opacity: 1; transform: none; filter: none; will-change: auto; }

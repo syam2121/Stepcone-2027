@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import stepconePoster from '/Assets/stepcone_poster_2027.webp'
 import AnimatedText from './AnimatedText'
 import './OldPoster.css'
@@ -6,6 +6,35 @@ import AOS from 'aos';
 import 'aos/dist/aos.css';
 
 const PosterPage_pg3 = () => {
+  // the poster tilts toward the pointer and a soft glare follows it (mouse / trackpad only)
+  const tiltRef = useRef(null);
+  const frame = useRef(0);
+  const fine = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: fine)').matches
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const onMove = (e) => {
+    const el = tiltRef.current;
+    if (!fine || !el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      el.style.setProperty('--ry', `${(x - 0.5) * 10}deg`);
+      el.style.setProperty('--rx', `${(0.5 - y) * 8}deg`);
+      el.style.setProperty('--mx', `${x * 100}%`);
+      el.style.setProperty('--my', `${y * 100}%`);
+      el.classList.add('is-tilting');
+    });
+  };
+  const onLeave = () => {
+    const el = tiltRef.current;
+    if (!el) return;
+    cancelAnimationFrame(frame.current);
+    el.classList.remove('is-tilting');
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
+
   // useEffect(() => {
   //   AOS.init({
   //     duration: 600,
@@ -38,7 +67,7 @@ const PosterPage_pg3 = () => {
 
           <div className='col col-12 col-lg-7 poster-details'>
             {/* Poster Image with Futuristic Effects */}
-            <div className='poster-img-container'>
+            <div className='poster-img-container' ref={tiltRef} onPointerMove={onMove} onPointerLeave={onLeave}>
               <div className='poster-img-frame'>
                 {/* Glowing Border */}
                 <div className='poster-img-border'></div>
@@ -57,6 +86,7 @@ const PosterPage_pg3 = () => {
                   <a href="https://www.instagram.com/gmritdu_student_council" target="_blank" rel="noopener noreferrer" className="poster-link-wrap" aria-label="STEPCONE 2027 poster: open the GMRIT DU Student Council on Instagram" title="GMRIT DU Student Council on Instagram">
                     <img src={stepconePoster} alt="STEPCONE 2027 Poster" className='poster-image w-100 mb-3 mx-3' />
                     <div className='poster-image-overlay'></div>
+                    <div className='poster-sheen' aria-hidden='true'></div>
                     <span className="poster-cta-pill">Follow the Student Council on Instagram →</span>
                   </a>
                 </div>

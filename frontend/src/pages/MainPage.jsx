@@ -14,11 +14,13 @@ const OldBottom = lazy(() => import('../old/OldBottom.jsx'));
 import { isLite, looksWeak, probePerformance } from '../utils/lite.js';
 import { isSlowConnection } from '../utils/network.js';
 import { BASE } from '../utils/paths.js';
+import { startHomeReveal } from '../utils/homeReveal.js';
 
 // On a slow connection a section is only fetched when the visitor scrolls close to it
 const NearScreen = ({ children, minHeight = '60vh' }) => {
   const [show, setShow] = useState(!isSlowConnection());
   const ref = useRef(null);
+  useEffect(() => startHomeReveal(), []);   // sections glide in as they scroll into view
   useEffect(() => {
     if (show) return undefined;
     if (!('IntersectionObserver' in window)) { setShow(true); return undefined; }
