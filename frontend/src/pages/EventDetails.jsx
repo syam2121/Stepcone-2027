@@ -206,7 +206,7 @@ const EventDetails = () => {
     const prizeKnown = placed.length > 0 || Boolean(total);
     const prizeText = placed.length
       ? placed.map(([n, p]) => `${n} ${p}`).join(' · ')
-      : total ? `${total} in total` : 'To be announced';
+      : total ? (/^[₹\d]/.test(total) ? `${total} in total` : total) : 'To be announced';
     const timeText = [event.time, event.duration].filter((x) => x && String(x).trim()).join(' · ');
     const venueText = event.venue ? String(event.venue).trim() : '';
 
