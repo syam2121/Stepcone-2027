@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
+import Navbar from '../Components/Navbar.jsx';
 import stepConeLogo from '/Assets/STEPCONE[1].webp';
 import { PATHS, APP_BASE, BASE } from '../utils/paths.js';
 import './Login.css';

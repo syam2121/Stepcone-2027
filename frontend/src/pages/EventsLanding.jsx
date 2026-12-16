@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import Navbar from '../Components/Navbar';
 import './EventsPage.css';
-import FooterDetails from '../components/FooterDetails';
+import FooterDetails from '../Components/FooterDetails';
 import eventsData from '../../public/Assets/events.json';
 import AllEvents from './AllEvents.jsx';
 import './AllEvents.css';

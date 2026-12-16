@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import './AboutPage.css'
 import aboutTeam from '../../public/Assets/aboutTeam.json';
 import aboutDev from '../../public/Assets/aboutDev.json';
-import FooterDetails from '../components/FooterDetails.jsx'
-import CrewCard from '../components/CrewCard.jsx';
+import FooterDetails from '../Components/FooterDetails.jsx'
+import CrewCard from '../Components/CrewCard.jsx';
 import hariTechSupport from '/assets_sc/hari_tech_support.jpg';
 import suresh from '/Assets/about_info/suresh.webp';
 import syam from '/Assets/about_info/syam.webp';
 
-import Navbar from '../components/Navbar.jsx';
+import Navbar from '../Components/Navbar.jsx';
 import AOS from 'aos';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 

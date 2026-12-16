@@ -6,9 +6,9 @@ import { useEffect, useMemo, useState } from 'react';
 import './AboutPage.css';
 import './EventMonitors.css';
 import aboutTeam from '../../public/Assets/aboutTeam.json';
-import Navbar from '../components/Navbar.jsx';
-import FooterDetails from '../components/FooterDetails.jsx';
-import CrewCard from '../components/CrewCard.jsx';
+import Navbar from '../Components/Navbar.jsx';
+import FooterDetails from '../Components/FooterDetails.jsx';
+import CrewCard from '../Components/CrewCard.jsx';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { BASE } from '../utils/paths.js';
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import Navbar from '../Components/Navbar';
 import { posterForName } from '../utils/eventPosters.js';
 import { BASE } from '../utils/paths.js';
 import ThermalBillModal from '../Components/ui/ThermalBillModal';

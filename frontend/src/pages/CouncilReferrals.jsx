@@ -1,8 +1,8 @@
 // Council members check their referral progress here with their referral code and 4-digit PIN.
 import { useState } from 'react';
 import axios from 'axios';
-import Navbar from '../components/Navbar.jsx';
-import FooterDetails from '../components/FooterDetails.jsx';
+import Navbar from '../Components/Navbar.jsx';
+import FooterDetails from '../Components/FooterDetails.jsx';
 import { BASE } from '../utils/paths.js';
 import './Login.css';
 import './CouncilReferrals.css';

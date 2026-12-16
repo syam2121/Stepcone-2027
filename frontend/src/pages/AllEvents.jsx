@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import EventCard from '../components/EventCard';
+import EventCard from '../Components/EventCard';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion } from '../utils/contentOverride.js';
 import './AllEvents.css';

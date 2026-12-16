@@ -735,7 +735,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
 
         <div className="cd-sublist-box">
           <strong>Footer Help Desk Numbers</strong>
-          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Shown in the Contact column of the footer on every page, and in the FAQ answer "How can I raise a query?". Phone numbers become tap-to-call links. Edit, then press Save Site Configuration.</p>
+          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Shown in the Contact column of the footer on every page, and in the FAQ answer &quot;How can I raise a query?&quot;. Phone numbers become tap-to-call links. Edit, then press Save Site Configuration.</p>
           {(cfg.helpDesk || []).map((c, i) => (
             <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(140px,1.3fr) minmax(120px,1fr) minmax(140px,1fr) auto', gap: 8, alignItems: 'end', marginBottom: 8 }}>
               {[['name', 'Name', 'P. Khyathi Hasini'], ['role', 'Role (optional)', 'Vice-President'], ['phone', 'Phone', '+91 80744 74892']].map(([k, label, ph]) => (

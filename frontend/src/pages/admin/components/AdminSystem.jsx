@@ -502,7 +502,7 @@ export default function AdminSystem() {
           <div className="cd-head">
             <div>
               <h2>Multi-SMTP Mail Pool ({smtpPool.enabled_count} Active · {smtpPool.sent_today_total}/{smtpPool.daily_capacity_total || '∞'} Sent Today)</h2>
-              <p className="cd-sub">All OTP, registration, certificate and reply emails rotate across every enabled sender: Gmail, Outlook (Microsoft 365 / Outlook.com) or the server's own PHP mail. The least-used sender goes first, and if one fails or hits its daily limit (Gmail about 500/day, Outlook about 300/day by default 450 cap here) the next one is used automatically. Use "Send test" after adding a sender.</p>
+              <p className="cd-sub">All OTP, registration, certificate and reply emails rotate across every enabled sender: Gmail, Outlook (Microsoft 365 / Outlook.com) or the server&apos;s own PHP mail. The least-used sender goes first, and if one fails or hits its daily limit (Gmail about 500/day, Outlook about 300/day by default 450 cap here) the next one is used automatically. Use &quot;Send test&quot; after adding a sender.</p>
             </div>
             <div className="cd-actions">
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setBulkMode((v) => !v)}>

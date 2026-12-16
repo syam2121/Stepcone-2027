@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import EventCard from '../components/EventCard';
+import EventCard from '../Components/EventCard';
 
 const SpecificEventPage = ({ specificEventsProp, eventType, activeCategory, activeDepartment }) => {
   const [specificEvents, setSpecificEvents] = React.useState([]);

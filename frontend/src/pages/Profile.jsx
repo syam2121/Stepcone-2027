@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { clearSignedInNote } from '../utils/session.js';
-import Navbar from '../components/Navbar';
+import Navbar from '../Components/Navbar';
 import { APP_BASE, BASE } from '../utils/paths.js';
 import { notify } from '../utils/notify.js';
 import ThermalBillModal from '../Components/ui/ThermalBillModal';

@@ -3,8 +3,8 @@
 // The server checks the list again and works out the real price (backend/utils/bulk_reg.php).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
-import Navbar from '../components/Navbar.jsx';
-import FooterDetails from '../components/FooterDetails.jsx';
+import Navbar from '../Components/Navbar.jsx';
+import FooterDetails from '../Components/FooterDetails.jsx';
 import { BASE } from '../utils/paths.js';
 import { passPrices, bulkTiers, bulkQuote, rupees, BULK_MAX } from '../utils/passPrices.js';
 import { getSiteConfig, useContentVersion } from '../utils/contentOverride.js';

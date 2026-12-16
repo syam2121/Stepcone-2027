@@ -3,11 +3,11 @@ import './MainPage.css';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 
-import Navbar from '../components/Navbar';
-const MediaPartner = lazy(() => import('../components/MediaPartner'));
-const StudentBodies_pg4 = lazy(() => import('../components/StudentBodies_pg4'));
-const Footer = lazy(() => import('../components/Footer'));
-const Faq = lazy(() => import('../components/Faq.jsx'));
+import Navbar from '../Components/Navbar';
+const MediaPartner = lazy(() => import('../Components/MediaPartner'));
+const StudentBodies_pg4 = lazy(() => import('../Components/StudentBodies_pg4'));
+const Footer = lazy(() => import('../Components/Footer'));
+const Faq = lazy(() => import('../Components/Faq.jsx'));
 const OldTop = lazy(() => import('../old/OldTop.jsx'));
 const OldDivider = lazy(() => import('../old/OldDivider.jsx'));
 const OldBottom = lazy(() => import('../old/OldBottom.jsx'));

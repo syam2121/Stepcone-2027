@@ -8,6 +8,7 @@ import './Spoc.css';
 import './AdminTheme.css';
 import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
 import useLiveRefresh from '../../utils/useLiveRefresh.js';
+import SpocUnregistered from './SpocUnregistered.jsx';
 
 const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
@@ -603,6 +604,9 @@ const SpocDashboard = () => {
                     <button type="button" className={`cd-tab ${tab === 'registrations' ? 'is-active' : ''}`} onClick={() => setTab('registrations')}>
                         Registrations &amp; Attendance ({totals.totalParticipants})
                     </button>
+                    <button type="button" className={`cd-tab ${tab === 'unregistered' ? 'is-active' : ''}`} onClick={() => setTab('unregistered')}>
+                        Not Registered Students
+                    </button>
                     <button type="button" className={`cd-tab ${tab === 'manage' ? 'is-active' : ''}`} onClick={() => setTab('manage')}>
                         Update Event Details &amp; SOPs
                     </button>
@@ -847,6 +851,10 @@ const SpocDashboard = () => {
                             </div>
                         )}
                     </section>
+                )}
+
+                {tab === 'unregistered' && (
+                    <SpocUnregistered token={session.token} scopeTitle={scopeTitle} subDept={session.sub_dept || ''} />
                 )}
 
                 {tab === 'manage' && draft && (

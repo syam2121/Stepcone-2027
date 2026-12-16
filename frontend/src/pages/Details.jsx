@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import "./Details.css";
-import FooterDetails from "../components/FooterDetails.jsx";
-import NavBar from "../components/Navbar.jsx";
+import FooterDetails from "../Components/FooterDetails.jsx";
+import NavBar from "../Components/Navbar.jsx";
 
-import PastGallery from '../components/PastGallery.jsx';
-import AboutJournal from '../components/AboutJournal.jsx';
+import PastGallery from '../Components/PastGallery.jsx';
+import AboutJournal from '../Components/AboutJournal.jsx';
 
 
 const Details = () => {

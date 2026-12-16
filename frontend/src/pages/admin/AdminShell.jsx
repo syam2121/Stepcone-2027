@@ -244,7 +244,7 @@ export default function AdminShell({
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
             </button>
-            <div className="ap-crumbs">
+            <div className="ap-crumbs" title={subtitle}>
               <span className="ap-crumb-group">{current?.group || 'Admin'}</span>
               <span className="ap-crumb-sep" aria-hidden="true">/</span>
               <span className="ap-crumb-page">{current?.label || title}</span>

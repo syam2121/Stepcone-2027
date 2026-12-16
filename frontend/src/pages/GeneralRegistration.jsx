@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import PaymentLoadingAnimation from '../components/PaymentLoadingAnimation.jsx';
-import Navbar from '../components/Navbar.jsx';
+import PaymentLoadingAnimation from '../Components/PaymentLoadingAnimation.jsx';
+import Navbar from '../Components/Navbar.jsx';
 import './GeneralRegistration.css';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { isGeneralRegistrationOpen } from '../utils/eventStatus.js';
