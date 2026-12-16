@@ -65,7 +65,8 @@ if (window.location.hash.startsWith('#/')) {
 
 // Render immediately with cached theme/config; sync server overrides in the background (0ms boot block)
 hydrateCachedOverrides();
-createRoot(document.getElementById('root')).render(
+// website switched OFF (index.html already replaced the page with the 500 screen): do not start the app
+if (!window.__scSiteOff && document.getElementById('root')) createRoot(document.getElementById('root')).render(
   <>
     <BrowserRouter basename={APP_BASE.replace(/\/$/, '')}>
       <ScrollToTop />

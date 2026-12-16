@@ -32,6 +32,12 @@ if ($action === 'treasurer_status') {
     out(['ok' => true, 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
 }
 
+// Public: is the website switched on? index.html asks this on every load, so the site stops even on a host
+// that ignores the .htaccess switch rule.
+if ($action === 'site_status') {
+    out(['ok' => true, 'site_on' => !is_file(FLAG_FILE)]);
+}
+
 // ---- Everything below needs a valid token ------------------------------
 require_auth($CFG);
 
@@ -49,6 +55,40 @@ if ($action === 'site') {
     }
     audit('SITE ' . ($on ? 'ON' : 'OFF'));
     out(['ok' => true, 'site_on' => !is_file(FLAG_FILE)]);
+}
+
+// Proof for the app: the server opens its own home page and one backend file the way a visitor would and reports
+// the HTTP codes. With the switch OFF both must be 500; with it ON the home page must be 200.
+if ($action === 'site_verify') {
+    $https = (($_SERVER['HTTPS'] ?? '') !== '' && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9.-]+(:\d+)?$/', $host)) fail('Unknown host', 400);
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $base = preg_replace('#/stepcone_backend/admin_api/[^/]*$#', '', $script);
+    $root = ($https ? 'https' : 'http') . '://' . $host . rtrim((string) $base, '/');
+    $probe = static function (string $url): int {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_NOBODY => false, CURLOPT_TIMEOUT => 8,
+                CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'StepconeAdmin-SiteCheck',
+                CURLOPT_HTTPHEADER => ['Cache-Control: no-cache']]);
+            curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            curl_close($ch);
+            return $code;
+        }
+        $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true, 'follow_location' => 0,
+            'header' => "User-Agent: StepconeAdmin-SiteCheck\r\nCache-Control: no-cache\r\n"]]);
+        @file_get_contents($url, false, $ctx, 0, 2048);
+        $hdr = $http_response_header ?? [];
+        return isset($hdr[0]) && preg_match('#\s(\d{3})\s#', $hdr[0] . ' ', $m) ? (int) $m[1] : 0;
+    };
+    $t = bin2hex(random_bytes(4));
+    out(['ok' => true, 'site_on' => !is_file(FLAG_FILE),
+        'home' => $probe($root . '/?sc_check=' . $t),
+        'page' => $probe($root . '/events?sc_check=' . $t),
+        'backend' => $probe($root . '/stepcone_backend/health.php?sc_check=' . $t)]);
 }
 
 if ($action === 'treasurer') {

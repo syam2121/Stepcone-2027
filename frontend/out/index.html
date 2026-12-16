@@ -4,6 +4,39 @@
 <head>
 
   <meta charset="UTF-8" />
+  <script>/* Website ON/OFF switch, second guard: the server already answers every page with HTTP 500 while the switch is OFF.
+     If a host ever ignores that rule, the page itself asks the admin API and shows the same 500 page instead of the website.
+     Checked on load and again whenever the tab comes back into view. */
+    (function () {
+      var url = "/stepcone/stepcone_backend/admin_api/index.php?action=site_status";
+      function paint() {
+        var d = document.documentElement, c = "<\/", m = [
+          "Internal Server Error", "h1",
+          "The server encountered an internal error or misconfiguration and was unable to complete your request.", "p",
+          "Please contact the server administrator and inform them of the time the error occurred, and anything you might have done that may have caused the error.", "p",
+          "More information about this error may be available in the server error log.", "p"], html = "";
+        for (var i = 0; i < m.length; i += 2) html += "<" + m[i + 1] + ">" + m[i] + c + m[i + 1] + ">";
+        d.className = ""; d.removeAttribute("data-theme"); d.removeAttribute("data-mode");
+        d.innerHTML = "<body style=\"font-family:'Times New Roman',serif;background:#fff;color:#000;margin:8px\">" + html + c + "body>";
+        document.title = "500 Internal Server Error";
+        d.style.visibility = "";
+      }
+      function off() {
+        window.__scSiteOff = true;
+        document.documentElement.style.visibility = "hidden";
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
+      }
+      function check() {
+        if (window.__scSiteOff || !window.fetch) return;
+        window.__scSiteCheck = fetch(url + "&t=" + Date.now(), { cache: "no-store", credentials: "omit" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (j && j.site_on === false) off(); })
+          .catch(function () {});
+      }
+      check();
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+    })();
+  </script>
   <script>/* every visit opens in the black (dark) theme; a switch to light lasts only for this visit (this tab) */document.documentElement.setAttribute("data-theme","classic");try{localStorage.removeItem("sc-theme");if(sessionStorage.getItem("sc-theme")==="light")document.documentElement.setAttribute("data-mode","light")}catch(e){}</script>
   <meta name="robots" content="index, follow" />
   <meta name="description" content="STEPCONE 2027, 19th edition: Genesis to Regenesis. National level student technical project and paper contest exhibition at GMRIT, 29 and 30 January 2027." />
@@ -172,7 +205,7 @@
     @media (max-width: 480px) { #boot .cr { bottom: 18px; font-size: .8rem; } #boot .sk { top: 12px; right: 12px; } }
     @media (prefers-reduced-motion: reduce) { #boot *, #boot { animation: none !important; transition: none !important; } #boot.quick .st { opacity: 1; } }
   </style>
-  <script type="module" crossorigin src="/stepcone/bundle/index-BUc6X1AV.js"></script>
+  <script type="module" crossorigin src="/stepcone/bundle/index-gCBlYiVK.js"></script>
   <link rel="modulepreload" crossorigin href="/stepcone/bundle/react-Drw_hj5y.js">
   <link rel="stylesheet" crossorigin href="/stepcone/bundle/index-DUygqI06.css">
 </head>

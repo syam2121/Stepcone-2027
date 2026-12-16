@@ -69,3 +69,15 @@ require_once __DIR__ . '/mail.php';
 // admin-panel data survives deployments (safe copy outside the website, restored automatically)
 require_once dirname(__DIR__) . '/utils/persist.php';
 sc_persist_tick();
+
+// Website ON/OFF switch, third guard: while the admin has the website OFF, every backend endpoint answers with the
+// same HTTP 500 page as the .htaccess rule (in case a host ignores that rule). Left open: the admin API (to turn the
+// site back on) and the payment return pages (a payment started before the switch still gets recorded).
+if (PHP_SAPI !== 'cli' && is_file(dirname(__DIR__) . '/admin_api/state/site_off.flag')) {
+    $scPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    if (!preg_match('#/admin_api/[^/]*$#i', $scPath)
+        && !preg_match('#/(easebuzz|gr_payment|bulk_payment)_(success|failure)\.php$#i', $scPath)) {
+        require dirname(__DIR__) . '/admin_api/site_off_500.php';
+        exit;
+    }
+}

@@ -17,9 +17,21 @@ Android app (Capacitor) + PHP admin API. Features: website ON/OFF switch, view /
 
 ## 2. Website OFF behaviour
 
-Turning the switch OFF creates `admin_api/state/site_off.flag`. The root `.htaccess` then answers every URL
-(pages, assets, all PHP endpoints) with a real **HTTP 500 "Internal Server Error"** page. Only `admin_api/` stays reachable,
-so you can turn the site back ON from the app. Requires Apache with `mod_rewrite` and `AllowOverride` enabled, and the site at `/stepcone/`.
+Turning the switch OFF creates `admin_api/state/site_off.flag`. Three independent guards then stop the whole website,
+the home page included:
+
+1. **Server rule** (`/stepcone/.htaccess`): every address (pages, assets, PHP) answers with a real
+   **HTTP 500 "Internal Server Error"** page. Two copies of the rule find the switch file in two different ways.
+2. **Backend**: every PHP endpoint (through `config/database.php`) answers with the same 500 page.
+3. **The page itself**: `index.html` asks `admin_api/index.php?action=site_status` on every load (and when a tab comes
+   back into view) and replaces the website with the same 500 page.
+
+Left open while OFF: `admin_api/` (so the app can turn the site back on) and the Easebuzz payment return pages
+(a payment started just before the switch is still recorded).
+
+After every switch change the app asks the server to open its own home page, an events page and a backend file and shows
+the HTTP codes ("Confirmed: every visitor now gets 500 ..."). If the server still sends the home page, the app says so:
+upload the newest `.htaccess` to the `/stepcone/` folder.
 
 ## 3. Build the APK
 
@@ -42,7 +54,7 @@ In the app, sign in with the website address (e.g. `https://gmrit.edu.in/stepcon
 
 ## What the app can do
 
-- **Website switch** (Android app only, not shown on the website version): ON/OFF. OFF = every visitor sees a real HTTP 500 "Internal Server Error".
+- **Dashboard** (first screen): big website ON/OFF switch with a live check of what visitors get, treasurer dashboard switch, Full admin panel button and shortcuts to the data screens. The switches are in the Android app only.
 - **Events**: per-event participants (view / search / edit / delete) and **Download all registrations (CSV)** including branch, gender and term.
 - **Teams** (per event): rename the team or change its payment status for all members at once, add a member by registered email, remove a member, delete the team. `Teamsize` is kept in sync automatically.
 - **Bulk registrations**: edit college / faculty / package / amount / status, edit, add or remove the students in the list, delete, and export one or all as CSV (one row per student).

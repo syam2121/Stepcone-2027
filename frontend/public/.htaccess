@@ -1,12 +1,21 @@
 # Site on/off switch.
 # While  stepcone_backend/admin_api/state/site_off.flag  exists (created by the admin panel / admin app),
-# every request except the admin API returns a real HTTP 500 "Internal Server Error".
+# every request except the admin API (and the payment return pages, so a payment already started is still recorded)
+# returns a real HTTP 500 "Internal Server Error".
 # The flag is looked up next to THIS file (the first two lines work out this folder from the request),
 # so it works whatever the hosting's document root is.
 RewriteEngine On
 RewriteCond $0#%{REQUEST_FILENAME} ^(.*)#(.*)\1$
 RewriteCond %2stepcone_backend/admin_api/state/site_off.flag -f
 RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/admin_api/ [NC]
+RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/(easebuzz|gr_payment|bulk_payment)_(success|failure)\.php$ [NC]
+RewriteRule ^.*$ /stepcone/stepcone_backend/admin_api/site_off_500.php [L]
+# Same rule again, finding the site folder by its name (/stepcone) in the file path, in case the lines above
+# cannot work the folder out on some host (for example for the bare home page address).
+RewriteCond %{REQUEST_FILENAME} ^(.*?/stepcone)(/|$)
+RewriteCond %1/stepcone_backend/admin_api/state/site_off.flag -f
+RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/admin_api/ [NC]
+RewriteCond %{REQUEST_URI} !^/stepcone/stepcone_backend/(easebuzz|gr_payment|bulk_payment)_(success|failure)\.php$ [NC]
 RewriteRule ^.*$ /stepcone/stepcone_backend/admin_api/site_off_500.php [L]
 
 # Clean addresses (/stepcone/login, /stepcone/events ...): any address that is not a real file or folder

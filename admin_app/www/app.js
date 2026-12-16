@@ -13,7 +13,7 @@
 
   var PER_PAGE = 25;
   var DEFAULT_SITE = 'https://gmrit.edu.in/stepcone';
-  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, version: null, refresh: null, siteOn: true, pollTimer: null };
+  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, version: null, refresh: null, siteOn: true, treasurerOn: true, verify: null, pollTimer: null };
 
   // ---------- tiny DOM helper (text via textContent: database values can never inject HTML) ----------
   function h(tag, attrs, kids) {
@@ -139,7 +139,7 @@
     var email = h('input', { type: 'text', id: 'email', autocomplete: 'username', autocapitalize: 'none', required: true });
     var pass = h('input', { type: 'password', id: 'pass', autocomplete: 'current-password', required: true });
     var err = h('div', { class: 'err', hidden: !msg }, msg || '');
-    var btn = h('button', { class: 'btn blue', type: 'submit', style: 'width:100%;margin-top:16px' }, 'Sign in');
+    var btn = h('button', { class: 'btn blue wide', type: 'submit', style: 'margin-top:18px' }, 'Sign in');
     var form = h('form', { class: 'logincard', onsubmit: function (e) {
       e.preventDefault();
       var s = site.value.trim();
@@ -149,7 +149,8 @@
         state.token = j.token; save('site', s); save('token', j.token); boot();
       }).catch(function (e2) { err.hidden = false; err.textContent = e2.message; btn.disabled = false; });
     } }, [
-      h('img', { src: 'logo.png', alt: '' }), h('h2', {}, 'STEPCONE ADMIN'),
+      h('img', { src: 'logo.png', alt: '' }), h('h2', {}, 'STEPCONE Admin'),
+      h('p', { class: 'login-sub' }, 'Website switch, registrations and downloads'),
       h('label', { for: 'site' }, 'Website address'), site,
       h('label', { for: 'email' }, 'Admin username'), email,
       h('label', { for: 'pass' }, 'Password'), pass, err, btn
@@ -158,62 +159,137 @@
   }
 
   // ---------- shell: top bar + sidebar + main ----------
-  var mainEl, sideEl, pillEl;
+  var mainEl, sideEl, chipEl;
   function setMain(node) { mainEl.replaceChildren(node); mainEl.scrollTop = 0; }
   function setActive(btn) {
     [].forEach.call(sideEl.querySelectorAll('.active'), function (b) { b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
     document.body.classList.remove('nav-open');
   }
-  function nav(label, cls, fn) {
-    var b = h('button', { class: cls });
+  function nav(label, cls, fn, key) {
+    var b = h('button', { class: cls, 'data-nav': key || null });
     b.textContent = label;
     b.addEventListener('click', function () { setActive(b); fn(); });
     return b;
   }
+  function go(key) { var b = sideEl && sideEl.querySelector('[data-nav="' + key + '"]'); if (b) b.click(); }
+  function siteHost() { return state.site.replace(/^https?:\/\//i, '').replace(/\/+$/, ''); }
+
+  // ---- website switch (Android app only), treasurer switch and the server-side check ----
   function refreshSiteState() {
-    if (!native) return; // the website on/off switch exists only in the Android app
-    api('status').then(function (j) { state.siteOn = j.site_on; drawPill(); }).catch(function () { /* ignore */ });
+    if (!native) return Promise.resolve(); // the website on/off switch exists only in the Android app
+    return api('status').then(function (j) { state.siteOn = j.site_on; state.treasurerOn = j.treasurer_on; drawChip(); drawSwitches(); })
+      .catch(function () { /* ignore */ });
   }
-  // The complete website admin panel (every tab: registrations, certificates, events and fees, people, referrals, mail pool,
-  // treasurer switch...) opened inside the app. It needs the website to be ON; the switch above always works.
-  var fullEl;
-  function fullBtn() {
-    fullEl = h('button', { class: 'tbtn full', onclick: function () {
-      if (!state.siteOn) { toast('The website is OFF. Turn it ON to open the full admin panel.'); return; }
-      location.href = state.site.replace(/\/+$/, '') + '/admin';
-    } }, 'Full admin panel');
-    return fullEl;
+  function drawChip() {
+    if (!chipEl) return;
+    chipEl.className = 'chip ' + (state.siteOn ? 'on' : 'off');
+    chipEl.replaceChildren(h('i', { class: 'dot' }), h('span', {}, state.siteOn ? 'Website live' : 'Website OFF'));
   }
-  function drawPill() {
-    var sw = h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Website on or off' });
-    sw.checked = state.siteOn;
-    sw.addEventListener('change', function () {
-      var want = sw.checked;
-      if (!want && !confirm('Turn the website OFF?\n\nEvery visitor will see a "500 Internal Server Error" page until you turn it back on.')) { sw.checked = true; return; }
-      sw.disabled = true;
-      api('site', { body: { on: want } }).then(function (j) { state.siteOn = j.site_on; toast(j.site_on ? 'Website is ON' : 'Website is OFF'); drawPill(); })
-        .catch(function (e) { toast(e.message); sw.checked = !want; sw.disabled = false; });
+  function verifyText(v) {
+    if (!v) return { cls: 'wait', text: 'Checking what visitors see…' };
+    if (v.error) return { cls: 'warn', text: 'Could not run the check: ' + v.error };
+    var codes = 'Home page ' + (v.home || '?') + ' · Events page ' + (v.page || '?') + ' · Backend ' + (v.backend || '?');
+    if (!v.home) return { cls: 'warn', text: 'The server could not open its own home page to check (' + codes + '). Open the website in a browser to confirm.' };
+    if (!v.site_on) {
+      if (v.home === 500 && v.page === 500 && v.backend === 500) return { cls: 'good', text: 'Confirmed: every visitor now gets "500 Internal Server Error". ' + codes };
+      return { cls: 'warn', text: 'The server still sends the website (' + codes + '). Visitors are still stopped by the check built into the page, but upload the newest .htaccess file to the /stepcone/ folder so the server stops it too.' };
+    }
+    if (v.home === 200) return { cls: 'good', text: 'Confirmed: the website is open. ' + codes };
+    return { cls: 'warn', text: 'The switch is ON but the home page answered ' + v.home + '. ' + codes };
+  }
+  function runVerify() {
+    if (!native) return;
+    state.verify = null; drawSwitches();
+    api('site_verify').then(function (j) { state.verify = j; state.siteOn = j.site_on; drawChip(); drawSwitches(); })
+      .catch(function (e) { state.verify = { error: e.message }; drawSwitches(); });
+  }
+  function askSwitch(want) {
+    var bg = sheet(want ? 'Turn the website ON?' : 'Turn the website OFF?', h('div', {}, [
+      h('p', { class: 'muted' }, want
+        ? 'Visitors can open every page again and registrations and payments start working.'
+        : 'Every page of the website, the home page included, will show "500 Internal Server Error" to every visitor, and sign-ups, registrations and payments stop. Only this app keeps working, so you can turn it back on.'),
+      h('div', { class: 'btnrow' }, [
+        h('button', { class: 'btn light', onclick: function () { bg.remove(); } }, 'Cancel'),
+        h('button', { class: 'btn ' + (want ? 'green' : 'red'), onclick: function (e) {
+          e.target.disabled = true;
+          api('site', { body: { on: want } }).then(function (j) {
+            bg.remove(); state.siteOn = j.site_on; drawChip(); toast(j.site_on ? 'Website is ON' : 'Website is OFF');
+            runVerify();
+          }).catch(function (err) { e.target.disabled = false; toast(err.message); });
+        } }, want ? 'Turn ON' : 'Turn OFF')
+      ])
+    ]));
+  }
+  function setTreasurer(want) {
+    api('treasurer', { body: { on: want } }).then(function (j) { state.treasurerOn = j.treasurer_on; drawSwitches(); toast('Treasurer dashboard ' + (j.treasurer_on ? 'ON' : 'OFF')); })
+      .catch(function (e) { toast(e.message); });
+  }
+  var switchBox;
+  function drawSwitches() {
+    if (!switchBox || !switchBox.isConnected) return;
+    var on = state.siteOn, v = verifyText(state.verify);
+    var siteCard = h('section', { class: 'hero ' + (on ? 'on' : 'off') }, [
+      h('div', { class: 'hero-top' }, [
+        h('div', {}, [
+          h('div', { class: 'eyebrow' }, 'Website · ' + siteHost()),
+          h('div', { class: 'hero-state' }, [h('i', { class: 'dot' }), on ? 'Live' : 'Switched OFF']),
+          h('p', { class: 'hero-sub' }, on ? 'Visitors can open the site, register and pay.' : 'Every page shows "500 Internal Server Error". Registrations and payments are stopped.')
+        ]),
+        h('button', { class: 'bigswitch', role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': 'Website on or off', onclick: function () { askSwitch(!on); } }, h('span'))
+      ]),
+      h('div', { class: 'verify ' + v.cls }, [h('span', {}, v.text), h('button', { class: 'linkbtn', onclick: runVerify }, 'Check again')]),
+      h('button', { class: 'btn ' + (on ? 'red' : 'green') + ' wide', onclick: function () { askSwitch(!on); } }, on ? 'Turn website OFF' : 'Turn website ON')
+    ]);
+    var tOn = state.treasurerOn !== false;
+    var treas = h('section', { class: 'panel row' }, [
+      h('div', {}, [h('div', { class: 'panel-title' }, 'Treasurer dashboard'), h('div', { class: 'muted' }, tOn ? 'ON: the /treasurer page works for admins.' : 'OFF: the /treasurer page shows a blank page.')]),
+      h('button', { class: 'minis ' + (tOn ? 'on' : ''), role: 'switch', 'aria-checked': tOn ? 'true' : 'false', 'aria-label': 'Treasurer dashboard on or off', onclick: function () { setTreasurer(!tOn); } }, h('span'))
+    ]);
+    var full = h('section', { class: 'panel row' }, [
+      h('div', {}, [h('div', { class: 'panel-title' }, 'Full admin panel'), h('div', { class: 'muted' }, on ? 'Every tab of the website admin: registrations, certificates, events and fees, settings…' : 'Needs the website ON.')]),
+      h('button', { class: 'btn blue', disabled: !on, onclick: function () { location.href = state.site.replace(/\/+$/, '') + '/admin'; } }, 'Open')
+    ]);
+    switchBox.replaceChildren(siteCard, treas, full);
+  }
+
+  // ---- dashboard: first screen ----
+  function viewDashboard() {
+    state.refresh = null;
+    switchBox = h('div', { class: 'switches' });
+    var tiles = [
+      ['All events data', 'Every registration, all events', 'all'],
+      ['Internal students', 'GMRIT sign-ups', 'internal'],
+      ['External students', 'Other colleges', 'external'],
+      ['Bulk registrations', 'College packages', 'bulk'],
+      ['Department counts', 'Registrations per department', 'dept']
+    ].map(function (t) {
+      return h('button', { class: 'tile', onclick: function () { go(t[2]); } }, [h('b', {}, t[0]), h('span', {}, t[1])]);
     });
-    pillEl.className = 'pill' + (state.siteOn ? '' : ' off');
-    var fb = document.querySelector('.fullbar'); if (fb) { fb.classList.toggle('disabled', !state.siteOn); fb.textContent = state.siteOn ? 'Open the full admin panel  →' : 'Full admin panel: turn the website ON first'; }
-    if (fullEl) { fullEl.classList.toggle('disabled', !state.siteOn); fullEl.title = state.siteOn ? 'Open every admin tab' : 'Turn the website ON first'; }
-    pillEl.replaceChildren(h('span', {}, 'Website '), h('span', { class: 'state' }, state.siteOn ? 'ON' : 'OFF'), h('label', { class: 'switch', style: 'margin:0' }, [sw, h('span')]));
+    setMain(h('div', { class: 'dash' }, [
+      h('h1', {}, 'Dashboard'),
+      native ? switchBox : h('p', { class: 'note' }, 'The website ON/OFF switch is only in the Android app.'),
+      h('h2', { class: 'sec' }, 'Data'),
+      h('div', { class: 'tiles' }, tiles)
+    ]));
+    if (native) { drawSwitches(); refreshSiteState().then(function () { if (!state.verify) runVerify(); }); }
   }
 
   function boot() {
-    pillEl = h('div', { class: 'pill' });
+    chipEl = native ? h('button', { class: 'chip', onclick: function () { go('dash'); } }) : null;
     var top = h('header', { class: 'topbar' }, [
-      h('button', { class: 'burger', 'aria-label': 'Menu', onclick: function () { document.body.classList.toggle('nav-open'); } }, '☰'),
-      h('img', { src: 'logo.png', alt: '' }), h('span', { class: 'brand' }, 'STEPCONE ADMIN'), h('span', { class: 'spacer' }),
-      native ? pillEl : null, native ? fullBtn() : null, h('button', { class: 'tbtn', onclick: logout }, 'Sign out')
+      h('button', { class: 'burger', 'aria-label': 'Menu', onclick: function () { document.body.classList.toggle('nav-open'); } }, h('span')),
+      h('img', { src: 'logo.png', alt: '' }),
+      h('div', { class: 'brand' }, [h('b', {}, 'STEPCONE'), h('small', {}, 'Admin')]),
+      h('span', { class: 'spacer' }),
+      chipEl,
+      h('button', { class: 'tbtn', onclick: logout }, 'Sign out')
     ]);
     sideEl = h('nav', { class: 'side', 'aria-label': 'Index' });
     mainEl = h('main', { class: 'main' });
-    // on a phone the top bar is too narrow for the button: a full-width bar under it instead
-    var fullBar = native ? h('button', { class: 'fullbar', onclick: function () { if (fullEl) fullEl.click(); } }, 'Open the full admin panel  →') : null;
-    app.replaceChildren(top, fullBar, h('div', { class: 'layout' }, [sideEl, mainEl]));
-    if (native) { drawPill(); refreshSiteState(); }
+    var scrim = h('div', { class: 'scrim', onclick: function () { document.body.classList.remove('nav-open'); } });
+    app.replaceChildren(top, h('div', { class: 'layout' }, [sideEl, scrim, mainEl]));
+    if (native) drawChip();
     buildSidebar();
     startPoll();
     var first = sideEl.querySelector('[data-first]');
@@ -223,16 +299,14 @@
   var CATS = [['signature', 'Signature Events'], ['frontline', 'Frontline Events'], ['onsite', 'Onsite Events'], ['workshops', 'Workshops']];
   function buildSidebar() {
     var s = sideEl;
-    s.replaceChildren(h('div', { class: 'idx' }, 'Index'));
-    var r1 = h('div', { class: 'row2' }, [
-      nav('Internal', 'sbtn', function () { viewUsers('gmrit', 'Internal'); }),
-      nav('External', 'sbtn', function () { viewUsers('non_gmrit', 'External'); }),
-      nav('Bulk Registrations', 'sbtn', viewBulk)
-    ]);
-    s.appendChild(r1);
-    var all = nav('All Events Data', 'sitem', function () { viewParticipants('allevents'); });
-    all.setAttribute('data-first', '1');
-    s.appendChild(h('div', { style: 'margin-top:10px' }, [all, nav('Departmental Event Count', 'sitem', viewDeptCounts)]));
+    var dash = nav('Dashboard', 'sitem home', viewDashboard, 'dash');
+    dash.setAttribute('data-first', '1');
+    s.replaceChildren(dash, h('h3', {}, 'Registrations'),
+      nav('All events data', 'sitem', function () { viewParticipants('allevents'); }, 'all'),
+      nav('Internal students', 'sitem', function () { viewUsers('gmrit', 'Internal'); }, 'internal'),
+      nav('External students', 'sitem', function () { viewUsers('non_gmrit', 'External'); }, 'external'),
+      nav('Bulk registrations', 'sitem', viewBulk, 'bulk'),
+      nav('Department counts', 'sitem', viewDeptCounts, 'dept'));
 
     fetch('events.json').then(function (r) { return r.json(); }).then(function (j) {
       state.eventsJson = j;
