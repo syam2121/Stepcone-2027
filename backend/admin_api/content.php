@@ -96,6 +96,20 @@ function content_validate(string $name, $data): void
                 if (!is_array($t) || (int) ($t['min'] ?? 0) < 2 || (float) ($t['percent'] ?? 0) <= 0 || (float) ($t['percent'] ?? 0) >= 100) fail('Each bulk discount needs "min" (2 or more students) and "percent" (1-99)');
             }
         }
+        if (array_key_exists('studentBodies', $data)) {
+            $sb = $data['studentBodies'];
+            if (!is_array($sb) || ($sb !== [] && array_keys($sb) !== range(0, count($sb) - 1))) fail('"studentBodies" must be a list');
+            if (count($sb) > 60) fail('At most 60 student body logos');
+            foreach ($sb as $i => $b) {
+                $n = $i + 1;
+                if (!is_array($b)) fail("Student body $n is not valid");
+                $logo = trim((string) ($b['logo'] ?? ''));
+                $link = trim((string) ($b['link'] ?? ''));
+                if (!preg_match('#^(Assets/|/stepcone/)[A-Za-z0-9_./ -]+\.webp$#', $logo) || strpos($logo, '..') !== false) fail("Student body $n: the logo must be a WebP picture uploaded from this panel");
+                if ($link !== '' && !preg_match('#^https?://\S+$#i', $link)) fail("Student body $n: the link must start with https:// (or leave it empty)");
+                if (mb_strlen((string) ($b['name'] ?? '')) > 80) fail("Student body $n: the name is too long");
+            }
+        }
         if (array_key_exists('crewButtons', $data)) {
             if (!is_array($data['crewButtons'])) fail('"crewButtons" must be an object');
             foreach ($data['crewButtons'] as $bk => $bv) {

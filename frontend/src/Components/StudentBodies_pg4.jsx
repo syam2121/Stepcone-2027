@@ -1,24 +1,23 @@
 import { useEffect, useRef } from 'react';
 import { isLiteChosen } from '../utils/lite.js';
+import { useContentVersion } from '../utils/contentOverride.js';
+import { studentBodies, logoUrl, safeLink } from '../utils/studentBodies.js';
 import './StudentBodies.css';
 
-const ISTE = 'https://www.instagram.com/_iste_gmrit?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==';
-const EDC = 'https://www.instagram.com/edc_gmrit_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==';
-const ACM = 'https://www.instagram.com/acm_gmrit?evlk=emUwdmxqc2Rhd2xw';
-
-// each logo is one .incircleN class (its picture is set in MainPage.css)
-const ROW_A = [{ n: 2, href: ISTE }, { n: 6, href: EDC }, { n: 1 }, { n: 5, href: ACM }, { n: 9 }];
-const ROW_B = [{ n: 3 }, { n: 4 }, { n: 7 }, { n: 8, href: EDC }, { n: 10 }];
-
+// The logos and their links come from Admin > Settings > Student Bodies logos (siteConfig.json -> studentBodies).
 const DRIFT = 14;       // pixels per second the rows move on their own (slow)
 const SCROLL = 0.35;    // pixels the rows move for every pixel you scroll
 
-const Circle = ({ n, href, hidden }) => {
+const Circle = ({ name, logo, link, hidden }) => {
+  const href = safeLink(link);
   const circle = (
-    <div className="circle"><div className={`incircle${n} incircle`} /></div>
+    <div className="circle">
+      <div className="incircle sb-logo" role={hidden || href ? undefined : 'img'} aria-label={hidden || href ? undefined : name || undefined}
+        style={{ backgroundImage: `url("${logoUrl(logo).replace(/"/g, '%22')}")` }} />
+    </div>
   );
   return href
-    ? <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined} aria-label={hidden ? undefined : 'Instagram'}>{circle}</a>
+    ? <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined} aria-label={hidden ? undefined : (name || 'Student body')}>{circle}</a>
     : circle;
 };
 
@@ -27,7 +26,7 @@ const Row = ({ items, dir }) => (
     <div className="sb-track">
       {[0, 1, 2].map((copy) => (
         <div className="sb-set" key={copy} aria-hidden={copy > 0 ? 'true' : undefined}>
-          {items.map((it) => <Circle key={it.n} {...it} hidden={copy > 0} />)}
+          {items.map((it, i) => <Circle key={`${i}-${it.logo}`} {...it} hidden={copy > 0} />)}
         </div>
       ))}
     </div>
@@ -38,6 +37,12 @@ const Row = ({ items, dir }) => (
 // the top row to the left and the bottom row to the right when you scroll down, the other way when you scroll up.
 const StudentBodies_pg4 = () => {
   const rootRef = useRef(null);
+  const contentVer = useContentVersion();
+  const list = studentBodies();
+  // two rows: the first half on top, the rest below
+  const half = Math.ceil(list.length / 2);
+  const rowA = list.slice(0, half);
+  const rowB = list.slice(half);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -83,7 +88,9 @@ const StudentBodies_pg4 = () => {
     io.observe(root);
     window.addEventListener('resize', measure);
     return () => { io.disconnect(); window.removeEventListener('resize', measure); cancelAnimationFrame(raf); };
-  }, []);
+  }, [contentVer, list.length]);
+
+  if (!list.length) return null;
 
   return (
     <section className='bodies-main' aria-labelledby='sb-title'>
@@ -93,8 +100,8 @@ const StudentBodies_pg4 = () => {
         </div>
       </div>
       <div className='sb-marquee' ref={rootRef}>
-        <Row items={ROW_A} dir={-1} />
-        <Row items={ROW_B} dir={1} />
+        <Row items={rowA} dir={-1} />
+        {rowB.length > 0 && <Row items={rowB} dir={1} />}
       </div>
     </section>
   );

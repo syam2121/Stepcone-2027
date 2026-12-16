@@ -6,6 +6,24 @@ import { resolveRuleBookUrl } from '../../utils/exportTools.js';
 import { posterFor } from '../../utils/eventPosters.js';
 import { refreshContentOverrides } from '../../utils/contentOverride.js';
 import { PASS_DEFAULTS } from '../../utils/passPrices.js';
+import { DEFAULT_STUDENT_BODIES, logoUrl } from '../../utils/studentBodies.js';
+
+// Any picture the browser can open -> WebP (max 512 px on the longest side, transparency kept).
+const toWebp = (file) => new Promise((resolve, reject) => {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 512 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob((b) => (b && b.type === 'image/webp' ? resolve(b) : reject(new Error('nowebp'))), 'image/webp', 0.9);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('badimage')); };
+  img.src = url;
+});
 
 const ADMIN_API = `${BASE}stepcone_backend/admin_api/index.php`;
 const DEPTS = ['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
@@ -166,6 +184,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
         setCfg({
           ...cfgRes.data.data,
           helpDesk: Array.isArray(cfgRes.data.data.helpDesk) ? cfgRes.data.data.helpDesk : DEFAULT_HELP_DESK,
+          studentBodies: Array.isArray(cfgRes.data.data.studentBodies) ? cfgRes.data.data.studentBodies : DEFAULT_STUDENT_BODIES,
           theme: { ...DEFAULT_CFG.theme, ...(cfgRes.data.data.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(cfgRes.data.data.passPrices || {}) },
           registrations: {
@@ -179,6 +198,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
         setCfg({
           ...bundled,
           helpDesk: Array.isArray(bundled.helpDesk) ? bundled.helpDesk : DEFAULT_HELP_DESK,
+          studentBodies: Array.isArray(bundled.studentBodies) ? bundled.studentBodies : DEFAULT_STUDENT_BODIES,
           theme: { ...DEFAULT_CFG.theme, ...(bundled.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(bundled.passPrices || {}) },
           registrations: {
@@ -217,9 +237,21 @@ const AdminSettings = ({ focusEvent = '' }) => {
       notify(`Help desk: every row needs a name and a phone number with at least 10 digits${badDesk.name ? ` (check ${badDesk.name})` : ''}.`, 'error');
       return;
     }
+    const bodies = (cfg.studentBodies || []).map((b) => ({ name: String(b.name || '').trim(), logo: String(b.logo || '').trim(), link: String(b.link || '').trim() }))
+      .filter((b) => b.name || b.logo || b.link);
+    const noLogo = bodies.find((b) => !b.logo);
+    if (noLogo) {
+      notify(`Student bodies: upload a logo for ${noLogo.name || 'every row'} (or remove the row).`, 'error');
+      return;
+    }
+    const badLink = bodies.find((b) => b.link && !/^https?:\/\/\S+$/i.test(b.link));
+    if (badLink) {
+      notify(`Student bodies: the link for ${badLink.name || 'a logo'} must start with https:// (or leave it empty).`, 'error');
+      return;
+    }
     setSavingCfg(true);
     try {
-      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk }, rev: cfgRev });
+      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies }, rev: cfgRev });
       if (r.data?.ok) {
         setCfgRev(r.data.rev);
         refreshContentOverrides(true);
@@ -304,6 +336,37 @@ const AdminSettings = ({ focusEvent = '' }) => {
     patchEvent(catIndex, deptIndex, evIndex, patch);
     setEditDraft((prev) => (prev && prev.origName === evName ? { ...prev, ...patch } : prev));
     refreshContentOverrides(true);
+  };
+
+  const [uploadingLogo, setUploadingLogo] = useState(-1);
+  const setBody = (i, patch) => setCfg((prev) => ({ ...prev, studentBodies: (prev.studentBodies || []).map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
+  const uploadBodyLogo = async (i, file) => {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { notify('Choose a picture file (PNG, JPG, WebP, SVG…).', 'error'); return; }
+    setUploadingLogo(i);
+    try {
+      let webp;
+      try {
+        webp = await toWebp(file);
+      } catch (e) {
+        notify(e.message === 'nowebp' ? 'This browser cannot make WebP pictures. Please use Chrome or Edge.' : 'Could not open that picture.', 'error');
+        setUploadingLogo(-1);
+        return;
+      }
+      const fd = new FormData();
+      fd.append('name', (cfg.studentBodies?.[i]?.name || 'logo'));
+      fd.append('logo_file', webp, 'logo.webp');
+      const r = await axios.post(`${BASE}stepcone_backend/sc_upload_logo.php`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      if (r.data?.status === 'success' && r.data.url) {
+        setBody(i, { logo: r.data.url });
+        notify(`Logo converted to WebP (${Math.max(1, Math.round(webp.size / 1024))} KB). Press Save Site Configuration to publish it.`, 'ok');
+      } else {
+        notify(r.data?.message || 'Logo upload failed.', 'error');
+      }
+    } catch (e) {
+      notify(e?.response?.data?.message || 'Logo upload failed.', 'error');
+    }
+    setUploadingLogo(-1);
   };
 
   const uploadAdminSop = async (catIndex, deptIndex, evIndex, eventName, file) => {
@@ -756,6 +819,39 @@ const AdminSettings = ({ focusEvent = '' }) => {
           {(cfg.helpDesk || []).length === 0 && <p className="cd-sub">No numbers: the footer will show only the email addresses.</p>}
           <button type="button" className="cd-btn cd-btn--ghost" style={{ marginTop: 4 }}
             onClick={() => setCfg({ ...cfg, helpDesk: [...(cfg.helpDesk || []), { name: '', role: '', phone: '' }] })}>+ Add number</button>
+        </div>
+
+        <div className="cd-sublist-box">
+          <strong>Home Page: Student Bodies Logos</strong>
+          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>The round logos in &quot;Our Professional Student Bodies&quot; on the home page (first half in the top row, the rest below). Upload any PNG / JPG / WebP / SVG: it is converted to WebP automatically. The link opens when a visitor taps the logo (Instagram, website…); leave it empty for no link. Edit, then press Save Site Configuration.</p>
+          {(cfg.studentBodies || []).map((b, i) => (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px minmax(120px,.9fr) minmax(180px,1.6fr) auto', gap: 8, alignItems: 'end', marginBottom: 10 }}>
+              <div style={{ width: 56, height: 56, borderRadius: '50%', border: '1px solid var(--ap-border, #cbd5e1)', background: `#fff ${b.logo ? `url("${logoUrl(b.logo)}")` : ''} center / contain no-repeat` }}
+                role="img" aria-label={b.logo ? `${b.name || 'Logo'} preview` : 'No logo yet'} />
+              <label htmlFor={`sb-name-${i}`} style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+                Name
+                <input id={`sb-name-${i}`} name={`sb_name_${i}`} value={b.name || ''} placeholder="ISTE" onChange={(e) => setBody(i, { name: e.target.value })} />
+              </label>
+              <label htmlFor={`sb-link-${i}`} style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+                Link (button)
+                <input id={`sb-link-${i}`} name={`sb_link_${i}`} type="url" value={b.link || ''} placeholder="https://www.instagram.com/…" onChange={(e) => setBody(i, { link: e.target.value })} />
+              </label>
+              <div className="cd-actions" style={{ gap: 4, flexWrap: 'wrap' }}>
+                <label className="cd-btn cd-btn--ghost" style={{ padding: '6px 9px', cursor: uploadingLogo === i ? 'wait' : 'pointer' }}>
+                  {uploadingLogo === i ? 'Converting…' : b.logo ? 'Change logo' : 'Upload logo'}
+                  <input type="file" accept="image/*" hidden disabled={uploadingLogo !== -1}
+                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; uploadBodyLogo(i, f); }} />
+                </label>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '6px 9px' }} disabled={i === 0} aria-label={`Move ${b.name || 'logo'} up`}
+                  onClick={() => { const l = [...cfg.studentBodies]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; setCfg({ ...cfg, studentBodies: l }); }}>↑</button>
+                <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 9px' }} aria-label={`Remove ${b.name || 'logo'}`}
+                  onClick={() => setCfg({ ...cfg, studentBodies: cfg.studentBodies.filter((_, j) => j !== i) })}>Remove</button>
+              </div>
+            </div>
+          ))}
+          {(cfg.studentBodies || []).length === 0 && <p className="cd-sub">No logos: the section is hidden on the home page.</p>}
+          <button type="button" className="cd-btn cd-btn--ghost" style={{ marginTop: 4 }}
+            onClick={() => setCfg({ ...cfg, studentBodies: [...(cfg.studentBodies || []), { name: '', logo: '', link: '' }] })}>+ Add logo</button>
         </div>
 
         <div className="cd-sublist-box">

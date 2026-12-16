@@ -60,5 +60,57 @@
       "role": "Joint Secretary 4",
       "phone": "+91 94942 75867"
     }
+  ],
+  "studentBodies": [
+    {
+      "name": "ISTE",
+      "logo": "Assets/stud_chapterLogos/csi.webp",
+      "link": "https://www.instagram.com/_iste_gmrit?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+    },
+    {
+      "name": "EDC",
+      "logo": "Assets/stud_chapterLogos/iste.webp",
+      "link": "https://www.instagram.com/edc_gmrit_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+    },
+    {
+      "name": "CSI",
+      "logo": "Assets/stud_chapterLogos/acm.webp",
+      "link": ""
+    },
+    {
+      "name": "ACM",
+      "logo": "Assets/stud_chapterLogos/acm-w.webp",
+      "link": "https://www.instagram.com/acm_gmrit?evlk=emUwdmxqc2Rhd2xw"
+    },
+    {
+      "name": "IE (India)",
+      "logo": "Assets/stud_chapterLogos/ie.webp",
+      "link": ""
+    },
+    {
+      "name": "IEEE",
+      "logo": "Assets/stud_chapterLogos/iiche.webp",
+      "link": ""
+    },
+    {
+      "name": "SAEINDIA",
+      "logo": "Assets/stud_chapterLogos/saeindia.webp",
+      "link": ""
+    },
+    {
+      "name": "IETE",
+      "logo": "Assets/stud_chapterLogos/iete.webp",
+      "link": ""
+    },
+    {
+      "name": "IIC",
+      "logo": "Assets/stud_chapterLogos/iic.webp",
+      "link": "https://www.instagram.com/edc_gmrit_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+    },
+    {
+      "name": "IGBC",
+      "logo": "Assets/stud_chapterLogos/igbc.webp",
+      "link": ""
+    }
   ]
 }
