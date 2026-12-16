@@ -314,8 +314,11 @@ const SpocDashboard = () => {
         const cols = ['S.No', 'Event Name', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
         const data = filteredRows.map((r, i) => [
             i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
-            r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
-            r.Branch || '—', r.Term || '—', r.amount || '0',
+            /^FREEWS-/i.test(String(r.TransId || ''))
+                ? `${r.College || 'External'} - External Free Promotion`
+                : r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
+            r.Branch || '—', r.Term || '—',
+            /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount || '0',
             Number(r.attended) === 1 ? 'Present' : 'Absent',
         ]);
         const label = eventFilter === 'ALL' ? (session?.dept || 'Department') : eventFilter;

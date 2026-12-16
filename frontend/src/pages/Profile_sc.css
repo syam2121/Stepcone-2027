@@ -97,3 +97,19 @@ html[data-theme="classic"]:not([data-mode="light"]) .pf-error { color: #fecaca; 
 .pf-bill-btn:hover { background: rgba(46, 139, 87, .22); }
 html[data-theme="classic"]:not([data-mode="light"]) .pf-bill-pass,
 html[data-theme="classic"]:not([data-mode="light"]) .pf-bill-btn { color: #86efac; border-color: rgba(134, 239, 172, .35); background: rgba(46, 139, 87, .2); }
+
+/* Free workshop with the General Pass: reminder card + confirmed note */
+.pf-free { max-width: 960px; margin: 0 auto 18px; padding: 16px 18px; border-radius: 16px; background: #fff7e6; color: #3f2d00; border: 1px solid #f5c26b; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between; }
+.pf-free-text { display: grid; gap: 4px; flex: 1 1 320px; }
+.pf-free-text span { font-size: .9rem; }
+.pf-free-pick { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 340px; }
+.pf-free-pick select { flex: 1 1 220px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #d9a441; background: #ffffff; color: #1f2937; font: inherit; }
+.pf-free-btn { width: auto; flex: 0 0 auto; background: #b45309; color: #ffffff; border-color: #b45309; }
+.pf-free-btn:hover:not(:disabled) { background: #92400e; color: #ffffff; }
+.pf-free-done { max-width: 960px; margin: 0 auto 18px; padding: 10px 16px; border-radius: 12px; background: rgba(52, 211, 153, .14); border: 1px solid rgba(16, 185, 129, .35); text-align: center; }
+.pf-tag--free { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+html[data-theme="classic"]:not([data-mode="light"]) .pf-free { background: #2a1f0a; color: #fde7b0; border-color: rgba(245, 194, 107, .45); }
+html[data-theme="classic"]:not([data-mode="light"]) .pf-free-pick select { background: #07161d; color: #e9f3f1; border-color: rgba(245, 194, 107, .45); }
+html[data-theme="classic"]:not([data-mode="light"]) .pf-free-btn { background: #d97706; border-color: #d97706; color: #ffffff; }
+html[data-theme="classic"]:not([data-mode="light"]) .pf-free-done { color: #a7f3d0; }
+html[data-theme="classic"]:not([data-mode="light"]) .pf-tag--free { background: rgba(251, 191, 36, .2); color: #fde68a; border-color: rgba(251, 191, 36, .4); }

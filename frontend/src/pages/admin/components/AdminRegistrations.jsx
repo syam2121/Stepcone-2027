@@ -586,10 +586,10 @@ export default function AdminRegistrations({ preset }) {
         r.mobile,
         r.Branch || r.branch || '-',
         r.Term || r.term || '-',
-        String(r.Affiliated) === '1' ? 'Internal' : 'External',
+        /^FREEWS-/i.test(String(r.TransId || '')) ? 'External - Free Promotion' : String(r.Affiliated) === '1' ? 'Internal' : 'External',
         r.Teamname || '-',
         r.teamId || '-',
-        r.amount ?? 0,
+        /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount ?? 0,
         r.TransId || '-',
         Number(r.attended || 0) ? 'Present' : 'No',
       ]);
@@ -1028,7 +1028,7 @@ export default function AdminRegistrations({ preset }) {
                         <td>{r.Branch || r.branch || '-'} / {r.Term || r.term || '-'}</td>
                         <td>
                           <span className={`cd-badge ${String(r.Affiliated) === '1' ? 'cd-badge--ok' : 'cd-badge--pending'}`}>
-                            {String(r.Affiliated) === '1' ? 'Internal' : 'External'}
+                            {String(r.Affiliated) === '1' ? 'Internal' : /^FREEWS-/i.test(String(r.TransId || '')) ? 'External · Free promo' : 'External'}
                           </span>
                         </td>
                         <td>{r.Teamname || '-'} {r.teamId ? `(${r.teamId})` : ''}</td>

@@ -8,6 +8,8 @@ import ThermalBillModal from '../Components/ui/ThermalBillModal';
 import './Profile_sc.css';
 
 const STATUS = { success: 'Confirmed', pending: 'Pending', failed: 'Failed' };
+// free workshop that comes with the General Pass (see stepcone_backend/free_workshop.php)
+const isFreeWs = (ev) => /^FREEWS-/i.test(String(ev?.TransId || ''));
 
 // Your account details and the events you have registered for.
 const Profile = () => {
@@ -17,6 +19,10 @@ const Profile = () => {
     const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState(false);
     const [billModal, setBillModal] = useState(null);
+    const [freeWs, setFreeWs] = useState(null); // { eligible, claimed, workshops }
+    const [freePick, setFreePick] = useState('');
+    const [freeBusy, setFreeBusy] = useState(false);
+    const [eventsReload, setEventsReload] = useState(0);
 
     useEffect(() => {
         try {
@@ -101,7 +107,37 @@ const Profile = () => {
                 }
             });
         return () => { cancelled = true; };
-    }, [email]);
+    }, [email, eventsReload]);
+
+    const isExternalPaid = !!userData?.user && String(userData.user.affiliated) === '0'
+        && !!userData.user.paid_amount && Number(userData.user.paid_amount) > 0;
+    useEffect(() => {
+        if (!isExternalPaid) return undefined;
+        let cancelled = false;
+        axios.get(`${BASE}stepcone_backend/free_workshop.php`)
+            .then((res) => { if (!cancelled && res.data?.ok) setFreeWs(res.data); })
+            .catch(() => { /* the card simply stays hidden */ });
+        return () => { cancelled = true; };
+    }, [isExternalPaid, eventsReload]);
+
+    const claimFreeWorkshop = async () => {
+        if (!freePick) { notify('Choose a workshop first.', 'error'); return; }
+        if (!window.confirm(`Use your free workshop for "${freePick}"? This cannot be changed later.`)) return;
+        setFreeBusy(true);
+        try {
+            const res = await axios.post(`${BASE}stepcone_backend/free_workshop.php`, { eventName: freePick });
+            if (res.data?.ok) {
+                notify(`You are registered for ${freePick} — free with your pass.`, 'ok');
+                setFreePick('');
+                setEventsReload((n) => n + 1);
+            } else {
+                notify(res.data?.error || 'Could not register you. Please try again.', 'error');
+            }
+        } catch {
+            notify('Could not register you. Please try again.', 'error');
+        }
+        setFreeBusy(false);
+    };
 
     const [pw, setPw] = useState({ current: '', next: '' });
     const [pwBusy, setPwBusy] = useState(false);
@@ -145,6 +181,37 @@ const Profile = () => {
             <main className="pf-page">
                 {loadError && <p className="pf-error" role="alert">{loadError}</p>}
                 {!userData && !loadError && <p className="pf-muted">Loading your profile…</p>}
+
+                {user && freeWs?.eligible && !freeWs.claimed && (
+                    <section className="pf-free" role="region" aria-label="Free workshop">
+                        <div className="pf-free-text">
+                            <strong>Reminder: you have 1 free workshop with your General Pass.</strong>
+                            <span>You have not chosen it yet. Pick a workshop below to register for free — no payment needed.</span>
+                        </div>
+                        <div className="pf-free-pick">
+                            <select value={freePick} onChange={(e) => setFreePick(e.target.value)} aria-label="Choose your free workshop">
+                                <option value="">Choose a workshop…</option>
+                                {(freeWs.workshops || []).map((w) => {
+                                    const off = !w.open || w.full || w.registered;
+                                    const why = w.registered ? ' (already registered)' : w.full ? ' (full)' : !w.open ? ' (closed)' : '';
+                                    return (
+                                        <option key={w.name} value={w.name} disabled={off}>
+                                            {w.name}{w.dept ? ` — ${w.dept}` : ''}{w.date ? ` — ${w.date}` : ''}{why}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                            <button type="button" className="pf-btn pf-free-btn" onClick={claimFreeWorkshop} disabled={freeBusy || !freePick}>
+                                {freeBusy ? 'Registering…' : 'Register free'}
+                            </button>
+                        </div>
+                    </section>
+                )}
+                {user && freeWs?.eligible && freeWs.claimed && (
+                    <p className="pf-free-done">
+                        Free workshop with your pass: <strong>{freeWs.claimed.eventName}</strong> (Team ID {freeWs.claimed.teamId}) — confirmed.
+                    </p>
+                )}
 
                 {user && (
                     <div className="pf-grid">
@@ -209,6 +276,7 @@ const Profile = () => {
                                             <span className="pf-ev-name">{ev.eventName || 'Event'}</span>
                                             <span className="pf-ev-team">Team ID: {ev.teamId || '—'}</span>
                                             <span className={`pf-tag pf-tag--${ev.TransStatus}`}>{STATUS[ev.TransStatus]}</span>
+                                            {isFreeWs(ev) && <span className="pf-tag pf-tag--free">Free with pass</span>}
                                             {ev.TransStatus === 'success' && Number(ev.attended) === 1 && (
                                                 <span className="pf-tag pf-tag--attended">Attended ✓</span>
                                             )}
@@ -235,6 +303,7 @@ const Profile = () => {
                                                     onClick={() => {
                                                         const amt = Number(ev.amount);
                                                         const hasAmt = Number.isFinite(amt) && amt > 0;
+                                                        const free = isFreeWs(ev);
                                                         setBillModal({
                                                             heading: `${ev.eventName || 'Event'} — Receipt`,
                                                             bill: {
@@ -248,10 +317,10 @@ const Profile = () => {
                                                                 status: 'CONFIRMED',
                                                                 items: [{
                                                                     label: ev.eventName || 'Registration Fee',
-                                                                    ...(hasAmt ? { amount: amt } : { amountText: 'PAID' }),
+                                                                    ...(free ? { amountText: 'FREE' } : hasAmt ? { amount: amt } : { amountText: 'PAID' }),
                                                                 }],
-                                                                ...(hasAmt ? { total: amt } : { totalText: 'PAID' }),
-                                                                note: ev.teamName ? `Team: ${ev.teamName}` : 'Confirmed registration',
+                                                                ...(free ? { totalText: 'FREE' } : hasAmt ? { total: amt } : { totalText: 'PAID' }),
+                                                                note: free ? 'Free workshop with General Pass' : ev.teamName ? `Team: ${ev.teamName}` : 'Confirmed registration',
                                                             },
                                                         });
                                                     }}
