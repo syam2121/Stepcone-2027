@@ -16,7 +16,9 @@ import { BASE } from '../utils/paths.js';
 const normName = (s) => String(s || '').toLowerCase().replace(/^(dr|mr|ms|mrs)\.?\s*/, '').replace(/[^a-z]/g, '');
 const photoKey = (s) => String(s || '').split('/').pop().toLowerCase();
 
-const BRANCHES = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE', 'IT', 'AIML', 'AIDS'];
+// CSE and its allied branches come first everywhere on this page, then the other departments
+const BRANCHES = ['CSE', 'IT', 'AIML', 'AIDS', 'CIVIL', 'MECH', 'ECE', 'EEE'];
+const CSE_ALLIED = ['CSE', 'IT', 'AIML', 'AIDS'];
 const photoFor = (key) => (/[/.]/.test(key || '') ? key : null);
 const branchOf = (dept = '') => {
   const first = String(dept).trim().split(/\s|\(/)[0].toUpperCase().replace(/&/g, '');
@@ -70,9 +72,9 @@ export default function EventMonitors() {
     items: council.filter((p) => tier.match(String(p.designation || '').toLowerCase())),
   })).filter((tier) => tier.items.length > 0), [contentVer, council.length]);
 
-  // faculty SPOCs follow the rank hierarchy; student SPOCs are grouped by branch (SPOC first, then co-SPOC)
+  // faculty SPOCs: CSE & allied first, each group in rank order; student SPOCs grouped by branch (SPOC first, then co-SPOC)
   const spocs = useMemo(() => [
-    ...byRank(facultyRank)(faculty).filter((p) => branchOf(p.dept)).map((p) => ({ ...p, b: branchOf(p.dept), kind: 'faculty' })),
+    ...byRank((p) => (CSE_ALLIED.includes(branchOf(p.dept)) ? 0 : 10) + facultyRank(p))(faculty).filter((p) => branchOf(p.dept)).map((p) => ({ ...p, b: branchOf(p.dept), kind: 'faculty' })),
     ...BRANCHES.flatMap((b) => [
       ...students.filter((p) => branchOf(p.dept) === b && !isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),
       ...students.filter((p) => branchOf(p.dept) === b && isCo(p)).map((p) => ({ ...p, b, kind: 'student' })),

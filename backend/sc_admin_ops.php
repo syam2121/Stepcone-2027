@@ -499,9 +499,11 @@ function sc_ops_sync_bulk_students(PDO $db, string $college, string $txnid, int 
                 $mail->addAddress($email, $name);
                 $mail->isHTML(true);
                 $mail->Subject = '[STEPCONE 2027] Bulk College Pass Confirmed (' . $sid . ')';
-                $credBlock = $plainPwd !== ''
-                    ? "<p><strong>Login Email:</strong> " . $h($email) . "<br><strong>Temporary Password:</strong> <code>" . $h($plainPwd) . "</code> (please change after sign-in)</p>"
-                    : "<p>Sign in with your registered email (<code>" . $h($email) . "</code>) and existing password to view your pass.</p>";
+                // new account: a "set your password" link (7 days) instead of a password in the mail
+                $setLink = $plainPwd !== '' ? (sc_pw_issue_links([$email], $siteUrl)[$email] ?? '') : '';
+                $credBlock = $setLink !== ''
+                    ? sc_pw_set_link_html($email, $setLink)
+                    : "<p>Sign in with your registered email (<code>" . $h($email) . "</code>) and existing password to view your pass (forgot it? use <em>Forgot password</em> on the sign-in page).</p>";
                 $mail->Body = "
                 <div style='font-family:Arial,sans-serif;line-height:1.6;color:#0f172a;max-width:620px;margin:0 auto;'>
                   <h2 style='color:#1a7a34;'>STEPCONE 2027 · College Bulk Registration Confirmed</h2>

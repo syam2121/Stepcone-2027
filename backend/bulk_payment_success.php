@@ -3,6 +3,7 @@
 // hash is genuine, the transaction is a pending bulk registration, and the amount equals the total saved for it.
 require __DIR__ . '/pay_common.php';
 require_once __DIR__ . '/utils/bulk_reg.php';
+require_once __DIR__ . '/utils/passwords.php';
 
 $resp = sc_easebuzz_verify($_POST);
 $txnid = (string) ($resp['txnid'] ?? '');
@@ -122,7 +123,7 @@ ob_start();
   <table><tr><th>#</th><th>Student</th><th>Email</th><th>STEPCONE ID</th></tr>
   <?php foreach ($list as $i => $s): ?><tr><td><?php echo $i + 1; ?></td><td><?php echo sc_h($s['name'] ?? ''); ?></td><td><?php echo sc_h($s['email'] ?? ''); ?></td><td><?php echo sc_h($s['stepcone_id'] ?? '—'); ?></td></tr><?php endforeach; ?>
   </table>
-  <p>Each student signs in at the STEPCONE website with their email (new accounts get a password by email) and registers for individual events from their profile.</p>
+  <p>Each student signs in at the STEPCONE website with their email (new accounts get a link by email to set their own password) and registers for individual events from their profile.</p>
   <?php endif; ?>
   <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini) · +91 94942 75867 (V. V. Pavan Naidu)</p><?php endif; ?>
   <a class="btn" href="<?php echo sc_h(sc_site_url()); ?>/"><?php echo $ok ? 'Back to STEPCONE' : 'Back to the website'; ?></a>
@@ -138,15 +139,17 @@ if ($outcome !== 'paid') exit;
 ignore_user_abort(true);
 @set_time_limit(600);
 $site = sc_site_url();
+// new accounts get a "set your password" link instead of a password in the mail
+$setLinks = sc_pw_issue_links(array_column(array_filter($mailQueue, fn($m) => $m['pwd'] !== ''), 'email'), $site);
 foreach ($mailQueue as $m) {
     try {
         $mail = sc_mailer();
         $mail->addAddress($m['email'], $m['name']);
         $mail->isHTML(true);
         $mail->Subject = 'STEPCONE 2027 - Your General Registration pass (' . $m['sid'] . ')';
-        $cred = $m['pwd'] !== ''
-            ? "<p>An account was created for you.<br><strong>Email:</strong> " . sc_h($m['email']) . "<br><strong>Password:</strong> <code>" . sc_h($m['pwd']) . "</code> (please change it after you sign in)</p>"
-            : "<p>Sign in with your email <strong>" . sc_h($m['email']) . "</strong> and your existing password.</p>";
+        $cred = $m['pwd'] !== '' && isset($setLinks[$m['email']])
+            ? sc_pw_set_link_html($m['email'], $setLinks[$m['email']])
+            : "<p>Sign in with your email <strong>" . sc_h($m['email']) . "</strong> and your existing password (forgot it? use <em>Forgot password</em> on the sign-in page).</p>";
         $mail->Body = "<div style='font-family:Arial,sans-serif;line-height:1.6;color:#0f172a;max-width:620px;margin:0 auto;'>"
             . "<h2 style='color:#1a7a34;'>STEPCONE 2027 · General Registration confirmed</h2>"
             . "<p>Dear <strong>" . sc_h($m['name']) . "</strong>,</p>"
@@ -154,7 +157,7 @@ foreach ($mailQueue as $m) {
             . "<div style='padding:12px 16px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;'>"
             . "<div><strong>STEPCONE ID:</strong> " . sc_h($m['sid']) . "</div><div><strong>Package:</strong> " . sc_h($stayLabel) . "</div>"
             . "<div><strong>Transaction:</strong> " . sc_h($txnid) . "</div></div>$cred"
-            . "<p><a href='" . sc_h($site) . "/login'>Sign in to STEPCONE 2027</a> and register for individual events from your profile.</p></div>";
+            . "<p>After setting your password, <a href='" . sc_h($site) . "/login'>sign in to STEPCONE 2027</a> and register for individual events from your profile.</p></div>";
         sc_send_with_fallback($mail);
     } catch (Throwable $e) {
         error_log('bulk_payment_success: student mail to ' . $m['email'] . ' failed: ' . $e->getMessage());
@@ -176,7 +179,7 @@ try {
             . "<br><strong>Package:</strong> " . sc_h($stayLabel) . "<br><strong>Total paid:</strong> ₹" . sc_h($bulk['amount_paid'])
             . "<br><strong>Transaction:</strong> " . sc_h($txnid) . "</p>"
             . "<table border='1' cellpadding='6' style='border-collapse:collapse;font-size:13px;'><tr><th>#</th><th>Student</th><th>Email</th><th>STEPCONE ID</th></tr>$rows</table>"
-            . "<p>Each student has been emailed their pass and sign-in details.</p></div>";
+            . "<p>Each student has been emailed their pass; students with a new account also got a link to set their own password.</p></div>";
         sc_send_with_fallback($mail);
     }
 } catch (Throwable $e) {

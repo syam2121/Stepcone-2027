@@ -129,3 +129,37 @@ function sc_pw_audit(string $line): void
 {
     @file_put_contents(dirname(__DIR__) . '/admin_api/state/audit.log', date('c') . ' ' . ($_SERVER['REMOTE_ADDR'] ?? '-') . ' ' . $line . "\n", FILE_APPEND | LOCK_EX);
 }
+
+/**
+ * One-time "set your password" links for accounts the student did not create themselves (college bulk registration).
+ * Same tokens as "Forgot password" (the /reset-password page), only valid longer. Returns [email => link].
+ */
+function sc_pw_issue_links(array $emails, string $siteUrl, int $ttl = 604800): array
+{
+    $state = sc_pw_state_read();
+    $now = time();
+    $state['tokens'] = array_filter($state['tokens'] ?? [], fn($t) => ($t['exp'] ?? 0) > $now);
+    $links = [];
+    foreach ($emails as $email) {
+        $email = strtolower(trim((string) $email));
+        if ($email === '' || isset($links[$email])) continue;
+        $token = bin2hex(random_bytes(24));
+        $state['tokens'][hash('sha256', $token)] = ['email' => $email, 'exp' => $now + $ttl];
+        $links[$email] = rtrim($siteUrl, '/') . '/reset-password?token=' . $token;
+    }
+    if ($links) sc_pw_state_write($state);
+    return $links;
+}
+
+/** The mail block with the "Set your password" button (bulk registration). */
+function sc_pw_set_link_html(string $email, string $link): string
+{
+    $e = htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
+    $l = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+    return "<div style='margin:16px 0;padding:14px 16px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;'>"
+        . "<p style='margin:0 0 6px;'><strong>Set your password</strong></p>"
+        . "<p style='margin:0 0 12px;'>An account was created for you with the email <strong>$e</strong>. Choose your own password to sign in:</p>"
+        . "<p style='margin:0 0 12px;'><a href='$l' style='background:#2f6bff;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;'>Set my password</a></p>"
+        . "<p style='margin:0;font-size:13px;color:#555;'>The link works once and is valid for 7 days. If it expires, use <em>Forgot password</em> on the sign-in page."
+        . "<br>If the button does not work, copy this address into your browser:<br>$l</p></div>";
+}
