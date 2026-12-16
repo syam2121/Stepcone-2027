@@ -121,7 +121,8 @@ if ($detail) {
         'mail_sent_today' => max($poolSentTotal, (int) (($today['otp_sent_main'] ?? 0) + ($today['otp_sent_backup'] ?? 0))),
         'mail_pool_count' => count(array_filter($poolAccts, static fn($a) => !empty($a['enabled']))),
         'site_on' => !is_file($state . '/site_off.flag'),
-        'php' => PHP_VERSION, 'time' => date('c'), 'warnings' => $warnings];
+        'php' => PHP_VERSION, 'time' => date('c'), 'warnings' => $warnings,
+        'admin_data_safe_copy' => function_exists('sc_persist_status') ? sc_persist_status() : null];
     if ($smtpReport) $out['mail_test'] = $smtpReport;
 }
 echo json_encode($out);

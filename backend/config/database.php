@@ -65,3 +65,7 @@ function sc_mysqli()
 
 require_once __DIR__ . '/install.php';
 require_once __DIR__ . '/mail.php';
+
+// admin-panel data survives deployments (safe copy outside the website, restored automatically)
+require_once dirname(__DIR__) . '/utils/persist.php';
+sc_persist_tick();

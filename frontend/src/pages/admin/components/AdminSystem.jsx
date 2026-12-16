@@ -437,6 +437,19 @@ export default function AdminSystem() {
                   <p className="cd-kpi-val" style={{ fontSize: '1.05rem' }}>{health.last_backup || 'None recorded'}</p>
                   <p className="cd-kpi-sub">{health.time}</p>
                 </div>
+                <div className="cd-kpi">
+                  <p className="cd-kpi-label">Admin Data Safe Copy</p>
+                  <p className="cd-kpi-val" style={{ fontSize: '1.05rem' }}>
+                    {health.admin_data_safe_copy?.ok
+                      ? (health.admin_data_safe_copy.last_sync ? `Saved ${new Date(health.admin_data_safe_copy.last_sync * 1000).toLocaleString()}` : 'Starting…')
+                      : 'Not available'}
+                  </p>
+                  <p className="cd-kpi-sub">
+                    {health.admin_data_safe_copy?.ok
+                      ? `${health.admin_data_safe_copy.files} files kept outside the website, restored automatically after a deploy`
+                      : 'The server has no writable folder outside the website: set persist_dir in config.php'}
+                  </p>
+                </div>
               </div>
 
               {health.mail_test && typeof health.mail_test === 'object' && (

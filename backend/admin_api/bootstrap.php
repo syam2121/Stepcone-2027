@@ -225,3 +225,7 @@ function csv_download(string $name, array $header, iterable $rows): void
     fclose($fh);
     exit;
 }
+
+// admin-panel data survives deployments (safe copy outside the website, restored automatically)
+require_once dirname(__DIR__) . '/utils/persist.php';
+sc_persist_tick();

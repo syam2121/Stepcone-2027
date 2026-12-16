@@ -53,3 +53,6 @@ admin_app/node_modules/
 
 # old pre-reorganisation backend folder kept only as a local backup (holds private config, state and student data)
 /stepcone_backend/
+
+# deploy-safe copy markers (written by the live site)
+.sc_persist
