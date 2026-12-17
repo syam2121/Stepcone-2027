@@ -51,7 +51,8 @@ const TreasurerScreen = lazy(() => import('./pages/admin/TreasurerDashboard.jsx'
 const CheckoutEvent = lazy(() => import('./pages/CheckoutEvent.jsx'));
 
 
-// Admin and treasurer pages: checked every time the route renders, so signing in or out takes effect at once.
+// Admin pages: checked every time the route renders, so signing in or out takes effect at once.
+// (/treasurer handles its own separate Treasurer sign-in and ON/OFF gate inside TreasurerDashboard.)
 const RequireAdmin = ({ children }) => {
   const loc = useLocation();
   return isAdmin() ? children : <Navigate to="/admin" replace state={{ from: loc.pathname + loc.search }} />;
@@ -100,7 +101,7 @@ if (!window.__scSiteOff && document.getElementById('root')) createRoot(document.
           <Route path="/B90sc86-2025-adm-g19M98R/stepcone-queries" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=queries" replace />} />
           <Route path="/90sc86-2025-adm-g19M98R/stepcone-queries" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=queries" replace />} />
           <Route path="/treasurer-dashboard" element={<Navigate to="/treasurer" replace />} />
-          <Route path="/treasurer" element={<TreasurerGate><RequireAdmin><TreasurerScreen /></RequireAdmin></TreasurerGate>} />
+          <Route path="/treasurer" element={<TreasurerGate><TreasurerScreen /></TreasurerGate>} />
           <Route path="/treasurer-dashboard/stepcone-queries" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=queries" replace />} />
           <Route path="/admin-control/*" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=system" replace />} />
           <Route path="/spocs" element={<SpocDashboard />} />

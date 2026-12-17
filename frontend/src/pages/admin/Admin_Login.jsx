@@ -5,7 +5,7 @@ import { adminLogin, isAdmin } from '../../utils/adminAuth.js';
 import './Admin_Login.css';
 import './AdminTheme.css';
 
-// Sign-in for the admin and treasurer dashboards. The password is checked on the server.
+// Sign-in strictly for the Admin Panel. (Treasurer uses its own login screen on /treasurer.)
 const DASH_PATH = '/B90sc86-2025-adm-g19M98R';
 
 const Admin = () => {
@@ -40,7 +40,7 @@ const Admin = () => {
       <form className="al-card" onSubmit={submit}>
         <img src={StepconeLogo} height="40" alt="STEPCONE" />
         <h1>Admin sign-in</h1>
-        <p className="al-sub">Admin and treasurer dashboards</p>
+        <p className="al-sub">STEPCONE 2027 Admin Panel</p>
         <label htmlFor="al-user">Username</label>
         <input id="al-user" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
         <label htmlFor="al-pass">Password</label>

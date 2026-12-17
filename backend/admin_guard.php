@@ -37,7 +37,33 @@
         $deny('Session expired. Please sign in again.');
     }
     // event coordinators have their own token type; it must never open admin or treasurer endpoints
-    if (($payload['sub'] ?? '') !== 'admin') {
-        $deny('Not authorised');
+    $sub = (string) ($payload['sub'] ?? '');
+    if ($sub === 'admin') {
+        return;
     }
+    if ($sub === 'treasurer') {
+        $stateDir = __DIR__ . '/admin_api/state';
+        if (is_file($stateDir . '/treasurer_off.flag')) {
+            $deny('Treasurer dashboard is turned off.', 403);
+        }
+        $trFile = $stateDir . '/treasurer_auth.json';
+        $tr = is_file($trFile) ? json_decode((string) @file_get_contents($trFile), true) : null;
+        if (!is_array($tr) || empty($tr['enabled']) || empty($tr['password_hash']) || (int) ($payload['rev'] ?? 0) !== max(1, (int) ($tr['rev'] ?? 1))) {
+            $deny('Session expired. Please sign in again.', 401);
+        }
+        $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $allowedForTreasurer = [
+            'sc_treasurer_package_stats.php',
+            'sc_treasurer_fetch_pending.php',
+            'sc_treasurer_non_registered_stats.php',
+            'sc_treasurer_non_registered_list.php',
+            'sc_treasurer_update_status.php',
+            'sc_admin.php',
+        ];
+        if (!in_array($script, $allowedForTreasurer, true)) {
+            $deny('Not authorised', 403);
+        }
+        return;
+    }
+    $deny('Not authorised');
 })();

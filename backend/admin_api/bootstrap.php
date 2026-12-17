@@ -16,6 +16,7 @@ $CFG = require $cfgFile;
 const STATE_DIR = __DIR__ . '/state';
 const FLAG_FILE = STATE_DIR . '/site_off.flag';
 const TREASURER_OFF_FILE = STATE_DIR . '/treasurer_off.flag';   // present = the treasurer dashboard is turned off
+const TREASURER_AUTH_FILE = STATE_DIR . '/treasurer_auth.json'; // separate treasurer login credentials (managed via Admin Panel)
 
 function cors(array $cfg): void
 {
@@ -76,13 +77,49 @@ function b64u_dec(string $s): string
     return (string) base64_decode(strtr($s, '-_', '+/'));
 }
 
-function make_token(string $secret, int $ttl): string
+function make_token(string $secret, int $ttl, string $sub = 'admin', array $extra = []): string
 {
-    $p = b64u(json_encode(['sub' => 'admin', 'exp' => time() + $ttl]));
+    $claims = array_merge($extra, ['sub' => $sub, 'exp' => time() + $ttl]);
+    $p = b64u(json_encode($claims));
     return $p . '.' . b64u(hash_hmac('sha256', $p, $secret, true));
 }
 
-function require_auth(array $cfg): void
+function treasurer_auth_read(): array
+{
+    if (!is_file(TREASURER_AUTH_FILE)) {
+        return ['enabled' => false, 'username' => '', 'password_hash' => '', 'rev' => 1, 'updated_at' => ''];
+    }
+    $d = json_decode((string) @file_get_contents(TREASURER_AUTH_FILE), true);
+    if (!is_array($d)) {
+        return ['enabled' => false, 'username' => '', 'password_hash' => '', 'rev' => 1, 'updated_at' => ''];
+    }
+    return [
+        'enabled' => !empty($d['enabled']),
+        'username' => trim((string) ($d['username'] ?? '')),
+        'password_hash' => (string) ($d['password_hash'] ?? ''),
+        'rev' => max(1, (int) ($d['rev'] ?? 1)),
+        'updated_at' => (string) ($d['updated_at'] ?? ''),
+    ];
+}
+
+function treasurer_auth_write(array $data): bool
+{
+    if (!is_dir(STATE_DIR) && !@mkdir(STATE_DIR, 0750, true)) {
+        return false;
+    }
+    $tmp = TREASURER_AUTH_FILE . '.tmp' . bin2hex(random_bytes(3));
+    if (@file_put_contents($tmp, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX) === false) {
+        @unlink($tmp);
+        return false;
+    }
+    if (!@rename($tmp, TREASURER_AUTH_FILE)) {
+        @unlink($tmp);
+        return false;
+    }
+    return true;
+}
+
+function require_auth(array $cfg, array $allowedSubs = ['admin']): array
 {
     $tok = $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '';
     $parts = explode('.', $tok);
@@ -97,9 +134,20 @@ function require_auth(array $cfg): void
     if (!is_array($p) || ($p['exp'] ?? 0) < time()) {
         fail('Session expired', 401);
     }
-    if (($p['sub'] ?? '') !== 'admin') {
-        fail('Not authorised', 401);   // coordinator tokens are not admin tokens
+    $sub = (string) ($p['sub'] ?? '');
+    if (!in_array($sub, $allowedSubs, true)) {
+        fail('Not authorised', 401);   // coordinator / restricted tokens cannot call higher endpoints
     }
+    if ($sub === 'treasurer') {
+        if (is_file(TREASURER_OFF_FILE)) {
+            fail('Treasurer dashboard is turned off', 403);
+        }
+        $tr = treasurer_auth_read();
+        if (!$tr['enabled'] || $tr['password_hash'] === '' || (int) ($p['rev'] ?? 0) !== (int) $tr['rev']) {
+            fail('Session expired. Please sign in again.', 401);
+        }
+    }
+    return $p;
 }
 
 // ---- Login throttling (5 failures / 15 min per IP) ----------------------

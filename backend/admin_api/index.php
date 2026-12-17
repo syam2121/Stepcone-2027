@@ -7,29 +7,65 @@ $action = $_GET['action'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
 
-// ---- Public: login ------------------------------------------------------
+// ---- Public: Admin login ------------------------------------------------
 if ($action === 'login') {
     if ($method !== 'POST') fail('POST required', 405);
     if (throttle_blocked($ip)) fail('Too many attempts. Try again in 15 minutes.', 429);
     $b = body();
     $email = strtolower(trim((string) ($b['email'] ?? '')));
     $pass = (string) ($b['password'] ?? '');
-    $ok = hash_equals(strtolower($CFG['admin_email']), $email)
+    $isAdminOk = hash_equals(strtolower($CFG['admin_email']), $email)
         && password_verify($pass, $CFG['admin_hash']);
-    if (!$ok) {
-        throttle_fail($ip);
-        usleep(600000);
-        audit('LOGIN_FAIL');
-        fail('Invalid email or password', 401);
+    if ($isAdminOk) {
+        throttle_clear($ip);
+        audit('LOGIN_OK');
+        out(['ok' => true, 'role' => 'admin', 'token' => make_token($CFG['secret'], 7 * 86400, 'admin')]);
     }
-    throttle_clear($ip);
-    audit('LOGIN_OK');
-    out(['ok' => true, 'token' => make_token($CFG['secret'], 7 * 86400)]);
+    throttle_fail($ip);
+    usleep(600000);
+    audit('LOGIN_FAIL');
+    fail('Invalid admin email or password', 401);
+}
+
+// ---- Public: Separate Treasurer login -----------------------------------
+if ($action === 'treasurer_login') {
+    if ($method !== 'POST') fail('POST required', 405);
+    if (is_file(TREASURER_OFF_FILE)) {
+        fail('Treasurer dashboard is currently turned off by Admin.', 403);
+    }
+    if (throttle_blocked($ip)) fail('Too many attempts. Try again in 15 minutes.', 429);
+    $b = body();
+    $email = strtolower(trim((string) ($b['email'] ?? '')));
+    $pass = (string) ($b['password'] ?? '');
+    $tr = treasurer_auth_read();
+    if (!$tr['enabled'] || $tr['username'] === '' || $tr['password_hash'] === '') {
+        fail('Treasurer login is not configured yet. Ask Admin to set credentials in Portal Security.', 403);
+    }
+    $isTreasurerOk = hash_equals(strtolower($tr['username']), $email)
+        && password_verify($pass, $tr['password_hash']);
+    if ($isTreasurerOk) {
+        throttle_clear($ip);
+        audit('TREASURER_LOGIN_OK');
+        out([
+            'ok' => true,
+            'role' => 'treasurer',
+            'token' => make_token($CFG['secret'], 12 * 3600, 'treasurer', ['rev' => $tr['rev']]),
+        ]);
+    }
+    throttle_fail($ip);
+    usleep(600000);
+    audit('TREASURER_LOGIN_FAIL');
+    fail('Invalid treasurer username or password', 401);
 }
 
 // Public: is the treasurer dashboard turned on? (the /treasurer page shows a blank white page when it is off)
 if ($action === 'treasurer_status') {
-    out(['ok' => true, 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
+    $tr = treasurer_auth_read();
+    out([
+        'ok' => true,
+        'treasurer_on' => !is_file(TREASURER_OFF_FILE),
+        'treasurer_login_configured' => ($tr['enabled'] && $tr['password_hash'] !== ''),
+    ]);
 }
 
 // Public: is the website switched on? index.html asks this on every load, so the site stops even on a host
@@ -51,6 +87,7 @@ if ($action === 'site') {
     if ($on) {
         @unlink(FLAG_FILE);
     } else {
+        if (!is_dir(STATE_DIR)) @mkdir(STATE_DIR, 0750, true);
         if (@file_put_contents(FLAG_FILE, date('c')) === false) fail('Could not write switch file (check folder permissions)', 500);
     }
     audit('SITE ' . ($on ? 'ON' : 'OFF'));
@@ -97,6 +134,7 @@ if ($action === 'treasurer') {
     if ($on) {
         @unlink(TREASURER_OFF_FILE);
     } else {
+        if (!is_dir(STATE_DIR)) @mkdir(STATE_DIR, 0750, true);
         if (@file_put_contents(TREASURER_OFF_FILE, date('c')) === false) fail('Could not write switch file (check folder permissions)', 500);
     }
     audit('TREASURER ' . ($on ? 'ON' : 'OFF'));
@@ -122,7 +160,63 @@ if ($action === 'change_admin_password') {
     $phpOut = "<?php\nreturn " . var_export($newCfg, true) . ";\n";
     if (@file_put_contents($cfgPath, $phpOut, LOCK_EX) === false) fail('Could not write config.php', 500);
     audit('ADMIN_PASSWORD_CHANGED');
-    out(['ok' => true, 'token' => make_token($newCfg['secret'], 7 * 86400)]);
+    out(['ok' => true, 'token' => make_token($newCfg['secret'], 7 * 86400, 'admin')]);
+}
+
+if ($action === 'treasurer_auth_get') {
+    $tr = treasurer_auth_read();
+    out([
+        'ok' => true,
+        'enabled' => $tr['enabled'],
+        'username' => $tr['username'],
+        'has_password' => ($tr['password_hash'] !== ''),
+        'updated_at' => $tr['updated_at'],
+    ]);
+}
+
+if ($action === 'treasurer_auth_save') {
+    if ($method !== 'POST') fail('POST required', 405);
+    $b = body();
+    $cur = treasurer_auth_read();
+    if (!empty($b['disable'])) {
+        $next = [
+            'enabled' => false,
+            'username' => $cur['username'],
+            'password_hash' => '',
+            'rev' => $cur['rev'] + 1,
+            'updated_at' => date('c'),
+        ];
+        if (!treasurer_auth_write($next)) fail('Could not save treasurer credentials', 500);
+        audit('TREASURER_LOGIN_DISABLED');
+        out(['ok' => true, 'enabled' => false, 'username' => $next['username'], 'has_password' => false, 'updated_at' => $next['updated_at']]);
+    }
+    $username = trim((string) ($b['username'] ?? $cur['username']));
+    $newPass = (string) ($b['new_password'] ?? '');
+    if (strlen($username) < 3) fail('Treasurer username/email must be at least 3 characters');
+    if (strcasecmp($username, (string) $CFG['admin_email']) === 0) {
+        fail('Treasurer username must be different from the Admin email');
+    }
+    $hash = $cur['password_hash'];
+    $rev = $cur['rev'];
+    if ($newPass !== '') {
+        if (strlen($newPass) < 8) fail('Treasurer password must be at least 8 characters');
+        $hash = password_hash($newPass, PASSWORD_BCRYPT, ['cost' => 12]);
+        $rev++;
+    } elseif ($hash === '') {
+        fail('Enter a password (min 8 characters) to enable Treasurer login');
+    } elseif (strtolower($username) !== strtolower($cur['username'])) {
+        $rev++;
+    }
+    $next = [
+        'enabled' => true,
+        'username' => $username,
+        'password_hash' => $hash,
+        'rev' => $rev,
+        'updated_at' => date('c'),
+    ];
+    if (!treasurer_auth_write($next)) fail('Could not save treasurer credentials', 500);
+    audit('TREASURER_CREDENTIALS_UPDATED user=' . $username);
+    out(['ok' => true, 'enabled' => true, 'username' => $next['username'], 'has_password' => true, 'updated_at' => $next['updated_at']]);
 }
 
 // Website content editor (events, prices, about pages). No database needed.

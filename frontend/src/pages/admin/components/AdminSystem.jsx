@@ -25,6 +25,13 @@ export default function AdminSystem() {
   const [pwdForm, setPwdForm] = useState({ current_password: '', new_password: '', confirm_password: '' });
   const [savingAdminPwd, setSavingAdminPwd] = useState(false);
 
+  // Treasurer dashboard login & password reset + ON/OFF switch
+  const [trAuth, setTrAuth] = useState({ enabled: false, username: '', has_password: false, updated_at: '' });
+  const [trForm, setTrForm] = useState({ username: '', new_password: '', confirm_password: '' });
+  const [savingTrAuth, setSavingTrAuth] = useState(false);
+  const [treasurerOn, setTreasurerOn] = useState(true);
+  const [togglingTreasurer, setTogglingTreasurer] = useState(false);
+
   // Health & Site Switch
   const [health, setHealth] = useState(null);
   const [siteOn, setSiteOn] = useState(true);
@@ -297,12 +304,69 @@ export default function AdminSystem() {
     }
   }, []);
 
+  const loadTreasurerAuth = useCallback(async () => {
+    try {
+      const [authRes, stRes] = await Promise.allSettled([
+        axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=treasurer_auth_get&t=${Date.now()}`),
+        axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=status&t=${Date.now()}`),
+      ]);
+      if (authRes.status === 'fulfilled' && authRes.value.data?.ok) {
+        const d = authRes.value.data;
+        setTrAuth({
+          enabled: !!d.enabled,
+          username: d.username || '',
+          has_password: !!d.has_password,
+          updated_at: d.updated_at || '',
+        });
+        setTrForm((prev) => ({
+          ...prev,
+          username: d.username || prev.username || 'treasurer@gmrit.edu.in',
+        }));
+      }
+      if (stRes.status === 'fulfilled' && stRes.value.data?.ok && typeof stRes.value.data.treasurer_on === 'boolean') {
+        setTreasurerOn(stRes.value.data.treasurer_on);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    const onSync = (e) => {
+      if (typeof e?.detail?.treasurer_on === 'boolean') setTreasurerOn(e.detail.treasurer_on);
+    };
+    window.addEventListener('sc-treasurer-switch', onSync);
+    return () => window.removeEventListener('sc-treasurer-switch', onSync);
+  }, []);
+
+  const toggleTreasurerFromSecurity = async () => {
+    const next = !treasurerOn;
+    if (!next && !window.confirm('Turn the Treasurer dashboard OFF? /stepcone/treasurer will show a blank page and reject Treasurer logins until turned back ON.')) return;
+    setTogglingTreasurer(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=treasurer`, { on: next });
+      if (res.data?.ok) {
+        const val = !!res.data.treasurer_on;
+        setTreasurerOn(val);
+        window.dispatchEvent(new CustomEvent('sc-treasurer-switch', { detail: { treasurer_on: val } }));
+        notify(`Treasurer dashboard turned ${val ? 'ON' : 'OFF'}.`, 'ok');
+      } else {
+        notify(res.data?.error || 'Could not update Treasurer dashboard switch.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Could not toggle Treasurer dashboard switch.', 'error');
+    } finally {
+      setTogglingTreasurer(false);
+    }
+  };
+
   useEffect(() => {
     if (subTab === 'health') loadHealth(false);
     if (subTab === 'audit') loadAudit();
     if (subTab === 'snapshots') loadSnapshots(snapName);
     if (subTab === 'db') loadTables();
-  }, [subTab, snapName, loadHealth, loadAudit, loadSnapshots, loadTables]);
+    if (subTab === 'security') loadTreasurerAuth();
+  }, [subTab, snapName, loadHealth, loadAudit, loadSnapshots, loadTables, loadTreasurerAuth]);
 
   useEffect(() => {
     if (subTab === 'db' && selectedTable) {
@@ -359,6 +423,67 @@ export default function AdminSystem() {
       notify(err?.response?.data?.error || 'Password update failed.', 'error');
     } finally {
       setSavingAdminPwd(false);
+    }
+  };
+
+  const saveTreasurerAuth = async (e) => {
+    e.preventDefault();
+    const uname = trForm.username.trim();
+    if (uname.length < 3) {
+      notify('Treasurer username / email must be at least 3 characters.', 'error');
+      return;
+    }
+    if (trForm.new_password || !trAuth.has_password) {
+      if (trForm.new_password.length < 8) {
+        notify('Treasurer password must be at least 8 characters.', 'error');
+        return;
+      }
+      if (trForm.new_password !== trForm.confirm_password) {
+        notify('Treasurer passwords do not match.', 'error');
+        return;
+      }
+    }
+    setSavingTrAuth(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=treasurer_auth_save`, {
+        username: uname,
+        new_password: trForm.new_password,
+      });
+      if (res.data?.ok) {
+        setTrAuth({
+          enabled: !!res.data.enabled,
+          username: res.data.username || uname,
+          has_password: !!res.data.has_password,
+          updated_at: res.data.updated_at || '',
+        });
+        setTrForm((p) => ({ ...p, username: res.data.username || uname, new_password: '', confirm_password: '' }));
+        notify('Treasurer credentials saved. Previous treasurer sessions have been signed out.', 'ok');
+      } else {
+        notify(res.data?.error || 'Could not save treasurer credentials.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Failed to update treasurer credentials.', 'error');
+    } finally {
+      setSavingTrAuth(false);
+    }
+  };
+
+  const disableTreasurerAuth = async () => {
+    if (!window.confirm('Disable standalone Treasurer login? Active Treasurer sessions will be signed out immediately (full Admin login still works).')) return;
+    setSavingTrAuth(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=treasurer_auth_save`, { disable: true });
+      if (res.data?.ok) {
+        setTrAuth({ enabled: false, username: res.data.username || '', has_password: false, updated_at: res.data.updated_at || '' });
+        setTrForm((p) => ({ ...p, new_password: '', confirm_password: '' }));
+        notify('Standalone Treasurer login disabled.', 'ok');
+      } else {
+        notify(res.data?.error || 'Could not disable treasurer login.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.error || 'Failed to disable treasurer login.', 'error');
+    } finally {
+      setSavingTrAuth(false);
     }
   };
 
@@ -831,35 +956,99 @@ export default function AdminSystem() {
       )}
 
       {subTab === 'security' && (
-        <div className="cd-card">
-          <div className="cd-head">
-            <div>
-              <h2>Change Admin Portal Password</h2>
-              <p className="cd-sub">Updates the bcrypt admin password stored in backend <code>config.php</code> and issues a fresh session token.</p>
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="cd-card">
+            <div className="cd-head">
+              <div>
+                <h2>Treasurer Dashboard Credentials &amp; Password Reset</h2>
+                <p className="cd-sub">
+                  Dedicated sign-in for <code>/stepcone/treasurer</code>. A Treasurer login can view finance reports and approve pending payments,
+                  and is blocked from the main Admin Panel. Resetting or disabling here logs out existing Treasurer sessions at once.
+                </p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span className={`cd-badge ${treasurerOn ? 'cd-badge--ok' : 'cd-badge--warn'}`}>
+                  {treasurerOn ? 'Dashboard ON' : 'Dashboard OFF'}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={treasurerOn}
+                  aria-label={`Treasurer dashboard is ${treasurerOn ? 'ON' : 'OFF'}`}
+                  className={`ap-switch ${treasurerOn ? 'is-on' : ''}`}
+                  disabled={togglingTreasurer}
+                  onClick={toggleTreasurerFromSecurity}
+                >
+                  <span className="ap-switch-knob" />
+                </button>
+              </div>
             </div>
+            <p className="cd-sub" style={{ marginTop: 0, marginBottom: 12 }}>
+              Login Account:{' '}
+              <strong>{trAuth.enabled && trAuth.has_password ? `Active (${trAuth.username})` : 'Not configured (Admin login only)'}</strong>
+            </p>
+            <form onSubmit={saveTreasurerAuth} style={{ maxWidth: 440, display: 'grid', gap: 12 }}>
+              <label htmlFor="tr-user">
+                Treasurer Username / Email
+                <input id="tr-user" type="text" required minLength={3} placeholder="treasurer@gmrit.edu.in" value={trForm.username}
+                  onChange={(e) => setTrForm((p) => ({ ...p, username: e.target.value }))} />
+              </label>
+              <label htmlFor="tr-new-pwd">
+                {trAuth.has_password ? 'Reset Password (min 8 chars, leave blank to keep current)' : 'Set Password (min 8 characters)'}
+                <input id="tr-new-pwd" type="password" required={!trAuth.has_password} minLength={8} value={trForm.new_password}
+                  onChange={(e) => setTrForm((p) => ({ ...p, new_password: e.target.value }))} />
+              </label>
+              <label htmlFor="tr-conf-pwd">
+                Confirm Treasurer Password
+                <input id="tr-conf-pwd" type="password" required={!!trForm.new_password || !trAuth.has_password} minLength={8} value={trForm.confirm_password}
+                  onChange={(e) => setTrForm((p) => ({ ...p, confirm_password: e.target.value }))} />
+              </label>
+              {trAuth.updated_at && (
+                <p className="cd-sub" style={{ margin: 0 }}>Last updated: {new Date(trAuth.updated_at).toLocaleString()}</p>
+              )}
+              <div className="cd-actions">
+                <button type="submit" className="cd-btn" disabled={savingTrAuth}>
+                  {savingTrAuth ? 'Saving…' : (trAuth.has_password ? 'Save / Reset Treasurer Password' : 'Enable Treasurer Login')}
+                </button>
+                {trAuth.enabled && (
+                  <button type="button" className="cd-btn cd-btn--danger" disabled={savingTrAuth} onClick={disableTreasurerAuth}>
+                    Disable Treasurer Login
+                  </button>
+                )}
+              </div>
+            </form>
           </div>
-          <form onSubmit={changeAdminPassword} style={{ maxWidth: 440, display: 'grid', gap: 12 }}>
-            <label htmlFor="adm-cur-pwd">
-              Current Password
-              <input id="adm-cur-pwd" type="password" required value={pwdForm.current_password}
-                onChange={(e) => setPwdForm((p) => ({ ...p, current_password: e.target.value }))} />
-            </label>
-            <label htmlFor="adm-new-pwd">
-              New Password (min 8 characters)
-              <input id="adm-new-pwd" type="password" required minLength={8} value={pwdForm.new_password}
-                onChange={(e) => setPwdForm((p) => ({ ...p, new_password: e.target.value }))} />
-            </label>
-            <label htmlFor="adm-conf-pwd">
-              Confirm New Password
-              <input id="adm-conf-pwd" type="password" required minLength={8} value={pwdForm.confirm_password}
-                onChange={(e) => setPwdForm((p) => ({ ...p, confirm_password: e.target.value }))} />
-            </label>
-            <div className="cd-actions">
-              <button type="submit" className="cd-btn" disabled={savingAdminPwd}>
-                {savingAdminPwd ? 'Updating Password…' : 'Update Admin Password'}
-              </button>
+
+          <div className="cd-card">
+            <div className="cd-head">
+              <div>
+                <h2>Change Admin Portal Password</h2>
+                <p className="cd-sub">Updates the bcrypt admin password stored in backend <code>config.php</code> and issues a fresh session token.</p>
+              </div>
             </div>
-          </form>
+            <form onSubmit={changeAdminPassword} style={{ maxWidth: 440, display: 'grid', gap: 12 }}>
+              <label htmlFor="adm-cur-pwd">
+                Current Password
+                <input id="adm-cur-pwd" type="password" required value={pwdForm.current_password}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, current_password: e.target.value }))} />
+              </label>
+              <label htmlFor="adm-new-pwd">
+                New Password (min 8 characters)
+                <input id="adm-new-pwd" type="password" required minLength={8} value={pwdForm.new_password}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, new_password: e.target.value }))} />
+              </label>
+              <label htmlFor="adm-conf-pwd">
+                Confirm New Password
+                <input id="adm-conf-pwd" type="password" required minLength={8} value={pwdForm.confirm_password}
+                  onChange={(e) => setPwdForm((p) => ({ ...p, confirm_password: e.target.value }))} />
+              </label>
+              <div className="cd-actions">
+                <button type="submit" className="cd-btn" disabled={savingAdminPwd}>
+                  {savingAdminPwd ? 'Updating Password…' : 'Update Admin Password'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

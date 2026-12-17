@@ -64,7 +64,7 @@ export default function AdminShell({
     const loadMeta = async () => {
       try {
         const [st, q, sp] = await Promise.allSettled([
-          axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=status`),
+          axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=status&t=${Date.now()}`),
           axios.post(`${BASE}stepcone_backend/sc_queries_admin.php`, { filter: 'open' }),
           axios.post(`${BASE}stepcone_backend/sc_coordinators.php`, { action: 'list' }),
         ]);
@@ -72,6 +72,9 @@ export default function AdminShell({
         if (st.status === 'fulfilled' && st.value.data?.ok) {
           setSiteOn(!!st.value.data.site_on);
           if (typeof st.value.data.treasurer_on === 'boolean') setTrOn(st.value.data.treasurer_on);
+          else setTrOn(true);
+        } else {
+          setTrOn((prev) => (prev === null ? true : prev));
         }
         let openQ = 0;
         if (q.status === 'fulfilled' && Array.isArray(q.value.data?.allQueriesData)) {
@@ -87,7 +90,14 @@ export default function AdminShell({
       }
     };
     loadMeta();
-    return () => { alive = false; };
+    const onSync = (e) => {
+      if (typeof e?.detail?.treasurer_on === 'boolean') setTrOn(e.detail.treasurer_on);
+    };
+    window.addEventListener('sc-treasurer-switch', onSync);
+    return () => {
+      alive = false;
+      window.removeEventListener('sc-treasurer-switch', onSync);
+    };
   }, [activeSection]);
 
   const handleNav = (item) => {
@@ -115,9 +125,15 @@ export default function AdminShell({
     setTrBusy(true);
     try {
       const r = await axios.post(`${BASE}stepcone_backend/admin_api/index.php?action=treasurer`, { on: next });
-      if (r.data?.ok) setTrOn(!!r.data.treasurer_on);
-    } catch {
-      window.alert('Could not change the Treasurer dashboard switch. Please try again.');
+      if (r.data?.ok) {
+        const val = !!r.data.treasurer_on;
+        setTrOn(val);
+        window.dispatchEvent(new CustomEvent('sc-treasurer-switch', { detail: { treasurer_on: val } }));
+      } else {
+        window.alert(r.data?.error || 'Could not change the Treasurer dashboard switch.');
+      }
+    } catch (err) {
+      window.alert(err?.response?.data?.error || 'Could not change the Treasurer dashboard switch. Please ensure backend files are uploaded.');
     } finally {
       setTrBusy(false);
     }
