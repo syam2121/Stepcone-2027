@@ -434,6 +434,12 @@ html body .ap-shell.ap-v2 .cd-table tbody tr:nth-child(even) td.ap-sticky-action
 html body .ap-shell.ap-v2 .cd-table tbody tr:hover td { background: var(--ap-accent-soft) !important; }
 html body .ap-shell.ap-v2 .cd-table tbody tr:hover td.ap-sticky-actions { background: var(--ap-card) !important; }
 html body .ap-shell.ap-v2 .cd-table tbody tr:last-child td { border-bottom: 0 !important; }
+html body .ap-shell.ap-v2 .cd-table tfoot td {
+  background: var(--ap-raised) !important;
+  border-top: 2px solid var(--ap-line-strong) !important;
+  border-bottom: 0 !important;
+  color: var(--ap-ink) !important;
+}
 html body .ap-shell.ap-v2 .cd-empty { padding: 28px 14px !important; text-align: center; font-size: .92rem; }
 html body .ap-shell.ap-v2 .cd-row-actions button,
 html body .ap-shell.ap-v2 .cd-row-actions a { padding: 6px 12px; border-radius: 9px; font-size: .8rem; }

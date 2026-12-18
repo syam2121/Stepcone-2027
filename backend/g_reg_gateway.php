@@ -81,10 +81,12 @@ if (strlen($digits) >= 10) {
     $phone = substr($digits, -10);
 }
 
-// 4) Local transaction id, stored so the result pages can find this attempt
+// 4) Local transaction id & attempted stay flag, stored so the result pages and manual approval know the package.
+//    (paid_amount stays 0 until payment actually succeeds so cancelled attempts never block retry.)
 $txnid = make_txnid();
+$wantStay = sc_pass_is_stay((int) round((float) $baseAmount)) ? '1' : '0';
 try {
-    sc_exec("UPDATE non_gmrit SET TransStatus = 'pending', TransId = ? WHERE email = ?", [$txnid, $email]);
+    sc_exec("UPDATE non_gmrit SET TransStatus = 'pending', TransId = ?, accomodation = ? WHERE email = ?", [$txnid, $wantStay, $email]);
 } catch (mysqli_sql_exception $e) {
     error_log('g_reg_gateway: could not mark pending: ' . $e->getMessage());
     sc_alert_exit('Your payment could not be started. Please try again in a few minutes.');

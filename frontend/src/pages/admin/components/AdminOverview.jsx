@@ -65,6 +65,13 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
     const totalInternal = eventsSummary.reduce((s, r) => s + Number(r.paid_internal || 0), 0);
     const totalExternal = eventsSummary.reduce((s, r) => s + Number(r.paid_external || 0), 0);
     const pkgRevenue = pkgStats.reduce((s, p) => s + Number(p.totalAmt || 0), 0);
+    const pkgCount = pkgStats.reduce((s, p) => s + Number(p.count || 0), 0);
+    const bulkPkgRevenue = pkgStats
+      .filter((p) => p.key === 'bulk_pass' || p.key === 'bulk_stay')
+      .reduce((s, p) => s + Number(p.totalAmt || 0), 0);
+    const bulkPkgCount = pkgStats
+      .filter((p) => p.key === 'bulk_pass' || p.key === 'bulk_stay')
+      .reduce((s, p) => s + Number(p.count || 0), 0);
     const activeEvents = eventsSummary.filter((e) => Number(e.participants || 0) > 0).length;
     return {
       totalPaidParticipants,
@@ -72,6 +79,9 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
       totalInternal,
       totalExternal,
       pkgRevenue,
+      pkgCount,
+      bulkPkgRevenue,
+      bulkPkgCount,
       activeEvents,
       catalogCount: catalog.length,
     };
@@ -192,7 +202,7 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
         <div className="cd-kpi">
           <p className="cd-kpi-label">General Pass Collections</p>
           <p className="cd-kpi-val">₹{metrics.pkgRevenue.toLocaleString()}</p>
-          <p className="cd-kpi-sub">{gen.total_paid || 0} paid general passes</p>
+          <p className="cd-kpi-sub">{metrics.pkgCount || gen.total_paid || 0} paid general passes</p>
         </div>
         <div className="cd-kpi">
           <p className="cd-kpi-label">Active Events</p>
@@ -358,8 +368,8 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                 <tbody>
                   <tr>
                     <td><strong>All Paid General Passes</strong></td>
-                    <td>{gen.total_paid ?? 0}</td>
-                    <td>-</td>
+                    <td>{metrics.pkgCount || gen.total_paid || 0}</td>
+                    <td><strong>₹{metrics.pkgRevenue.toLocaleString()}</strong></td>
                     <td className="cd-row-actions">
                       <button type="button" onClick={() => onInspectRegistrations({ dataset: 'External' })}>List</button>
                     </td>
@@ -382,8 +392,8 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                   </tr>
                   <tr>
                     <td><strong>Bulk pass students (₹{passPrices().bulkPassOnly} / ₹{passPrices().bulkWithStay})</strong></td>
-                    <td>{gen.package_bulk ?? 0}</td>
-                    <td>-</td>
+                    <td>{metrics.bulkPkgCount || gen.package_bulk || 0}</td>
+                    <td>₹{metrics.bulkPkgRevenue.toLocaleString()}</td>
                     <td className="cd-row-actions">
                       <button type="button" onClick={() => onInspectRegistrations({ dataset: 'bulk_students' })}>List</button>
                     </td>

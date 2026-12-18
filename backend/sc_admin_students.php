@@ -52,7 +52,7 @@ if ($method === "POST") {
             if (in_array($package, ['stay', '800', '700'], true) || $studGet === 'six') {
                 $conds[] = sc_pass_paid_sql() . " AND accomodation = '1' AND NOT " . sc_pass_bulk_sql();
             } elseif (in_array($package, ['pass', '600', '500'], true) || $studGet === 'four') {
-                $conds[] = sc_pass_paid_sql() . " AND accomodation <> '1' AND NOT " . sc_pass_bulk_sql();
+                $conds[] = sc_pass_paid_sql() . " AND COALESCE(accomodation, '0') <> '1' AND NOT " . sc_pass_bulk_sql();
             } elseif ($package === 'bulk' || $studGet === 'bulk_students') {
                 $conds[] = sc_pass_paid_sql() . ' AND ' . sc_pass_bulk_sql();
             }

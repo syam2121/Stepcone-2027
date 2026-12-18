@@ -250,7 +250,7 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
                     // counted by package TYPE (stay flag + bulk transaction), not by price
                     "SELECT COUNT(*) AS total_paid,
                             SUM(accomodation = '1' AND NOT " . sc_pass_bulk_sql() . ") AS package_700,
-                            SUM(accomodation <> '1' AND NOT " . sc_pass_bulk_sql() . ") AS package_500,
+                            SUM(COALESCE(accomodation, '0') <> '1' AND NOT " . sc_pass_bulk_sql() . ") AS package_500,
                             SUM(" . sc_pass_bulk_sql() . ") AS package_bulk
                      FROM `non_gmrit`
                      WHERE " . sc_pass_paid_sql()
