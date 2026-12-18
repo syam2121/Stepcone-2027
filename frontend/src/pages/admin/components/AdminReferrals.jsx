@@ -237,7 +237,7 @@ export default function AdminReferrals() {
               <option value="external">Other colleges</option>
               <option value="gmrit">GMRIT</option>
             </select>
-            <input type="search" value={fSearch} onChange={(e) => setFSearch(e.target.value)} placeholder="Search name, email, college" aria-label="Search referrals" />
+            <input type="search" value={fSearch} onChange={(e) => setFSearch(e.target.value)} placeholder="Search name, email, mobile, college" aria-label="Search referrals" />
           </div>
         </div>
         <div className="cd-table-wrap rf-table-wrap">
@@ -253,7 +253,7 @@ export default function AdminReferrals() {
                   <td>{r.name || '—'}</td>
                   <td>{r.college || (r.affiliated === '1' ? 'GMRIT' : '—')}</td>
                   <td>{r.email}</td>
-                  <td>{r.mobile || '—'}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{r.mobile ? <a className="ap-phone-link" href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : '—'}</td>
                   <td>{r.member || memberName(r.code) || r.code}</td>
                   <td>{r.affiliated === '1' ? 'GMRIT' : 'Other college'}</td>
                   <td>{Number(r.paid) ? 'Yes' : 'No'}</td>

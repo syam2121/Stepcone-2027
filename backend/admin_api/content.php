@@ -116,6 +116,19 @@ function content_validate(string $name, $data): void
                 if (!in_array($bk, ['linkedin', 'instagram', 'website', 'mail'], true) || !is_bool($bv)) fail('crewButtons.' . $bk . ' must be true or false');
             }
         }
+        if (array_key_exists('socialLinks', $data)) {
+            $sl = $data['socialLinks'];
+            if (!is_array($sl)) fail('"socialLinks" must be an object');
+            $allowedSocial = ['instagram', 'x', 'linkedin', 'facebook'];
+            foreach ($sl as $sk => $sv) {
+                if (!in_array($sk, $allowedSocial, true)) fail('Unknown social link key: ' . $sk);
+                if (!is_string($sv)) fail('socialLinks.' . $sk . ' must be a URL string');
+                $u = trim($sv);
+                if ($u !== '' && (!preg_match('#^https?://\S+$#i', $u) || strlen($u) > 400)) {
+                    fail('socialLinks.' . $sk . ': link must start with https:// (or leave it empty to hide)');
+                }
+            }
+        }
         if (array_key_exists('registrationPopup', $data)) {
             $pop = $data['registrationPopup'];
             if (!is_array($pop)) fail('"registrationPopup" must be an object');

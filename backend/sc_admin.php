@@ -1,12 +1,16 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
 require_once __DIR__ . '/utils/features.php';
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, X-Admin-Token");
+header("Content-Type: application/json; charset=utf-8");
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit();
+}
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
-
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST");
-header("Access-Control-Allow-Headers: Content-Type");
 
 session_start();
 
@@ -44,13 +48,26 @@ if ($method === "POST") {
     {
         // $stmt = $db_conn->prepare("SELECT * FROM $table where TransStatus = 'success' ");
         $query = "
-            SELECT e.*, 
-                   COALESCE(g.gender, n.gender) AS Gender, 
-                   COALESCE(g.branch, n.branch) AS Branch,
-                   COALESCE(g.term, n.term) AS Term
+            SELECT e.*,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '')
+                        ELSE COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), NULLIF(TRIM(n.mobile), ''), '')
+                   END AS mobile,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.gender), ''), NULLIF(TRIM(g.gender), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.gender), ''), NULLIF(TRIM(n.gender), ''))
+                   END AS Gender,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.branch), ''), NULLIF(TRIM(g.branch), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.branch), ''), NULLIF(TRIM(n.branch), ''))
+                   END AS Branch,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.term), ''), NULLIF(TRIM(g.term), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.term), ''), NULLIF(TRIM(n.term), ''))
+                   END AS Term
             FROM $table e
-            LEFT JOIN gmrit g ON e.email = g.email AND e.Affiliated = '1'
-            LEFT JOIN non_gmrit n ON e.email = n.email AND e.Affiliated = '0'
+            LEFT JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
+            LEFT JOIN non_gmrit n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
             WHERE e.TransStatus = 'success'
         ";
         $stmt = $db_conn->prepare($query);
@@ -63,13 +80,26 @@ if ($method === "POST") {
     {
         // $query = "SELECT * FROM $table WHERE Eventname = :event and TransStatus = 'success' "; // Use parameterized query
         $query = "
-            SELECT e.*, 
-                   COALESCE(g.gender, n.gender) AS Gender, 
-                   COALESCE(g.branch, n.branch) AS Branch,
-                   COALESCE(g.term, n.term) AS Term
+            SELECT e.*,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '')
+                        ELSE COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), NULLIF(TRIM(n.mobile), ''), '')
+                   END AS mobile,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.gender), ''), NULLIF(TRIM(g.gender), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.gender), ''), NULLIF(TRIM(n.gender), ''))
+                   END AS Gender,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.branch), ''), NULLIF(TRIM(g.branch), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.branch), ''), NULLIF(TRIM(n.branch), ''))
+                   END AS Branch,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.term), ''), NULLIF(TRIM(g.term), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.term), ''), NULLIF(TRIM(n.term), ''))
+                   END AS Term
             FROM $table e
-            LEFT JOIN gmrit g ON e.email = g.email AND e.Affiliated = '1'
-            LEFT JOIN non_gmrit n ON e.email = n.email AND e.Affiliated = '0'
+            LEFT JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
+            LEFT JOIN non_gmrit n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
             WHERE e.Eventname = :event AND e.TransStatus = 'success'
         ";
         $stmt = $db_conn->prepare($query);

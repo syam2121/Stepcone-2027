@@ -183,5 +183,8 @@ function sc_bulk_referral(PDO $db, array $in): array
 /** Text kept in bulk_registrations.faculty so the admin panel shows who paid. */
 function sc_bulk_coordinator_label(array $c, string $referral = ''): string
 {
-    return mb_substr($c['name'] . ' (' . $c['role'] . ') · ' . $c['email'] . ' · ' . $c['mobile'] . ($c['city'] !== '' ? ' · ' . $c['city'] : '') . ($referral !== '' ? ' · referral ' . $referral : ''), 0, 255);
+    $label = $c['name'] . ' (' . $c['role'] . ') · ' . $c['mobile'] . ' · ' . $c['email']
+        . ($c['city'] !== '' ? ' · ' . $c['city'] : '')
+        . ($referral !== '' ? ' · referral ' . $referral : '');
+    return mb_substr($label, 0, 120);
 }

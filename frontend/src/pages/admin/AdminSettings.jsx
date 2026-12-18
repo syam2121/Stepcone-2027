@@ -7,6 +7,7 @@ import { posterFor } from '../../utils/eventPosters.js';
 import { refreshContentOverrides } from '../../utils/contentOverride.js';
 import { PASS_DEFAULTS } from '../../utils/passPrices.js';
 import { DEFAULT_STUDENT_BODIES, logoUrl } from '../../utils/studentBodies.js';
+import { DEFAULT_SOCIAL_LINKS, SOCIAL_FIELDS } from '../../utils/socialLinks.js';
 
 // Any picture the browser can open -> WebP (max 512 px on the longest side, transparency kept).
 const toWebp = (file) => new Promise((resolve, reject) => {
@@ -47,6 +48,7 @@ const DEFAULT_CFG = {
     departmentsOpen: { CSE: true, IT: true, AIML: true, AIDS: true, ECE: true, EEE: true, MECH: true, CIVIL: true },
   },
   passPrices: { ...PASS_DEFAULTS },
+  socialLinks: { ...DEFAULT_SOCIAL_LINKS },
 };
 
 const PRICE_FIELDS = [
@@ -185,6 +187,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
           ...cfgRes.data.data,
           helpDesk: Array.isArray(cfgRes.data.data.helpDesk) ? cfgRes.data.data.helpDesk : DEFAULT_HELP_DESK,
           studentBodies: Array.isArray(cfgRes.data.data.studentBodies) ? cfgRes.data.data.studentBodies : DEFAULT_STUDENT_BODIES,
+          socialLinks: cfgRes.data.data.socialLinks && typeof cfgRes.data.data.socialLinks === 'object'
+            ? { ...DEFAULT_SOCIAL_LINKS, ...cfgRes.data.data.socialLinks }
+            : { ...DEFAULT_SOCIAL_LINKS },
           theme: { ...DEFAULT_CFG.theme, ...(cfgRes.data.data.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(cfgRes.data.data.passPrices || {}) },
           registrations: {
@@ -199,6 +204,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
           ...bundled,
           helpDesk: Array.isArray(bundled.helpDesk) ? bundled.helpDesk : DEFAULT_HELP_DESK,
           studentBodies: Array.isArray(bundled.studentBodies) ? bundled.studentBodies : DEFAULT_STUDENT_BODIES,
+          socialLinks: bundled.socialLinks && typeof bundled.socialLinks === 'object'
+            ? { ...DEFAULT_SOCIAL_LINKS, ...bundled.socialLinks }
+            : { ...DEFAULT_SOCIAL_LINKS },
           theme: { ...DEFAULT_CFG.theme, ...(bundled.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(bundled.passPrices || {}) },
           registrations: {
@@ -249,9 +257,18 @@ const AdminSettings = ({ focusEvent = '' }) => {
       notify(`Student bodies: the link for ${badLink.name || 'a logo'} must start with https:// (or leave it empty).`, 'error');
       return;
     }
+    const socialLinks = {};
+    for (const [key, label] of SOCIAL_FIELDS) {
+      const val = String(cfg.socialLinks?.[key] ?? '').trim();
+      if (val && !/^https?:\/\/\S+$/i.test(val)) {
+        notify(`Footer social links: "${label}" must start with https:// (or leave it empty to hide).`, 'error');
+        return;
+      }
+      socialLinks[key] = val;
+    }
     setSavingCfg(true);
     try {
-      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies }, rev: cfgRev });
+      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies, socialLinks }, rev: cfgRev });
       if (r.data?.ok) {
         setCfgRev(r.data.rev);
         refreshContentOverrides(true);
@@ -819,6 +836,37 @@ const AdminSettings = ({ focusEvent = '' }) => {
           {(cfg.helpDesk || []).length === 0 && <p className="cd-sub">No numbers: the footer will show only the email addresses.</p>}
           <button type="button" className="cd-btn cd-btn--ghost" style={{ marginTop: 4 }}
             onClick={() => setCfg({ ...cfg, helpDesk: [...(cfg.helpDesk || []), { name: '', role: '', phone: '' }] })}>+ Add number</button>
+        </div>
+
+        <div className="cd-sublist-box">
+          <strong>Footer Social Media Links</strong>
+          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>The Instagram, X (Twitter), LinkedIn, and Facebook icon buttons in the footer on every page. Leave any link blank to hide that icon, then press Save Site Configuration.</p>
+          <div className="cd-grid" style={{ gap: 10 }}>
+            {SOCIAL_FIELDS.map(([key, label, , placeholder]) => {
+              const val = cfg.socialLinks?.[key] ?? '';
+              const valid = /^https?:\/\/\S+$/i.test(String(val).trim());
+              return (
+                <label key={key} htmlFor={`social-${key}`} style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+                  <span>
+                    {label}{' '}
+                    {valid && (
+                      <a href={String(val).trim()} target="_blank" rel="noopener noreferrer" style={{ fontSize: '.76rem', fontWeight: 600 }}>
+                        Test ↗
+                      </a>
+                    )}
+                  </span>
+                  <input
+                    id={`social-${key}`}
+                    name={`social_${key}`}
+                    type="url"
+                    value={val}
+                    placeholder={placeholder}
+                    onChange={(e) => setCfg({ ...cfg, socialLinks: { ...(cfg.socialLinks || {}), [key]: e.target.value } })}
+                  />
+                </label>
+              );
+            })}
+          </div>
         </div>
 
         <div className="cd-sublist-box">

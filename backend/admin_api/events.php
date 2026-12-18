@@ -44,17 +44,40 @@ function ev_user_join(PDO $pdo): array
     try {
         $gm = array_column($pdo->query('SHOW COLUMNS FROM `gmrit`')->fetchAll(), 'Field');
         $ng = array_column($pdo->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(), 'Field');
+        $hasGmMob = in_array('mobile', $gm, true);
+        $hasNgMob = in_array('mobile', $ng, true);
+        $hasEvMob = in_array('mobile', $cols, true);
+        $selParts = array_map(function ($c) use ($hasGmMob, $hasNgMob) {
+            if ($c === 'mobile' && ($hasGmMob || $hasNgMob)) {
+                $gmExpr = $hasGmMob ? "NULLIF(TRIM(g.`mobile`), '')" : 'NULL';
+                $ngExpr = $hasNgMob ? "NULLIF(TRIM(n.`mobile`), '')" : 'NULL';
+                return "CASE WHEN e.`Affiliated` = '0' "
+                    . "THEN COALESCE(NULLIF(TRIM(e.`mobile`), ''), $ngExpr, $gmExpr, '') "
+                    . "ELSE COALESCE(NULLIF(TRIM(e.`mobile`), ''), $gmExpr, $ngExpr, '') "
+                    . 'END AS `mobile`';
+            }
+            return 'e.' . q($c);
+        }, $cols);
         $parts = [];
+        if (!$hasEvMob && ($hasGmMob || $hasNgMob)) {
+            $gmExpr = $hasGmMob ? "NULLIF(TRIM(g.`mobile`), '')" : 'NULL';
+            $ngExpr = $hasNgMob ? "NULLIF(TRIM(n.`mobile`), '')" : 'NULL';
+            $parts[] = "COALESCE($gmExpr, $ngExpr, '') AS `mobile`";
+            $extra[] = 'mobile';
+        }
         foreach (['gender' => 'Gender', 'branch' => 'Branch', 'term' => 'Term'] as $c => $alias) {
             if (in_array($c, $gm, true) && in_array($c, $ng, true)) {
-                $parts[] = "COALESCE(g.`$c`, n.`$c`) AS `$alias`";
+                $parts[] = "CASE WHEN e.`Affiliated` = '0' "
+                    . "THEN COALESCE(NULLIF(TRIM(n.`$c`), ''), NULLIF(TRIM(g.`$c`), '')) "
+                    . "ELSE COALESCE(NULLIF(TRIM(g.`$c`), ''), NULLIF(TRIM(n.`$c`), '')) "
+                    . "END AS `$alias`";
                 $extra[] = $alias;
             }
         }
-        if ($parts) {
-            $sel .= ', ' . implode(', ', $parts);
-            $join = " LEFT JOIN `gmrit` g ON e.`email` = g.`email` AND e.`Affiliated` = '1'"
-                  . " LEFT JOIN `non_gmrit` n ON e.`email` = n.`email` AND e.`Affiliated` = '0'";
+        if ($parts || ($hasEvMob && ($hasGmMob || $hasNgMob))) {
+            $sel = implode(',', array_merge($selParts, $parts));
+            $join = " LEFT JOIN `gmrit` g ON LOWER(TRIM(e.`email`)) = LOWER(TRIM(g.`email`))"
+                  . " LEFT JOIN `non_gmrit` n ON LOWER(TRIM(e.`email`)) = LOWER(TRIM(n.`email`))";
         }
     } catch (PDOException $e) {
         $join = '';
@@ -154,11 +177,12 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             if ($paidOnly) $conds[] = "e.`TransStatus` = 'success'";
             if ($branch !== '') ev_branch_filter($branch, $conds, $params);
             if ($search !== '') {
-                $conds[] = "CONCAT_WS(' ', e.`Teamname`, e.`name`, e.`email`, e.`mobile`, e.`teamId`, e.`Eventname`) LIKE :q";
+                $mobSearch = $join !== '' ? ", g.`mobile`, n.`mobile`" : '';
+                $conds[] = "CONCAT_WS(' ', e.`Teamname`, e.`name`, e.`email`, e.`mobile`$mobSearch, e.`teamId`, e.`Eventname`) LIKE :q";
                 $params[':q'] = '%' . addcslashes($search, '%_\\') . '%';
             }
             $where = $conds ? ' WHERE ' . implode(' AND ', $conds) : '';
-            $countJoin = ($branch !== '' && $join !== '') ? $join : '';
+            $countJoin = (($branch !== '' || $search !== '') && $join !== '') ? $join : '';
             $st = $pdo->prepare("SELECT COUNT(*), COUNT(DISTINCT NULLIF(e.`teamId`, '')) FROM `events` e$countJoin$where");
             $st->execute($params);
             [$total, $teams] = array_map('intval', $st->fetch(PDO::FETCH_NUM));
@@ -270,7 +294,15 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             $st = $pdo->prepare("SELECT `teamId`, MAX(`Teamname`) AS Teamname, MAX(`TransStatus`) AS TransStatus FROM `events` WHERE $where GROUP BY `teamId` ORDER BY CAST(`teamId` AS UNSIGNED) DESC LIMIT $limit OFFSET " . (($page - 1) * $limit));
             $st->execute($params);
             $teams = $st->fetchAll();
-            $mst = $pdo->prepare('SELECT `id`, `name`, `email`, `mobile`, `TransStatus`, `amount`, `TransId`, `Teamsize` FROM `events` WHERE `teamId` = :t AND `Eventname` = :e ORDER BY `id`');
+            $mst = $pdo->prepare(
+                "SELECT e.`id`, e.`name`, e.`email`,
+                        COALESCE(NULLIF(TRIM(e.`mobile`), ''), NULLIF(TRIM(g.`mobile`), ''), NULLIF(TRIM(n.`mobile`), ''), '') AS `mobile`,
+                        e.`TransStatus`, e.`amount`, e.`TransId`, e.`Teamsize`
+                 FROM `events` e
+                 LEFT JOIN `gmrit` g ON LOWER(TRIM(e.`email`)) = LOWER(TRIM(g.`email`))
+                 LEFT JOIN `non_gmrit` n ON LOWER(TRIM(e.`email`)) = LOWER(TRIM(n.`email`))
+                 WHERE e.`teamId` = :t AND e.`Eventname` = :e ORDER BY e.`id`"
+            );
             foreach ($teams as &$t) {
                 $mst->execute([':t' => $t['teamId'], ':e' => $event]);
                 $t['members'] = $mst->fetchAll();
@@ -440,7 +472,7 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             $where = '';
             $params = [];
             if ($search !== '') {
-                $where = " WHERE CONCAT_WS(' ', `txnid`, `college`, `faculty`, `package`) LIKE :q";
+                $where = " WHERE CONCAT_WS(' ', `txnid`, `college`, `faculty`, `package`, `students_json`) LIKE :q";
                 $params[':q'] = '%' . addcslashes($search, '%_\\') . '%';
             }
             $st = $pdo->prepare('SELECT COUNT(*) FROM `bulk_registrations`' . $where);
@@ -493,10 +525,18 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
 
         case 'bulk_delete':
             if ($method !== 'POST') fail('POST required', 405);
-            $id = body()['id'] ?? null;
-            $st = $pdo->prepare('DELETE FROM `bulk_registrations` WHERE `id` = :id LIMIT 1');
-            $st->execute([':id' => $id]);
-            audit('BULK_DELETE id=' . json_encode($id));
+            $b = body();
+            $ids = [];
+            if (isset($b['ids']) && is_array($b['ids'])) {
+                $ids = array_values(array_unique(array_filter(array_map('intval', $b['ids']), fn($n) => $n > 0)));
+            } elseif (isset($b['id']) && (int) $b['id'] > 0) {
+                $ids = [(int) $b['id']];
+            }
+            if (!$ids) fail('id or ids required');
+            $phs = implode(',', array_fill(0, count($ids), '?'));
+            $st = $pdo->prepare("DELETE FROM `bulk_registrations` WHERE `id` IN ($phs)");
+            $st->execute($ids);
+            audit('BULK_DELETE ids=' . implode(',', $ids));
             out(['ok' => true, 'deleted' => $st->rowCount()]);
 
         case 'bulk_export':

@@ -5,8 +5,8 @@ require_once __DIR__ . '/utils/features.php';
 require_once __DIR__ . '/utils/passwords.php';
 require_once __DIR__ . '/utils/event_mail.php';
 require_once __DIR__ . '/utils/pass_prices.php';
+sc_json_headers('GET, POST, OPTIONS', 'Content-Type, X-Admin-Token');
 require __DIR__ . '/admin_guard.php';
-sc_json_headers('GET, POST', 'Content-Type, X-Admin-Token');
 
 Response::requireMethod('POST');
 $in = Response::input();
@@ -107,7 +107,7 @@ if ($action === 'manual_register') {
             $acct = [
                 'username' => $typedName ?: explode('@', $email)[0],
                 'email' => $email,
-                'mobile' => $mobile ?: '9999999999',
+                'mobile' => $mobile,
                 'affiliated' => (str_ends_with($email, '@gmrit.edu.in') || str_ends_with($email, '@gmritdu.edu.in')) ? '1' : '0',
             ];
         }
@@ -481,8 +481,8 @@ function sc_ops_sync_bulk_students(PDO $db, string $college, string $txnid, int 
         $plainPwd = '';
         if ($existing) {
             $sid = trim((string) ($existing['stepcone_id'] ?? '')) ?: ('SC27B' . random_int(10000, 99999));
-            $up = $db->prepare("UPDATE `non_gmrit` SET `$clgCol` = ?, paid_amount = ?, accomodation = ?, stepcone_id = ?, TransStatus = ?, TransId = ? WHERE id = ?");
-            $up->execute([$college, $paidVal, $accom, $sid, $tStatus, $txnid, (int) $existing['id']]);
+            $up = $db->prepare("UPDATE `non_gmrit` SET `$clgCol` = ?, mobile = COALESCE(NULLIF(TRIM(?), ''), mobile), paid_amount = ?, accomodation = ?, stepcone_id = ?, TransStatus = ?, TransId = ? WHERE id = ?");
+            $up->execute([$college, $s['mobile'], $paidVal, $accom, $sid, $tStatus, $txnid, (int) $existing['id']]);
         } else {
             $plainPwd = 'SC27@' . random_int(1000, 9999);
             $hash = password_hash($plainPwd, PASSWORD_BCRYPT);
@@ -601,12 +601,93 @@ if ($action === 'bulk_save_roster') {
 if ($action === 'bulk_delete') {
     $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['ids'] ?? [])), fn($n) => $n > 0)));
     if (!$ids) Response::error('Select at least one bulk registration row.');
+    $deleteStudents = !empty($in['deleteStudents']);
     $phs = implode(',', array_fill(0, count($ids), '?'));
+
+    $deletedStudents = 0;
+    $skippedStudents = 0;
+    if ($deleteStudents) {
+        $txStmt = $db->prepare("SELECT DISTINCT TRIM(txnid) AS txnid FROM `bulk_registrations` WHERE id IN ($phs) AND txnid IS NOT NULL AND TRIM(txnid) <> ''");
+        $txStmt->execute($ids);
+        $txnids = array_values(array_filter($txStmt->fetchAll(PDO::FETCH_COLUMN), fn($t) => $t !== ''));
+        if ($txnids) {
+            $txPhs = implode(',', array_fill(0, count($txnids), '?'));
+            $cntAll = $db->prepare("SELECT COUNT(*) FROM `non_gmrit` WHERE TransId IN ($txPhs)");
+            $cntAll->execute($txnids);
+            $totalLinked = (int) $cntAll->fetchColumn();
+
+            $delStud = $db->prepare("
+                DELETE n FROM `non_gmrit` n
+                WHERE n.TransId IN ($txPhs)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM `events` e
+                      WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
+                        AND LOWER(TRIM(COALESCE(e.TransStatus, ''))) = 'success'
+                  )
+            ");
+            $delStud->execute($txnids);
+            $deletedStudents = $delStud->rowCount();
+            $skippedStudents = max(0, $totalLinked - $deletedStudents);
+        }
+    }
+
     $st = $db->prepare("DELETE FROM `bulk_registrations` WHERE id IN ($phs)");
     $st->execute($ids);
     $deleted = $st->rowCount();
-    sc_pw_audit("ADMIN_BULK_DELETE count=$deleted");
-    Response::success("Deleted $deleted bulk referral record(s).", ['deleted' => $deleted]);
+    sc_pw_audit("ADMIN_BULK_DELETE count=$deleted students=$deletedStudents skipped=$skippedStudents");
+    $msg = "Deleted $deleted bulk referral record(s).";
+    if ($deleteStudents) {
+        $msg .= " Removed $deletedStudents linked student account(s)";
+        if ($skippedStudents > 0) $msg .= " ($skippedStudents kept due to paid event registrations)";
+        $msg .= '.';
+    }
+    Response::success($msg, [
+        'deleted' => $deleted,
+        'deletedStudents' => $deletedStudents,
+        'skippedStudents' => $skippedStudents,
+    ]);
+}
+
+if ($action === 'delete_students') {
+    $table = trim((string) ($in['table'] ?? ''));
+    if (!in_array($table, ['gmrit', 'non_gmrit'], true)) {
+        Response::error('Invalid student table specified.');
+    }
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($in['ids'] ?? [])), fn($n) => $n > 0)));
+    if (!$ids) Response::error('Select at least one student row.');
+    $deleteEvents = !empty($in['deleteEvents']);
+    $phs = implode(',', array_fill(0, count($ids), '?'));
+
+    $deletedEvents = 0;
+    if ($deleteEvents) {
+        $emStmt = $db->prepare("SELECT DISTINCT LOWER(TRIM(email)) FROM `$table` WHERE id IN ($phs) AND email IS NOT NULL AND TRIM(email) <> ''");
+        $emStmt->execute($ids);
+        $emails = array_values(array_filter($emStmt->fetchAll(PDO::FETCH_COLUMN), fn($e) => $e !== ''));
+        if ($emails) {
+            $emPhs = implode(',', array_fill(0, count($emails), '?'));
+            try {
+                $chkCert = $db->query("SHOW TABLES LIKE 'certificates'")->fetchColumn();
+                if ($chkCert) {
+                    $db->prepare("DELETE FROM `certificates` WHERE event_row_id IN (SELECT id FROM `events` WHERE LOWER(TRIM(email)) IN ($emPhs))")->execute($emails);
+                }
+            } catch (Throwable $e) {
+                /* ignore if absent */
+            }
+            $evDel = $db->prepare("DELETE FROM `events` WHERE LOWER(TRIM(email)) IN ($emPhs)");
+            $evDel->execute($emails);
+            $deletedEvents = $evDel->rowCount();
+        }
+    }
+
+    $st = $db->prepare("DELETE FROM `$table` WHERE id IN ($phs)");
+    $st->execute($ids);
+    $deleted = $st->rowCount();
+    sc_pw_audit("ADMIN_DELETE_STUDENTS table=$table count=$deleted events=$deletedEvents");
+    $msg = "Deleted $deleted student account(s) from $table.";
+    if ($deleteEvents && $deletedEvents > 0) {
+        $msg .= " Also removed $deletedEvents linked event registration row(s).";
+    }
+    Response::success($msg, ['deleted' => $deleted, 'deletedEvents' => $deletedEvents]);
 }
 
 Response::error('Unknown admin operation action.');

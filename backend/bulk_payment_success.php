@@ -53,8 +53,8 @@ if ($resp && $bulk) {
                 }
                 if ($ex) {
                     $sid = trim((string) $ex['stepcone_id']) !== '' && $ex['stepcone_id'] !== 'Pending' ? $ex['stepcone_id'] : $sid;
-                    $db->prepare("UPDATE non_gmrit SET paid_amount = ?, accomodation = ?, stepcone_id = ?, TransStatus = '1', TransId = ? WHERE id = ?")
-                       ->execute([$per, $stay ? '1' : '0', $sid, $txnid, (int) $ex['id']]);
+                    $db->prepare("UPDATE non_gmrit SET mobile = COALESCE(NULLIF(TRIM(mobile), ''), NULLIF(TRIM(?), ''), ''), paid_amount = ?, accomodation = ?, stepcone_id = ?, TransStatus = '1', TransId = ? WHERE id = ?")
+                       ->execute([(string) ($s['mobile'] ?? ''), $per, $stay ? '1' : '0', $sid, $txnid, (int) $ex['id']]);
                     $s['result'] = 'pass added to existing account';
                     $attached++;
                 } else {

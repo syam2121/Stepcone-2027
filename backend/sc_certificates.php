@@ -134,14 +134,19 @@ if ($method === 'GET' && ($action === '' || $action === 'list_data')) {
     $collegeExpr = sc_cert_college_expr($db);
     $sql = "
         SELECT
-            e.id, e.Affiliated, e.Eventname, e.Teamname, e.name, e.email, e.mobile, e.teamId,
+            e.id, e.Affiliated, e.Eventname, e.Teamname, e.name, e.email,
+            CASE WHEN e.Affiliated = '0'
+                 THEN COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '')
+                 ELSE COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), NULLIF(TRIM(n.mobile), ''), '')
+            END AS mobile,
+            e.teamId,
             e.amount, e.TransStatus, e.TransId, e.attended, e.attended_at,
-            COALESCE(g.branch, n.branch, '') AS Branch,
+            COALESCE(NULLIF(TRIM(g.branch), ''), NULLIF(TRIM(n.branch), ''), '') AS Branch,
             $collegeExpr AS College,
             c.cert_id, c.award_label, c.image_path, c.status AS cert_status, c.emailed_at, c.issued_at
         FROM `events` e
-        LEFT JOIN `gmrit` g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email)) AND e.Affiliated = '1'
-        LEFT JOIN `non_gmrit` n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email)) AND e.Affiliated = '0'
+        LEFT JOIN `gmrit` g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
+        LEFT JOIN `non_gmrit` n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
         LEFT JOIN `certificates` c ON c.event_row_id = e.id
         WHERE LOWER(TRIM(COALESCE(e.TransStatus, ''))) = 'success'
         ORDER BY e.Eventname ASC, e.attended DESC, e.id DESC

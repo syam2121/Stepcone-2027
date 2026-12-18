@@ -195,7 +195,7 @@ export default function AdminCertificates() {
       if (certFilter === 'REVOKED' && !isRevoked) return false;
 
       if (!q) return true;
-      return [r.name, r.email, r.Eventname, r.teamId, r.Teamname, r.cert_id, r.Branch, r.College]
+      return [r.name, r.email, r.mobile, r.Eventname, r.teamId, r.Teamname, r.cert_id, r.Branch, r.College]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
   }, [rows, eventFilter, deptFilter, eventDeptMap, attendanceFilter, certFilter, search]);
@@ -461,13 +461,14 @@ export default function AdminCertificates() {
     exportExcelSheet({
       title: 'STEPCONE 2027 - Certificate Distribution Ledger',
       subtitle: `${filtered.length} matching records`,
-      columns: ['#', 'Cert ID', 'Award / Role', 'Recipient', 'Email', 'Event', 'Team', 'Branch', 'College', 'Attended', 'Status', 'Emailed At'],
+      columns: ['#', 'Cert ID', 'Award / Role', 'Recipient', 'Email', 'Mobile', 'Event', 'Team', 'Branch', 'College', 'Attended', 'Status', 'Emailed At'],
       rows: filtered.map((r, i) => [
         i + 1,
         r.cert_id || '-',
         r.award_label || 'PARTICIPATION',
         r.name,
         r.email,
+        r.mobile || '-',
         r.Eventname,
         r.Teamname || r.teamId || '-',
         r.Branch || '-',
@@ -585,7 +586,7 @@ export default function AdminCertificates() {
               <option value="REVOKED">Revoked</option>
             </select>
 
-            <input type="search" placeholder="Search name, email, event, SC27 ID…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input type="search" placeholder="Search name, email, mobile, event, SC27 ID…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
 
           <div className="cd-actions" style={{ marginBottom: 14, flexWrap: 'wrap' }}>
@@ -636,6 +637,7 @@ export default function AdminCertificates() {
                 <tr>
                   <th style={{ width: 34 }}>Sel</th>
                   <th>Participant</th>
+                  <th>Mobile</th>
                   <th>Event</th>
                   <th>Branch / College</th>
                   <th>Attendance</th>
@@ -646,9 +648,9 @@ export default function AdminCertificates() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={8} className="cd-empty">Loading participant records…</td></tr>
+                  <tr><td colSpan={9} className="cd-empty">Loading participant records…</td></tr>
                 ) : filtered.length === 0 ? (
-                  <tr><td colSpan={8} className="cd-empty">No registrations match your filter. Mark attendance in Registrations or SPOC Dashboard first.</td></tr>
+                  <tr><td colSpan={9} className="cd-empty">No registrations match your filter. Mark attendance in Registrations or SPOC Dashboard first.</td></tr>
                 ) : (
                   filtered.map((r) => {
                     const isAtt = Number(r.attended || 0) === 1;
@@ -667,6 +669,9 @@ export default function AdminCertificates() {
                         <td>
                           <strong>{r.name || '—'}</strong>
                           <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.email}</div>
+                        </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {r.mobile ? <a className="ap-phone-link" href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : <span style={{ color: 'var(--ap-text-3)' }}>—</span>}
                         </td>
                         <td className="cd-wrap">
                           <strong>{r.Eventname}</strong>

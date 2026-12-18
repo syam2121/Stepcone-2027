@@ -501,6 +501,44 @@ html[data-theme] .ap-shell .cd-table th {
 .ap-shell .cd-empty { color: var(--ap-text-2) !important; }
 
 .ap-shell .cd-row-actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.ap-shell td.cd-row-actions { display: table-cell !important; vertical-align: middle; white-space: nowrap !important; }
+.ap-shell td.cd-row-actions > button,
+.ap-shell td.cd-row-actions > a { margin: 2px 5px 2px 0; }
+.ap-shell td.cd-row-actions > button:last-child,
+.ap-shell td.cd-row-actions > a:last-child { margin-right: 0; }
+.ap-shell .cd-row-actions--nowrap { flex-wrap: nowrap; }
+.ap-shell .ap-phone-link {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.ap-shell .ap-phone-link:hover { text-decoration: underline; color: var(--ap-accent-text); }
+.ap-shell .cd-table th.ap-sticky-actions,
+.ap-shell .cd-table td.ap-sticky-actions,
+html[data-theme] .ap-shell .cd-table th.ap-sticky-actions,
+html[data-theme] .ap-shell .cd-table td.ap-sticky-actions {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  white-space: nowrap !important;
+  box-shadow: -8px 0 12px -10px rgba(0, 0, 0, .28);
+  border-left: 1px solid var(--ap-line);
+}
+.ap-shell .cd-table th.ap-sticky-actions,
+html[data-theme] .ap-shell .cd-table th.ap-sticky-actions {
+  z-index: 3;
+  background: var(--ap-raised) !important;
+}
+.ap-shell .cd-table td.ap-sticky-actions,
+html[data-theme] .ap-shell .cd-table td.ap-sticky-actions {
+  background: var(--ap-card) !important;
+}
+.ap-shell .cd-table tbody tr:hover td.ap-sticky-actions,
+html[data-theme] .ap-shell .cd-table tbody tr:hover td.ap-sticky-actions {
+  background: var(--ap-raised) !important;
+}
 .ap-shell .cd-row-actions button,
 .ap-shell .cd-row-actions a {
   padding: 5px 11px;

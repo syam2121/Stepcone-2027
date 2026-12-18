@@ -430,7 +430,9 @@ html body .ap-shell.ap-v2 .cd-table td {
   vertical-align: middle;
 }
 html body .ap-shell.ap-v2 .cd-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ap-raised) 45%, transparent) !important; }
+html body .ap-shell.ap-v2 .cd-table tbody tr:nth-child(even) td.ap-sticky-actions { background: var(--ap-raised) !important; }
 html body .ap-shell.ap-v2 .cd-table tbody tr:hover td { background: var(--ap-accent-soft) !important; }
+html body .ap-shell.ap-v2 .cd-table tbody tr:hover td.ap-sticky-actions { background: var(--ap-card) !important; }
 html body .ap-shell.ap-v2 .cd-table tbody tr:last-child td { border-bottom: 0 !important; }
 html body .ap-shell.ap-v2 .cd-empty { padding: 28px 14px !important; text-align: center; font-size: .92rem; }
 html body .ap-shell.ap-v2 .cd-row-actions button,
@@ -479,6 +481,8 @@ html body .ap-shell.ap-v2 .sc-modal-bg {
   background: rgba(2, 8, 12, .6) !important;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  overflow-y: auto;
+  padding: 24px 16px;
 }
 html body .ap-shell.ap-v2 .sc-modal {
   border-radius: 20px !important;
@@ -488,7 +492,7 @@ html body .ap-shell.ap-v2 .sc-modal {
 html body .ap-shell.ap-v2 .ap-modal-head { padding-bottom: 16px; margin-bottom: 18px; }
 
 /* ---------------------------------------------------------------- motion */
-html body .ap-shell.ap-v2 .ap-main > .ap-container > * { animation: v2In .28s cubic-bezier(.2, .8, .2, 1) both; }
+html body .ap-shell.ap-v2 .ap-main > .ap-container > * { animation: v2In .28s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes v2In { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   html body .ap-shell.ap-v2 *, html body .ap-shell.ap-v2 *::before { animation: none !important; transition: none !important; }

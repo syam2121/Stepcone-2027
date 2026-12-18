@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `bulk_registrations` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `txnid` VARCHAR(60) DEFAULT NULL,
   `college` VARCHAR(200) DEFAULT NULL,
-  `faculty` VARCHAR(120) DEFAULT NULL,
+  `faculty` VARCHAR(255) DEFAULT NULL,
   `amount_paid` VARCHAR(20) DEFAULT NULL,
   `package` VARCHAR(10) DEFAULT NULL,
   `student_count` VARCHAR(10) DEFAULT NULL,

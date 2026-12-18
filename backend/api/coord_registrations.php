@@ -19,13 +19,26 @@ try {
         $phs = implode(',', array_fill(0, count($allowedNames), '?'));
         $st = $db->prepare("
             SELECT e.*,
-                   COALESCE(g.gender, n.gender) AS Gender,
-                   COALESCE(g.branch, n.branch) AS Branch,
-                   COALESCE(g.term, n.term) AS Term,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '')
+                        ELSE COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), NULLIF(TRIM(n.mobile), ''), '')
+                   END AS mobile,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.gender), ''), NULLIF(TRIM(g.gender), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.gender), ''), NULLIF(TRIM(n.gender), ''))
+                   END AS Gender,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.branch), ''), NULLIF(TRIM(g.branch), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.branch), ''), NULLIF(TRIM(n.branch), ''))
+                   END AS Branch,
+                   CASE WHEN e.Affiliated = '0'
+                        THEN COALESCE(NULLIF(TRIM(n.term), ''), NULLIF(TRIM(g.term), ''))
+                        ELSE COALESCE(NULLIF(TRIM(g.term), ''), NULLIF(TRIM(n.term), ''))
+                   END AS Term,
                    n.clg_name AS College
             FROM events e
-            LEFT JOIN gmrit g ON e.email = g.email AND e.Affiliated = '1'
-            LEFT JOIN non_gmrit n ON e.email = n.email AND e.Affiliated = '0'
+            LEFT JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
+            LEFT JOIN non_gmrit n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
             WHERE e.Eventname IN ($phs) AND e.TransStatus = 'success'
             ORDER BY e.id DESC
         ");

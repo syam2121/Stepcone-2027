@@ -1,12 +1,15 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, X-Admin-Token");
+header('Content-Type: application/json');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit();
+}
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
-
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET");
-header("Access-Control-Allow-Headers: Content-Type");
-header('Content-Type: application/json');
 
 // DB Config
 try {
@@ -25,8 +28,12 @@ try {
         $row['id'] = (int) $row['id'];
         $decoded = json_decode((string) ($row['students_json'] ?? ''), true);
         $row['students'] = is_array($decoded) ? $decoded : [];
+        // Extract coordinator phone embedded in faculty label (e.g. "Name (Faculty) · email · 9876543210")
+        $fac = (string) ($row['faculty'] ?? '');
+        $row['mobile'] = preg_match('/(?:\+?91[\s-]?)?([6-9]\d{9})\b/', $fac, $pm) ? $pm[1] : '';
         unset($row['students_json']);
     }
+    unset($row);
 
     echo json_encode($rows);
 

@@ -36,6 +36,7 @@ function buildBillLines(bill) {
   if (bill.teamId) lines.push(`Team ID | ${clampText(bill.teamId, 20)}`);
   if (bill.college) lines.push(`College | ${clampText(bill.college, 22)}`);
   if (bill.email) lines.push(`Mail | ${clampText(bill.email, 26)}`);
+  if (bill.mobile) lines.push(`Phone | ${clampText(bill.mobile, 20)}`);
   if (bill.status) lines.push(`Status | ${clampText(bill.status, 18)}`);
 
   lines.push('-');

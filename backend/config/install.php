@@ -43,7 +43,7 @@ function sc_schema_sql(): array
         ) DEFAULT CHARSET=utf8mb4",
         "CREATE TABLE IF NOT EXISTS bulk_registrations (
           id INT AUTO_INCREMENT PRIMARY KEY,
-          txnid VARCHAR(60) UNIQUE, college VARCHAR(200), faculty VARCHAR(120),
+          txnid VARCHAR(60) UNIQUE, college VARCHAR(200), faculty VARCHAR(255),
           amount_paid VARCHAR(20), package VARCHAR(10), student_count VARCHAR(10),
           students_json MEDIUMTEXT, reg_date DATETIME, status VARCHAR(20)
         ) DEFAULT CHARSET=utf8mb4",

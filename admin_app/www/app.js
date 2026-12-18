@@ -523,12 +523,21 @@
         { label: 'Txn ID', get: function (r) { return show(r.txnid); } },
         { label: 'College', wrap: true, get: function (r) { return show(r.college); } },
         { label: 'Faculty', wrap: true, get: function (r) { return show(r.faculty); } },
+        { label: 'Mobile', get: function (r) { var m = String(r.faculty || '').match(/(?:\+?91[\s-]?)?([6-9]\d{9})\b/); return m ? m[1] : 'N/A'; } },
         { label: 'Package', get: function (r) { return show(r.package); } },
         { label: 'Amount', get: function (r) { return show(r.amount_paid); } },
         { label: 'Count', get: function (r) { return show(r.student_count); } },
         { label: 'Status', get: function (r) { return show(r.status); } }
       ],
-      actions: function (row, j, reload) { return [h('button', { class: 'btn blue sm', onclick: function () { bulkSheet(row.id, reload); } }, 'Open / Edit')]; },
+      actions: function (row, j, reload) {
+        return [
+          h('button', { class: 'btn blue sm', onclick: function () { bulkSheet(row.id, reload); } }, 'Open / Edit'),
+          h('button', { class: 'btn red sm', onclick: function () {
+            if (!confirm('Delete this bulk registration permanently?\n\n' + (row.college || row.txnid) + '\n\nThis cannot be undone.')) return;
+            api('bulk_delete', { body: { id: row.id } }).then(function () { toast('Deleted'); reload(); }).catch(failSoft);
+          } }, 'Delete')
+        ];
+      },
       downloads: function () {
         return [
           { label: 'Download Bulk Excel', cls: 'green', fn: function () { downloadExcel('bulk_export', '', 'Bulk_Registrations'); } },
@@ -591,7 +600,7 @@
             h('thead', {}, h('tr', {}, ['Team Id', 'Team Name', 'Payment Status', 'Members', ''].map(function (t) { return h('th', {}, t); }))),
             h('tbody', {}, j.teams.length ? j.teams.map(function (t) {
               return h('tr', {}, [h('td', {}, t.teamId), h('td', {}, show(t.Teamname)), h('td', {}, show(t.TransStatus)),
-                h('td', { class: 'wrap' }, t.members.map(function (m) { return m.name; }).join(', ')),
+                h('td', { class: 'wrap' }, t.members.map(function (m) { return m.name + (m.mobile ? ' (' + m.mobile + ')' : ''); }).join(', ')),
                 h('td', { class: 'noprint' }, h('button', { class: 'btn blue sm', onclick: function () { teamSheet(eventName, t, reload); } }, 'Manage'))]);
             }) : [h('tr', {}, h('td', { colspan: 5, class: 'empty' }, 'No teams found'))])])),
           h('div', { class: 'pager' }, [

@@ -47,7 +47,11 @@ function handle_referral_actions(string $action, string $method, PDO $pdo): bool
         if ($type === 'external') $where[] = "r.affiliated = '0'";
         if ($type === 'gmrit') $where[] = "r.affiliated = '1'";
         $qs = trim((string) ($_GET['q'] ?? ''));
-        if ($qs !== '') { $where[] = '(r.name LIKE ? OR r.email LIKE ? OR r.college LIKE ?)'; $like = '%' . $qs . '%'; array_push($args, $like, $like, $like); }
+        if ($qs !== '') {
+            $where[] = '(r.name LIKE ? OR r.email LIKE ? OR r.college LIKE ? OR COALESCE(NULLIF(TRIM(n.mobile), \'\'), NULLIF(TRIM(g.mobile), \'\'), \'\') LIKE ?)';
+            $like = '%' . $qs . '%';
+            array_push($args, $like, $like, $like, $like);
+        }
         $sql = referral_rows_sql($where);
         $st = $pdo->prepare($sql . ' LIMIT 2000');
         $st->execute($args);
@@ -116,12 +120,12 @@ function handle_referral_actions(string $action, string $method, PDO $pdo): bool
 function referral_rows_sql(array $where): string
 {
     $sql = "SELECT r.id, r.code, m.name AS member, r.name, r.email, r.college, r.affiliated, r.created,
-                   COALESCE(n.mobile, g.mobile) AS mobile,
-                   EXISTS (SELECT 1 FROM events e WHERE e.email = r.email AND e.TransStatus = 'success') AS paid
+                   COALESCE(NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '') AS mobile,
+                   EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(r.email)) AND e.TransStatus = 'success') AS paid
             FROM referrals r
             LEFT JOIN council_members m ON m.code = r.code
-            LEFT JOIN non_gmrit n ON n.email = r.email
-            LEFT JOIN gmrit g ON g.email = r.email";
+            LEFT JOIN non_gmrit n ON LOWER(TRIM(n.email)) = LOWER(TRIM(r.email))
+            LEFT JOIN gmrit g ON LOWER(TRIM(g.email)) = LOWER(TRIM(r.email))";
     if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
     return $sql . ' ORDER BY r.id DESC';
 }

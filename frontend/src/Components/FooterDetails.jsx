@@ -4,16 +4,17 @@ import stepconeLogo from '/Assets/STEPCONE[1].webp';
 import { PATHS, BASE, IS_LITE_PATH } from '../utils/paths.js';
 import FooterAsk from './FooterAsk.jsx';
 import { helpDeskContacts, telHref } from '../utils/helpDesk.js';
+import { getSocialLinks } from '../utils/socialLinks.js';
 import { useContentVersion } from '../utils/contentOverride.js';
 
 const DETAILS_PATH = PATHS.about;
 const MAP_URL = 'https://www.google.co.in/maps/place/GMR+Institute+of+Technology/@18.4621944,83.6675039,14.77z/data=!4m6!3m5!1s0x3a3c772724754cc9:0xcf876cd74c2b6b01!8m2!3d18.4664551!4d83.6607752!16s%2Fm%2F02qh6jk';
 
-const SOCIAL = [
-  { kind: 'ig', label: 'Instagram', href: 'https://www.instagram.com/gmrit_rajam/', d: 'M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z' },
-  { kind: 'x', label: 'X (Twitter)', href: 'https://x.com/GMRIT1997', d: 'M18.2 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H1.7l7.7-8.8L1.3 2.3h6.8l4.7 6.2 5.4-6.2zm-1.2 17.5h1.8L7.1 4.1H5.1l11.9 15.7z' },
-  { kind: 'in', label: 'LinkedIn', href: 'https://www.linkedin.com/school/gmrit-rajam/', d: 'M20.4 20.5h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1zm1.8 13.1H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.5c0 1 .8 1.8 1.8 1.8h20.4c1 0 1.8-.8 1.8-1.8V1.7C24 .8 23.2 0 22.2 0z' },
-  { kind: 'fb', label: 'Facebook', href: 'https://www.facebook.com/GMRITofficial/', d: 'M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18.1 4.4 23 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.3h3.3l-.5 3.5h-2.8V24C19.6 23 24 18.1 24 12.1z' },
+const SOCIAL_ICONS = [
+  { key: 'instagram', kind: 'ig', label: 'Instagram', d: 'M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z' },
+  { key: 'x', kind: 'x', label: 'X (Twitter)', d: 'M18.2 2.3h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-6 6.8H1.7l7.7-8.8L1.3 2.3h6.8l4.7 6.2 5.4-6.2zm-1.2 17.5h1.8L7.1 4.1H5.1l11.9 15.7z' },
+  { key: 'linkedin', kind: 'in', label: 'LinkedIn', d: 'M20.4 20.5h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1zm1.8 13.1H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.5c0 1 .8 1.8 1.8 1.8h20.4c1 0 1.8-.8 1.8-1.8V1.7C24 .8 23.2 0 22.2 0z' },
+  { key: 'facebook', kind: 'fb', label: 'Facebook', d: 'M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18.1 4.4 23 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.3h3.3l-.5 3.5h-2.8V24C19.6 23 24 18.1 24 12.1z' },
 ];
 
 const Ico = ({ className = '', children }) => (
@@ -22,7 +23,9 @@ const Ico = ({ className = '', children }) => (
 
 // Site-wide footer. `visits` (optional) shows the page visit counter in the bottom bar.
 const Footer = ({ visits }) => {
-  useContentVersion(); // re-render when the admin changes the help desk numbers
+  useContentVersion(); // re-render when the admin changes help desk numbers or social links
+  const socialMap = getSocialLinks();
+  const socialItems = SOCIAL_ICONS.map((s) => ({ ...s, href: socialMap[s.key] })).filter((s) => s.href);
   return (
   <footer className="sf">
     <div className="sf-inner">
@@ -33,15 +36,17 @@ const Footer = ({ visits }) => {
         </Link>
         <p className="sf-theme"><span className="g">Genesis</span> to <span className="r">Regenesis</span></p>
         <p className="sf-about">National level student technical project and paper contest exhibition at GMR Institute of Technology, Rajam. 29 &amp; 30 January 2027.</p>
-        <ul className="sf-social" aria-label="GMRIT on social media">
-          {SOCIAL.map((s) => (
-            <li key={s.label}>
-              <a className={`sf-social-a sf-social-a--${s.kind}`} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d={s.d} /></svg>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {socialItems.length > 0 && (
+          <ul className="sf-social" aria-label="GMRIT on social media">
+            {socialItems.map((s) => (
+              <li key={s.key}>
+                <a className={`sf-social-a sf-social-a--${s.kind}`} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d={s.d} /></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <nav className="sf-col" aria-label="Explore">

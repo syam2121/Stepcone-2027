@@ -793,7 +793,18 @@ const SpocDashboard = () => {
                                                     <td>{t.College} ({t.Affiliated})</td>
                                                     <td>{t.members.length}</td>
                                                     <td><span className={`cd-badge ${allPresent ? 'cd-badge--ok' : 'cd-badge--pending'}`}>{presentCount}/{t.members.length}</span></td>
-                                                    <td className="cd-wrap">{t.members.map((m) => [m.name, m.Branch, m.mobile].filter(Boolean).join(' · ')).join(' | ')}</td>
+                                                    <td className="cd-wrap">
+                                                        {t.members.map((m, mi) => (
+                                                            <div key={m.id ?? `${m.email}-${mi}`} style={{ fontSize: '.8rem', marginBottom: 2 }}>
+                                                                <strong>{m.name}</strong>{m.Branch ? ` (${m.Branch})` : ''}
+                                                                {' · '}
+                                                                {m.mobile
+                                                                    ? <a href={`tel:${String(m.mobile).replace(/\s+/g, '')}`} style={{ whiteSpace: 'nowrap' }}>{m.mobile}</a>
+                                                                    : <span style={{ color: 'var(--ap-text-3)' }}>—</span>}
+                                                                {m.email ? <span style={{ color: 'var(--ap-text-2)' }}> · {m.email}</span> : null}
+                                                            </div>
+                                                        ))}
+                                                    </td>
                                                     <td className="cd-row-actions">
                                                         <button type="button" className={allPresent ? 'cd-yes' : ''} disabled={attBusy}
                                                             onClick={() => toggleAttendance(t.members.map((m) => m.id), !allPresent)}>
@@ -807,10 +818,10 @@ const SpocDashboard = () => {
                                 </table>
                             ) : (
                                 <table className="cd-table">
-                                    <thead><tr><th>#</th><th>Event</th><th>Team</th><th>Participant</th><th>College</th><th>Branch / Yr</th><th>Attendance</th></tr></thead>
+                                    <thead><tr><th>#</th><th>Event</th><th>Team</th><th>Participant</th><th>Mobile</th><th>College</th><th>Branch / Yr</th><th>Attendance</th></tr></thead>
                                     <tbody>
                                         {pagedRows.length === 0 ? (
-                                            <tr><td colSpan="7" className="cd-empty">{rows === null ? 'Loading…' : 'No matching registrations yet.'}</td></tr>
+                                            <tr><td colSpan="8" className="cd-empty">{rows === null ? 'Loading…' : 'No matching registrations yet.'}</td></tr>
                                         ) : pagedRows.map((r, i) => {
                                             const present = Number(r.attended) === 1;
                                             const rowNum = pageSize === 0 ? i + 1 : (Math.min(page, totalPages) - 1) * pageSize + i + 1;
@@ -825,8 +836,11 @@ const SpocDashboard = () => {
                                                     <td className="cd-wrap">
                                                         <strong>{r.name}</strong>
                                                         <div style={{ fontSize: '.75rem', color: 'var(--ap-text-2)' }}>
-                                                            {[r.email, r.mobile].filter(Boolean).join(' · ') || '—'}
+                                                            {r.email || '—'}
                                                         </div>
+                                                    </td>
+                                                    <td style={{ whiteSpace: 'nowrap' }}>
+                                                        {r.mobile ? <a href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : '—'}
                                                     </td>
                                                     <td>{r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT')}</td>
                                                     <td>{r.Branch || '—'} / {r.Term || '—'}</td>

@@ -1,12 +1,15 @@
 <?php
 require_once __DIR__ . '/db_conn.php';
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, X-Admin-Token");
+header("Content-Type: application/json; charset=utf-8");
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 // Admin/treasurer only: stops here without a valid admin login token.
 require __DIR__ . '/admin_guard.php';
-
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json; charset=utf-8");
 
 if ($_SERVER['REQUEST_METHOD'] !== "GET") {
     echo json_encode(["status" => "error", "message" => "Invalid request method."]);
@@ -36,15 +39,15 @@ try {
             e.Eventname,
             COALESCE($evUserCol, g.username, n.username, '') AS username,
             COALESCE(e.email, g.email, n.email, '') AS email,
-            COALESCE(g.mobile, n.mobile, e.mobile, '') AS mobile,
+            COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), NULLIF(TRIM(n.mobile), ''), '') AS mobile,
             e.TransId,
             e.amount,
             e.TransStatus,
             e.Affiliated,
             $evTimeCol AS live_timestamp
         FROM events e
-        LEFT JOIN gmrit g ON e.email = g.email AND e.Affiliated = '1'
-        LEFT JOIN non_gmrit n ON e.email = n.email AND e.Affiliated = '0'
+        LEFT JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
+        LEFT JOIN non_gmrit n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
         WHERE (e.TransStatus IS NULL OR e.TransStatus != 'success') AND e.TransId IS NOT NULL AND e.TransId != ''
 
         UNION ALL

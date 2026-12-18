@@ -446,6 +446,7 @@ export default function AdminFinance({ onEditEvent }) {
                   <th>Type</th>
                   <th>Event</th>
                   <th>User</th>
+                  <th>Mobile</th>
                   <th>Txn ID</th>
                   <th>Amount</th>
                   <th>Status</th>
@@ -454,7 +455,7 @@ export default function AdminFinance({ onEditEvent }) {
               </thead>
               <tbody>
                 {filteredPending.length === 0 ? (
-                  <tr><td colSpan={8} className="cd-empty">No pending or initiated transactions right now.</td></tr>
+                  <tr><td colSpan={9} className="cd-empty">No pending or initiated transactions right now.</td></tr>
                 ) : (
                   filteredPending.map((r, i) => (
                     <tr key={`${r.TransId}-${i}`}>
@@ -464,8 +465,11 @@ export default function AdminFinance({ onEditEvent }) {
                       <td className="cd-wrap">
                         <strong>{r.username}</strong>
                         <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
-                          {[r.email, r.mobile].filter(Boolean).join(' · ') || '-'}
+                          {r.email || '-'}
                         </div>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        {r.mobile ? <a className="ap-phone-link" href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : '—'}
                       </td>
                       <td><code>{r.TransId}</code></td>
                       <td>₹{r.amount}</td>
@@ -573,7 +577,7 @@ export default function AdminFinance({ onEditEvent }) {
                           </td>
                           <td>{s.jntuno || '-'}</td>
                           <td>{s.branch} / {s.term}</td>
-                          <td>{s.mobile}</td>
+                          <td style={{ whiteSpace: 'nowrap' }}>{s.mobile ? <a className="ap-phone-link" href={`tel:${String(s.mobile).replace(/\s+/g, '')}`}>{s.mobile}</a> : '—'}</td>
                         </tr>
                       ))
                     )}
