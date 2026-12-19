@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom';
 import './AboutPage.css'
 import aboutTeam from '../../public/Assets/aboutTeam.json';
 import aboutDev from '../../public/Assets/aboutDev.json';
@@ -21,6 +22,7 @@ const PHOTOS = {
 const photoFor = (key) => PHOTOS[key] || (/[/.]/.test(key || '') ? key : null);
 
 const AboutPage = () => {
+    const location = useLocation();
     useContentVersion();
     useEffect(() => {
         refreshContentOverrides(true);
@@ -35,11 +37,19 @@ const AboutPage = () => {
     }, []);
 
     useEffect(() => {
+        if (location.hash === '#tech-crew') {
+            const id = setTimeout(() => {
+                const el = document.getElementById('tech-crew');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+            return () => clearTimeout(id);
+        }
         window.scrollTo({
             top: 0,
             behavior: 'smooth',
         });
-    }, []);
+        return undefined;
+    }, [location.hash, location.key]);
 
     return (
         <>
@@ -92,7 +102,7 @@ const AboutPage = () => {
                     </div>
                 )}
 
-                <div className='about-main crew-tech' style={{ position: 'relative', zIndex: 1 }}>
+                <div id="tech-crew" className='about-main crew-tech' style={{ position: 'relative', zIndex: 1, scrollMarginTop: '88px' }}>
                     <div className='p-5'>
                         <h1 className="about-title text-center fs-2 border-bottom pb-3">Tech Team</h1>
                     </div>

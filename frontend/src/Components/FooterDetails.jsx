@@ -110,6 +110,11 @@ const Footer = ({ visits }) => {
             ? <a href={BASE}>Switch to full version</a>
             : <a href={`${BASE}lite/`}>Lite version (faster on slow phones)</a>}
         </p>
+        <p className="sf-devs">
+          <Link to="/aboutTeam#tech-crew" aria-label="Made by Team Phoenix — View Tech Crew">
+            Made by <strong>Team Phoenix</strong>
+          </Link>
+        </p>
       </div>
     </div>
   </footer>

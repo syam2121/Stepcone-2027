@@ -131,6 +131,8 @@ html[data-theme="classic"][data-mode="light"] body .sf svg[class*="sf-ico--"] * 
 .sf-bar a { color: #fff; text-decoration: none; }
 .sf-bar a:hover { text-decoration: underline; }
 .sf-devs { margin-left: auto !important; }
+.sf-devs a { font-weight: 600; }
+.sf-devs a strong { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .sf-lite { margin: 0; }
 .sf-lite a { opacity: .9; }
 

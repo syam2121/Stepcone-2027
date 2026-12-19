@@ -108,6 +108,8 @@ if (!window.__scSiteOff && document.getElementById('root')) createRoot(document.
           <Route path="/spoc" element={<Navigate to="/spocs" replace />} />
           <Route path="/coordinator" element={<Navigate to="/spocs" replace />} />
           <Route path="/aboutTeam" element={<AboutPage />} />
+          <Route path="/techcrew" element={<Navigate to="/aboutTeam#tech-crew" replace />} />
+          <Route path="/tech-crew" element={<Navigate to="/aboutTeam#tech-crew" replace />} />
           <Route path="/event-monitors" element={<EventMonitors />} />
           <Route path="/council-referrals" element={<CouncilReferrals />} />
           <Route path="/privacypolicy" element={<Privacy_policy />} />
