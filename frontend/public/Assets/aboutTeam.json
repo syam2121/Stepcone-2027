@@ -482,5 +482,17 @@
       "role": "3rd Yr ECE (Core)"
     }
   ],
-  "culturalCoordinators": []
+  "culturalCoordinators": [],
+  "navxTeam": [
+    {
+      "id": 601,
+      "name": "B. Bhagyasri",
+      "dept": "IT",
+      "role": "IT · 2nd year",
+      "designation": "NAVX Team",
+      "image": "/stepcone/Assets/about_info/bhagyasri.webp",
+      "linkedin": "https://www.linkedin.com/in/bhagyasri-bevara-930a003ab?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "instagram": "https://www.instagram.com/bhagiii_here_?avpt=MzljNzlxazUydmFu"
+    }
+  ]
 }

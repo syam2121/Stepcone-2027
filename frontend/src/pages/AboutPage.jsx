@@ -37,9 +37,10 @@ const AboutPage = () => {
     }, []);
 
     useEffect(() => {
-        if (location.hash === '#tech-crew') {
+        if (location.hash === '#tech-crew' || location.hash === '#navx-team') {
+            const targetId = location.hash.slice(1);
             const id = setTimeout(() => {
-                const el = document.getElementById('tech-crew');
+                const el = document.getElementById(targetId);
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 60);
             return () => clearTimeout(id);
@@ -144,6 +145,30 @@ const AboutPage = () => {
                         ))}
                     </div>
                 </div>
+
+                {Array.isArray(aboutTeam.navxTeam) && aboutTeam.navxTeam.length > 0 && (
+                    <div id="navx-team" className='about-main crew-navx' style={{ position: 'relative', zIndex: 1, scrollMarginTop: '88px' }}>
+                        <div className='p-5'>
+                            <h1 className="about-title text-center fs-2 border-bottom pb-3">NAVX Team</h1>
+                        </div>
+                        <div className="cc-grid" data-aos="fade-up">
+                            {aboutTeam.navxTeam.map((person, index) => (
+                                <CrewCard
+                                    key={person.id ?? index}
+                                    name={person.name}
+                                    photo={photoFor(person.image)}
+                                    badge={person.designation || 'NAVX Team'}
+                                    lines={[person.role || [person.Branch || person.dept, person.year].filter(Boolean).join(' · ')]}
+                                    email={person.mail || person.email}
+                                    uniformSocials
+                                    linkedin={person.linkedin}
+                                    instagram={person.instagram}
+                                    website={person.website}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
 
             <FooterDetails />

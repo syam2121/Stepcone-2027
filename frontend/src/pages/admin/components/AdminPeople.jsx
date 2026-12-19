@@ -12,6 +12,7 @@ const TEAM_GROUPS = [
   { key: 'studentRepresentatives', label: 'Department Student SPOCs' },
   { key: 'centralSpocs', label: 'Central Event Student POCs' },
   { key: 'culturalCoordinators', label: 'Cultural Coordinators' },
+  { key: 'navxTeam', label: 'NAVX Team' },
 ];
 
 const BUTTONS = [
@@ -24,6 +25,7 @@ const LINK_GROUPS = [
   { key: 'studentCouncil', label: 'Student Council' },
   { key: 'studentRepresentatives', label: 'Department Student SPOCs' },
   { key: 'centralSpocs', label: 'Central Event Student POCs' },
+  { key: 'navxTeam', label: 'NAVX Team' },
 ];
 
 export default function AdminPeople() {
@@ -42,6 +44,7 @@ export default function AdminPeople() {
     studentRepresentatives: [],
     centralSpocs: [],
     culturalCoordinators: [],
+    navxTeam: [],
   });
   const [devList, setDevList] = useState([]);
   const [teamRev, setTeamRev] = useState('none');
@@ -97,6 +100,7 @@ export default function AdminPeople() {
           studentRepresentatives: Array.isArray(tData?.studentRepresentatives) ? tData.studentRepresentatives : [],
           centralSpocs: Array.isArray(tData?.centralSpocs) ? tData.centralSpocs : [],
           culturalCoordinators: Array.isArray(tData?.culturalCoordinators) ? tData.culturalCoordinators : [],
+          navxTeam: Array.isArray(tData?.navxTeam) ? tData.navxTeam : [],
         });
       }
       try {

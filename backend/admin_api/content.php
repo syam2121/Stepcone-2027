@@ -59,7 +59,7 @@ function content_validate(string $name, $data): void
         if ($count === 0) fail('There must be at least one event');
     } elseif ($name === 'aboutTeam') {
         if (!is_array($data['facultyConvenors'] ?? null)) fail('"facultyConvenors" list is missing');
-        foreach (['studentCouncil', 'facultyRepresentatives', 'studentRepresentatives', 'centralSpocs'] as $repKey) {
+        foreach (['studentCouncil', 'facultyRepresentatives', 'studentRepresentatives', 'centralSpocs', 'culturalCoordinators', 'navxTeam'] as $repKey) {
             if (array_key_exists($repKey, $data) && !is_array($data[$repKey])) {
                 fail('"' . $repKey . '" must be a list');
             }
