@@ -2809,14 +2809,18 @@
                 {
                   "name": "B. Sameera",
                   "details": "Dept: EEE · 3rd Yr, ph: 8008809347"
+                },
+                {
+                  "name": "S. Madhu",
+                  "details": "Dept: EEE · 2nd Yr, ph: 9381450159"
                 }
               ],
               "teamTarget": 0,
               "internalTeamsTarget": 0,
               "externalTeamsTarget": 0,
-              "registrationFee": "300",
+              "registrationFee": "200",
               "teamSize": 1,
-              "firstPrize": "₹3,000",
+              "firstPrize": "₹2,000",
               "secondPrize": "₹1,500",
               "minTeamSize": 1,
               "rounds": [
@@ -2858,7 +2862,7 @@
               ],
               "registration": "Individual event, open to students from all branches. No advanced electrical knowledge is needed.",
               "time": "10:00 AM – 4:00 PM",
-              "venue": "Power Systems Lab"
+              "venue": "Power Systems Lab, Ground Floor, Block-3"
             },
             {
               "id": 26,
@@ -2884,12 +2888,16 @@
                 {
                   "name": "S. Bhavana",
                   "details": "Dept: EEE · 3rd Yr, ph: 9392963470"
+                },
+                {
+                  "name": "Ch. Charishma",
+                  "details": "Dept: EEE · 2nd Yr, ph: 9652564127"
                 }
               ],
               "teamTarget": 0,
               "internalTeamsTarget": 0,
               "externalTeamsTarget": 0,
-              "registrationFee": "300",
+              "registrationFee": "200",
               "teamSize": 1,
               "firstPrize": "₹2,000",
               "secondPrize": "₹1,500",
