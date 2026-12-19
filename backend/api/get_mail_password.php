@@ -64,7 +64,7 @@ try {
     </p>
     <p style='font-size: 13px; color: #555;'>If the button does not work, copy this address into your browser:<br>$link</p>
     <p style='font-size: 13px; color: #555;'>If you did not ask for this, ignore this email; your password stays the same.</p>
-    <p>Best regards,<br><strong>StepCone Team</strong><br><a href='mailto:stepcone@gmrit.edu.in'>stepcone@gmrit.edu.in</a></p>
+    <p>Best regards,<br><strong>StepCone Team</strong><br>Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p>
   </div>
 </div>";
     $mail->AltBody = "Reset your StepCone password (valid 30 minutes): $link";

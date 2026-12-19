@@ -348,7 +348,7 @@ if ($action === 'broadcast_email') {
               <p>Dear <strong>" . $h($recName) . "</strong>,</p>
               <div style='padding:14px 16px;background:#f8fafc;border-left:4px solid #1d6fb8;border-radius:6px;'>$msgHtml</div>
               $waBlock
-              <p style='margin-top:18px;font-size:12px;color:#64748b;'>Regards,<br><strong>STEPCONE 2027 Team · GMRIT, Rajam</strong></p>
+              <p style='margin-top:18px;font-size:12px;color:#64748b;'>Regards,<br><strong>STEPCONE 2027 Team · GMRIT, Rajam</strong><br>Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p>
             </div>";
             sc_ops_send_with_fallback($mail);
             $sent++;
@@ -516,6 +516,7 @@ function sc_ops_sync_bulk_students(PDO $db, string $college, string $txnid, int 
                   </div>
                   $credBlock
                   <p><a href='" . $h($siteUrl) . "/login'>Sign In to STEPCONE 2027</a> · Register for individual competitions inside your dashboard.</p>
+                  <p style='font-size:12px;color:#64748b;margin-top:14px;'>For enquiries: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p>
                 </div>";
                 sc_ops_send_with_fallback($mail);
                 $mailed++;

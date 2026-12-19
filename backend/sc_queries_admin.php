@@ -58,10 +58,11 @@ if ($method === "POST") {
             $mail->Username = sc_conf()['smtp_outlook_user'] ?? '';
             $mail->Password = sc_conf()['smtp_outlook_pass'] ?? '';
             $mail->Host = 'smtp-mail.outlook.com';
-            $mail->setFrom('stepcone@gmrit.edu.in', 'StepCone Team');
+            $mail->setFrom((sc_conf()['smtp_outlook_user'] ?? '') ?: 'stepcone@gmritdu.edu.in', 'StepCone Team');
         } else {
             sc_smtp($mail);
         }
+        $mail->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027 Enquiries');
 
         $mail->addAddress($email);
         $mail->isHTML(true);
@@ -86,11 +87,11 @@ if ($method === "POST") {
             <p style='font-size: 13px; margin: 0;'>$reply</p>
         </div>
         
-        <p style='font-size: 13px; color: #555; text-align: justify;'>If you have further questions or need additional assistance, feel free to reply to this email.</p>
+        <p style='font-size: 13px; color: #555; text-align: justify;'>If you have further questions or need additional assistance, write to us at <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a>.</p>
         
         <br>
         <p style='font-size: 14px; text-align: justify;'>Best regards,</p>
-        <p style='font-size: 14px;'><strong>StepCone Team</strong></p>
+        <p style='font-size: 14px;'><strong>StepCone Team</strong><br>Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p>
     </div>
 </div>
 ";

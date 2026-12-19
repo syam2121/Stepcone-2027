@@ -672,7 +672,8 @@ if ($action === 'query_reply') {
             $uHtml = htmlspecialchars((string) ($row['username'] ?? 'Participant'), ENT_QUOTES, 'UTF-8');
             $qHtml = htmlspecialchars((string) ($row['query'] ?? ''), ENT_QUOTES, 'UTF-8');
             $rHtml = nl2br(htmlspecialchars($reply, ENT_QUOTES, 'UTF-8'));
-            $mail->Body = "<p>Dear <strong>$uHtml</strong>,</p><p><strong>Your Query:</strong> $qHtml</p><p><strong>Our Reply:</strong> $rHtml</p><p>Best regards,<br><strong>StepCone Team</strong></p>";
+            $mail->Body = "<p>Dear <strong>$uHtml</strong>,</p><p><strong>Your Query:</strong> $qHtml</p><p><strong>Our Reply:</strong> $rHtml</p><p>Best regards,<br><strong>StepCone Team</strong><br>Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p>";
+            $mail->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027 Enquiries');
             if ((strpos($to, '@gmrit.edu.in') !== false || strpos($to, '@gmritdu.edu.in') !== false) && !empty($CFG['smtp_outlook_user'])) {
                 try {
                     $mail->isSMTP();
@@ -682,7 +683,7 @@ if ($action === 'query_reply') {
                     $mail->Host = 'smtp-mail.outlook.com';
                     $mail->Username = $CFG['smtp_outlook_user'];
                     $mail->Password = $CFG['smtp_outlook_pass'] ?? '';
-                    $mail->setFrom('stepcone@gmrit.edu.in', 'StepCone Team');
+                    $mail->setFrom($CFG['smtp_outlook_user'] ?: 'stepcone@gmritdu.edu.in', 'StepCone Team');
                     $emailSent = $mail->send();
                 } catch (Throwable $oe) {
                     $emailSent = sc_smtp_send($mail, 'StepCone Team');

@@ -125,7 +125,7 @@ ob_start();
   </table>
   <p>Each student signs in at the STEPCONE website with their email (new accounts get a link by email to set their own password) and registers for individual events from their profile.</p>
   <?php endif; ?>
-  <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini) · +91 94942 75867 (V. V. Pavan Naidu)</p><?php endif; ?>
+  <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone@gmritdu.edu.in · +91 80744 74892 (P. Khyathi Hasini) · +91 94942 75867 (V. V. Pavan Naidu)</p><?php endif; ?>
   <a class="btn" href="<?php echo sc_h(sc_site_url()); ?>/"><?php echo $ok ? 'Back to STEPCONE' : 'Back to the website'; ?></a>
 </div></body></html>
 <?php
@@ -157,7 +157,8 @@ foreach ($mailQueue as $m) {
             . "<div style='padding:12px 16px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;'>"
             . "<div><strong>STEPCONE ID:</strong> " . sc_h($m['sid']) . "</div><div><strong>Package:</strong> " . sc_h($stayLabel) . "</div>"
             . "<div><strong>Transaction:</strong> " . sc_h($txnid) . "</div></div>$cred"
-            . "<p>After setting your password, <a href='" . sc_h($site) . "/login'>sign in to STEPCONE 2027</a> and register for individual events from your profile.</p></div>";
+            . "<p>After setting your password, <a href='" . sc_h($site) . "/login'>sign in to STEPCONE 2027</a> and register for individual events from your profile.</p>"
+            . "<p style='font-size:12px;color:#64748b;margin-top:16px;'>For enquiries: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p></div>";
         sc_send_with_fallback($mail);
     } catch (Throwable $e) {
         error_log('bulk_payment_success: student mail to ' . $m['email'] . ' failed: ' . $e->getMessage());
@@ -179,7 +180,8 @@ try {
             . "<br><strong>Package:</strong> " . sc_h($stayLabel) . "<br><strong>Total paid:</strong> ₹" . sc_h($bulk['amount_paid'])
             . "<br><strong>Transaction:</strong> " . sc_h($txnid) . "</p>"
             . "<table border='1' cellpadding='6' style='border-collapse:collapse;font-size:13px;'><tr><th>#</th><th>Student</th><th>Email</th><th>STEPCONE ID</th></tr>$rows</table>"
-            . "<p>Each student has been emailed their pass; students with a new account also got a link to set their own password.</p></div>";
+            . "<p>Each student has been emailed their pass; students with a new account also got a link to set their own password.</p>"
+            . "<p style='font-size:12px;color:#64748b;margin-top:14px;'>For enquiries: <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a></p></div>";
         sc_send_with_fallback($mail);
     }
 } catch (Throwable $e) {

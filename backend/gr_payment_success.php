@@ -77,8 +77,8 @@ if ($resp && $student) {
             <hr style='border: none; height: 1px; background-color: #ddd; margin: 20px 0;'>
             <p style='text-align: center; font-size: 0.9em; color: #555;'>
                 <strong>StepCone Team</strong><br>
-                Email: <a href='mailto:stepcone@gmrit.edu.in' style='color: #007BFF;'>stepcone@gmrit.edu.in</a><br>
-                Contact: +919494589359
+                Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in' style='color: #007BFF;'>stepcone@gmritdu.edu.in</a><br>
+                Contact: +91 80744 74892 · +91 94942 75867
             </p>
         </div>";
                 sc_send_with_fallback($mail);
@@ -151,7 +151,7 @@ $note = [
         <?php if ($ok): ?><p><strong>Stepcone ID:</strong> <?php echo sc_h($stepcone_id ?: 'Pending'); ?></p><?php endif; ?>
         <?php if ($txnid !== ''): ?><p><strong>Transaction ID (txnid):</strong> <?php echo sc_h($txnid); ?></p><?php endif; ?>
         <?php if ($easepayid !== ''): ?><p><strong>Easebuzz Payment ID:</strong> <?php echo sc_h($easepayid); ?></p><?php endif; ?>
-        <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone2027@gmail.com · +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 94942 75867 (V. V. Pavan Naidu, Joint Secretary 4)</p><?php endif; ?>
+        <?php if (!$ok): ?><p><strong>Help desk:</strong> stepcone@gmritdu.edu.in · +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 94942 75867 (V. V. Pavan Naidu, Joint Secretary 4)</p><?php endif; ?>
       </div>
       <a href="<?php echo sc_h($billUrl); ?>" target="_top" class="btn btn-success"><?php echo $ok ? 'View Bill Receipt' : 'Go to Profile'; ?></a>
     </div>

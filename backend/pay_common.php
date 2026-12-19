@@ -17,7 +17,7 @@ set_exception_handler(function (Throwable $e) {
         . '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:24px;border:1px solid #ddd;border-radius:12px">'
         . '<h2 style="margin-top:0">Something went wrong</h2>'
         . '<p>We could not finish this step. If money was taken from your account, it is safe: contact the STEPCONE help desk '
-        . '(stepcone2027@gmail.com, +91 80744 74892 P. Khyathi Hasini (Vice-President) or +91 94942 75867 V. V. Pavan Naidu (Joint Secretary 4)) with the transaction ID from your bank or payment app. Please do not pay again.</p></div>';
+        . '(stepcone@gmritdu.edu.in, +91 80744 74892 P. Khyathi Hasini (Vice-President) or +91 94942 75867 V. V. Pavan Naidu (Joint Secretary 4)) with the transaction ID from your bank or payment app. Please do not pay again.</p></div>';
 });
 
 require_once __DIR__ . '/config/mail.php';

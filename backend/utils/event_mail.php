@@ -69,7 +69,7 @@ function sc_render_and_send_confirm_mails(array $rows, string $waLink, string $p
             <hr style='border: none; height: 1px; background: #e2e8f0; margin: 20px 0;'>
             <p style='text-align: center; font-size: 0.9em; color: #64748b;'>
                 <strong>STEPCONE 2027 Team · GMRIT</strong><br>
-                Email: <a href='mailto:stepcone@gmrit.edu.in' style='color: #2563eb;'>stepcone@gmrit.edu.in</a> · Help desk: +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 94942 75867 (V. V. Pavan Naidu, Joint Secretary 4)
+                Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in' style='color: #2563eb;'>stepcone@gmritdu.edu.in</a> · Help desk: +91 80744 74892 (P. Khyathi Hasini, Vice-President) · +91 94942 75867 (V. V. Pavan Naidu, Joint Secretary 4)
             </p>
         </div>";
             $sendMail($mail);

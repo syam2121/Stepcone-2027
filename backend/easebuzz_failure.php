@@ -36,8 +36,8 @@ if ($resp && $lead && !sc_is_success($resp)) {
             <hr style='border: none; height: 1px; background-color: #ddd; margin: 20px 0;'>
             <p style='text-align: center; font-size: 0.9em; color: #555;'>
                 <strong>StepCone Team</strong><br>
-                Email: <a href='mailto:stepcone@gmrit.edu.in' style='color: #007BFF;'>stepcone@gmrit.edu.in</a><br>
-                Contact: +919494589359
+                Enquiry Email: <a href='mailto:stepcone@gmritdu.edu.in' style='color: #007BFF;'>stepcone@gmritdu.edu.in</a><br>
+                Contact: +91 80744 74892 · +91 94942 75867
             </p>
         </div>";
             sc_send_with_fallback($mail);

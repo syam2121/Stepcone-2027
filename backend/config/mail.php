@@ -269,6 +269,9 @@ function sc_smtp_apply($mail, array $acct, string $fromName = 'StepCone Team'): 
     $mail->Timeout = 15;
     $mail->CharSet = 'UTF-8';
     $mail->setFrom($acct['from'] ?: $acct['user'], $fromName);
+    if (method_exists($mail, 'getReplyToAddresses') && empty($mail->getReplyToAddresses())) {
+        $mail->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027 Enquiries');
+    }
 }
 
 /**
