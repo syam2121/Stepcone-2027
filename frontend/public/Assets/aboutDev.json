@@ -41,5 +41,15 @@
     "Branch": "CSE",
     "year": "2nd year",
     "linkedin": "https://www.linkedin.com/in/yusuf-abdul-457a063ab"
+  },
+  {
+    "id": 5,
+    "name": "B. Indhu",
+    "tech": "Developer",
+    "image": "/stepcone/Assets/about_info/indhu.webp",
+    "Branch": "IT",
+    "year": "3rd year",
+    "linkedin": "https://www.linkedin.com/in/indhu-buggala-91b699373?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    "instagram": "https://www.instagram.com/indhu__18___?gwpx=MWtxbWs0YTY0djcxcw=="
   }
 ]
