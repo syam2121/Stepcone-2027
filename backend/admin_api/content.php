@@ -129,6 +129,21 @@ function content_validate(string $name, $data): void
                 }
             }
         }
+        if (array_key_exists('navxLink', $data)) {
+            $nx = $data['navxLink'];
+            if (!is_array($nx)) fail('"navxLink" must be an object');
+            if (array_key_exists('enabled', $nx) && !is_bool($nx['enabled'])) fail('navxLink.enabled must be true or false');
+            if (array_key_exists('label', $nx) && (!is_string($nx['label']) || mb_strlen(trim($nx['label'])) > 40)) {
+                fail('navxLink.label must be at most 40 characters');
+            }
+            if (array_key_exists('url', $nx)) {
+                if (!is_string($nx['url'])) fail('navxLink.url must be a URL string');
+                $u = trim($nx['url']);
+                if ($u !== '' && (!preg_match('#^https?://\S+$#i', $u) || strlen($u) > 400)) {
+                    fail('navxLink.url: link must start with https:// (or leave it empty)');
+                }
+            }
+        }
         if (array_key_exists('registrationPopup', $data)) {
             $pop = $data['registrationPopup'];
             if (!is_array($pop)) fail('"registrationPopup" must be an object');

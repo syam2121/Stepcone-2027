@@ -1296,6 +1296,16 @@ html[data-theme="classic"][data-mode="light"] .sf-map:hover {
   background: #1a7a34;
   color: #ffffff !important;
 }
+html[data-theme="classic"][data-mode="light"] .sf-map.sf-navx {
+  background: rgba(26, 122, 52, 0.08);
+  border-color: rgba(26, 122, 52, 0.45);
+  color: #0b1f29 !important;
+}
+html[data-theme="classic"][data-mode="light"] .sf-map.sf-navx:hover {
+  background: #1a7a34;
+  border-color: #1a7a34;
+  color: #ffffff !important;
+}
 html[data-theme="classic"][data-mode="light"] .sf-counter {
   border-top-color: rgba(6, 21, 28, 0.114);
 }

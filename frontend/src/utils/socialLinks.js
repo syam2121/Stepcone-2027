@@ -16,6 +16,12 @@ export const SOCIAL_FIELDS = [
   ['facebook', 'Facebook', 'fb', 'https://www.facebook.com/GMRITofficial/'],
 ];
 
+export const DEFAULT_NAVX_LINK = {
+  enabled: true,
+  label: 'Explore NavX',
+  url: '',
+};
+
 const safeHttpUrl = (v) => {
   const s = String(v || '').trim();
   return /^https?:\/\/\S+$/i.test(s) ? s : '';
@@ -33,4 +39,15 @@ export function getSocialLinks() {
     out[key] = safeHttpUrl(raw);
   }
   return out;
+}
+
+// Returns resolved footer NavX button config (editable in Admin > Settings > Footer NavX Link).
+export function getNavxLink() {
+  const src = siteConfig && typeof siteConfig.navxLink === 'object' && siteConfig.navxLink !== null
+    ? siteConfig.navxLink
+    : null;
+  const enabled = src && typeof src.enabled === 'boolean' ? src.enabled : DEFAULT_NAVX_LINK.enabled;
+  const label = String(src?.label || DEFAULT_NAVX_LINK.label).trim() || DEFAULT_NAVX_LINK.label;
+  const url = safeHttpUrl(src?.url ?? DEFAULT_NAVX_LINK.url);
+  return { enabled, label, url };
 }

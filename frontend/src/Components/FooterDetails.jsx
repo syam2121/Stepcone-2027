@@ -4,7 +4,7 @@ import stepconeLogo from '/Assets/STEPCONE[1].webp';
 import { PATHS, BASE, IS_LITE_PATH } from '../utils/paths.js';
 import FooterAsk from './FooterAsk.jsx';
 import { helpDeskContacts, telHref } from '../utils/helpDesk.js';
-import { getSocialLinks } from '../utils/socialLinks.js';
+import { getSocialLinks, getNavxLink } from '../utils/socialLinks.js';
 import { useContentVersion } from '../utils/contentOverride.js';
 
 const DETAILS_PATH = PATHS.about;
@@ -23,9 +23,10 @@ const Ico = ({ className = '', children }) => (
 
 // Site-wide footer. `visits` (optional) shows the page visit counter in the bottom bar.
 const Footer = ({ visits }) => {
-  useContentVersion(); // re-render when the admin changes help desk numbers or social links
+  useContentVersion(); // re-render when the admin changes help desk numbers, social links, or NavX link
   const socialMap = getSocialLinks();
   const socialItems = SOCIAL_ICONS.map((s) => ({ ...s, href: socialMap[s.key] })).filter((s) => s.href);
+  const navx = getNavxLink();
   return (
   <footer className="sf">
     <div className="sf-inner">
@@ -79,10 +80,26 @@ const Footer = ({ visits }) => {
           Rajam, Vizianagaram<br />
           Andhra Pradesh 532127
         </address>
-        <a className="sf-map" href={MAP_URL} target="_blank" rel="noopener noreferrer">
-          <Ico className="sf-ico--pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Ico>
-          Get directions
-        </a>
+        <div className="sf-visit-actions">
+          <a className="sf-map" href={MAP_URL} target="_blank" rel="noopener noreferrer">
+            <Ico className="sf-ico--pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Ico>
+            Get directions
+          </a>
+          {navx.enabled && (
+            navx.url ? (
+              <a className="sf-map sf-navx" href={navx.url} target="_blank" rel="noopener noreferrer" aria-label={`${navx.label} (opens in new tab)`}>
+                <Ico className="sf-ico--navx"><circle cx="12" cy="12" r="9.5" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></Ico>
+                <span>{navx.label}</span>
+                <svg className="sf-navx-ext" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
+              </a>
+            ) : (
+              <Link className="sf-map sf-navx" to="/aboutTeam#navx-team" aria-label={`${navx.label} — NAVX Team`}>
+                <Ico className="sf-ico--navx"><circle cx="12" cy="12" r="9.5" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></Ico>
+                <span>{navx.label}</span>
+              </Link>
+            )
+          )}
+        </div>
       </div>
     </div>
 

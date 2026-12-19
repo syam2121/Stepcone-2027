@@ -7,7 +7,7 @@ import { posterFor } from '../../utils/eventPosters.js';
 import { refreshContentOverrides } from '../../utils/contentOverride.js';
 import { PASS_DEFAULTS } from '../../utils/passPrices.js';
 import { DEFAULT_STUDENT_BODIES, logoUrl } from '../../utils/studentBodies.js';
-import { DEFAULT_SOCIAL_LINKS, SOCIAL_FIELDS } from '../../utils/socialLinks.js';
+import { DEFAULT_SOCIAL_LINKS, SOCIAL_FIELDS, DEFAULT_NAVX_LINK } from '../../utils/socialLinks.js';
 
 // Any picture the browser can open -> WebP (max 512 px on the longest side, transparency kept).
 const toWebp = (file) => new Promise((resolve, reject) => {
@@ -49,6 +49,7 @@ const DEFAULT_CFG = {
   },
   passPrices: { ...PASS_DEFAULTS },
   socialLinks: { ...DEFAULT_SOCIAL_LINKS },
+  navxLink: { ...DEFAULT_NAVX_LINK },
 };
 
 const PRICE_FIELDS = [
@@ -190,6 +191,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
           socialLinks: cfgRes.data.data.socialLinks && typeof cfgRes.data.data.socialLinks === 'object'
             ? { ...DEFAULT_SOCIAL_LINKS, ...cfgRes.data.data.socialLinks }
             : { ...DEFAULT_SOCIAL_LINKS },
+          navxLink: cfgRes.data.data.navxLink && typeof cfgRes.data.data.navxLink === 'object'
+            ? { ...DEFAULT_NAVX_LINK, ...cfgRes.data.data.navxLink }
+            : { ...DEFAULT_NAVX_LINK },
           theme: { ...DEFAULT_CFG.theme, ...(cfgRes.data.data.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(cfgRes.data.data.passPrices || {}) },
           registrations: {
@@ -207,6 +211,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
           socialLinks: bundled.socialLinks && typeof bundled.socialLinks === 'object'
             ? { ...DEFAULT_SOCIAL_LINKS, ...bundled.socialLinks }
             : { ...DEFAULT_SOCIAL_LINKS },
+          navxLink: bundled.navxLink && typeof bundled.navxLink === 'object'
+            ? { ...DEFAULT_NAVX_LINK, ...bundled.navxLink }
+            : { ...DEFAULT_NAVX_LINK },
           theme: { ...DEFAULT_CFG.theme, ...(bundled.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(bundled.passPrices || {}) },
           registrations: {
@@ -266,9 +273,19 @@ const AdminSettings = ({ focusEvent = '' }) => {
       }
       socialLinks[key] = val;
     }
+    const navxRawUrl = String(cfg.navxLink?.url ?? '').trim();
+    if (navxRawUrl && !/^https?:\/\/\S+$/i.test(navxRawUrl)) {
+      notify('Footer NavX link: URL must start with https:// (or leave it empty to link to NAVX Team).', 'error');
+      return;
+    }
+    const navxLink = {
+      enabled: cfg.navxLink?.enabled !== false,
+      label: String(cfg.navxLink?.label || DEFAULT_NAVX_LINK.label).trim().slice(0, 40) || DEFAULT_NAVX_LINK.label,
+      url: navxRawUrl,
+    };
     setSavingCfg(true);
     try {
-      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies, socialLinks }, rev: cfgRev });
+      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies, socialLinks, navxLink }, rev: cfgRev });
       if (r.data?.ok) {
         setCfgRev(r.data.rev);
         refreshContentOverrides(true);
@@ -866,6 +883,51 @@ const AdminSettings = ({ focusEvent = '' }) => {
                 </label>
               );
             })}
+          </div>
+        </div>
+
+        <div className="cd-sublist-box">
+          <strong>Footer NavX Campus Navigation Button</strong>
+          <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Shown as a styled compass pill button next to &quot;Get directions&quot; in the Visit column of the footer. Paste the external NavX app URL below (leave blank to link to the NAVX Team section), then press Save Site Configuration.</p>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '.86rem', fontWeight: 600, marginBottom: 10, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={cfg.navxLink?.enabled !== false}
+              onChange={(e) => setCfg({ ...cfg, navxLink: { ...DEFAULT_NAVX_LINK, ...(cfg.navxLink || {}), enabled: e.target.checked } })}
+            />
+            Show NavX button in footer
+          </label>
+          <div className="cd-grid" style={{ gap: 10 }}>
+            <label htmlFor="navx-label" style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+              Button Label
+              <input
+                id="navx-label"
+                name="navx_label"
+                type="text"
+                maxLength={40}
+                value={cfg.navxLink?.label ?? DEFAULT_NAVX_LINK.label}
+                placeholder="Explore NavX"
+                onChange={(e) => setCfg({ ...cfg, navxLink: { ...DEFAULT_NAVX_LINK, ...(cfg.navxLink || {}), label: e.target.value } })}
+              />
+            </label>
+            <label htmlFor="navx-url" style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+              <span>
+                NavX External URL{' '}
+                {/^https?:\/\/\S+$/i.test(String(cfg.navxLink?.url || '').trim()) && (
+                  <a href={String(cfg.navxLink.url).trim()} target="_blank" rel="noopener noreferrer" style={{ fontSize: '.76rem', fontWeight: 600 }}>
+                    Test ↗
+                  </a>
+                )}
+              </span>
+              <input
+                id="navx-url"
+                name="navx_url"
+                type="url"
+                value={cfg.navxLink?.url ?? ''}
+                placeholder="https://navx.example.com/"
+                onChange={(e) => setCfg({ ...cfg, navxLink: { ...DEFAULT_NAVX_LINK, ...(cfg.navxLink || {}), url: e.target.value } })}
+              />
+            </label>
           </div>
         </div>
 

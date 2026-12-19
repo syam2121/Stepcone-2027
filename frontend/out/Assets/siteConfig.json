@@ -67,6 +67,11 @@
     "linkedin": "https://www.linkedin.com/school/gmrit-rajam/",
     "facebook": "https://www.facebook.com/GMRITofficial/"
   },
+  "navxLink": {
+    "enabled": true,
+    "label": "Explore NavX",
+    "url": ""
+  },
   "studentBodies": [
     {
       "name": "ISTE",
