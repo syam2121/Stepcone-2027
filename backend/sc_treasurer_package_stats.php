@@ -130,12 +130,27 @@ if ($_SERVER['REQUEST_METHOD'] === "GET") {
         }
 
         $pp = sc_pass_prices();
+        require_once __DIR__ . '/utils/bulk_reg.php';
+        $tiers = sc_bulk_tiers();
+        // Sort ascending by group size so label reads "10-19 (15% off): ₹510 · 20+ (25% off): ₹450"
+        usort($tiers, fn($a, $b) => $a['min'] <=> $b['min']);
+        $tierLabel = function (int $base) use ($tiers): string {
+            $parts = [];
+            foreach ($tiers as $t) {
+                $amt = (int) round($base * (100 - $t['percent']) / 100);
+                $pct = rtrim(rtrim(number_format((float) $t['percent'], 2, '.', ''), '0'), '.');
+                $parts[] = "{$pct}% off: ₹{$amt}";
+            }
+            return implode(' · ', $parts);
+        };
+        $bulkPassLabel = $tierLabel((int) $pp['passOnly']);
+        $bulkStayLabel = $tierLabel((int) $pp['withStay']);
 
         $stats = [
             ["key" => "pass", "name" => "Pass only (₹" . $pp['passOnly'] . ")", "count" => (int)$res500['count'], "totalAmt" => (float)($res500['total'] ?? 0)],
             ["key" => "stay", "name" => "Pass with stay (₹" . $pp['withStay'] . ")", "count" => (int)$res700['count'], "totalAmt" => (float)($res700['total'] ?? 0)],
-            ["key" => "bulk_pass", "name" => "Bulk pass only (₹" . $pp['bulkPassOnly'] . ")", "count" => $bulkPassCount, "totalAmt" => $bulkPassTotal],
-            ["key" => "bulk_stay", "name" => "Bulk with stay (₹" . $pp['bulkWithStay'] . ")", "count" => $bulkStayCount, "totalAmt" => $bulkStayTotal]
+            ["key" => "bulk_pass", "name" => "Bulk pass only (" . $bulkPassLabel . ")", "count" => $bulkPassCount, "totalAmt" => $bulkPassTotal],
+            ["key" => "bulk_stay", "name" => "Bulk with stay (" . $bulkStayLabel . ")", "count" => $bulkStayCount, "totalAmt" => $bulkStayTotal]
         ];
 
         echo json_encode(["status" => "success", "data" => $stats]);

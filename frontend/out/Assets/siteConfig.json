@@ -30,8 +30,8 @@
   "passPrices": {
     "passOnly": 600,
     "withStay": 800,
-    "bulkPassOnly": 375,
-    "bulkWithStay": 525
+    "bulkPassOnly": 450,
+    "bulkWithStay": 600
   },
   "crewButtons": {
     "linkedin": true,

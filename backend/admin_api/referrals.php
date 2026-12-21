@@ -113,6 +113,29 @@ function handle_referral_actions(string $action, string $method, PDO $pdo): bool
         out(['ok' => true]);
     }
 
+    if ($action === 'referral_delete') {
+        $ids = [];
+        if (isset($b['ids']) && is_array($b['ids'])) {
+            foreach ($b['ids'] as $v) {
+                $n = (int) $v;
+                if ($n > 0) $ids[$n] = $n;
+            }
+        }
+        if (isset($b['id'])) {
+            $n = (int) $b['id'];
+            if ($n > 0) $ids[$n] = $n;
+        }
+        $ids = array_values($ids);
+        if (!$ids) fail('No valid referral IDs provided');
+        if (count($ids) > 500) fail('At most 500 referrals can be deleted at once');
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $st = $pdo->prepare("DELETE FROM referrals WHERE id IN ($ph)");
+        $st->execute($ids);
+        $deleted = $st->rowCount();
+        audit('referral delete count=' . $deleted . ' ids=' . implode(',', array_slice($ids, 0, 20)));
+        out(['ok' => true, 'deleted' => $deleted]);
+    }
+
     return false;
 }
 

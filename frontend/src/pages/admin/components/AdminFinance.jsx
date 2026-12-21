@@ -4,32 +4,51 @@ import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
-import { passPrices } from '../../../utils/passPrices.js';
+import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
 const normEventName = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const when = (s) => (s ? new Date(String(s).replace(' ', 'T')).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 
 export default function AdminFinance({ onEditEvent }) {
-  const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | nonreg
+  const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | referrals | nonreg
   const [loading, setLoading] = useState(false);
   const [busyPdf, setBusyPdf] = useState(false);
 
-  // Financials
+  // Financials + filters
   const [catalog, setCatalog] = useState([]);
   const [paidRows, setPaidRows] = useState([]);
   const [searchFin, setSearchFin] = useState('');
+  const [deptFilter, setDeptFilter] = useState('ALL');
+  const [activityFilter, setActivityFilter] = useState('ALL'); // ALL | ACTIVE | ZERO
+  const [sortFin, setSortFin] = useState('revenue'); // revenue | teams | pax | name
 
   // Packages
   const [pkgStats, setPkgStats] = useState([]);
 
-  // Pending Transactions
+  // Pending Transactions + filters + delete
   const [pendingRows, setPendingRows] = useState([]);
   const [pendingCount, setPendingCount] = useState(0);
-  const [includeFailed, setIncludeFailed] = useState(false);
+  const [pendStatusFilter, setPendStatusFilter] = useState('pending'); // pending | failed | all
+  const [pendTypeFilter, setPendTypeFilter] = useState('ALL'); // ALL | Event | Package
   const [searchPend, setSearchPend] = useState('');
   const [approveModal, setApproveModal] = useState(null);
   const [approveAmount, setApproveAmount] = useState('');
   const [approving, setApproving] = useState(false);
+  const [deletePendModal, setDeletePendModal] = useState(null);
+  const [deletingPend, setDeletingPend] = useState(false);
+
+  // Referrals (test data cleanup)
+  const [refMembers, setRefMembers] = useState([]);
+  const [refRows, setRefRows] = useState([]);
+  const [refTotals, setRefTotals] = useState({ total: 0, external: 0, gmrit: 0, paid: 0 });
+  const [refLoading, setRefLoading] = useState(false);
+  const [refMemberFilter, setRefMemberFilter] = useState('');
+  const [refTypeFilter, setRefTypeFilter] = useState('');
+  const [refSearch, setRefSearch] = useState('');
+  const [refSelectedIds, setRefSelectedIds] = useState([]);
+  const [refDeleteModal, setRefDeleteModal] = useState(null); // { ids: number[], label: string }
+  const [refDeleting, setRefDeleting] = useState(false);
 
   // Non-Registered
   const [nonRegEvent, setNonRegEvent] = useState('Global');
@@ -38,6 +57,8 @@ export default function AdminFinance({ onEditEvent }) {
   const [nonRegBranch, setNonRegBranch] = useState('ALL');
   const [nonRegTerm, setNonRegTerm] = useState('ALL');
   const [nonRegSearch, setNonRegSearch] = useState('');
+
+  const includeFailed = pendStatusFilter !== 'pending';
 
   const applyPendingResponse = useCallback((res) => {
     if (res?.data?.status === 'success') {
@@ -95,6 +116,27 @@ export default function AdminFinance({ onEditEvent }) {
     }
   }, [includeFailed, applyPendingResponse]);
 
+  const loadReferrals = useCallback(async () => {
+    setRefLoading(true);
+    try {
+      const res = await axios.get(`${BASE}stepcone_backend/sc_treasurer_referrals.php`, {
+        params: { code: refMemberFilter, type: refTypeFilter, q: refSearch.trim() },
+      });
+      if (res.data?.status === 'success') {
+        setRefMembers(res.data.members || []);
+        setRefRows(res.data.rows || []);
+        setRefTotals(res.data.totals || { total: 0, external: 0, gmrit: 0, paid: 0 });
+      } else {
+        setRefRows([]);
+        notify(res.data?.message || 'Failed to load referrals.', 'error');
+      }
+    } catch {
+      notify('Failed to load referrals.', 'error');
+    } finally {
+      setRefLoading(false);
+    }
+  }, [refMemberFilter, refTypeFilter, refSearch]);
+
   const loadNonReg = useCallback(async (evName) => {
     setLoading(true);
     try {
@@ -120,6 +162,12 @@ export default function AdminFinance({ onEditEvent }) {
     if (subTab === 'pending') loadPending(includeFailed);
     if (subTab === 'nonreg') loadNonReg(nonRegEvent);
   }, [subTab, nonRegEvent, includeFailed, loadPending, loadNonReg]);
+
+  useEffect(() => {
+    if (subTab !== 'referrals') return undefined;
+    const t = setTimeout(loadReferrals, 200);
+    return () => clearTimeout(t);
+  }, [subTab, loadReferrals]);
 
   // Financials aggregation (unfiltered) — deduplicate payment per team/TransId so multi-member teams are counted ONCE
   const allEventFinRows = useMemo(() => {
@@ -212,10 +260,51 @@ export default function AdminFinance({ onEditEvent }) {
     return out.sort((a, b) => b.actualRevenue - a.actualRevenue || b.paidTeams - a.paidTeams || b.estRevenue - a.estRevenue);
   }, [catalog, paidRows]);
 
+  // Department-wise registration & revenue summary
+  const deptSummaryRows = useMemo(() => {
+    const map = new Map();
+    allEventFinRows.forEach((r) => {
+      const dept = String(r.dept || '-').trim() || '-';
+      const cur = map.get(dept) || {
+        dept,
+        events: 0,
+        paidTeams: 0,
+        paidCount: 0,
+        internal: 0,
+        external: 0,
+        actualRevenue: 0,
+      };
+      cur.events += 1;
+      cur.paidTeams += r.paidTeams;
+      cur.paidCount += r.paidCount;
+      cur.internal += r.internal;
+      cur.external += r.external;
+      cur.actualRevenue += r.actualRevenue;
+      map.set(dept, cur);
+    });
+    return Array.from(map.values()).sort((a, b) => b.paidCount - a.paidCount || b.actualRevenue - a.actualRevenue || a.dept.localeCompare(b.dept));
+  }, [allEventFinRows]);
+
+  const maxDeptPax = useMemo(() => Math.max(1, ...deptSummaryRows.map((d) => d.paidCount)), [deptSummaryRows]);
+
+  const hasFinFilters = Boolean(searchFin.trim() || deptFilter !== 'ALL' || activityFilter !== 'ALL');
+
   const eventFinRows = useMemo(() => {
     const q = searchFin.trim().toLowerCase();
-    return allEventFinRows.filter((r) => !q || `${r.name} ${r.dept}`.toLowerCase().includes(q));
-  }, [allEventFinRows, searchFin]);
+    const list = allEventFinRows.filter((r) => {
+      if (deptFilter !== 'ALL' && String(r.dept || '-') !== deptFilter) return false;
+      if (activityFilter === 'ACTIVE' && r.paidTeams <= 0 && r.paidCount <= 0) return false;
+      if (activityFilter === 'ZERO' && (r.paidTeams > 0 || r.paidCount > 0)) return false;
+      if (q && !`${r.name} ${r.dept}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    return [...list].sort((a, b) => {
+      if (sortFin === 'teams') return b.paidTeams - a.paidTeams || b.actualRevenue - a.actualRevenue;
+      if (sortFin === 'pax') return b.paidCount - a.paidCount || b.paidTeams - a.paidTeams;
+      if (sortFin === 'name') return a.name.localeCompare(b.name);
+      return b.actualRevenue - a.actualRevenue || b.paidTeams - a.paidTeams || b.estRevenue - a.estRevenue;
+    });
+  }, [allEventFinRows, searchFin, deptFilter, activityFilter, sortFin]);
 
   // Top KPI totals always reflect ALL events (never distorted by table search filter)
   const finTotals = useMemo(() => {
@@ -223,6 +312,8 @@ export default function AdminFinance({ onEditEvent }) {
     const totalEstRev = allEventFinRows.reduce((s, r) => s + r.estRevenue, 0);
     const totalPaidTeams = allEventFinRows.reduce((s, r) => s + r.paidTeams, 0);
     const totalPaidPax = allEventFinRows.reduce((s, r) => s + r.paidCount, 0);
+    const totalInternal = allEventFinRows.reduce((s, r) => s + r.internal, 0);
+    const totalExternal = allEventFinRows.reduce((s, r) => s + r.external, 0);
     const totalPkgRev = pkgStats.reduce((s, p) => s + Number(p.totalAmt || 0), 0);
     const totalPkgCount = pkgStats.reduce((s, p) => s + Number(p.count || 0), 0);
     return {
@@ -230,6 +321,8 @@ export default function AdminFinance({ onEditEvent }) {
       totalEstRev,
       totalPaidTeams,
       totalPaidPax,
+      totalInternal,
+      totalExternal,
       totalPkgRev,
       totalPkgCount,
       grandTotal: totalEventRev + totalPkgRev,
@@ -248,8 +341,38 @@ export default function AdminFinance({ onEditEvent }) {
 
   const filteredPending = useMemo(() => {
     const q = searchPend.trim().toLowerCase();
-    return pendingRows.filter((r) => !q || Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q)));
-  }, [pendingRows, searchPend]);
+    return pendingRows.filter((r) => {
+      const st = String(r.TransStatus || '').trim().toLowerCase();
+      const isFailed = st === 'failed' || st === '0';
+      if (pendStatusFilter === 'pending' && isFailed) return false;
+      if (pendStatusFilter === 'failed' && !isFailed) return false;
+      if (pendTypeFilter !== 'ALL' && String(r.Type || '') !== pendTypeFilter) return false;
+      if (!q) return true;
+      return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q));
+    });
+  }, [pendingRows, searchPend, pendStatusFilter, pendTypeFilter]);
+
+  // Bulk tier options (dynamic from siteConfig passPrices + bulkDiscounts)
+  const bulkOptionList = useMemo(() => {
+    const pp = passPrices();
+    const tiers = [...bulkTiers()].sort((a, b) => a.min - b.min);
+    const opts = [
+      { value: String(pp.passOnly), label: `Pass only (₹${pp.passOnly})` },
+      { value: String(pp.withStay), label: `Pass with stay (₹${pp.withStay})` },
+    ];
+    tiers.forEach((t) => {
+      const passAmt = Math.round((pp.passOnly * (100 - t.percent)) / 100);
+      const stayAmt = Math.round((pp.withStay * (100 - t.percent)) / 100);
+      opts.push({ value: String(passAmt), label: `Bulk pass only — ${t.percent}% off (${t.min}+): ₹${passAmt}` });
+      opts.push({ value: String(stayAmt), label: `Bulk with stay — ${t.percent}% off (${t.min}+): ₹${stayAmt}` });
+    });
+    const seen = new Set();
+    return opts.filter((o) => {
+      if (seen.has(o.value)) return false;
+      seen.add(o.value);
+      return true;
+    });
+  }, []);
 
   const openApproveModal = (row) => {
     setApproveModal(row);
@@ -284,6 +407,63 @@ export default function AdminFinance({ onEditEvent }) {
       notify('Request failed while updating payment status.', 'error');
     } finally {
       setApproving(false);
+    }
+  };
+
+  const confirmDeletePending = async () => {
+    if (!deletePendModal?.TransId) return;
+    setDeletingPend(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/sc_treasurer_delete_pending.php`, {
+        TransId: deletePendModal.TransId,
+        Type: deletePendModal.Type || '',
+      });
+      if (res.data?.status === 'success') {
+        notify(res.data.message || `Deleted pending transaction ${deletePendModal.TransId}.`, 'ok');
+        setDeletePendModal(null);
+        await loadFinancials(includeFailed);
+      } else {
+        notify(res.data?.message || 'Could not delete pending transaction.', 'error');
+      }
+    } catch {
+      notify('Request failed while deleting pending payment.', 'error');
+    } finally {
+      setDeletingPend(false);
+    }
+  };
+
+  // Referral multi-select & delete
+  const allRefVisibleSelected = refRows.length > 0 && refRows.every((r) => refSelectedIds.includes(Number(r.id)));
+  const toggleAllRefVisible = () => {
+    if (allRefVisibleSelected) {
+      const vis = new Set(refRows.map((r) => Number(r.id)));
+      setRefSelectedIds((prev) => prev.filter((id) => !vis.has(id)));
+    } else {
+      setRefSelectedIds(Array.from(new Set([...refSelectedIds, ...refRows.map((r) => Number(r.id))])));
+    }
+  };
+  const toggleOneRef = (id) => {
+    const n = Number(id);
+    setRefSelectedIds((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]));
+  };
+  const confirmDeleteReferrals = async () => {
+    if (!refDeleteModal?.ids?.length) return;
+    setRefDeleting(true);
+    try {
+      const res = await axios.post(`${BASE}stepcone_backend/sc_treasurer_referrals.php`, { ids: refDeleteModal.ids });
+      if (res.data?.status === 'success') {
+        notify(res.data.message || `Deleted ${res.data.deleted} referral(s).`, 'ok');
+        const removed = new Set(refDeleteModal.ids);
+        setRefSelectedIds((prev) => prev.filter((id) => !removed.has(id)));
+        setRefDeleteModal(null);
+        await loadReferrals();
+      } else {
+        notify(res.data?.message || 'Could not delete referrals.', 'error');
+      }
+    } catch {
+      notify('Request failed while deleting referrals.', 'error');
+    } finally {
+      setRefDeleting(false);
     }
   };
 
@@ -330,11 +510,20 @@ export default function AdminFinance({ onEditEvent }) {
     } else if (subTab === 'pending') {
       exportExcelSheet({
         title: 'STEPCONE 2027 - Pending Transactions',
-        subtitle: `${filteredPending.length} pending rows`,
+        subtitle: `${filteredPending.length} pending/failed rows`,
         columns: ['#', 'Type', 'Event', 'Name', 'Email', 'Mobile', 'Txn ID', 'Amount', 'Status', 'Timestamp'],
         rows: filteredPending.map((r, i) => [i + 1, r.Type, r.Eventname, r.username, r.email, r.mobile, r.TransId, r.amount, r.TransStatus, r.live_timestamp || '-']),
         sheetName: 'Pending',
         filename: 'Stepcone_Pending_Payments.xlsx',
+      });
+    } else if (subTab === 'referrals') {
+      exportExcelSheet({
+        title: 'STEPCONE 2027 - Referrals List',
+        subtitle: `${refRows.length} referral records`,
+        columns: ['#', 'Student', 'College', 'Email', 'Mobile', 'Referred By', 'Code', 'Type', 'Paid', 'Signed Up'],
+        rows: refRows.map((r, i) => [i + 1, r.name || '-', r.college || (r.affiliated === '1' ? 'GMRIT' : '-'), r.email, r.mobile || '-', r.member || r.code, r.code, r.affiliated === '1' ? 'GMRIT' : 'Other college', Number(r.paid) ? 'Yes' : 'No', r.created || '-']),
+        sheetName: 'Referrals',
+        filename: 'Stepcone_Referrals.xlsx',
       });
     } else if (subTab === 'nonreg') {
       exportExcelSheet({
@@ -353,9 +542,9 @@ export default function AdminFinance({ onEditEvent }) {
       await exportPrintablePdf({
         title: 'STEPCONE 2027 - Financial Summary',
         subtitle: `Event Revenue: ₹${finTotals.totalEventRev.toLocaleString()} (${finTotals.totalPaidTeams} teams / ${finTotals.totalPaidPax} pax) | General Passes: ₹${finTotals.totalPkgRev.toLocaleString()}`,
-        metaLines: [`Grand Total Collected: ₹${finTotals.grandTotal.toLocaleString()}`],
-        columns: ['#', 'Event', 'Dept', 'Fee', 'Teams', 'Pax', 'Actual (₹)'],
-        rows: eventFinRows.map((r, i) => [i + 1, r.name, r.dept, r.fee, r.paidTeams, r.paidCount, r.actualRevenue]),
+        metaLines: [`Grand Total Collected: ₹${finTotals.grandTotal.toLocaleString()} | Dept Filter: ${deptFilter}`],
+        columns: ['#', 'Event', 'Dept', 'Fee', 'Teams', 'Pax', 'Int/Ext', 'Actual (₹)'],
+        rows: eventFinRows.map((r, i) => [i + 1, r.name, r.dept, r.fee, r.paidTeams, r.paidCount, `${r.internal}/${r.external}`, r.actualRevenue]),
         onBusy: setBusyPdf,
       });
     } else if (subTab === 'nonreg') {
@@ -370,6 +559,14 @@ export default function AdminFinance({ onEditEvent }) {
     }
   };
 
+  const bulkSummaryLine = (() => {
+    const pp = passPrices();
+    const tiers = [...bulkTiers()].sort((a, b) => a.min - b.min);
+    const passParts = tiers.map((t) => `${t.percent}% off (${t.min}+): ₹${Math.round((pp.passOnly * (100 - t.percent)) / 100)}`).join(' · ');
+    const stayParts = tiers.map((t) => `${t.percent}% off (${t.min}+): ₹${Math.round((pp.withStay * (100 - t.percent)) / 100)}`).join(' · ');
+    return { passParts, stayParts };
+  })();
+
   return (
     <div>
       {busyPdf && (
@@ -383,8 +580,8 @@ export default function AdminFinance({ onEditEvent }) {
 
       <div className="ap-page-head">
         <div>
-          <h1>Finance, Packages & Pending Approvals</h1>
-          <p className="ap-page-sub">Track actual vs estimated collections, approve pending transactions, and audit unregistered students.</p>
+          <h1>Finance, Packages &amp; Pending Approvals</h1>
+          <p className="ap-page-sub">Track actual vs estimated collections, department-wise registration counts, pending transactions, and clean up test data.</p>
         </div>
         <div className="cd-actions">
           {onEditEvent && (
@@ -395,12 +592,17 @@ export default function AdminFinance({ onEditEvent }) {
           <button
             type="button"
             className="cd-btn cd-btn--ghost"
-            onClick={() => (subTab === 'pending' ? loadPending() : subTab === 'nonreg' ? loadNonReg(nonRegEvent) : loadFinancials())}
-            disabled={loading}
+            onClick={() => (
+              subTab === 'pending' ? loadPending()
+                : subTab === 'referrals' ? loadReferrals()
+                  : subTab === 'nonreg' ? loadNonReg(nonRegEvent)
+                    : loadFinancials()
+            )}
+            disabled={loading || refLoading}
           >
-            {loading ? 'Loading...' : 'Refresh'}
+            {(loading || refLoading) ? 'Loading...' : 'Refresh'}
           </button>
-          {(subTab === 'financials' || subTab === 'pending' || subTab === 'nonreg') && (
+          {(subTab === 'financials' || subTab === 'pending' || subTab === 'referrals' || subTab === 'nonreg') && (
             <button type="button" className="cd-btn cd-btn--ghost" onClick={exportCurrentExcel}>Excel (.xlsx)</button>
           )}
           {(subTab === 'financials' || subTab === 'nonreg') && (
@@ -419,7 +621,7 @@ export default function AdminFinance({ onEditEvent }) {
         <div className="cd-kpi">
           <p className="cd-kpi-label">Event Registrations</p>
           <p className="cd-kpi-val">₹{finTotals.totalEventRev.toLocaleString()}</p>
-          <p className="cd-kpi-sub">{finTotals.totalPaidTeams} paid teams · {finTotals.totalPaidPax} participants</p>
+          <p className="cd-kpi-sub">{finTotals.totalPaidTeams} paid teams · {finTotals.totalPaidPax} pax ({finTotals.totalInternal} Int / {finTotals.totalExternal} Ext)</p>
         </div>
         <div className="cd-kpi">
           <p className="cd-kpi-label">External General Passes</p>
@@ -429,7 +631,7 @@ export default function AdminFinance({ onEditEvent }) {
         <div className="cd-kpi">
           <p className="cd-kpi-label">Pending Approvals</p>
           <p className="cd-kpi-val">{pendingCount}</p>
-          <p className="cd-kpi-sub">Awaiting manual verification</p>
+          <p className="cd-kpi-sub">Awaiting verification or cleanup</p>
         </div>
       </div>
 
@@ -442,78 +644,199 @@ export default function AdminFinance({ onEditEvent }) {
           External Packages
         </button>
         <button type="button" className={`cd-tab ${subTab === 'pending' ? 'is-active' : ''}`} onClick={() => setSubTab('pending')}>
-          Pending Payments
+          Pending Payments{pendingCount > 0 ? ` (${pendingCount})` : ''}
+        </button>
+        <button type="button" className={`cd-tab ${subTab === 'referrals' ? 'is-active' : ''}`} onClick={() => setSubTab('referrals')}>
+          Referrals
         </button>
         <button type="button" className={`cd-tab ${subTab === 'nonreg' ? 'is-active' : ''}`} onClick={() => setSubTab('nonreg')}>
           Non-Registered GMRIT
         </button>
       </div>
 
-      {/* 1. Event Financials */}
+      {/* 1. Event Financials + Department-wise Counts */}
       {subTab === 'financials' && (
-        <div className="cd-card">
-          <div className="cd-toolbar">
-            <input
-              id="fin-search"
-              name="finSearch"
-              type="search"
-              aria-label="Filter event financials"
-              placeholder="Filter event or department..."
-              value={searchFin}
-              onChange={(e) => setSearchFin(e.target.value)}
-            />
-          </div>
-          <div className="cd-table-wrap">
-            <table className="cd-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Event</th>
-                  <th>Dept</th>
-                  <th>Fee</th>
-                  <th>Target Teams</th>
-                  <th>Est Revenue</th>
-                  <th>Paid Teams</th>
-                  <th>Paid Pax</th>
-                  <th>Int / Ext</th>
-                  <th>Collected (₹)</th>
-                  {onEditEvent && <th>Manage</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {eventFinRows.map((r, i) => (
-                  <tr key={`${r.name}-${i}`}>
-                    <td>{i + 1}</td>
-                    <td className="cd-wrap"><strong>{r.name}</strong></td>
-                    <td>{r.dept}</td>
-                    <td>{r.fee > 0 ? `₹${r.fee}` : '—'}</td>
-                    <td>{r.targetTeams}</td>
-                    <td>₹{r.estRevenue.toLocaleString()}</td>
-                    <td><strong>{r.paidTeams}</strong></td>
-                    <td>{r.paidCount}</td>
-                    <td>{r.internal} / {r.external}</td>
-                    <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
-                    {onEditEvent && (
-                      <td className="cd-row-actions">
-                        {!r.unlisted && <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>}
-                      </td>
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="ap-split">
+            <div className="cd-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                <h2 style={{ marginBottom: 4 }}>Department-wise Registration Counts</h2>
+                {deptFilter !== 'ALL' && (
+                  <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }} onClick={() => setDeptFilter('ALL')}>
+                    Show All Depts
+                  </button>
+                )}
+              </div>
+              <p className="cd-sub" style={{ marginTop: 0 }}>Click any department to filter the events table below.</p>
+              <div className="cd-table-wrap">
+                <table className="cd-table">
+                  <thead>
+                    <tr>
+                      <th>Department</th>
+                      <th>Events</th>
+                      <th>Paid Teams</th>
+                      <th>Paid Pax</th>
+                      <th>Int / Ext</th>
+                      <th>Collected (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {deptSummaryRows.length === 0 ? (
+                      <tr><td colSpan={6} className="cd-empty">No event data loaded.</td></tr>
+                    ) : (
+                      deptSummaryRows.map((d) => {
+                        const isActive = deptFilter === d.dept;
+                        return (
+                          <tr
+                            key={d.dept}
+                            onClick={() => setDeptFilter(isActive ? 'ALL' : d.dept)}
+                            style={{ cursor: 'pointer', background: isActive ? 'var(--ap-accent-soft)' : undefined }}
+                            title="Click to filter events by this department"
+                          >
+                            <td><strong>{d.dept}</strong></td>
+                            <td>{d.events}</td>
+                            <td><strong>{d.paidTeams}</strong></td>
+                            <td>{d.paidCount}</td>
+                            <td>{d.internal} / {d.external}</td>
+                            <td><strong>₹{d.actualRevenue.toLocaleString()}</strong></td>
+                          </tr>
+                        );
+                      })
                     )}
-                  </tr>
+                  </tbody>
+                  {deptSummaryRows.length > 0 && (
+                    <tfoot>
+                      <tr>
+                        <td><strong>All Departments</strong></td>
+                        <td><strong>{allEventFinRows.length}</strong></td>
+                        <td><strong>{finTotals.totalPaidTeams}</strong></td>
+                        <td><strong>{finTotals.totalPaidPax}</strong></td>
+                        <td><strong>{finTotals.totalInternal} / {finTotals.totalExternal}</strong></td>
+                        <td><strong>₹{finTotals.totalEventRev.toLocaleString()}</strong></td>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+            </div>
+
+            <div className="cd-card">
+              <h2>Participants by Department</h2>
+              <div className="ap-bars">
+                {deptSummaryRows.map((d) => (
+                  <div
+                    key={d.dept}
+                    className="ap-bar-row"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setDeptFilter(deptFilter === d.dept ? 'ALL' : d.dept)}
+                  >
+                    <div className="ap-bar-top">
+                      <span><strong>{d.dept}</strong></span>
+                      <span>{d.paidTeams} teams · {d.paidCount} pax</span>
+                    </div>
+                    <div className="ap-bar-track">
+                      <div className="ap-bar-fill" style={{ width: `${d.paidCount > 0 ? Math.max(3, Math.round((d.paidCount / maxDeptPax) * 100)) : 0}%` }} />
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={4}><strong>{searchFin.trim() ? 'Filtered Total' : 'Total (All Events)'}</strong></td>
-                  <td><strong>{filteredFinTotals.targetTeams}</strong></td>
-                  <td><strong>₹{filteredFinTotals.estRevenue.toLocaleString()}</strong></td>
-                  <td><strong>{filteredFinTotals.paidTeams}</strong></td>
-                  <td><strong>{filteredFinTotals.paidCount}</strong></td>
-                  <td><strong>{filteredFinTotals.internal} / {filteredFinTotals.external}</strong></td>
-                  <td><strong>₹{filteredFinTotals.actualRevenue.toLocaleString()}</strong></td>
-                  {onEditEvent && <td />}
-                </tr>
-              </tfoot>
-            </table>
+              </div>
+            </div>
+          </div>
+
+          <div className="cd-card">
+            <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+              <input
+                id="fin-search"
+                name="finSearch"
+                type="search"
+                aria-label="Filter event financials"
+                placeholder="Search event or department..."
+                value={searchFin}
+                onChange={(e) => setSearchFin(e.target.value)}
+              />
+              <select aria-label="Filter by department" value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
+                <option value="ALL">All Departments ({allEventFinRows.length})</option>
+                {deptSummaryRows.map((d) => (
+                  <option key={d.dept} value={d.dept}>{d.dept} ({d.paidCount} pax)</option>
+                ))}
+              </select>
+              <select aria-label="Filter by registration activity" value={activityFilter} onChange={(e) => setActivityFilter(e.target.value)}>
+                <option value="ALL">All Events</option>
+                <option value="ACTIVE">With Registrations</option>
+                <option value="ZERO">Zero Registrations</option>
+              </select>
+              <select aria-label="Sort events" value={sortFin} onChange={(e) => setSortFin(e.target.value)}>
+                <option value="revenue">Sort: Revenue (High → Low)</option>
+                <option value="teams">Sort: Paid Teams (High → Low)</option>
+                <option value="pax">Sort: Paid Pax (High → Low)</option>
+                <option value="name">Sort: Event Name (A → Z)</option>
+              </select>
+              {hasFinFilters && (
+                <button
+                  type="button"
+                  className="cd-btn cd-btn--ghost"
+                  onClick={() => { setSearchFin(''); setDeptFilter('ALL'); setActivityFilter('ALL'); }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+            <div className="cd-table-wrap">
+              <table className="cd-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Event</th>
+                    <th>Dept</th>
+                    <th>Fee</th>
+                    <th>Target Teams</th>
+                    <th>Est Revenue</th>
+                    <th>Paid Teams</th>
+                    <th>Paid Pax</th>
+                    <th>Int / Ext</th>
+                    <th>Collected (₹)</th>
+                    {onEditEvent && <th>Manage</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {eventFinRows.length === 0 ? (
+                    <tr><td colSpan={onEditEvent ? 11 : 10} className="cd-empty">No events match the current filters.</td></tr>
+                  ) : (
+                    eventFinRows.map((r, i) => (
+                      <tr key={`${r.name}-${i}`}>
+                        <td>{i + 1}</td>
+                        <td className="cd-wrap"><strong>{r.name}</strong></td>
+                        <td>{r.dept}</td>
+                        <td>{r.fee > 0 ? `₹${r.fee}` : '—'}</td>
+                        <td>{r.targetTeams}</td>
+                        <td>₹{r.estRevenue.toLocaleString()}</td>
+                        <td><strong>{r.paidTeams}</strong></td>
+                        <td>{r.paidCount}</td>
+                        <td>{r.internal} / {r.external}</td>
+                        <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
+                        {onEditEvent && (
+                          <td className="cd-row-actions">
+                            {!r.unlisted && <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>}
+                          </td>
+                        )}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={4}><strong>{hasFinFilters ? `Filtered Total (${eventFinRows.length} events)` : `Total (All ${eventFinRows.length} Events)`}</strong></td>
+                    <td><strong>{filteredFinTotals.targetTeams}</strong></td>
+                    <td><strong>₹{filteredFinTotals.estRevenue.toLocaleString()}</strong></td>
+                    <td><strong>{filteredFinTotals.paidTeams}</strong></td>
+                    <td><strong>{filteredFinTotals.paidCount}</strong></td>
+                    <td><strong>{filteredFinTotals.internal} / {filteredFinTotals.external}</strong></td>
+                    <td><strong>₹{filteredFinTotals.actualRevenue.toLocaleString()}</strong></td>
+                    {onEditEvent && <td />}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -522,6 +845,10 @@ export default function AdminFinance({ onEditEvent }) {
       {subTab === 'packages' && (
         <div className="cd-card">
           <h2>External General Registration Tiers</h2>
+          <p className="cd-sub" style={{ marginTop: 0 }}>
+            Bulk discounts apply dynamically on standard passes — <strong>Pass only:</strong> {bulkSummaryLine.passParts} |{' '}
+            <strong>With stay:</strong> {bulkSummaryLine.stayParts}. (Earlier ₹375 / ₹525 labels were 25% off the old ₹500 / ₹700 prices.)
+          </p>
           <div className="cd-table-wrap">
             <table className="cd-table">
               <thead>
@@ -536,7 +863,7 @@ export default function AdminFinance({ onEditEvent }) {
                   <tr><td colSpan={3} className="cd-empty">No external package payments recorded yet.</td></tr>
                 ) : (
                   pkgStats.map((p) => (
-                    <tr key={p.name}>
+                    <tr key={p.key || p.name}>
                       <td><strong>{p.name}</strong></td>
                       <td>{p.count}</td>
                       <td><strong>₹{Number(p.totalAmt || 0).toLocaleString()}</strong></td>
@@ -561,7 +888,7 @@ export default function AdminFinance({ onEditEvent }) {
       {/* 3. Pending Payments */}
       {subTab === 'pending' && (
         <div className="cd-card">
-          <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 12 }}>
+          <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
             <input
               id="pend-search"
               name="pendSearch"
@@ -571,15 +898,20 @@ export default function AdminFinance({ onEditEvent }) {
               value={searchPend}
               onChange={(e) => setSearchPend(e.target.value)}
             />
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '.85rem', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={includeFailed}
-                onChange={(e) => setIncludeFailed(e.target.checked)}
-              />
-              Include failed attempts
-            </label>
+            <select aria-label="Filter pending by type" value={pendTypeFilter} onChange={(e) => setPendTypeFilter(e.target.value)}>
+              <option value="ALL">All Types</option>
+              <option value="Event">Event Registrations</option>
+              <option value="Package">General Passes</option>
+            </select>
+            <select aria-label="Filter pending by status" value={pendStatusFilter} onChange={(e) => setPendStatusFilter(e.target.value)}>
+              <option value="pending">Pending Only</option>
+              <option value="failed">Failed Attempts Only</option>
+              <option value="all">All (Pending + Failed)</option>
+            </select>
           </div>
+          <p className="cd-sub" style={{ marginTop: 0 }}>
+            Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'}. Deleting a pending event removes the unpaid row; deleting a pending pass only clears its transaction fields and keeps the student account intact.
+          </p>
           <div className="cd-table-wrap">
             <table className="cd-table">
               <thead>
@@ -597,7 +929,7 @@ export default function AdminFinance({ onEditEvent }) {
               </thead>
               <tbody>
                 {filteredPending.length === 0 ? (
-                  <tr><td colSpan={9} className="cd-empty">No pending or initiated transactions right now.</td></tr>
+                  <tr><td colSpan={9} className="cd-empty">No transactions match your filters right now.</td></tr>
                 ) : (
                   filteredPending.map((r, i) => (
                     <tr key={`${r.TransId}-${i}`}>
@@ -623,9 +955,12 @@ export default function AdminFinance({ onEditEvent }) {
                       <td><code>{r.TransId}</code></td>
                       <td>₹{Number(r.amount || 0).toLocaleString()}</td>
                       <td><span className="cd-badge cd-badge--pending">{r.TransStatus}</span></td>
-                      <td className="cd-row-actions">
+                      <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
                         <button type="button" className="cd-yes" onClick={() => openApproveModal(r)}>
-                          Verify & Approve
+                          Verify &amp; Approve
+                        </button>
+                        <button type="button" className="cd-no" onClick={() => setDeletePendModal(r)}>
+                          Delete
                         </button>
                       </td>
                     </tr>
@@ -637,7 +972,135 @@ export default function AdminFinance({ onEditEvent }) {
         </div>
       )}
 
-      {/* 4. Non-Registered GMRIT */}
+      {/* 4. Referrals (Test Data Cleanup) */}
+      {subTab === 'referrals' && (
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="cd-kpis">
+            <div className="cd-kpi">
+              <p className="cd-kpi-label">Total Referrals</p>
+              <p className="cd-kpi-val">{refTotals.total}</p>
+              <p className="cd-kpi-sub">All recorded referral rows</p>
+            </div>
+            <div className="cd-kpi">
+              <p className="cd-kpi-label">Other Colleges</p>
+              <p className="cd-kpi-val">{refTotals.external}</p>
+              <p className="cd-kpi-sub">External referred sign-ups</p>
+            </div>
+            <div className="cd-kpi">
+              <p className="cd-kpi-label">GMRIT Students</p>
+              <p className="cd-kpi-val">{refTotals.gmrit}</p>
+              <p className="cd-kpi-sub">Internal referred sign-ups</p>
+            </div>
+            <div className="cd-kpi">
+              <p className="cd-kpi-label">Paid Externals</p>
+              <p className="cd-kpi-val">{refTotals.paid}</p>
+              <p className="cd-kpi-sub">Referred externals with paid event</p>
+            </div>
+          </div>
+
+          <div className="cd-card">
+            <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+              <input
+                type="search"
+                aria-label="Search referrals"
+                placeholder="Search name, email, mobile, college..."
+                value={refSearch}
+                onChange={(e) => setRefSearch(e.target.value)}
+              />
+              <select aria-label="Filter by council member" value={refMemberFilter} onChange={(e) => setRefMemberFilter(e.target.value)}>
+                <option value="">All Council Members</option>
+                {refMembers.map((m) => (
+                  <option key={m.id} value={m.code}>{m.name} ({m.code})</option>
+                ))}
+              </select>
+              <select aria-label="Filter by referral type" value={refTypeFilter} onChange={(e) => setRefTypeFilter(e.target.value)}>
+                <option value="">All Students</option>
+                <option value="external">Other Colleges</option>
+                <option value="gmrit">GMRIT</option>
+              </select>
+              {refSelectedIds.length > 0 && (
+                <button
+                  type="button"
+                  className="cd-btn cd-btn--danger"
+                  onClick={() => setRefDeleteModal({
+                    ids: refSelectedIds,
+                    label: `${refSelectedIds.length} selected referral record${refSelectedIds.length === 1 ? '' : 's'}`,
+                  })}
+                >
+                  Delete Selected ({refSelectedIds.length})
+                </button>
+              )}
+            </div>
+            <p className="cd-sub" style={{ marginTop: 0 }}>
+              Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.
+            </p>
+            <div className="cd-table-wrap">
+              <table className="cd-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: 34 }}>
+                      <input type="checkbox" aria-label="Select all visible referrals" checked={allRefVisibleSelected} onChange={toggleAllRefVisible} />
+                    </th>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>College</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Referred By</th>
+                    <th>Type</th>
+                    <th>Paid</th>
+                    <th>Signed Up</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {refRows.length === 0 ? (
+                    <tr><td colSpan={11} className="cd-empty">{refLoading ? 'Loading referrals…' : 'No referrals found.'}</td></tr>
+                  ) : (
+                    refRows.map((r, i) => {
+                      const rid = Number(r.id);
+                      return (
+                        <tr key={rid}>
+                          <td>
+                            <input
+                              type="checkbox"
+                              aria-label={`Select referral ${r.email}`}
+                              checked={refSelectedIds.includes(rid)}
+                              onChange={() => toggleOneRef(rid)}
+                            />
+                          </td>
+                          <td>{refRows.length - i}</td>
+                          <td>{r.name || '—'}</td>
+                          <td>{r.college || (r.affiliated === '1' ? 'GMRIT' : '—')}</td>
+                          <td>{r.email}</td>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            {r.mobile ? <a className="ap-phone-link" href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : '—'}
+                          </td>
+                          <td>{r.member || r.code}</td>
+                          <td>{r.affiliated === '1' ? 'GMRIT' : 'Other college'}</td>
+                          <td>{Number(r.paid) ? 'Yes' : 'No'}</td>
+                          <td>{when(r.created)}</td>
+                          <td className="cd-row-actions">
+                            <button
+                              type="button"
+                              className="cd-no"
+                              onClick={() => setRefDeleteModal({ ids: [rid], label: `referral for ${r.name || r.email}` })}
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. Non-Registered GMRIT */}
       {subTab === 'nonreg' && (
         <div>
           <div className="cd-card">
@@ -748,18 +1211,16 @@ export default function AdminFinance({ onEditEvent }) {
               <strong>{approveModal.username}</strong> as <strong>success</strong>?
             </p>
             {approveModal.Type === 'Package' && String(approveModal.Affiliated) === '0' && (() => {
-              const pp = passPrices();
-              const stdVals = [pp.passOnly, pp.withStay, pp.bulkPassOnly, pp.bulkWithStay].map(String);
+              const stdVals = bulkOptionList.map((o) => o.value);
               const extraVal = approveAmount && !stdVals.includes(String(approveAmount)) ? String(approveAmount) : '';
               return (
                 <label style={{ display: 'grid', gap: 6, marginTop: 12, fontSize: '.88rem', fontWeight: 600 }}>
                   Confirm General Pass Package Paid
                   <select value={approveAmount} onChange={(e) => setApproveAmount(e.target.value)}>
                     {extraVal && <option value={extraVal}>Recorded amount (₹{extraVal})</option>}
-                    <option value={String(pp.passOnly)}>Pass only (₹{pp.passOnly})</option>
-                    <option value={String(pp.withStay)}>Pass with stay (₹{pp.withStay})</option>
-                    <option value={String(pp.bulkPassOnly)}>Bulk pass only (₹{pp.bulkPassOnly})</option>
-                    <option value={String(pp.bulkWithStay)}>Bulk with stay (₹{pp.bulkWithStay})</option>
+                    {bulkOptionList.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
                   </select>
                 </label>
               );
@@ -768,6 +1229,48 @@ export default function AdminFinance({ onEditEvent }) {
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setApproveModal(null)}>Cancel</button>
               <button type="button" className="cd-btn cd-btn--green" disabled={approving} onClick={confirmApprovePending}>
                 {approving ? 'Approving...' : 'Mark as Success'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Pending Payment Modal */}
+      {deletePendModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true">
+          <div className="sc-modal">
+            <h2>Delete Pending Transaction?</h2>
+            <p className="cd-sub">
+              Remove unpaid transaction <code>{deletePendModal.TransId}</code> ({deletePendModal.Type} · ₹{Number(deletePendModal.amount || 0).toLocaleString()}) for{' '}
+              <strong>{deletePendModal.username}</strong>?
+            </p>
+            <p className="cd-sub" style={{ fontSize: '.82rem' }}>
+              {deletePendModal.Type === 'Package'
+                ? 'For General Passes, this clears the pending payment attempt only — the student login account stays safe.'
+                : 'Only unpaid / failed rows in events are deleted. Confirmed paid registrations are never touched.'}
+            </p>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setDeletePendModal(null)}>Cancel</button>
+              <button type="button" className="cd-btn cd-btn--danger" disabled={deletingPend} onClick={confirmDeletePending}>
+                {deletingPend ? 'Deleting...' : 'Delete Pending'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Referral Test Data Modal */}
+      {refDeleteModal && (
+        <div className="sc-modal-bg" role="dialog" aria-modal="true">
+          <div className="sc-modal">
+            <h2>Delete Referral Data?</h2>
+            <p className="cd-sub">
+              Permanently remove <strong>{refDeleteModal.label}</strong> from the referrals table? This cannot be undone (student accounts are never deleted).
+            </p>
+            <div className="cd-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setRefDeleteModal(null)}>Cancel</button>
+              <button type="button" className="cd-btn cd-btn--danger" disabled={refDeleting} onClick={confirmDeleteReferrals}>
+                {refDeleting ? 'Deleting...' : 'Delete Referral(s)'}
               </button>
             </div>
           </div>

@@ -4,7 +4,7 @@ import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
-import { passPrices } from '../../../utils/passPrices.js';
+import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
 export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
@@ -391,7 +391,13 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                     </td>
                   </tr>
                   <tr>
-                    <td><strong>Bulk pass students (₹{passPrices().bulkPassOnly} / ₹{passPrices().bulkWithStay})</strong></td>
+                    <td><strong>Bulk pass students ({(() => {
+                      const pp = passPrices();
+                      const tiers = [...bulkTiers()].sort((a, b) => a.min - b.min);
+                      const p15 = tiers.map((t) => `₹${Math.round(pp.passOnly * (100 - t.percent) / 100)}`).join('/');
+                      const s15 = tiers.map((t) => `₹${Math.round(pp.withStay * (100 - t.percent) / 100)}`).join('/');
+                      return `Pass ${p15} · Stay ${s15}`;
+                    })()})</strong></td>
                     <td>{metrics.bulkPkgCount || gen.package_bulk || 0}</td>
                     <td>₹{metrics.bulkPkgRevenue.toLocaleString()}</td>
                     <td className="cd-row-actions">

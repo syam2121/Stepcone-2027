@@ -36,6 +36,7 @@ export default function AdminReferrals() {
   const [sortBy, setSortBy] = useState('order');     // order | progress
   const [busy, setBusy] = useState(false);
   const [editTotal, setEditTotal] = useState(null);  // null = not editing
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -89,6 +90,32 @@ export default function AdminReferrals() {
     if (!Number.isInteger(t) || t < 0) { notify('Enter a whole number, 0 or more.', 'error'); return; }
     const r = await post('referral_settings_save', { overall_target: t }, `Overall target is now ${t}.`);
     if (r) setEditTotal(null);
+  };
+
+  const deleteReferrals = async (ids, label) => {
+    const clean = (ids || []).map((x) => Number(x)).filter((x) => x > 0);
+    if (!clean.length) return;
+    if (!window.confirm(`Delete ${label || `${clean.length} referral record${clean.length === 1 ? '' : 's'}`}? This cannot be undone.`)) return;
+    const r = await post('referral_delete', { ids: clean }, `Deleted ${clean.length} referral record${clean.length === 1 ? '' : 's'}.`);
+    if (r) {
+      setSelectedIds((prev) => prev.filter((id) => !clean.includes(id)));
+      await loadRows();
+    }
+  };
+
+  const allVisibleSelected = rows.length > 0 && rows.every((r) => selectedIds.includes(Number(r.id)));
+  const toggleAllVisible = () => {
+    if (allVisibleSelected) {
+      const visibleSet = new Set(rows.map((r) => Number(r.id)));
+      setSelectedIds((prev) => prev.filter((id) => !visibleSet.has(id)));
+    } else {
+      const merged = new Set([...selectedIds, ...rows.map((r) => Number(r.id))]);
+      setSelectedIds(Array.from(merged));
+    }
+  };
+  const toggleOne = (id) => {
+    const n = Number(id);
+    setSelectedIds((prev) => (prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n]));
   };
 
   const memberText = (m) => (
@@ -228,6 +255,16 @@ export default function AdminReferrals() {
         <div className="rf-toolbar">
           <span className="rf-eyebrow">All referrals · {rows.length}{rowsLoading ? ' …' : ''}</span>
           <div className="rf-filters">
+            {selectedIds.length > 0 && (
+              <button
+                type="button"
+                className="cd-btn cd-btn--danger"
+                disabled={busy}
+                onClick={() => deleteReferrals(selectedIds, `${selectedIds.length} selected referral record${selectedIds.length === 1 ? '' : 's'}`)}
+              >
+                Delete Selected ({selectedIds.length})
+              </button>
+            )}
             <select value={fMember} onChange={(e) => setFMember(e.target.value)} aria-label="Council member">
               <option value="">All members</option>
               {members.map((m) => <option key={m.id} value={m.code}>{m.name}</option>)}
@@ -243,12 +280,18 @@ export default function AdminReferrals() {
         <div className="cd-table-wrap rf-table-wrap">
           <table className="cd-table">
             <thead>
-              <tr><th>#</th><th>Student</th><th>College</th><th>Email</th><th>Mobile</th><th>Referred by</th><th>Type</th><th>Paid</th><th>Signed up</th></tr>
+              <tr>
+                <th style={{ width: 34 }}><input type="checkbox" aria-label="Select all visible referrals" checked={allVisibleSelected} onChange={toggleAllVisible} /></th>
+                <th>#</th><th>Student</th><th>College</th><th>Email</th><th>Mobile</th><th>Referred by</th><th>Type</th><th>Paid</th><th>Signed up</th><th>Action</th>
+              </tr>
             </thead>
             <tbody>
-              {rows.length === 0 && <tr><td colSpan={9} className="rf-empty">{rowsLoading ? 'Loading…' : 'No referrals yet.'}</td></tr>}
-              {rows.map((r, i) => (
-                <tr key={r.id}>
+              {rows.length === 0 && <tr><td colSpan={11} className="rf-empty">{rowsLoading ? 'Loading…' : 'No referrals yet.'}</td></tr>}
+              {rows.map((r, i) => {
+                const rid = Number(r.id);
+                return (
+                <tr key={rid}>
+                  <td><input type="checkbox" aria-label={`Select referral ${r.email}`} checked={selectedIds.includes(rid)} onChange={() => toggleOne(rid)} /></td>
                   <td>{rows.length - i}</td>
                   <td>{r.name || '—'}</td>
                   <td>{r.college || (r.affiliated === '1' ? 'GMRIT' : '—')}</td>
@@ -258,8 +301,12 @@ export default function AdminReferrals() {
                   <td>{r.affiliated === '1' ? 'GMRIT' : 'Other college'}</td>
                   <td>{Number(r.paid) ? 'Yes' : 'No'}</td>
                   <td>{when(r.created)}</td>
+                  <td className="cd-row-actions">
+                    <button type="button" className="cd-no" disabled={busy} onClick={() => deleteReferrals([rid], `referral for ${r.name || r.email}`)}>Delete</button>
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

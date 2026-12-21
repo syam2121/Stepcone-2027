@@ -2,7 +2,7 @@
 // (editable in Admin > Events, Fees & Gates; saved changes reach the site through contentOverride.js).
 import siteConfig from '../../public/Assets/siteConfig.json';
 
-export const PASS_DEFAULTS = { passOnly: 600, withStay: 800, bulkPassOnly: 375, bulkWithStay: 525 };
+export const PASS_DEFAULTS = { passOnly: 600, withStay: 800, bulkPassOnly: 450, bulkWithStay: 600 };
 
 export function passPrices() {
   const p = (siteConfig && siteConfig.passPrices) || {};

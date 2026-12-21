@@ -8,9 +8,9 @@
 if (defined('SC_PASS_PRICES_LOADED')) return;
 define('SC_PASS_PRICES_LOADED', true);
 
-const SC_PASS_DEFAULTS = ['passOnly' => 600, 'withStay' => 800, 'bulkPassOnly' => 375, 'bulkWithStay' => 525];
+const SC_PASS_DEFAULTS = ['passOnly' => 600, 'withStay' => 800, 'bulkPassOnly' => 450, 'bulkWithStay' => 600];
 // earlier prices that may already be in the database: amount => with stay?
-const SC_PASS_EARLIER = [500 => false, 700 => true, 375 => false, 525 => true, 600 => false, 800 => true];
+const SC_PASS_EARLIER = [500 => false, 700 => true, 375 => false, 525 => true, 600 => false, 800 => true, 450 => false, 510 => false, 680 => true];
 
 function sc_pass_prices(): array
 {

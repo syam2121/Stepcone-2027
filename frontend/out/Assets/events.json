@@ -2561,10 +2561,10 @@
               "id": 21,
               "dept": "CIVIL",
               "name": "Bottle Logic",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CE/Bottle_Logic.webp",
               "ruleBook": "/EVENT_SOP/CE/Bottle_Logic_SOP.pdf",
-              "description": "Bottle Logic is a fast-paced, four-round challenge of observation, logic and teamwork. Teams start by recreating a colour sequence of bottles, move on to mystery bottles hiding clues and riddles, build the tallest stable bottle tower, and the top two teams meet in a final round of quick-thinking puzzles and colour identification tasks.\n\nThink Smart. Play Smart. Win Big!",
+              "description": "Bottle Logic is a fun-filled non-technical four-round challenge of observation, coordination, logic and teamwork. Teams progress through the Bottle Colour Challenge, Flip and Squeeze in Bottle, Blind Path Challenge, and Bottle Tower Challenge.\n\nThink Smart. Play Smart. Win Big!",
               "facultyCoordinators": [
                 {
                   "name": "Dr. S.Vivek",
@@ -2587,24 +2587,33 @@
                 {
                   "name": "S. Pravalika",
                   "details": "Dept: CIVIL, ph: 9391830698"
+                },
+                {
+                  "name": "P. Gnana Jyothi",
+                  "details": "Dept: CIVIL, ph: 8125643925"
+                },
+                {
+                  "name": "K. Yasaswini",
+                  "details": "Dept: CIVIL, ph: 8985923123"
                 }
               ],
               "teamTarget": 0,
               "internalTeamsTarget": 0,
               "externalTeamsTarget": 0,
-              "registrationFee": "200",
-              "teamSize": 1,
+              "registrationFee": "400",
+              "teamSize": 2,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "minTeamSize": 1,
+              "minTeamSize": 2,
               "duration": "3 hours",
               "venue": "classroom / ECE ground",
               "eventGuidelines": [
                 "Open to 1st, 2nd, 3rd, and 4th-year students across all engineering branches (Civil, Mechanical, EEE, CSE, ECE, IT, etc.) as well as external college participants.",
-                "Each team must consist of 1 member.",
-                "Observation Phase: 30 seconds to observe and memorize a sequence of 4-6 color-coded liquid bottles.",
-                "Sequence Arrangement: granted a maximum of 3 attempts to correctly recreate the hidden bottle sequence.",
-                "Flip Challenge: required to execute 10 bottle flips on target placement mats during the task."
+                "Each team must consist of 2 members.",
+                "Round 1 — Bottle Colour Challenge: arrange the bottles in the correct colour order.",
+                "Round 2 — Flip and Squeeze in Bottle: flip the sponge to release water into the bottle.",
+                "Round 3 — Blind Path Challenge: walk on the track without touching the bottles.",
+                "Round 4 — Bottle Tower Challenge: build the tallest stable tower with bottles."
               ],
               "judgingCriteria": [
                 "Sequence Accuracy: correct matching of bottle order and color pattern within the 3 allowed attempts.",
@@ -2613,20 +2622,20 @@
               ],
               "rounds": [
                 {
-                  "name": "Round 1: Colour Match Challenge",
-                  "details": "Bottles of different colours will be placed in a random arrangement. Each team will be shown a reference colour sequence and must arrange the bottles in exactly the same order within the given time. Teams that complete the sequence correctly and quickly will qualify for the next round."
+                  "name": "Round 1: Bottle Colour Challenge",
+                  "details": "Arrange the bottles in the correct colour order!"
                 },
                 {
-                  "name": "Round 2: Mystery Bottle",
-                  "details": "Participants must select mystery bottles containing hidden clues, riddles, or puzzles. Teams must solve the challenges using their logical thinking within the given time. Teams with the lowest scores will be eliminated."
+                  "name": "Round 2: Flip and Squeeze in Bottle",
+                  "details": "Flip the sponge to release water in the bottle!"
                 },
                 {
-                  "name": "Round 3: Bottle Tower Challenge",
-                  "details": "Each team must build the tallest and most stable tower using the bottles provided. The tower must remain standing for a specified duration. Teams will be evaluated based on height, stability, and successful completion."
+                  "name": "Round 3: Blind Path Challenge",
+                  "details": "Walk on the track without touching the bottles!"
                 },
                 {
-                  "name": "Round 4: Ultimate Bottle Challenge",
-                  "details": "The top two teams will compete in the final round. They will face a series of quick-thinking puzzles, colour identification tasks, and logical challenges. The team that completes the challenges with the highest score will be declared the winner."
+                  "name": "Round 4: Bottle Tower Challenge",
+                  "details": "Build the tallest tower with bottles!"
                 }
               ]
             }
