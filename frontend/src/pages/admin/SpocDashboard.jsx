@@ -56,6 +56,8 @@ const SpocDashboard = () => {
     const [viewMode, setViewMode] = useState('participants'); // 'participants' | 'teams'
     const [q, setQ] = useState('');
     const [branchFilter, setBranchFilter] = useState('ALL');
+    const [termFilter, setTermFilter] = useState('ALL');
+    const [genderFilter, setGenderFilter] = useState('ALL');
     const [typeFilter, setTypeFilter] = useState('ALL'); // 'ALL' | '1' | '0'
     const [attFilter, setAttFilter] = useState('ALL'); // 'ALL' | '1' | '0'
     const [page, setPage] = useState(1);
@@ -217,18 +219,30 @@ const SpocDashboard = () => {
         return [...s].sort();
     }, [rows]);
 
+    const termsAvailable = useMemo(() => {
+        const s = new Set();
+        (rows || []).forEach((r) => { if (r.Term) s.add(String(r.Term).trim()); });
+        return [...s].sort();
+    }, [rows]);
+
     const filteredRows = useMemo(() => {
         const needle = q.trim().toLowerCase();
         return (rows || []).filter((r) => {
             if (eventFilter !== 'ALL' && r.Eventname !== eventFilter) return false;
             if (branchFilter !== 'ALL' && String(r.Branch || '').trim() !== branchFilter) return false;
+            if (termFilter !== 'ALL' && String(r.Term || '').trim() !== termFilter) return false;
+            if (genderFilter !== 'ALL') {
+                const g = String(r.Gender || '').trim().toUpperCase();
+                const norm = g === 'M' || g === 'MALE' ? 'Male' : (g === 'F' || g === 'FEMALE' ? 'Female' : '');
+                if (norm !== genderFilter) return false;
+            }
             if (typeFilter !== 'ALL' && String(r.Affiliated ?? '1') !== typeFilter) return false;
             if (attFilter === '1' && Number(r.attended || 0) !== 1) return false;
             if (attFilter === '0' && Number(r.attended || 0) === 1) return false;
             if (!needle) return true;
             return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(needle));
         });
-    }, [rows, eventFilter, branchFilter, typeFilter, attFilter, q]);
+    }, [rows, eventFilter, branchFilter, termFilter, genderFilter, typeFilter, attFilter, q]);
 
     const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(filteredRows.length / pageSize));
     const pagedRows = useMemo(() => {
@@ -718,6 +732,21 @@ const SpocDashboard = () => {
                                         {branchesAvailable.map((b) => <option key={b} value={b}>{b}</option>)}
                                     </select>
                                 </label>
+                                <label htmlFor="spoc-term-filter" style={{ marginTop: 0 }}>
+                                    Year / Term
+                                    <select id="spoc-term-filter" name="termFilter" value={termFilter} onChange={(e) => { setTermFilter(e.target.value); setPage(1); }}>
+                                        <option value="ALL">All Years</option>
+                                        {termsAvailable.map((t) => <option key={t} value={t}>{t}</option>)}
+                                    </select>
+                                </label>
+                                <label htmlFor="spoc-gender-filter" style={{ marginTop: 0 }}>
+                                    Gender
+                                    <select id="spoc-gender-filter" name="genderFilter" value={genderFilter} onChange={(e) => { setGenderFilter(e.target.value); setPage(1); }}>
+                                        <option value="ALL">All Genders</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
+                                </label>
                                 <label htmlFor="spoc-type-filter" style={{ marginTop: 0 }}>
                                     Affiliation
                                     <select id="spoc-type-filter" name="typeFilter" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}>
@@ -871,7 +900,13 @@ const SpocDashboard = () => {
                 )}
 
                 {tab === 'unregistered' && (
-                    <SpocUnregistered token={session.token} scopeTitle={scopeTitle} subDept={session.sub_dept || ''} />
+                    <SpocUnregistered
+                        token={session.token}
+                        scopeTitle={scopeTitle}
+                        subDept={session.sub_dept || ''}
+                        onViewRegistered={() => setTab('registrations')}
+                        onPdfBusy={setPdfBusy}
+                    />
                 )}
 
                 {tab === 'manage' && draft && (

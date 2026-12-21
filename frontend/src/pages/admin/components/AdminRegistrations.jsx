@@ -17,6 +17,7 @@ const DATASETS = [
   { id: 'four', label: 'External — Pass only', kind: 'student' },
   { id: 'bulk_students', label: 'External — Bulk Package', kind: 'student' },
   { id: 'bulk_reg', label: 'Bulk College Referrals', kind: 'bulk' },
+  { id: 'non_registered', label: 'Non-Registered Students (GMRIT)', kind: 'nonreg' },
 ];
 
 const randomPwd = () => {
@@ -43,6 +44,10 @@ export default function AdminRegistrations({ preset }) {
   const [branch, setBranch] = useState(preset?.branch || 'ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
   const [termFilter, setTermFilter] = useState('ALL');
+  const [sectionFilter, setSectionFilter] = useState('ALL');
+  const [genderFilter, setGenderFilter] = useState('ALL');
+  const [mobileFilter, setMobileFilter] = useState('ALL');
+  const [nonRegEvent, setNonRegEvent] = useState('Global');
   const [affiliationFilter, setAffiliationFilter] = useState('ALL'); // ALL | 1 | 0
   const [attendedFilter, setAttendedFilter] = useState('ALL'); // ALL | YES | NO
   const [evCountFilter, setEvCountFilter] = useState('ALL'); // students: ALL | 0 | 1+ | 1 | 2 | 3+ | 5+
@@ -119,6 +124,12 @@ export default function AdminRegistrations({ preset }) {
       } else if (currentKind === 'bulk') {
         const res = await axios.get(`${BASE}stepcone_backend/sc_admin_bulk_fetch.php`);
         data = Array.isArray(res.data) ? res.data : [];
+      } else if (currentKind === 'nonreg') {
+        const res = await axios.post(`${BASE}stepcone_backend/sc_treasurer_non_registered_list.php`, {
+          event: nonRegEvent || 'Global',
+        });
+        if (res.data?.status === 'success') data = res.data.data || [];
+        else data = [];
       }
       setRows(data);
       if (silent) {
@@ -136,7 +147,7 @@ export default function AdminRegistrations({ preset }) {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [dataset, selectedEvent, currentKind, branch]);
+  }, [dataset, selectedEvent, currentKind, branch, nonRegEvent]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
   const silentRefresh = useCallback(() => fetchData({ silent: true }), [fetchData]);
@@ -175,6 +186,21 @@ export default function AdminRegistrations({ preset }) {
           if (evCountFilter === '3+' && n < 3) return false;
           if (evCountFilter === '5+' && n < 5) return false;
         }
+      } else if (currentKind === 'nonreg') {
+        if (branch !== 'ALL' && String(r.branch || '').trim().toUpperCase() !== branch) return false;
+        if (termFilter !== 'ALL') {
+          const digits = String(r.term || '').replace(/[^0-9]/g, '');
+          if (digits !== termFilter) return false;
+        }
+        if (sectionFilter !== 'ALL' && String(r.section || '').trim() !== sectionFilter) return false;
+        if (genderFilter !== 'ALL') {
+          const g = String(r.gender || '').trim().toUpperCase();
+          const norm = g === 'M' || g === 'MALE' ? 'Male' : (g === 'F' || g === 'FEMALE' ? 'Female' : '');
+          if (norm !== genderFilter) return false;
+        }
+        const hasMob = Boolean(String(r.mobile || '').trim());
+        if (mobileFilter === 'YES' && !hasMob) return false;
+        if (mobileFilter === 'NO' && hasMob) return false;
       }
       if (!q) return true;
       if (currentKind === 'bulk' && Array.isArray(r.students)) {
@@ -188,7 +214,18 @@ export default function AdminRegistrations({ preset }) {
         return String(v ?? '').toLowerCase().includes(q);
       });
     });
-  }, [rows, currentKind, deptEventNames, branch, termFilter, affiliationFilter, attendedFilter, evCountFilter, search]);
+  }, [rows, currentKind, deptEventNames, branch, termFilter, sectionFilter, genderFilter, mobileFilter, affiliationFilter, attendedFilter, evCountFilter, search]);
+
+  const nonRegSections = useMemo(() => {
+    if (currentKind !== 'nonreg') return [];
+    const s = new Set();
+    rows.forEach((r) => {
+      if (branch !== 'ALL' && String(r.branch || '').trim().toUpperCase() !== branch) return;
+      const sec = String(r.section || '').trim();
+      if (sec) s.add(sec);
+    });
+    return [...s].sort();
+  }, [rows, currentKind, branch]);
 
   const evCountStats = useMemo(() => {
     if (currentKind !== 'student') return null;
@@ -718,6 +755,21 @@ export default function AdminRegistrations({ preset }) {
       ));
       return { cols, out };
     }
+    if (currentKind === 'nonreg') {
+      const cols = ['#', 'Name', 'JNTU No', 'Branch', 'Year', 'Section', 'Gender', 'Mobile', 'Email'];
+      const out = filtered.map((r, i) => [
+        i + 1,
+        r.username || '-',
+        r.jntuno || '-',
+        r.branch || '-',
+        r.term || '-',
+        r.section || '-',
+        r.gender || '-',
+        r.mobile || '-',
+        r.email || '-',
+      ]);
+      return { cols, out };
+    }
     const cols = ['#', 'College', 'Faculty', 'Coordinator Mobile', 'Package', 'Students', 'Amount', 'Status', 'Txn ID', 'Date'];
     const out = filtered.map((r, i) => [
       i + 1, r.college, r.faculty, r.mobile || extractPhone(r.faculty) || '-', r.package, r.count, r.amount_paid, r.status || 'Success', r.txnid, r.date,
@@ -925,6 +977,45 @@ export default function AdminRegistrations({ preset }) {
                 <option value="5+">5 or more events</option>
               </select>
             </label>
+          )}
+
+          {currentKind === 'nonreg' && (
+            <>
+              <label htmlFor="reg-nonreg-ev">
+                Target Scope
+                <select id="reg-nonreg-ev" name="nonRegEvent" value={nonRegEvent} onChange={(e) => { setNonRegEvent(e.target.value); setPage(1); }}>
+                  <option value="Global">Global (No paid event at all)</option>
+                  {catalog.flatEvents.map((ev) => (
+                    <option key={ev.name} value={ev.name}>Not registered in: {ev.name}</option>
+                  ))}
+                </select>
+              </label>
+              {nonRegSections.length > 0 && (
+                <label htmlFor="reg-section">
+                  Section
+                  <select id="reg-section" name="sectionFilter" value={sectionFilter} onChange={(e) => { setSectionFilter(e.target.value); setPage(1); }}>
+                    <option value="ALL">All Sections</option>
+                    {nonRegSections.map((sec) => <option key={sec} value={sec}>Sec {sec}</option>)}
+                  </select>
+                </label>
+              )}
+              <label htmlFor="reg-gender">
+                Gender
+                <select id="reg-gender" name="genderFilter" value={genderFilter} onChange={(e) => { setGenderFilter(e.target.value); setPage(1); }}>
+                  <option value="ALL">All Genders</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </label>
+              <label htmlFor="reg-mobile">
+                Mobile
+                <select id="reg-mobile" name="mobileFilter" value={mobileFilter} onChange={(e) => { setMobileFilter(e.target.value); setPage(1); }}>
+                  <option value="ALL">All</option>
+                  <option value="YES">With Mobile</option>
+                  <option value="NO">Missing Mobile</option>
+                </select>
+              </label>
+            </>
           )}
 
           <label htmlFor="reg-search" style={{ gridColumn: 'span 1' }}>
@@ -1426,6 +1517,45 @@ export default function AdminRegistrations({ preset }) {
                             </button>
                           </div>
                         </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          )}
+
+          {currentKind === 'nonreg' && (
+            <table className="cd-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Student</th>
+                  <th>JNTU No</th>
+                  <th>Branch / Yr</th>
+                  <th>Section</th>
+                  <th>Gender</th>
+                  <th>Mobile</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pagedRows.length === 0 ? (
+                  <tr><td colSpan={7} className="cd-empty">{loading ? 'Loading unregistered students...' : 'No unregistered students match your filters.'}</td></tr>
+                ) : (
+                  pagedRows.map((r, idx) => {
+                    const rowNum = pageSize === 0 ? idx + 1 : (page - 1) * pageSize + idx + 1;
+                    return (
+                      <tr key={`${r.email}-${idx}`}>
+                        <td>{rowNum}</td>
+                        <td className="cd-wrap">
+                          <strong>{r.username}</strong>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.email || '—'}</div>
+                        </td>
+                        <td>{r.jntuno || '-'}</td>
+                        <td>{r.branch || '-'} / {r.term || '-'}</td>
+                        <td>{r.section || '-'}</td>
+                        <td>{r.gender || '-'}</td>
+                        <td style={{ whiteSpace: 'nowrap' }}>{renderPhone(r.mobile)}</td>
                       </tr>
                     );
                   })

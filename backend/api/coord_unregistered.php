@@ -70,7 +70,13 @@ try {
         ];
     }
     usort($students, fn($a, $b) => [$a['year'], $a['branch'], $a['name']] <=> [$b['year'], $b['branch'], $b['name']]);
-    Response::success('ok', ['dept' => $dept, 'branches' => $deptBranches, 'students' => $students, 'total_in_dept' => $total]);
+    Response::success('ok', [
+        'dept' => $dept,
+        'branches' => $deptBranches,
+        'students' => $students,
+        'total_in_dept' => $total,
+        'registered_count' => max(0, $total - count($students)),
+    ]);
 } catch (Throwable $e) {
     error_log('[coord unregistered] ' . $e->getMessage());
     Response::error('Could not load the students list.');
