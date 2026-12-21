@@ -68,11 +68,11 @@
                   "details": "Dept: MECH (Core · 3rd Yr), ph: 7995034377"
                 }
               ],
-              "registrationFee": "",
+              "registrationFee": "400",
               "teamSize": 2,
               "minTeamSize": 1,
-              "firstPrize": "to be informed",
-              "secondPrize": "to be informed",
+              "firstPrize": "₹5,000",
+              "secondPrize": "₹3,000",
               "rounds": [
                 {
                   "name": "Round 1: Objective cricket assessment",
@@ -149,11 +149,11 @@
                   "details": "Dept: CIVIL (Core · 3rd Yr), ph: 9573065673"
                 }
               ],
-              "registrationFee": "",
+              "registrationFee": "1000",
               "teamSize": 4,
-              "minTeamSize": 3,
-              "firstPrize": "to be informed",
-              "secondPrize": "to be informed",
+              "minTeamSize": 1,
+              "firstPrize": "₹10,000",
+              "secondPrize": "₹5,000",
               "rounds": [
                 {
                   "name": "Department exhibition",
@@ -233,11 +233,11 @@
                   "details": "Dept: EEE (Core · 3rd Yr), ph: 9110508426"
                 }
               ],
-              "registrationFee": "",
-              "teamSize": 2,
+              "registrationFee": "1000",
+              "teamSize": 4,
               "minTeamSize": 1,
-              "firstPrize": "to be informed",
-              "secondPrize": "to be informed",
+              "firstPrize": "₹10,000",
+              "secondPrize": "₹5,000",
               "rounds": [
                 {
                   "name": "Round 1: Abstract submission (online)",
@@ -326,11 +326,11 @@
                   "details": "Dept: ECE (Core · 3rd Yr), ph: 7981775464"
                 }
               ],
-              "registrationFee": "",
+              "registrationFee": "200",
               "teamSize": 2,
               "minTeamSize": 1,
-              "firstPrize": "to be informed",
-              "secondPrize": "to be informed",
+              "firstPrize": "₹10,000",
+              "secondPrize": "₹5,000",
               "rounds": [
                 {
                   "name": "Abstract submission",
@@ -349,7 +349,8 @@
                 "One or two authors per paper.",
                 "Times New Roman, 12 pt body and 14 pt bold headings, in the order: title, abstract, keywords, introduction, materials and methods, results and discussion, conclusion, references.",
                 "List each author in order with year of study, branch, institute, email and phone, and name one corresponding author."
-              ]
+              ],
+              "feeUnit": "Per person"
             },
             {
               "id": 44,
@@ -377,11 +378,11 @@
                   "details": "ph: 9440529210"
                 }
               ],
-              "registrationFee": "",
+              "registrationFee": "200",
               "teamSize": 4,
               "minTeamSize": 3,
-              "firstPrize": "to be informed",
-              "secondPrize": "to be informed",
+              "firstPrize": "₹10,000",
+              "secondPrize": "₹5,000",
               "rounds": [
                 {
                   "name": "Abstract and registration",
@@ -400,7 +401,8 @@
                 "The poster must show the title, authors and affiliation, problem statement, method or architecture diagrams, results and conclusion.",
                 "Judged on technical content (35%), visual design and layout (25%), innovation and relevance (20%) and the oral presentation and Q&A (20%).",
                 "Every presenting team gets a participation certificate; the top teams win cash prizes and merit certificates."
-              ]
+              ],
+              "feeUnit": "Per person"
             }
           ]
         }
@@ -547,7 +549,11 @@
               ],
               "studentCoordinators": [
                 {
-                  "name": "K V Varisini Devi",
+                  "name": "P. Yaswanth",
+                  "details": "Dept: MECH"
+                },
+                {
+                  "name": "K V S K Varshini Devi",
                   "details": "Dept: MECH, ph: 8555870869"
                 },
                 {
@@ -602,7 +608,8 @@
                 "There is no elimination in any round. Scores from all three rounds are summed; the team with the highest cumulative score is the winner and the next highest is the runner-up."
               ],
               "note": "Report at least 30 minutes before the start.",
-              "minTeamSize": 1
+              "minTeamSize": 1,
+              "totalPrize": "₹10,000"
             }
           ]
         },
@@ -682,6 +689,105 @@
               ]
             }
           ]
+        },
+        {
+          "dept": "EEE",
+          "events": [
+            {
+              "id": 4,
+              "dept": "EEE",
+              "name": "Drone Aero Rush",
+              "date": "Day 1 (29 Jan 2027)",
+              "poster": "/Assets/events_info/POSTERS/EEE/Drone_Aero_Rush.webp",
+              "ruleBook": "/EVENT_SOP/EEE/Drone_Aero_Rush_SOP.pdf",
+              "description": "Drone Aero Rush is the EEE flagship event that tests how well teams design, build and pilot their own drones.\n\nAcross three rounds, teams fly a remote-controlled drone through obstacle tracks of rings, cubes and other hurdles, carry payloads supplied by the organisers, and finally race a track with static and dynamic obstacles.\n\nPoints are awarded for every hurdle cleared and the completion time is recorded. The team with the highest score and the best time wins.",
+              "facultyCoordinators": [
+                {
+                  "name": "Dr. K.Karthick",
+                  "details": "ph: 9894821761",
+                  "photo": "/Assets/faculty/51693.webp",
+                  "designation": "Professor & Head-IQAC"
+                },
+                {
+                  "name": "Dr. Ch.Hemanth Kumar",
+                  "details": "ph: 6260606459",
+                  "photo": "/Assets/faculty/50583.webp",
+                  "designation": "Assistant Professor"
+                }
+              ],
+              "studentCoordinators": [
+                {
+                  "name": "N. Sivamani",
+                  "details": "Dept: EEE · 3rd Yr, ph: 9182774388"
+                },
+                {
+                  "name": "M. Dharshini",
+                  "details": "Dept: EEE · 3rd Yr, ph: 8519940243"
+                }
+              ],
+              "teamTarget": 0,
+              "internalTeamsTarget": 0,
+              "externalTeamsTarget": 0,
+              "registrationFee": "2000",
+              "teamSize": 5,
+              "firstPrize": "₹12,000",
+              "secondPrize": "₹8,000",
+              "minTeamSize": 3,
+              "time": "10:00AM - 4:00PM",
+              "duration": "6 hours",
+              "rounds": [
+                {
+                  "name": "Round 1: The Race Begins",
+                  "details": "Fly one lap of a track with hurdles of different shapes (rings, cubes, spirals and more). Each hurdle cleared earns points and the lap time is recorded. If the drone falls, it restarts from the last checkpoint. Teams with the highest score in the shortest time qualify."
+                },
+                {
+                  "name": "Round 2: Strongest Handling Capacity",
+                  "details": "Carry a payload provided by the organisers (a cube-shaped box with a hook, about 50–600 g) from start to finish through the hurdles. There are three payloads in total. Points and time decide who qualifies."
+                },
+                {
+                  "name": "Round 3: The Final War",
+                  "details": "Qualified teams fly a lap through static and dynamic obstacles in the shortest possible time. The pilot stays at a fixed point while one teammate may follow the drone. Striking an obstacle costs points."
+                }
+              ],
+              "eventGuidelines": [
+                "Teams of 3 to 5 members. Each team needs a distinct, appropriate name and a team leader who is the contact for the organisers.",
+                "The pilot must be a UG or PG student. The pilot cannot be changed during the event.",
+                "A drone may take part only once, and a participant may be in only one team.",
+                "International participants must submit their DGCA Unique Identification Number (UIN) and Unmanned Aircraft Operator Permit (UAOP).",
+                "Fly only within the permitted area and within the pilot's line of sight; respect people's privacy at all times.",
+                "Fully autonomous, autopilot or smart drones are not allowed, and drones may not use camera or vision data to sense their surroundings. FPV and third-person piloting are not allowed.",
+                "Drones that exceed the specified size or weight limits will be disqualified.",
+                "Teams get 15 minutes between matches. A drone that is not ready in the staging area when called may forfeit the match, so keep spare batteries.",
+                "Do not damage the arena. Misbehaviour or breaking the rules leads to disqualification.",
+                "The pilot is responsible for the drone's safety. The organisers are not responsible for any damage to drones.",
+                "Coordinators may change round rules if required, and their decision is final. Contact them if anything is unclear."
+              ],
+              "requirements": [
+                "Drone type: Tricopters, Quadcopters, Hex copters, or Octocopters. Quadcopters can be of any shape (plus-shaped, cross-shaped or H-shaped).",
+                "Battery of the drone must be rechargeable or replaceable; there are no restrictions on batteries - any rechargeable battery with the respective features can be used.",
+                "The drone must be made of PVC, plastic, or carbon fibre.",
+                "The drone must be controlled by wi-fi / Bluetooth / RC; control range must be less than 200 metres.",
+                "Drone length must be less than or equal to 80 cm, width less than or equal to 60 cm, height less than or equal to 15 cm.",
+                "Drone weight should be less than or equal to 2 kg; flight altitude must be less than or equal to 100 meters.",
+                "Round 2: teams have to design or bring drones able to hold the weights (payload weights are around 50-600 grams, provided with a hook-like structure)."
+              ],
+              "judgingCriteria": [
+                "Winning: the team with the most points and the shortest time to finish Round 3 is declared the First Winner.",
+                "Winning: the team with the second highest points and the second lowest time to complete Round 3 is declared the second Winner (runner).",
+                "Winning: in Round 3, if a team earns more points but completes in a longer time, the event coordinators will judge on the total points of all rounds and the track completion duration in all rounds.",
+                "Round 1 scoring: circular hurdle 10 points; low altitude square hurdle 15 points; hexagon hurdle 15 points; high altitude square hurdle 20 points; rectangular hurdle 20 points; irregular shape 20 points.",
+                "Round 1 and 2: qualification for the next round is declared based on the points earned and the round's completion time.",
+                "Round 1 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds.",
+                "Round 2 scoring: 10 points for each hurdle crossed with the payload box; there are three payloads in total, and completing all hurdles with all three payloads earns 10 additional points.",
+                "Round 2 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds; a team whose drone deviates from the track 3 times is disqualified.",
+                "Round 3 scoring: each ring crossed by the drone earns 5 points; the time to complete the lap is noted.",
+                "Round 3 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, or human interference occurs."
+              ],
+              "note": "All participants receive a certificate of participation.",
+              "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email).",
+              "venue": "ECE Volleyball Ground"
+            }
+          ]
         }
       ]
     },
@@ -738,7 +844,7 @@
               "teamTarget": 0,
               "internalTeamsTarget": 0,
               "externalTeamsTarget": 0,
-              "registrationFee": "600",
+              "registrationFee": "1000",
               "teamSize": 5,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
@@ -1000,7 +1106,8 @@
                 "Round 1: Compliance with Rule Book - 20%",
                 "Round 2: Range challenge - 40%",
                 "Round 3: Time of Flight Challenge - 40%"
-              ]
+              ],
+              "totalPrize": "₹4,000"
             },
             {
               "id": 10,
@@ -1075,7 +1182,8 @@
                 "Time efficiency, explanation of working principle and assembly sequence, and answers on safety and troubleshooting",
                 "Genuineness (no pre-prepared shortcuts) etc"
               ],
-              "note": "Final score = Round 1 + Round 2 + Round 3 marks. The highest-scoring team wins and the second highest is the runner-up."
+              "note": "Final score = Round 1 + Round 2 + Round 3 marks. The highest-scoring team wins and the second highest is the runner-up.",
+              "totalPrize": "₹4,000"
             }
           ]
         },
@@ -1241,8 +1349,8 @@
               "teamTarget": 0,
               "internalTeamsTarget": 0,
               "externalTeamsTarget": 0,
-              "registrationFee": "200",
-              "teamSize": 3,
+              "registrationFee": "400",
+              "teamSize": 2,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
               "minTeamSize": 2,
@@ -1286,100 +1394,6 @@
         {
           "dept": "EEE",
           "events": [
-            {
-              "id": 4,
-              "dept": "EEE",
-              "name": "Drone Aero Rush",
-              "date": "Day 1 (29 Jan 2027)",
-              "poster": "/Assets/events_info/POSTERS/EEE/Drone_Aero_Rush.webp",
-              "ruleBook": "/EVENT_SOP/EEE/Drone_Aero_Rush_SOP.pdf",
-              "description": "Drone Aero Rush is the EEE flagship event that tests how well teams design, build and pilot their own drones.\n\nAcross three rounds, teams fly a remote-controlled drone through obstacle tracks of rings, cubes and other hurdles, carry payloads supplied by the organisers, and finally race a track with static and dynamic obstacles.\n\nPoints are awarded for every hurdle cleared and the completion time is recorded. The team with the highest score and the best time wins.",
-              "facultyCoordinators": [
-                {
-                  "name": "Dr. K.Karthick",
-                  "details": "ph: 9894821761",
-                  "photo": "/Assets/faculty/51693.webp",
-                  "designation": "Professor & Head-IQAC"
-                },
-                {
-                  "name": "Dr. Ch.Hemanth Kumar",
-                  "details": "ph: 6260606459",
-                  "photo": "/Assets/faculty/50583.webp",
-                  "designation": "Assistant Professor"
-                }
-              ],
-              "studentCoordinators": [
-                {
-                  "name": "N. Sivamani",
-                  "details": "Dept: EEE · 3rd Yr, ph: 9182774388"
-                },
-                {
-                  "name": "M. Dharshini",
-                  "details": "Dept: EEE · 3rd Yr, ph: 8519940243"
-                }
-              ],
-              "teamTarget": 0,
-              "internalTeamsTarget": 0,
-              "externalTeamsTarget": 0,
-              "registrationFee": "2000",
-              "teamSize": 5,
-              "firstPrize": "₹10,000",
-              "secondPrize": "₹8,000",
-              "minTeamSize": 3,
-              "time": "10:00AM - 4:00PM",
-              "duration": "6 hours",
-              "rounds": [
-                {
-                  "name": "Round 1: The Race Begins",
-                  "details": "Fly one lap of a track with hurdles of different shapes (rings, cubes, spirals and more). Each hurdle cleared earns points and the lap time is recorded. If the drone falls, it restarts from the last checkpoint. Teams with the highest score in the shortest time qualify."
-                },
-                {
-                  "name": "Round 2: Strongest Handling Capacity",
-                  "details": "Carry a payload provided by the organisers (a cube-shaped box with a hook, about 50–600 g) from start to finish through the hurdles. There are three payloads in total. Points and time decide who qualifies."
-                },
-                {
-                  "name": "Round 3: The Final War",
-                  "details": "Qualified teams fly a lap through static and dynamic obstacles in the shortest possible time. The pilot stays at a fixed point while one teammate may follow the drone. Striking an obstacle costs points."
-                }
-              ],
-              "eventGuidelines": [
-                "Teams of 3 to 5 members. Each team needs a distinct, appropriate name and a team leader who is the contact for the organisers.",
-                "The pilot must be a UG or PG student. The pilot cannot be changed during the event.",
-                "A drone may take part only once, and a participant may be in only one team.",
-                "International participants must submit their DGCA Unique Identification Number (UIN) and Unmanned Aircraft Operator Permit (UAOP).",
-                "Fly only within the permitted area and within the pilot's line of sight; respect people's privacy at all times.",
-                "Fully autonomous, autopilot or smart drones are not allowed, and drones may not use camera or vision data to sense their surroundings. FPV and third-person piloting are not allowed.",
-                "Drones that exceed the specified size or weight limits will be disqualified.",
-                "Teams get 15 minutes between matches. A drone that is not ready in the staging area when called may forfeit the match, so keep spare batteries.",
-                "Do not damage the arena. Misbehaviour or breaking the rules leads to disqualification.",
-                "The pilot is responsible for the drone's safety. The organisers are not responsible for any damage to drones.",
-                "Coordinators may change round rules if required, and their decision is final. Contact them if anything is unclear."
-              ],
-              "requirements": [
-                "Drone type: Tricopters, Quadcopters, Hex copters, or Octocopters. Quadcopters can be of any shape (plus-shaped, cross-shaped or H-shaped).",
-                "Battery of the drone must be rechargeable or replaceable; there are no restrictions on batteries - any rechargeable battery with the respective features can be used.",
-                "The drone must be made of PVC, plastic, or carbon fibre.",
-                "The drone must be controlled by wi-fi / Bluetooth / RC; control range must be less than 200 metres.",
-                "Drone length must be less than or equal to 80 cm, width less than or equal to 60 cm, height less than or equal to 15 cm.",
-                "Drone weight should be less than or equal to 2 kg; flight altitude must be less than or equal to 100 meters.",
-                "Round 2: teams have to design or bring drones able to hold the weights (payload weights are around 50-600 grams, provided with a hook-like structure)."
-              ],
-              "judgingCriteria": [
-                "Winning: the team with the most points and the shortest time to finish Round 3 is declared the First Winner.",
-                "Winning: the team with the second highest points and the second lowest time to complete Round 3 is declared the second Winner (runner).",
-                "Winning: in Round 3, if a team earns more points but completes in a longer time, the event coordinators will judge on the total points of all rounds and the track completion duration in all rounds.",
-                "Round 1 scoring: circular hurdle 10 points; low altitude square hurdle 15 points; hexagon hurdle 15 points; high altitude square hurdle 20 points; rectangular hurdle 20 points; irregular shape 20 points.",
-                "Round 1 and 2: qualification for the next round is declared based on the points earned and the round's completion time.",
-                "Round 1 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds.",
-                "Round 2 scoring: 10 points for each hurdle crossed with the payload box; there are three payloads in total, and completing all hurdles with all three payloads earns 10 additional points.",
-                "Round 2 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, human interference occurs, or the drone is unable to fly for more than 10 seconds; a team whose drone deviates from the track 3 times is disqualified.",
-                "Round 3 scoring: each ring crossed by the drone earns 5 points; the time to complete the lap is noted.",
-                "Round 3 penalties: minus 2 points each if the drone touches any hurdle, crosses the specified boundary, or human interference occurs."
-              ],
-              "note": "All participants receive a certificate of participation.",
-              "registration": "Teams register online. Each team names a team leader and gives valid contact details (phone number and email).",
-              "venue": "ECE Volleyball Ground"
-            },
             {
               "id": 5,
               "dept": "EEE",
@@ -1870,7 +1884,7 @@
               "id": 15,
               "dept": "MECH",
               "name": "CFD Hands on Experience using ANSYS",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/MECH/CFD_or_Digital_Twin_Workshop.webp",
               "ruleBook": "/EVENT_SOP/MECH/CFD_or_Digital_Twin_Workshop_SOP.pdf",
               "description": "Provides a solid foundation in CFD fundamentals including fluid dynamics, numerical methods, turbulence, and Multiphysics while emphasizing their practical application. Participants will gain hands-on experience with industry standard tools, focusing on the selection of appropriate models, numerical methods, and the evaluation of result quality. Learning through lectures, case studies, and assignments with practical exercises.\n\nParticipants will develop the expertise required for designing, executing, and interpreting CFD simulations that address real world engineering challenges across a range of sectors.",
@@ -1906,7 +1920,8 @@
               "venue": "CAD LAB (Mechanical Engineering Department)",
               "eventGuidelines": [
                 "Individual event (team size 1)."
-              ]
+              ],
+              "totalPrize": "No prizes – participation certificates only"
             }
           ]
         },
@@ -2124,8 +2139,8 @@
               ],
               "studentCoordinators": [
                 {
-                  "name": "V. Tushar Aditya",
-                  "details": "Dept: CSE · 3rd Yr, ph: 6300230063"
+                  "name": "E. Kusuma Kumari",
+                  "details": "ph: 9494670681"
                 },
                 {
                   "name": "K. Ratnanjali",
@@ -2546,10 +2561,10 @@
               "id": 21,
               "dept": "CIVIL",
               "name": "Bottle Logic",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CE/Bottle_Logic.webp",
               "ruleBook": "/EVENT_SOP/CE/Bottle_Logic_SOP.pdf",
-              "description": "Bottle Logic is a fast-paced, four-round challenge of observation, logic and teamwork. Teams start by recreating a colour sequence of bottles, move on to mystery bottles hiding clues and riddles, build the tallest stable bottle tower, and the top two teams meet in a final round of quick-thinking puzzles and colour identification tasks.\n\nThink Smart. Play Smart. Win Big!",
+              "description": "Bottle Logic is a fun-filled non-technical four-round challenge of observation, coordination, logic and teamwork. Teams progress through the Bottle Colour Challenge, Flip and Squeeze in Bottle, Blind Path Challenge, and Bottle Tower Challenge.\n\nThink Smart. Play Smart. Win Big!",
               "facultyCoordinators": [
                 {
                   "name": "Dr. S.Vivek",
@@ -2572,24 +2587,33 @@
                 {
                   "name": "S. Pravalika",
                   "details": "Dept: CIVIL, ph: 9391830698"
+                },
+                {
+                  "name": "P. Gnana Jyothi",
+                  "details": "Dept: CIVIL, ph: 8125643925"
+                },
+                {
+                  "name": "K. Yasaswini",
+                  "details": "Dept: CIVIL, ph: 8985923123"
                 }
               ],
               "teamTarget": 0,
               "internalTeamsTarget": 0,
               "externalTeamsTarget": 0,
-              "registrationFee": "200",
-              "teamSize": 1,
+              "registrationFee": "400",
+              "teamSize": 2,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "minTeamSize": 1,
+              "minTeamSize": 2,
               "duration": "3 hours",
               "venue": "classroom / ECE ground",
               "eventGuidelines": [
                 "Open to 1st, 2nd, 3rd, and 4th-year students across all engineering branches (Civil, Mechanical, EEE, CSE, ECE, IT, etc.) as well as external college participants.",
-                "Each team must consist of 1 member.",
-                "Observation Phase: 30 seconds to observe and memorize a sequence of 4-6 color-coded liquid bottles.",
-                "Sequence Arrangement: granted a maximum of 3 attempts to correctly recreate the hidden bottle sequence.",
-                "Flip Challenge: required to execute 10 bottle flips on target placement mats during the task."
+                "Each team must consist of 2 members.",
+                "Round 1 — Bottle Colour Challenge: arrange the bottles in the correct colour order.",
+                "Round 2 — Flip and Squeeze in Bottle: flip the sponge to release water into the bottle.",
+                "Round 3 — Blind Path Challenge: walk on the track without touching the bottles.",
+                "Round 4 — Bottle Tower Challenge: build the tallest stable tower with bottles."
               ],
               "judgingCriteria": [
                 "Sequence Accuracy: correct matching of bottle order and color pattern within the 3 allowed attempts.",
@@ -2598,20 +2622,20 @@
               ],
               "rounds": [
                 {
-                  "name": "Round 1: Colour Match Challenge",
-                  "details": "Bottles of different colours will be placed in a random arrangement. Each team will be shown a reference colour sequence and must arrange the bottles in exactly the same order within the given time. Teams that complete the sequence correctly and quickly will qualify for the next round."
+                  "name": "Round 1: Bottle Colour Challenge",
+                  "details": "Arrange the bottles in the correct colour order!"
                 },
                 {
-                  "name": "Round 2: Mystery Bottle",
-                  "details": "Participants must select mystery bottles containing hidden clues, riddles, or puzzles. Teams must solve the challenges using their logical thinking within the given time. Teams with the lowest scores will be eliminated."
+                  "name": "Round 2: Flip and Squeeze in Bottle",
+                  "details": "Flip the sponge to release water in the bottle!"
                 },
                 {
-                  "name": "Round 3: Bottle Tower Challenge",
-                  "details": "Each team must build the tallest and most stable tower using the bottles provided. The tower must remain standing for a specified duration. Teams will be evaluated based on height, stability, and successful completion."
+                  "name": "Round 3: Blind Path Challenge",
+                  "details": "Walk on the track without touching the bottles!"
                 },
                 {
-                  "name": "Round 4: Ultimate Bottle Challenge",
-                  "details": "The top two teams will compete in the final round. They will face a series of quick-thinking puzzles, colour identification tasks, and logical challenges. The team that completes the challenges with the highest score will be declared the winner."
+                  "name": "Round 4: Bottle Tower Challenge",
+                  "details": "Build the tallest tower with bottles!"
                 }
               ]
             }
@@ -2696,7 +2720,8 @@
                 "Round 2 - Nut & Bolt Assembly Puzzle: criteria Correctness and Speed; parameters: number of correctly matched assemblies minus penalties for wrong matches; weightage 35%",
                 "Round 3 - Tech Hunt: identify the engineering components by solving puzzles; weightage 30%"
               ],
-              "minTeamSize": 1
+              "minTeamSize": 1,
+              "totalPrize": "₹5,000"
             }
           ]
         },
@@ -2778,12 +2803,6 @@
               "ruleBook": "/EVENT_SOP/EEE/Electro_Hunt_SOP.pdf",
               "description": "Electro Hunt is a fun spot event for individual participants from all branches. It builds observation skills, basic electrical awareness and quick thinking.\n\nThere are three levels: Word Hunt, where you find component names hidden in a letter grid; Components Hunt, where you identify components from pictures; and Match the Component, where you match each component with its function.\n\nNo advanced electrical knowledge is needed. The participant with the highest combined score across all three levels wins.",
               "facultyCoordinators": [
-                {
-                  "name": "Dr. M.Venkatesh",
-                  "details": "ph: 9440735056",
-                  "photo": "/Assets/faculty/50901.webp",
-                  "designation": "Assistant Professor"
-                },
                 {
                   "name": "Dr. R.Ramakrishna",
                   "details": "ph: 9701588889",
@@ -3035,8 +3054,8 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 2,
-              "minTeamSize": 1,
+              "teamSize": 4,
+              "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
@@ -3095,8 +3114,8 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 2,
-              "minTeamSize": 1,
+              "teamSize": 4,
+              "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
