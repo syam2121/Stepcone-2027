@@ -82,6 +82,11 @@ try {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!defined('SC_AUTH_ROLE') || SC_AUTH_ROLE !== 'admin') {
+            http_response_code(403);
+            echo json_encode(["status" => "error", "message" => "Only Admin can delete referral records."]);
+            exit();
+        }
         $in = json_decode(file_get_contents('php://input'), true) ?: [];
         $ids = [];
         if (isset($in['ids']) && is_array($in['ids'])) {

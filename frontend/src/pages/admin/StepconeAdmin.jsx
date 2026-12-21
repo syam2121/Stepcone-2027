@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import AdminShell, { ADMIN_BASE_PATH } from './AdminShell';
 
 const AdminOverview = lazy(() => import('./components/AdminOverview'));
+const AdminFinance = lazy(() => import('./components/AdminFinance'));
 const AdminRegistrations = lazy(() => import('./components/AdminRegistrations'));
 const AdminCertificates = lazy(() => import('./components/AdminCertificates'));
 const AdminPeople = lazy(() => import('./components/AdminPeople'));
@@ -14,6 +15,7 @@ const Queries = lazy(() => import('./Queries'));
 
 const VALID_SECTIONS = new Set([
   'overview',
+  'finance',
   'registrations',
   'certificates',
   'settings',
@@ -26,6 +28,7 @@ const VALID_SECTIONS = new Set([
 
 const SECTION_META = {
   overview: ['Overview & Analytics', 'Central, department, and event metrics across STEPCONE 2027'],
+  finance: ['Finance & Approvals', 'Event collections, department counts, pending payment approvals/deletes, referral cleanup, and non-registered GMRIT audit'],
   registrations: ['Registrations & Attendance', 'Filter participants, reset passwords, mark attendance, and export reports'],
   certificates: ['Certificates', 'Design templates, generate SC27 certificate IDs, and email attended participants'],
   settings: ['Events, Fees & Registration Gates', 'Add/edit events, prizes, coordinators, WhatsApp links, SOP PDFs, posters, slot caps, and theme gates'],
@@ -52,10 +55,8 @@ export default function StepconeAdmin({ initialSection }) {
   const [regPreset, setRegPreset] = useState(null);
 
   useEffect(() => {
-    // Finance moved to its own Treasurer dashboard: old ?tab=finance links go there
-    if (new URLSearchParams(location.search).get('tab') === 'finance') { navigate('/treasurer', { replace: true }); return; }
     setSection(resolveInitialSection(initialSection, location.search));
-  }, [initialSection, location.search, navigate]);
+  }, [initialSection, location.search]);
 
   const selectSection = (next) => {
     if (!VALID_SECTIONS.has(next)) return;
@@ -98,6 +99,7 @@ export default function StepconeAdmin({ initialSection }) {
         {section === 'overview' && (
           <AdminOverview onInspectRegistrations={inspectRegistrations} onEditEvent={openEventEditor} />
         )}
+        {section === 'finance' && <AdminFinance onEditEvent={openEventEditor} />}
         {section === 'registrations' && <AdminRegistrations preset={regPreset} />}
         {section === 'certificates' && <AdminCertificates />}
         {section === 'settings' && <AdminSettings focusEvent={focusEvent} />}

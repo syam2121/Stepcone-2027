@@ -39,6 +39,7 @@
     // event coordinators have their own token type; it must never open admin or treasurer endpoints
     $sub = (string) ($payload['sub'] ?? '');
     if ($sub === 'admin') {
+        if (!defined('SC_AUTH_ROLE')) define('SC_AUTH_ROLE', 'admin');
         return;
     }
     if ($sub === 'treasurer') {
@@ -52,19 +53,17 @@
             $deny('Session expired. Please sign in again.', 401);
         }
         $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        // Treasurer dashboard is strictly READ-ONLY (no approvals, no deletes, no Non-Registered GMRIT list).
         $allowedForTreasurer = [
             'sc_treasurer_package_stats.php',
             'sc_treasurer_fetch_pending.php',
-            'sc_treasurer_non_registered_stats.php',
-            'sc_treasurer_non_registered_list.php',
-            'sc_treasurer_update_status.php',
-            'sc_treasurer_delete_pending.php',
             'sc_treasurer_referrals.php',
             'sc_admin.php',
         ];
         if (!in_array($script, $allowedForTreasurer, true)) {
             $deny('Not authorised', 403);
         }
+        if (!defined('SC_AUTH_ROLE')) define('SC_AUTH_ROLE', 'treasurer');
         return;
     }
     $deny('Not authorised');

@@ -10,7 +10,7 @@ import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 const normEventName = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const when = (s) => (s ? new Date(String(s).replace(' ', 'T')).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 
-export default function AdminFinance({ onEditEvent }) {
+export default function AdminFinance({ onEditEvent, readOnly = false }) {
   const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | referrals | nonreg
   const [loading, setLoading] = useState(false);
   const [busyPdf, setBusyPdf] = useState(false);
@@ -160,8 +160,9 @@ export default function AdminFinance({ onEditEvent }) {
 
   useEffect(() => {
     if (subTab === 'pending') loadPending(includeFailed);
-    if (subTab === 'nonreg') loadNonReg(nonRegEvent);
-  }, [subTab, nonRegEvent, includeFailed, loadPending, loadNonReg]);
+    if (subTab === 'nonreg' && !readOnly) loadNonReg(nonRegEvent);
+    if (subTab === 'nonreg' && readOnly) setSubTab('financials');
+  }, [subTab, nonRegEvent, includeFailed, readOnly, loadPending, loadNonReg]);
 
   useEffect(() => {
     if (subTab !== 'referrals') return undefined;
@@ -580,11 +581,15 @@ export default function AdminFinance({ onEditEvent }) {
 
       <div className="ap-page-head">
         <div>
-          <h1>Finance, Packages &amp; Pending Approvals</h1>
-          <p className="ap-page-sub">Track actual vs estimated collections, department-wise registration counts, pending transactions, and clean up test data.</p>
+          <h1>{readOnly ? 'Finance, Packages & Pending Overview' : 'Finance, Packages & Pending Approvals'}</h1>
+          <p className="ap-page-sub">
+            {readOnly
+              ? 'Read-only view of collections, department-wise registration counts, external packages, pending payments, and referrals.'
+              : 'Track actual vs estimated collections, department-wise registration counts, approve or delete pending transactions, clean up test referrals, and audit unregistered GMRIT students.'}
+          </p>
         </div>
         <div className="cd-actions">
-          {onEditEvent && (
+          {!readOnly && onEditEvent && (
             <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onEditEvent('')}>
               Manage Events &amp; Fees →
             </button>
@@ -605,7 +610,7 @@ export default function AdminFinance({ onEditEvent }) {
           {(subTab === 'financials' || subTab === 'pending' || subTab === 'referrals' || subTab === 'nonreg') && (
             <button type="button" className="cd-btn cd-btn--ghost" onClick={exportCurrentExcel}>Excel (.xlsx)</button>
           )}
-          {(subTab === 'financials' || subTab === 'nonreg') && (
+          {(subTab === 'financials' || (!readOnly && subTab === 'nonreg')) && (
             <button type="button" className="cd-btn" onClick={exportCurrentPdf}>PDF Report</button>
           )}
         </div>
@@ -649,9 +654,11 @@ export default function AdminFinance({ onEditEvent }) {
         <button type="button" className={`cd-tab ${subTab === 'referrals' ? 'is-active' : ''}`} onClick={() => setSubTab('referrals')}>
           Referrals
         </button>
-        <button type="button" className={`cd-tab ${subTab === 'nonreg' ? 'is-active' : ''}`} onClick={() => setSubTab('nonreg')}>
-          Non-Registered GMRIT
-        </button>
+        {!readOnly && (
+          <button type="button" className={`cd-tab ${subTab === 'nonreg' ? 'is-active' : ''}`} onClick={() => setSubTab('nonreg')}>
+            Non-Registered GMRIT
+          </button>
+        )}
       </div>
 
       {/* 1. Event Financials + Department-wise Counts */}
@@ -793,48 +800,48 @@ export default function AdminFinance({ onEditEvent }) {
                     <th>Est Revenue</th>
                     <th>Paid Teams</th>
                     <th>Paid Pax</th>
-                    <th>Int / Ext</th>
-                    <th>Collected (₹)</th>
-                    {onEditEvent && <th>Manage</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {eventFinRows.length === 0 ? (
-                    <tr><td colSpan={onEditEvent ? 11 : 10} className="cd-empty">No events match the current filters.</td></tr>
-                  ) : (
-                    eventFinRows.map((r, i) => (
-                      <tr key={`${r.name}-${i}`}>
-                        <td>{i + 1}</td>
-                        <td className="cd-wrap"><strong>{r.name}</strong></td>
-                        <td>{r.dept}</td>
-                        <td>{r.fee > 0 ? `₹${r.fee}` : '—'}</td>
-                        <td>{r.targetTeams}</td>
-                        <td>₹{r.estRevenue.toLocaleString()}</td>
-                        <td><strong>{r.paidTeams}</strong></td>
-                        <td>{r.paidCount}</td>
-                        <td>{r.internal} / {r.external}</td>
-                        <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
-                        {onEditEvent && (
-                          <td className="cd-row-actions">
-                            {!r.unlisted && <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>}
-                          </td>
-                        )}
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colSpan={4}><strong>{hasFinFilters ? `Filtered Total (${eventFinRows.length} events)` : `Total (All ${eventFinRows.length} Events)`}</strong></td>
-                    <td><strong>{filteredFinTotals.targetTeams}</strong></td>
-                    <td><strong>₹{filteredFinTotals.estRevenue.toLocaleString()}</strong></td>
-                    <td><strong>{filteredFinTotals.paidTeams}</strong></td>
-                    <td><strong>{filteredFinTotals.paidCount}</strong></td>
-                    <td><strong>{filteredFinTotals.internal} / {filteredFinTotals.external}</strong></td>
-                    <td><strong>₹{filteredFinTotals.actualRevenue.toLocaleString()}</strong></td>
-                    {onEditEvent && <td />}
-                  </tr>
-                </tfoot>
+                  <th>Int / Ext</th>
+                  <th>Collected (₹)</th>
+                  {!readOnly && onEditEvent && <th>Manage</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {eventFinRows.length === 0 ? (
+                  <tr><td colSpan={(!readOnly && onEditEvent) ? 11 : 10} className="cd-empty">No events match the current filters.</td></tr>
+                ) : (
+                  eventFinRows.map((r, i) => (
+                    <tr key={`${r.name}-${i}`}>
+                      <td>{i + 1}</td>
+                      <td className="cd-wrap"><strong>{r.name}</strong></td>
+                      <td>{r.dept}</td>
+                      <td>{r.fee > 0 ? `₹${r.fee}` : '—'}</td>
+                      <td>{r.targetTeams}</td>
+                      <td>₹{r.estRevenue.toLocaleString()}</td>
+                      <td><strong>{r.paidTeams}</strong></td>
+                      <td>{r.paidCount}</td>
+                      <td>{r.internal} / {r.external}</td>
+                      <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
+                      {!readOnly && onEditEvent && (
+                        <td className="cd-row-actions">
+                          {!r.unlisted && <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>}
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={4}><strong>{hasFinFilters ? `Filtered Total (${eventFinRows.length} events)` : `Total (All ${eventFinRows.length} Events)`}</strong></td>
+                  <td><strong>{filteredFinTotals.targetTeams}</strong></td>
+                  <td><strong>₹{filteredFinTotals.estRevenue.toLocaleString()}</strong></td>
+                  <td><strong>{filteredFinTotals.paidTeams}</strong></td>
+                  <td><strong>{filteredFinTotals.paidCount}</strong></td>
+                  <td><strong>{filteredFinTotals.internal} / {filteredFinTotals.external}</strong></td>
+                  <td><strong>₹{filteredFinTotals.actualRevenue.toLocaleString()}</strong></td>
+                  {!readOnly && onEditEvent && <td />}
+                </tr>
+              </tfoot>
               </table>
             </div>
           </div>
@@ -910,7 +917,9 @@ export default function AdminFinance({ onEditEvent }) {
             </select>
           </div>
           <p className="cd-sub" style={{ marginTop: 0 }}>
-            Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'}. Deleting a pending event removes the unpaid row; deleting a pending pass only clears its transaction fields and keeps the student account intact.
+            {readOnly
+              ? <>Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'} (view-only — approvals and deletions are handled in the Admin Panel).</>
+              : <>Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'}. Deleting a pending event removes the unpaid row; deleting a pending pass only clears its transaction fields and keeps the student account intact.</>}
           </p>
           <div className="cd-table-wrap">
             <table className="cd-table">
@@ -924,12 +933,12 @@ export default function AdminFinance({ onEditEvent }) {
                   <th>Txn ID</th>
                   <th>Amount</th>
                   <th>Status</th>
-                  <th>Action</th>
+                  {!readOnly && <th>Action</th>}
                 </tr>
               </thead>
               <tbody>
                 {filteredPending.length === 0 ? (
-                  <tr><td colSpan={9} className="cd-empty">No transactions match your filters right now.</td></tr>
+                  <tr><td colSpan={readOnly ? 8 : 9} className="cd-empty">No transactions match your filters right now.</td></tr>
                 ) : (
                   filteredPending.map((r, i) => (
                     <tr key={`${r.TransId}-${i}`}>
@@ -955,14 +964,16 @@ export default function AdminFinance({ onEditEvent }) {
                       <td><code>{r.TransId}</code></td>
                       <td>₹{Number(r.amount || 0).toLocaleString()}</td>
                       <td><span className="cd-badge cd-badge--pending">{r.TransStatus}</span></td>
-                      <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
-                        <button type="button" className="cd-yes" onClick={() => openApproveModal(r)}>
-                          Verify &amp; Approve
-                        </button>
-                        <button type="button" className="cd-no" onClick={() => setDeletePendModal(r)}>
-                          Delete
-                        </button>
-                      </td>
+                      {!readOnly && (
+                        <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                          <button type="button" className="cd-yes" onClick={() => openApproveModal(r)}>
+                            Verify &amp; Approve
+                          </button>
+                          <button type="button" className="cd-no" onClick={() => setDeletePendModal(r)}>
+                            Delete
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}
@@ -1018,7 +1029,7 @@ export default function AdminFinance({ onEditEvent }) {
                 <option value="external">Other Colleges</option>
                 <option value="gmrit">GMRIT</option>
               </select>
-              {refSelectedIds.length > 0 && (
+              {!readOnly && refSelectedIds.length > 0 && (
                 <button
                   type="button"
                   className="cd-btn cd-btn--danger"
@@ -1032,15 +1043,19 @@ export default function AdminFinance({ onEditEvent }) {
               )}
             </div>
             <p className="cd-sub" style={{ marginTop: 0 }}>
-              Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.
+              {readOnly
+                ? <>Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'} (view-only — deletions are handled in the Admin Panel).</>
+                : <>Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.</>}
             </p>
             <div className="cd-table-wrap">
               <table className="cd-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 34 }}>
-                      <input type="checkbox" aria-label="Select all visible referrals" checked={allRefVisibleSelected} onChange={toggleAllRefVisible} />
-                    </th>
+                    {!readOnly && (
+                      <th style={{ width: 34 }}>
+                        <input type="checkbox" aria-label="Select all visible referrals" checked={allRefVisibleSelected} onChange={toggleAllRefVisible} />
+                      </th>
+                    )}
                     <th>#</th>
                     <th>Student</th>
                     <th>College</th>
@@ -1050,25 +1065,27 @@ export default function AdminFinance({ onEditEvent }) {
                     <th>Type</th>
                     <th>Paid</th>
                     <th>Signed Up</th>
-                    <th>Action</th>
+                    {!readOnly && <th>Action</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {refRows.length === 0 ? (
-                    <tr><td colSpan={11} className="cd-empty">{refLoading ? 'Loading referrals…' : 'No referrals found.'}</td></tr>
+                    <tr><td colSpan={readOnly ? 9 : 11} className="cd-empty">{refLoading ? 'Loading referrals…' : 'No referrals found.'}</td></tr>
                   ) : (
                     refRows.map((r, i) => {
                       const rid = Number(r.id);
                       return (
                         <tr key={rid}>
-                          <td>
-                            <input
-                              type="checkbox"
-                              aria-label={`Select referral ${r.email}`}
-                              checked={refSelectedIds.includes(rid)}
-                              onChange={() => toggleOneRef(rid)}
-                            />
-                          </td>
+                          {!readOnly && (
+                            <td>
+                              <input
+                                type="checkbox"
+                                aria-label={`Select referral ${r.email}`}
+                                checked={refSelectedIds.includes(rid)}
+                                onChange={() => toggleOneRef(rid)}
+                              />
+                            </td>
+                          )}
                           <td>{refRows.length - i}</td>
                           <td>{r.name || '—'}</td>
                           <td>{r.college || (r.affiliated === '1' ? 'GMRIT' : '—')}</td>
@@ -1080,15 +1097,17 @@ export default function AdminFinance({ onEditEvent }) {
                           <td>{r.affiliated === '1' ? 'GMRIT' : 'Other college'}</td>
                           <td>{Number(r.paid) ? 'Yes' : 'No'}</td>
                           <td>{when(r.created)}</td>
-                          <td className="cd-row-actions">
-                            <button
-                              type="button"
-                              className="cd-no"
-                              onClick={() => setRefDeleteModal({ ids: [rid], label: `referral for ${r.name || r.email}` })}
-                            >
-                              Delete
-                            </button>
-                          </td>
+                          {!readOnly && (
+                            <td className="cd-row-actions">
+                              <button
+                                type="button"
+                                className="cd-no"
+                                onClick={() => setRefDeleteModal({ ids: [rid], label: `referral for ${r.name || r.email}` })}
+                              >
+                                Delete
+                              </button>
+                            </td>
+                          )}
                         </tr>
                       );
                     })
@@ -1100,8 +1119,8 @@ export default function AdminFinance({ onEditEvent }) {
         </div>
       )}
 
-      {/* 5. Non-Registered GMRIT */}
-      {subTab === 'nonreg' && (
+      {/* 5. Non-Registered GMRIT (Admin only) */}
+      {!readOnly && subTab === 'nonreg' && (
         <div>
           <div className="cd-card">
             <div className="cd-grid" style={{ alignItems: 'end' }}>
@@ -1201,8 +1220,8 @@ export default function AdminFinance({ onEditEvent }) {
         </div>
       )}
 
-      {/* Styled Transaction Approval Modal */}
-      {approveModal && (
+      {/* Styled Transaction Approval Modal (Admin only) */}
+      {!readOnly && approveModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">
           <div className="sc-modal">
             <h2>Confirm Payment Approval</h2>
@@ -1235,8 +1254,8 @@ export default function AdminFinance({ onEditEvent }) {
         </div>
       )}
 
-      {/* Delete Pending Payment Modal */}
-      {deletePendModal && (
+      {/* Delete Pending Payment Modal (Admin only) */}
+      {!readOnly && deletePendModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">
           <div className="sc-modal">
             <h2>Delete Pending Transaction?</h2>
@@ -1259,8 +1278,8 @@ export default function AdminFinance({ onEditEvent }) {
         </div>
       )}
 
-      {/* Delete Referral Test Data Modal */}
-      {refDeleteModal && (
+      {/* Delete Referral Test Data Modal (Admin only) */}
+      {!readOnly && refDeleteModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">
           <div className="sc-modal">
             <h2>Delete Referral Data?</h2>
