@@ -2116,7 +2116,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Genai_Rag.webp",
               "ruleBook": "/EVENT_SOP/CSE/Generative_AI_Enterprise_RAG_Workshop_SOP.pdf",
-              "description": "A full-day, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
+              "description": "A 3–4 hour, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
               "facultyCoordinators": [
                 {
                   "name": "Dr. N. Lakshmi Devi",
@@ -2155,7 +2155,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Foundation models and embeddings",
@@ -2188,7 +2188,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Predictx.webp",
               "ruleBook": "/EVENT_SOP/CSE/PredictX_SOP.pdf",
-              "description": "PredictX is a full-day, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
+              "description": "PredictX is a 3–4 hour, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. Ch. Bharathi",
@@ -2227,7 +2227,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Exploratory analysis and data cleaning",
@@ -2261,7 +2261,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Cybernex.webp",
               "ruleBook": "/EVENT_SOP/CSE/CyberNex_SOP.pdf",
-              "description": "CyberNex is a full-day, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
+              "description": "CyberNex is a 3–4 hour, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
               "facultyCoordinators": [
                 {
                   "name": "Mr. K.Srinivas",
@@ -2294,7 +2294,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Reconnaissance and network mapping",
@@ -2328,7 +2328,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Qubit_Quest.webp",
               "ruleBook": "/EVENT_SOP/CSE/Qubit_Quest_SOP.pdf",
-              "description": "Qubit Quest is a full-day introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
+              "description": "Qubit Quest is a 3–4 hour introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. K. Venkata Lakshmi",
@@ -2361,7 +2361,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Quantum foundations and the qubit",
@@ -2988,7 +2988,7 @@
               "teamTarget": 40,
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
-              "registrationFee": "400",
+              "registrationFee": "600",
               "teamSize": 4,
               "minTeamSize": 3,
               "firstPrize": "₹4,000",
