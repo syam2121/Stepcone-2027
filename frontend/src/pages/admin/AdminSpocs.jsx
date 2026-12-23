@@ -44,6 +44,8 @@ const AdminSpocs = () => {
     const [mailDept, setMailDept] = useState('ALL');
     const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal
     const [mailEvent, setMailEvent] = useState('');
+    const [mailDate, setMailDate] = useState(() => new Date().toISOString().slice(0, 10));
+    const [mailAttach, setMailAttach] = useState('dept'); // dept | event | both | none
     const [mailBusy, setMailBusy] = useState(false);
     const [mailPreview, setMailPreview] = useState(null);
     const [eventCatalog, setEventCatalog] = useState([]);
@@ -230,6 +232,8 @@ const AdminSpocs = () => {
                 dept: mailDept,
                 recipient_group: mailGroup,
                 event_name: mailEvent,
+                report_date: mailDate,
+                attach_mode: mailAttach,
                 preview: true,
             });
             if (res.data?.status === 'success') setMailPreview(res.data);
@@ -257,6 +261,8 @@ const AdminSpocs = () => {
                 dept: mailDept,
                 recipient_group: mailGroup,
                 event_name: mailEvent,
+                report_date: mailDate,
+                attach_mode: mailAttach,
                 preview: false,
             });
             notify(res.data?.message || 'Done.', res.data?.status === 'success' ? 'ok' : 'error');
@@ -358,6 +364,28 @@ const AdminSpocs = () => {
                                 ))}
                             </select>
                         </label>
+                        <label htmlFor="spoc-mail-date">
+                            Daily Count Date
+                            <input
+                                id="spoc-mail-date"
+                                type="date"
+                                value={mailDate}
+                                onChange={(e) => { setMailDate(e.target.value); setMailPreview(null); }}
+                            />
+                        </label>
+                        <label htmlFor="spoc-mail-attach">
+                            Attachments (Excel-ready CSV)
+                            <select
+                                id="spoc-mail-attach"
+                                value={mailAttach}
+                                onChange={(e) => { setMailAttach(e.target.value); setMailPreview(null); }}
+                            >
+                                <option value="dept">Dept Summary + Dept Participants Sheet</option>
+                                <option value="event">Dept Summary + Per-Event Sheets</option>
+                                <option value="both">All (Dept Summary + Dept List + Per-Event)</option>
+                                <option value="none">No Attachments (Table Only)</option>
+                            </select>
+                        </label>
                     </div>
                     <div className="cd-actions" style={{ marginTop: 12 }}>
                         <button type="button" className="cd-btn cd-btn--ghost" disabled={mailBusy} onClick={previewDeptMail}>
@@ -371,17 +399,18 @@ const AdminSpocs = () => {
                         <div className="cd-table-wrap" style={{ marginTop: 14 }}>
                             <table className="cd-table">
                                 <thead>
-                                    <tr><th>Department</th><th>Events</th><th>Teams</th><th>Pax</th><th>Recipients (Email)</th></tr>
+                                    <tr><th>Department</th><th>Events</th><th>Today (T/P)</th><th>Total (T/P)</th><th>Attachments</th><th>Recipients (Email)</th></tr>
                                 </thead>
                                 <tbody>
                                     {(mailPreview.departments || []).length === 0 ? (
-                                        <tr><td colSpan={5} className="cd-empty">No active SPOCs with valid emails found.</td></tr>
+                                        <tr><td colSpan={6} className="cd-empty">No active SPOCs with valid emails found.</td></tr>
                                     ) : mailPreview.departments.map((d) => (
                                         <tr key={d.dept}>
                                             <td><strong>{d.label}</strong></td>
                                             <td>{d.events}</td>
-                                            <td>{d.teams}</td>
-                                            <td>{d.participants}</td>
+                                            <td>{mailPreview.has_timestamp_col ? `${d.today_teams} / ${d.today_participants}` : '—'}</td>
+                                            <td><strong>{d.teams} / {d.participants}</strong></td>
+                                            <td>{(d.attachment_names || []).length} CSV</td>
                                             <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role})` : ''} <${r.email}>`).join(', ')}</td>
                                         </tr>
                                     ))}
