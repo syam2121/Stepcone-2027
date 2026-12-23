@@ -14,8 +14,8 @@ function handle_referral_actions(string $action, string $method, PDO $pdo): bool
     if ($action === 'referrals_overview') {
         $counts = sc_ref_counts($pdo);
         $paid = [];
-        try {   // externals who went on to pay for at least one event
-            foreach ($pdo->query("SELECT r.code, COUNT(*) AS n FROM referrals r WHERE r.affiliated = '0' AND EXISTS (SELECT 1 FROM events e WHERE e.email = r.email AND e.TransStatus = 'success') GROUP BY r.code") as $r) $paid[$r['code']] = (int) $r['n'];
+        try {   // externals who paid for a General Pass OR at least one event
+            foreach ($pdo->query("SELECT r.code, COUNT(*) AS n FROM referrals r LEFT JOIN non_gmrit n ON LOWER(TRIM(n.email)) = LOWER(TRIM(r.email)) WHERE r.affiliated = '0' AND (LOWER(TRIM(COALESCE(n.TransStatus, ''))) IN ('success', '1') OR EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(r.email)) AND LOWER(TRIM(COALESCE(e.TransStatus, ''))) IN ('success', '1'))) GROUP BY r.code") as $r) $paid[$r['code']] = (int) $r['n'];
         } catch (Throwable $e) { /* events table missing or different: leave at 0 */ }
         $members = [];
         $ext = $gm = 0;
@@ -144,7 +144,7 @@ function referral_rows_sql(array $where): string
 {
     $sql = "SELECT r.id, r.code, m.name AS member, r.name, r.email, r.college, r.affiliated, r.created,
                    COALESCE(NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '') AS mobile,
-                   EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(r.email)) AND e.TransStatus = 'success') AS paid
+                   (LOWER(TRIM(COALESCE(n.TransStatus, ''))) IN ('success', '1') OR EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(r.email)) AND LOWER(TRIM(COALESCE(e.TransStatus, ''))) IN ('success', '1'))) AS paid
             FROM referrals r
             LEFT JOIN council_members m ON m.code = r.code
             LEFT JOIN non_gmrit n ON LOWER(TRIM(n.email)) = LOWER(TRIM(r.email))

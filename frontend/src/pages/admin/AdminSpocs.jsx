@@ -42,7 +42,8 @@ const AdminSpocs = () => {
 
     // Dept count email sender
     const [mailDept, setMailDept] = useState('ALL');
-    const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal
+    const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal | convenors | official | custom
+    const [mailCustomEmails, setMailCustomEmails] = useState('');
     const [mailEvent, setMailEvent] = useState('');
     const [mailDate, setMailDate] = useState(() => new Date().toISOString().slice(0, 10));
     const [mailAttach, setMailAttach] = useState('dept'); // dept | event | both | none
@@ -233,6 +234,7 @@ const AdminSpocs = () => {
             const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
                 recipient_group: mailGroup,
+                custom_emails: mailCustomEmails,
                 event_name: mailEvent,
                 report_date: mailDate,
                 attach_mode: mailAttach,
@@ -260,7 +262,14 @@ const AdminSpocs = () => {
             faculty: 'Faculty SPOCs only',
             student: 'Student SPOCs only',
             portal: 'SPOC Portal login accounts',
+            convenors: 'Faculty Convenors & Co-Convenor',
+            official: 'Official Mail (stepcone@gmrit.edu.in)',
+            custom: 'Custom email(s)',
         }[mailGroup] || 'SPOCs';
+        if (mailGroup === 'custom' && !mailCustomEmails.trim()) {
+            notify('Please enter at least one email address in Custom / Additional Emails.', 'error');
+            return;
+        }
         const targetLabel = mailDept === 'ALL' ? 'all departments (each SPOC gets their own; CSE Allied gets combined allied events)' : mailDept;
         const evLabel = mailEvent ? ` for "${mailEvent}"` : '';
         if (!window.confirm(`Send live registration count email${evLabel} to ${groupLabel} of ${targetLabel}?`)) return;
@@ -271,6 +280,7 @@ const AdminSpocs = () => {
             const pRes = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
                 recipient_group: mailGroup,
+                custom_emails: mailCustomEmails,
                 event_name: mailEvent,
                 report_date: mailDate,
                 attach_mode: mailAttach,
@@ -328,6 +338,7 @@ const AdminSpocs = () => {
                     const r = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                         dept: mailDept,
                         recipient_group: mailGroup,
+                        custom_emails: mailCustomEmails,
                         event_name: mailEvent,
                         report_date: mailDate,
                         attach_mode: mailAttach,
@@ -434,6 +445,9 @@ const AdminSpocs = () => {
                                 <option value="faculty">Faculty SPOCs Only (8)</option>
                                 <option value="student">Student SPOCs Only (16)</option>
                                 <option value="portal">SPOC Portal Logins Only</option>
+                                <option value="convenors">Faculty Convenors &amp; Co-Convenor</option>
+                                <option value="official">Official Mail (stepcone@gmrit.edu.in)</option>
+                                <option value="custom">Custom / Other Email(s) Only</option>
                             </select>
                         </label>
                         <label htmlFor="spoc-mail-dept">
@@ -483,6 +497,16 @@ const AdminSpocs = () => {
                                 <option value="both">All (Dept Summary + Dept List + Per-Event)</option>
                                 <option value="none">No Attachments (Table Only)</option>
                             </select>
+                        </label>
+                        <label htmlFor="spoc-mail-custom" style={{ gridColumn: '1 / -1' }}>
+                            Custom / Additional Emails (optional — comma-separated; also included with any selected group)
+                            <input
+                                id="spoc-mail-custom"
+                                type="text"
+                                placeholder="e.g. stepcone@gmrit.edu.in, suresh.bv@gmritdu.edu.in, hod@gmritdu.edu.in"
+                                value={mailCustomEmails}
+                                onChange={(e) => { setMailCustomEmails(e.target.value); setMailPreview(null); }}
+                            />
                         </label>
                     </div>
                     <div className="cd-actions" style={{ marginTop: 12 }}>

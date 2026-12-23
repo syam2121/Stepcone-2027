@@ -1,7 +1,8 @@
 <?php
 // Admin-only: Send live department event-wise registration count email (TODAY's count + TOTAL till date)
 // with Excel-compatible CSV attachments (dept-wise and/or event-wise) to Faculty/Student SPOCs.
-// - recipient_group: 'all' | 'faculty' | 'student' | 'portal'
+// - recipient_group: 'all' | 'faculty' | 'student' | 'portal' | 'convenors' | 'official' | 'custom'
+// - custom_emails: optional comma/newline-separated extra emails
 // - dept: 'ALL' | 'CSE/IT/AI&ML/AI&DS' | 'CIVIL' | 'MECH' | 'ECE' | 'EEE' | 'CENTRAL'
 // - event_name: optional single-event filter
 // - report_date: YYYY-MM-DD (defaults to today in Asia/Kolkata)
@@ -32,7 +33,18 @@ $in = json_decode(file_get_contents('php://input'), true) ?: [];
 $targetDept = trim((string) ($in['dept'] ?? 'ALL'));
 $eventFilter = trim((string) ($in['event_name'] ?? ''));
 $recipientGroup = strtolower(trim((string) ($in['recipient_group'] ?? 'all')));
-if (!in_array($recipientGroup, ['all', 'faculty', 'student', 'portal'], true)) $recipientGroup = 'all';
+if (!in_array($recipientGroup, ['all', 'faculty', 'student', 'portal', 'convenors', 'official', 'custom'], true)) $recipientGroup = 'all';
+$customEmailsRaw = (string) ($in['custom_emails'] ?? '');
+$customEmails = [];
+if (trim($customEmailsRaw) !== '') {
+    foreach (preg_split('/[\s,;]+/', $customEmailsRaw) as $tok) {
+        $tok = trim($tok);
+        if ($tok !== '' && filter_var($tok, FILTER_VALIDATE_EMAIL)) {
+            $customEmails[strtolower($tok)] = $tok;
+        }
+    }
+}
+$customEmails = array_values($customEmails);
 $attachMode = strtolower(trim((string) ($in['attach_mode'] ?? 'dept')));
 if (!in_array($attachMode, ['none', 'dept', 'event', 'both'], true)) $attachMode = 'dept';
 $reportDate = trim((string) ($in['report_date'] ?? ''));
@@ -232,12 +244,67 @@ try {
         }
     }
 
+    if ($recipientGroup === 'convenors') {
+        $team = sc_load_about_team_json();
+        $scopeKey = $normTarget === 'ALL' ? 'ALL' : $normTarget;
+        foreach (($team['facultyConvenors'] ?? []) as $fc) {
+            $em = trim((string) ($fc['mail'] ?? ''));
+            if ($em === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) continue;
+            $emKey = strtolower($em);
+            if (!empty($seenByDept[$scopeKey][$emKey])) continue;
+            $seenByDept[$scopeKey][$emKey] = true;
+            $recipientsByDept[$scopeKey][] = [
+                'name' => (string) ($fc['name'] ?? 'Faculty Convenor'),
+                'email' => $em,
+                'role' => (string) ($fc['designation'] ?? 'Faculty Convenor'),
+                'sub_dept' => $scopeKey,
+            ];
+        }
+    }
+
+    if ($recipientGroup === 'official') {
+        $scopeKey = $normTarget === 'ALL' ? 'ALL' : $normTarget;
+        $em = 'stepcone@gmrit.edu.in';
+        $seenByDept[$scopeKey][strtolower($em)] = true;
+        $recipientsByDept[$scopeKey][] = [
+            'name' => 'STEPCONE 2027 Official',
+            'email' => $em,
+            'role' => 'Official Mail',
+            'sub_dept' => $scopeKey,
+        ];
+    }
+
+    if ($customEmails) {
+        $scopeKey = $normTarget === 'ALL' ? 'ALL' : $normTarget;
+        foreach ($customEmails as $em) {
+            $emKey = strtolower($em);
+            if (!empty($seenByDept[$scopeKey][$emKey])) continue;
+            $seenByDept[$scopeKey][$emKey] = true;
+            $recipientsByDept[$scopeKey][] = [
+                'name' => $em,
+                'email' => $em,
+                'role' => 'Custom Recipient',
+                'sub_dept' => $scopeKey,
+            ];
+        }
+    }
+
     $niceDate = date('d M Y', strtotime($reportDate));
     $hasTimeCol = ($timeCol !== '');
 
-    // Helper: build HTML + CSV attachments for a department
+    // Helper: build HTML + CSV attachments for a department (or 'ALL' combined)
     $buildReport = function (string $dKey) use ($eventsByDept, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode): array {
-        $evs = $eventsByDept[$dKey] ?? [];
+        if ($dKey === 'ALL') {
+            $evs = [];
+            foreach ($eventsByDept as $deptCode => $list) {
+                foreach ($list as $item) {
+                    $item['dept_label'] = $deptCode === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : $deptCode;
+                    $evs[] = $item;
+                }
+            }
+        } else {
+            $evs = $eventsByDept[$dKey] ?? [];
+        }
         $totTeams = 0; $totTodayTeams = 0; $totPax = 0; $totTodayPax = 0; $totInt = 0; $totExt = 0; $totPres = 0;
         $rowsHtml = '';
         $summaryCsvRows = [];
@@ -327,7 +394,7 @@ try {
             . "</tr>";
 
         $attachments = [];
-        $deptSlug = sc_safe_filename($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE_Allied' : $dKey);
+        $deptSlug = sc_safe_filename($dKey === 'ALL' ? 'All_Departments' : ($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE_Allied' : $dKey));
         if ($attachMode !== 'none') {
             $attachments[] = [
                 'name' => "STEPCONE2027_{$deptSlug}_Summary_{$reportDate}.csv",
@@ -347,7 +414,9 @@ try {
             }
         }
 
-        $label = $dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE & Allied (CSE / IT / AI&ML / AI&DS — Combined Events)' : $dKey;
+        $label = $dKey === 'ALL'
+            ? 'All Departments (Combined Event Summary)'
+            : ($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE & Allied (CSE / IT / AI&ML / AI&DS — Combined Events)' : $dKey);
         $nowStr = date('d M Y, h:i A');
         $portalUrl = 'https://gmrit.edu.in/stepcone/spocs';
         $attachListHtml = '';

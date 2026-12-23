@@ -48,7 +48,7 @@ try {
 
         $sql = "SELECT r.id, r.code, m.name AS member, r.name, r.email, r.college, r.affiliated, r.created,
                        COALESCE(NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '') AS mobile,
-                       EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(r.email)) AND e.TransStatus = 'success') AS paid
+                       (LOWER(TRIM(COALESCE(n.TransStatus, ''))) IN ('success', '1') OR EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(r.email)) AND LOWER(TRIM(COALESCE(e.TransStatus, ''))) IN ('success', '1'))) AS paid
                 FROM referrals r
                 LEFT JOIN council_members m ON m.code = r.code
                 LEFT JOIN non_gmrit n ON LOWER(TRIM(n.email)) = LOWER(TRIM(r.email))
@@ -65,8 +65,9 @@ try {
             "SELECT COUNT(*) AS total,
                     SUM(affiliated = '0') AS external_cnt,
                     SUM(affiliated = '1') AS gmrit_cnt,
-                    SUM(affiliated = '0' AND EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(referrals.email)) AND e.TransStatus = 'success')) AS paid_cnt
-             FROM referrals"
+                    SUM(referrals.affiliated = '0' AND (LOWER(TRIM(COALESCE(n.TransStatus, ''))) IN ('success', '1') OR EXISTS (SELECT 1 FROM events e WHERE LOWER(TRIM(e.email)) = LOWER(TRIM(referrals.email)) AND LOWER(TRIM(COALESCE(e.TransStatus, ''))) IN ('success', '1')))) AS paid_cnt
+             FROM referrals
+             LEFT JOIN non_gmrit n ON LOWER(TRIM(n.email)) = LOWER(TRIM(referrals.email))"
         )->fetch(PDO::FETCH_ASSOC);
         if ($sumRow) {
             $totals = [
@@ -82,11 +83,6 @@ try {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!defined('SC_AUTH_ROLE') || SC_AUTH_ROLE !== 'admin') {
-            http_response_code(403);
-            echo json_encode(["status" => "error", "message" => "Only Admin can delete referral records."]);
-            exit();
-        }
         $in = json_decode(file_get_contents('php://input'), true) ?: [];
         $ids = [];
         if (isset($in['ids']) && is_array($in['ids'])) {
