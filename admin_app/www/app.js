@@ -13,7 +13,27 @@
 
   var PER_PAGE = 25;
   var DEFAULT_SITE = 'https://gmrit.edu.in/stepcone';
-  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, version: null, refresh: null, siteOn: true, treasurerOn: true, verify: null, pollTimer: null };
+  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, evSummary: [], version: null, refresh: null, siteOn: true, treasurerOn: true, verify: null, pollTimer: null };
+  function normEv(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function loadLiveEvents() {
+    return api('content_get', { query: 'name=events' }).then(function (j) {
+      if (j && j.data && Array.isArray(j.data.events) && j.data.events.length) {
+        state.eventsJson = j.data;
+        return j.data;
+      }
+      return fetch(state.site.replace(/\/+$/, '') + '/Assets/events.json?_=' + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        if (d && Array.isArray(d.events) && d.events.length) { state.eventsJson = d; return d; }
+        throw new Error('empty');
+      });
+    }).catch(function () {
+      return fetch('events.json').then(function (r) { return r.json(); }).then(function (d) {
+        state.eventsJson = d; return d;
+      });
+    });
+  }
 
   // ---------- tiny DOM helper (text via textContent: database values can never inject HTML) ----------
   function h(tag, attrs, kids) {
@@ -255,7 +275,34 @@
 
   // ---- dashboard: first screen ----
   function viewDashboard() {
-    state.refresh = null;
+    var liveBox = h('div', { class: 'tiles', style: 'margin-bottom:12px' }, [
+      h('div', { class: 'tile' }, [h('b', {}, '…'), h('span', {}, 'Paid Participants')]),
+      h('div', { class: 'tile' }, [h('b', {}, '…'), h('span', {}, 'Paid Teams')]),
+      h('div', { class: 'tile' }, [h('b', {}, '…'), h('span', {}, 'Internal / External')]),
+      h('div', { class: 'tile' }, [h('b', {}, '…'), h('span', {}, 'Active Events')])
+    ]);
+    function loadDashStats() {
+      api('events_summary').then(function (j) {
+        var evs = j.events || [];
+        state.evSummary = evs;
+        var paid = 0, teams = 0, intl = 0, ext = 0, active = 0;
+        evs.forEach(function (e) {
+          var p = +e.paid || 0;
+          paid += p;
+          teams += +e.paid_teams || 0;
+          intl += +e.paid_internal || 0;
+          ext += +e.paid_external || 0;
+          if (p > 0) active += 1;
+        });
+        liveBox.replaceChildren(
+          h('button', { class: 'tile', onclick: function () { go('all'); } }, [h('b', {}, String(paid)), h('span', {}, 'Paid Participants')]),
+          h('button', { class: 'tile', onclick: function () { go('dept'); } }, [h('b', {}, String(teams)), h('span', {}, 'Paid Teams')]),
+          h('button', { class: 'tile', onclick: function () { go('all'); } }, [h('b', {}, intl + ' / ' + ext), h('span', {}, 'Internal / External')]),
+          h('button', { class: 'tile', onclick: function () { go('dept'); } }, [h('b', {}, active + ' / ' + evs.length), h('span', {}, 'Events With Paid Regs')])
+        );
+      }).catch(function () { /* keep placeholders if offline */ });
+    }
+    state.refresh = function () { loadDashStats(); buildSidebar(); };
     switchBox = h('div', { class: 'switches' });
     var tiles = [
       ['All events data', 'Every registration, all events', 'all'],
@@ -267,11 +314,17 @@
       return h('button', { class: 'tile', onclick: function () { go(t[2]); } }, [h('b', {}, t[0]), h('span', {}, t[1])]);
     });
     setMain(h('div', { class: 'dash' }, [
-      h('h1', {}, 'Dashboard'),
+      h('div', { class: 'between', style: 'margin-bottom:8px' }, [
+        h('h1', { style: 'margin:0' }, 'Dashboard'),
+        h('button', { class: 'btn light sm', onclick: function () { toast('Refreshing live data…'); loadDashStats(); buildSidebar(); if (native) refreshSiteState(); } }, 'Refresh Live')
+      ]),
+      h('h2', { class: 'sec' }, 'Live Summary'),
+      liveBox,
       native ? switchBox : h('p', { class: 'note' }, 'The website ON/OFF switch is only in the Android app.'),
       h('h2', { class: 'sec' }, 'Data'),
       h('div', { class: 'tiles' }, tiles)
     ]));
+    loadDashStats();
     if (native) { drawSwitches(); refreshSiteState().then(function () { if (!state.verify) runVerify(); }); }
   }
 
@@ -296,7 +349,13 @@
     if (first) first.click();
   }
 
-  var CATS = [['signature', 'Signature Events'], ['frontline', 'Frontline Events'], ['onsite', 'Onsite Events'], ['workshops', 'Workshops']];
+  var CAT_LABELS = { central: 'Central Events', signature: 'Signature Events', frontline: 'Frontline Events', onsite: 'Onsite Events', workshops: 'Workshops' };
+  var CAT_ORDER = ['central', 'signature', 'frontline', 'onsite', 'workshops'];
+  function catLabel(type) {
+    var k = String(type || '').toLowerCase();
+    if (CAT_LABELS[k]) return CAT_LABELS[k];
+    return k ? k.charAt(0).toUpperCase() + k.slice(1) + ' Events' : 'Other Events';
+  }
   function buildSidebar() {
     var s = sideEl;
     var dash = nav('Dashboard', 'sitem home', viewDashboard, 'dash');
@@ -308,29 +367,63 @@
       nav('Bulk registrations', 'sitem', viewBulk, 'bulk'),
       nav('Department counts', 'sitem', viewDeptCounts, 'dept'));
 
-    fetch('events.json').then(function (r) { return r.json(); }).then(function (j) {
-      state.eventsJson = j;
-      var evs = (j && j.events) || [];
-      function eventsOf(type) { return evs.filter(function (c) { return c.eventType === type; }); }
-      var central = [];
-      eventsOf('central').forEach(function (c) { (c.departments || []).forEach(function (d) { central = central.concat(d.events || []); }); });
-      if (central.length) {
-        s.appendChild(h('h3', {}, 'Central Events'));
-        central.forEach(function (e) { s.appendChild(nav(e.name, 'sitem', function () { viewParticipants(e.name); })); });
+    Promise.all([
+      loadLiveEvents().catch(function () { return null; }),
+      api('events_summary').catch(function () { return { events: [] }; })
+    ]).then(function (pair) {
+      var j = pair[0];
+      var sum = (pair[1] && pair[1].events) || [];
+      state.evSummary = sum;
+      var byNorm = {};
+      sum.forEach(function (e) { byNorm[normEv(e.name)] = +e.paid || 0; });
+      function evBtn(evName) {
+        var cnt = byNorm[normEv(evName)] || 0;
+        var label = cnt > 0 ? evName + ' (' + cnt + ')' : evName;
+        return nav(label, 'sitem', function () { viewParticipants(evName); });
       }
-      CATS.forEach(function (cat) {
+      var evs = (j && j.events) || [];
+      var seenTypes = {};
+      evs.forEach(function (c) { var t = String(c.eventType || '').toLowerCase(); if (t) seenTypes[t] = true; });
+      var order = CAT_ORDER.filter(function (t) { return seenTypes[t]; });
+      Object.keys(seenTypes).forEach(function (t) { if (order.indexOf(t) < 0) order.push(t); });
+
+      var known = {};
+      order.forEach(function (type) {
+        var matched = evs.filter(function (c) { return String(c.eventType || '').toLowerCase() === type; });
+        if (type === 'central') {
+          var central = [];
+          matched.forEach(function (c) { (c.departments || []).forEach(function (d) { central = central.concat(d.events || []); }); });
+          if (central.length) {
+            s.appendChild(h('h3', {}, catLabel(type)));
+            central.forEach(function (e) { known[normEv(e.name)] = true; s.appendChild(evBtn(e.name)); });
+          }
+          return;
+        }
         var groups = {};
-        eventsOf(cat[0]).forEach(function (c) { (c.departments || []).forEach(function (d) { groups[d.dept] = (groups[d.dept] || []).concat(d.events || []); }); });
+        matched.forEach(function (c) {
+          (c.departments || []).forEach(function (d) {
+            var dn = String(d.dept || 'OTHER').trim() || 'OTHER';
+            groups[dn] = (groups[dn] || []).concat(d.events || []);
+          });
+        });
         var names = Object.keys(groups); if (!names.length) return;
-        var det = h('details', {}, [h('summary', {}, cat[1])]);
+        var det = h('details', {}, [h('summary', {}, catLabel(type))]);
         names.forEach(function (dn) {
           var inner = h('details', {}, [h('summary', {}, dn)]);
-          groups[dn].forEach(function (e) { inner.appendChild(nav(e.name, 'sitem', function () { viewParticipants(e.name); })); });
+          groups[dn].forEach(function (e) { known[normEv(e.name)] = true; inner.appendChild(evBtn(e.name)); });
           det.appendChild(inner);
         });
         s.appendChild(det);
       });
-    }).catch(function () { /* events.json missing: the rest still works */ }).then(function () {
+
+      // Surface any live DB events not present in catalog so nothing is ever hidden
+      var extra = sum.filter(function (e) { return !known[normEv(e.name)]; });
+      if (extra.length) {
+        var edet = h('details', {}, [h('summary', {}, 'Other Live Events (' + extra.length + ')')]);
+        extra.forEach(function (e) { edet.appendChild(evBtn(e.name)); });
+        s.appendChild(edet);
+      }
+    }).catch(function () { /* keep basic nav */ }).then(function () {
       return api('tables');
     }).then(function (j) {
       var det = h('details', {}, [h('summary', {}, 'All data tables')]);
@@ -554,27 +647,47 @@
     var rowsData = [];
     var dls = [h('button', { class: 'btn green', onclick: function () {
       var wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsData.map(function (r, i) { return { 'S.No': i + 1, Department: r.dept, 'Event Name': r.name, 'Total Participants': r.p, 'Total Teams': r.t, Internal: r.i, External: r.e }; })), 'Departmental Count');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsData.map(function (r, i) { return { 'S.No': i + 1, Department: r.dept, Category: r.cat, 'Event Name': r.name, 'Total Participants': r.p, 'Total Teams': r.t, Internal: r.i, External: r.e }; })), 'Departmental Count');
       workbookToFile(wb, 'Departmental_Event_Count').catch(failSoft);
     } }, 'Download Excel')];
     if (!native) dls.unshift(h('button', { class: 'btn blue', onclick: function () { downloadPdf(title); } }, 'Download PDF'));
     setMain(h('div', {}, [h('h1', {}, title), totals, holder, h('div', { class: 'dl' }, dls)]));
     function reload() {
-      api('events_summary').then(function (j) {
-        var by = {}; j.events.forEach(function (e) { by[e.name] = e; });
+      Promise.all([loadLiveEvents(), api('events_summary')]).then(function (pair) {
+        var evData = pair[0];
+        var j = pair[1];
+        var by = {};
+        (j.events || []).forEach(function (e) { by[normEv(e.name)] = e; });
+        var matched = {};
         rowsData = [];
-        ((state.eventsJson && state.eventsJson.events) || []).forEach(function (c) {
+        ((evData && evData.events) || []).forEach(function (c) {
+          var cLabel = catLabel(c.eventType).replace(/ Events$/, '');
           (c.departments || []).forEach(function (d) {
             (d.events || []).forEach(function (e) {
-              var s = by[e.name] || {};
-              rowsData.push({ dept: d.dept, name: e.name, p: +s.paid || 0, t: +s.paid_teams || 0, i: +s.paid_internal || 0, e: +s.paid_external || 0 });
+              var k = normEv(e.name);
+              matched[k] = true;
+              var s = by[k] || {};
+              rowsData.push({ dept: d.dept, cat: cLabel, name: e.name, p: +s.paid || 0, t: +s.paid_teams || 0, i: +s.paid_internal || 0, e: +s.paid_external || 0 });
             });
           });
         });
-        var uniq = {}; rowsData.forEach(function (r) { uniq[r.dept] = 1; });
-        totals.replaceChildren(h('h4', {}, 'Total Departments: ' + Object.keys(uniq).length));
+        // Include any live DB event not listed in catalog
+        (j.events || []).forEach(function (s) {
+          var k = normEv(s.name);
+          if (matched[k]) return;
+          rowsData.push({ dept: 'UNLISTED', cat: 'Live DB', name: s.name, p: +s.paid || 0, t: +s.paid_teams || 0, i: +s.paid_internal || 0, e: +s.paid_external || 0 });
+        });
+        var uniq = {}, totP = 0, totT = 0;
+        rowsData.forEach(function (r) { uniq[r.dept] = 1; totP += r.p; totT += r.t; });
+        totals.replaceChildren(
+          h('h4', {}, 'Total Departments: ' + Object.keys(uniq).length),
+          h('h4', {}, 'Total Paid Participants: ' + totP),
+          h('h4', {}, 'Total Paid Teams: ' + totT)
+        );
         holder.replaceChildren(dataTable([
-          { label: 'Department', get: function (r) { return r.dept; } }, { label: 'Event Name', wrap: true, get: function (r) { return r.name; } },
+          { label: 'Department', get: function (r) { return r.dept; } },
+          { label: 'Category', get: function (r) { return r.cat; } },
+          { label: 'Event Name', wrap: true, get: function (r) { return r.name; } },
           { label: 'Total Participants', get: function (r) { return r.p; } }, { label: 'Total Teams', get: function (r) { return r.t; } },
           { label: 'Internal', get: function (r) { return r.i; } }, { label: 'External', get: function (r) { return r.e; } }], rowsData, 0, null));
       }).catch(function (e) { holder.replaceChildren(h('div', { class: 'err' }, e.message)); });
