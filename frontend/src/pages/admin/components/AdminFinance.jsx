@@ -10,7 +10,7 @@ import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 const normEventName = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const when = (s) => (s ? new Date(String(s).replace(' ', 'T')).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 
-export default function AdminFinance({ onEditEvent, readOnly = false }) {
+export default function AdminFinance({ onEditEvent }) {
   const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | referrals | nonreg
   const [loading, setLoading] = useState(false);
   const [busyPdf, setBusyPdf] = useState(false);
@@ -23,8 +23,13 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
   const [activityFilter, setActivityFilter] = useState('ALL'); // ALL | ACTIVE | ZERO
   const [sortFin, setSortFin] = useState('revenue'); // revenue | teams | pax | name
 
-  // Packages
+  // Packages + external registration details
   const [pkgStats, setPkgStats] = useState([]);
+  const [extRows, setExtRows] = useState([]);
+  const [extLoading, setExtLoading] = useState(false);
+  const [extTierFilter, setExtTierFilter] = useState('paid'); // paid | pass | stay | bulk_pass | bulk_stay | unpaid | all
+  const [extBranchFilter, setExtBranchFilter] = useState('ALL');
+  const [extSearch, setExtSearch] = useState('');
 
   // Pending Transactions + filters + delete
   const [pendingRows, setPendingRows] = useState([]);
@@ -137,6 +142,20 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
     }
   }, [refMemberFilter, refTypeFilter, refSearch]);
 
+  const loadExternalList = useCallback(async () => {
+    setExtLoading(true);
+    try {
+      const res = await axios.get(`${BASE}stepcone_backend/sc_treasurer_external_list.php`);
+      if (res.data?.status === 'success') setExtRows(Array.isArray(res.data.data) ? res.data.data : []);
+      else setExtRows([]);
+    } catch {
+      notify('Failed to load external registration details.', 'error');
+      setExtRows([]);
+    } finally {
+      setExtLoading(false);
+    }
+  }, []);
+
   const loadNonReg = useCallback(async (evName) => {
     setLoading(true);
     try {
@@ -159,10 +178,10 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
   useLiveRefresh(() => loadFinancials());   // new payments show up without pressing Refresh
 
   useEffect(() => {
+    if (subTab === 'packages') loadExternalList();
     if (subTab === 'pending') loadPending(includeFailed);
-    if (subTab === 'nonreg' && !readOnly) loadNonReg(nonRegEvent);
-    if (subTab === 'nonreg' && readOnly) setSubTab('financials');
-  }, [subTab, nonRegEvent, includeFailed, readOnly, loadPending, loadNonReg]);
+    if (subTab === 'nonreg') loadNonReg(nonRegEvent);
+  }, [subTab, nonRegEvent, includeFailed, loadExternalList, loadPending, loadNonReg]);
 
   useEffect(() => {
     if (subTab !== 'referrals') return undefined;
@@ -498,6 +517,31 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
     });
   }, [nonRegList, nonRegBranch, nonRegTerm, nonRegSearch]);
 
+  const extBranches = useMemo(() => {
+    const s = new Set();
+    extRows.forEach((r) => {
+      const b = String(r.branch || '').trim();
+      if (b) s.add(b);
+    });
+    return Array.from(s).sort();
+  }, [extRows]);
+
+  const filteredExtRows = useMemo(() => {
+    const q = extSearch.trim().toLowerCase();
+    return extRows.filter((r) => {
+      if (extTierFilter === 'paid' && !r.is_paid) return false;
+      if (['pass', 'stay', 'bulk_pass', 'bulk_stay', 'unpaid'].includes(extTierFilter) && r.package_type !== extTierFilter) return false;
+      if (extBranchFilter !== 'ALL' && String(r.branch || '').trim() !== extBranchFilter) return false;
+      if (!q) return true;
+      return `${r.username} ${r.email} ${r.mobile} ${r.college} ${r.branch} ${r.stepcone_id} ${r.TransId} ${r.package_label} ${r.event_names}`.toLowerCase().includes(q);
+    });
+  }, [extRows, extTierFilter, extBranchFilter, extSearch]);
+
+  const filteredExtTotalAmt = useMemo(
+    () => filteredExtRows.reduce((s, r) => s + (r.is_paid ? Number(r.paid_amount || 0) : 0), 0),
+    [filteredExtRows]
+  );
+
   const exportCurrentExcel = () => {
     if (subTab === 'financials') {
       exportExcelSheet({
@@ -507,6 +551,19 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         rows: eventFinRows.map((r, i) => [i + 1, r.name, r.dept, r.fee, r.targetTeams, r.estRevenue, r.paidTeams, r.paidCount, r.internal, r.external, r.actualRevenue]),
         sheetName: 'Financials',
         filename: 'Stepcone_Financial_Summary.xlsx',
+      });
+    } else if (subTab === 'packages') {
+      exportExcelSheet({
+        title: 'STEPCONE 2027 - External Registration Details',
+        subtitle: `${filteredExtRows.length} rows | Paid Revenue in View: ₹${filteredExtTotalAmt.toLocaleString()}`,
+        columns: ['#', 'Name', 'Email', 'Mobile', 'College', 'Branch', 'Year', 'Gender', 'Package', 'Stepcone ID', 'Amount (₹)', 'Status', 'Txn ID', 'Events'],
+        rows: filteredExtRows.map((r, i) => [
+          i + 1, r.username || '-', r.email || '-', r.mobile || '-', r.college || '-', r.branch || '-',
+          r.term || '-', r.gender || '-', r.package_label, r.stepcone_id || '-', r.is_paid ? r.paid_amount : 0,
+          r.is_paid ? 'Paid' : (r.TransStatus || 'unpaid'), r.TransId || '-', r.event_names || '-',
+        ]),
+        sheetName: 'ExternalRegistrations',
+        filename: 'Stepcone_External_Registrations.xlsx',
       });
     } else if (subTab === 'pending') {
       exportExcelSheet({
@@ -548,6 +605,30 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         rows: eventFinRows.map((r, i) => [i + 1, r.name, r.dept, r.fee, r.paidTeams, r.paidCount, `${r.internal}/${r.external}`, r.actualRevenue]),
         onBusy: setBusyPdf,
       });
+    } else if (subTab === 'packages') {
+      await exportPrintablePdf({
+        title: 'STEPCONE 2027 - External Registration Details',
+        subtitle: `${filteredExtRows.length} external students | Paid total: ₹${filteredExtTotalAmt.toLocaleString()}`,
+        metaLines: [`Filter: ${extTierFilter} | Branch: ${extBranchFilter}`],
+        columns: ['#', 'Name', 'College', 'Mobile', 'Package', 'Stepcone ID', 'Amount', 'Status', 'Events'],
+        rows: filteredExtRows.slice(0, 600).map((r, i) => [
+          i + 1, r.username || '-', r.college || '-', r.mobile || '-', r.package_label,
+          r.stepcone_id || '-', r.is_paid ? `₹${r.paid_amount}` : '₹0', r.is_paid ? 'Paid' : 'Unpaid', r.event_names || '-',
+        ]),
+        onBusy: setBusyPdf,
+      });
+    } else if (subTab === 'packages') {
+      await exportPrintablePdf({
+        title: 'STEPCONE 2027 - External Registration Details',
+        subtitle: `${filteredExtRows.length} external students | Paid total: ₹${filteredExtTotalAmt.toLocaleString()}`,
+        metaLines: [`Filter: ${extTierFilter} | Branch: ${extBranchFilter}`],
+        columns: ['#', 'Name', 'College', 'Mobile', 'Package', 'Stepcone ID', 'Amount', 'Status', 'Events'],
+        rows: filteredExtRows.slice(0, 600).map((r, i) => [
+          i + 1, r.username || '-', r.college || '-', r.mobile || '-', r.package_label,
+          r.stepcone_id || '-', r.is_paid ? `₹${r.paid_amount}` : '₹0', r.is_paid ? 'Paid' : 'Unpaid', r.event_names || '-',
+        ]),
+        onBusy: setBusyPdf,
+      });
     } else if (subTab === 'nonreg') {
       await exportPrintablePdf({
         title: `Non-Registered GMRIT Students (${nonRegEvent})`,
@@ -581,15 +662,11 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
 
       <div className="ap-page-head">
         <div>
-          <h1>{readOnly ? 'Finance, Packages & Pending Overview' : 'Finance, Packages & Pending Approvals'}</h1>
-          <p className="ap-page-sub">
-            {readOnly
-              ? 'Read-only view of collections, department-wise registration counts, external packages, pending payments, and referrals.'
-              : 'Track actual vs estimated collections, department-wise registration counts, approve or delete pending transactions, clean up test referrals, and audit unregistered GMRIT students.'}
-          </p>
+          <h1>Finance, Packages &amp; Pending Approvals</h1>
+          <p className="ap-page-sub">Track actual vs estimated collections, department-wise registration counts, pending transactions, and clean up test data.</p>
         </div>
         <div className="cd-actions">
-          {!readOnly && onEditEvent && (
+          {onEditEvent && (
             <button type="button" className="cd-btn cd-btn--ghost" onClick={() => onEditEvent('')}>
               Manage Events &amp; Fees →
             </button>
@@ -598,19 +675,20 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
             type="button"
             className="cd-btn cd-btn--ghost"
             onClick={() => (
-              subTab === 'pending' ? loadPending()
-                : subTab === 'referrals' ? loadReferrals()
-                  : subTab === 'nonreg' ? loadNonReg(nonRegEvent)
-                    : loadFinancials()
+              subTab === 'packages' ? (loadFinancials(), loadExternalList())
+                : subTab === 'pending' ? loadPending()
+                  : subTab === 'referrals' ? loadReferrals()
+                    : subTab === 'nonreg' ? loadNonReg(nonRegEvent)
+                      : loadFinancials()
             )}
-            disabled={loading || refLoading}
+            disabled={loading || refLoading || extLoading}
           >
-            {(loading || refLoading) ? 'Loading...' : 'Refresh'}
+            {(loading || refLoading || extLoading) ? 'Loading...' : 'Refresh'}
           </button>
-          {(subTab === 'financials' || subTab === 'pending' || subTab === 'referrals' || subTab === 'nonreg') && (
+          {(subTab === 'financials' || subTab === 'packages' || subTab === 'pending' || subTab === 'referrals' || subTab === 'nonreg') && (
             <button type="button" className="cd-btn cd-btn--ghost" onClick={exportCurrentExcel}>Excel (.xlsx)</button>
           )}
-          {(subTab === 'financials' || (!readOnly && subTab === 'nonreg')) && (
+          {(subTab === 'financials' || subTab === 'packages' || subTab === 'nonreg') && (
             <button type="button" className="cd-btn" onClick={exportCurrentPdf}>PDF Report</button>
           )}
         </div>
@@ -654,11 +732,9 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         <button type="button" className={`cd-tab ${subTab === 'referrals' ? 'is-active' : ''}`} onClick={() => setSubTab('referrals')}>
           Referrals
         </button>
-        {!readOnly && (
-          <button type="button" className={`cd-tab ${subTab === 'nonreg' ? 'is-active' : ''}`} onClick={() => setSubTab('nonreg')}>
-            Non-Registered GMRIT
-          </button>
-        )}
+        <button type="button" className={`cd-tab ${subTab === 'nonreg' ? 'is-active' : ''}`} onClick={() => setSubTab('nonreg')}>
+          Non-Registered GMRIT
+        </button>
       </div>
 
       {/* 1. Event Financials + Department-wise Counts */}
@@ -800,48 +876,48 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
                     <th>Est Revenue</th>
                     <th>Paid Teams</th>
                     <th>Paid Pax</th>
-                  <th>Int / Ext</th>
-                  <th>Collected (₹)</th>
-                  {!readOnly && onEditEvent && <th>Manage</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {eventFinRows.length === 0 ? (
-                  <tr><td colSpan={(!readOnly && onEditEvent) ? 11 : 10} className="cd-empty">No events match the current filters.</td></tr>
-                ) : (
-                  eventFinRows.map((r, i) => (
-                    <tr key={`${r.name}-${i}`}>
-                      <td>{i + 1}</td>
-                      <td className="cd-wrap"><strong>{r.name}</strong></td>
-                      <td>{r.dept}</td>
-                      <td>{r.fee > 0 ? `₹${r.fee}` : '—'}</td>
-                      <td>{r.targetTeams}</td>
-                      <td>₹{r.estRevenue.toLocaleString()}</td>
-                      <td><strong>{r.paidTeams}</strong></td>
-                      <td>{r.paidCount}</td>
-                      <td>{r.internal} / {r.external}</td>
-                      <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
-                      {!readOnly && onEditEvent && (
-                        <td className="cd-row-actions">
-                          {!r.unlisted && <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>}
-                        </td>
-                      )}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={4}><strong>{hasFinFilters ? `Filtered Total (${eventFinRows.length} events)` : `Total (All ${eventFinRows.length} Events)`}</strong></td>
-                  <td><strong>{filteredFinTotals.targetTeams}</strong></td>
-                  <td><strong>₹{filteredFinTotals.estRevenue.toLocaleString()}</strong></td>
-                  <td><strong>{filteredFinTotals.paidTeams}</strong></td>
-                  <td><strong>{filteredFinTotals.paidCount}</strong></td>
-                  <td><strong>{filteredFinTotals.internal} / {filteredFinTotals.external}</strong></td>
-                  <td><strong>₹{filteredFinTotals.actualRevenue.toLocaleString()}</strong></td>
-                  {!readOnly && onEditEvent && <td />}
-                </tr>
-              </tfoot>
+                    <th>Int / Ext</th>
+                    <th>Collected (₹)</th>
+                    {onEditEvent && <th>Manage</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {eventFinRows.length === 0 ? (
+                    <tr><td colSpan={onEditEvent ? 11 : 10} className="cd-empty">No events match the current filters.</td></tr>
+                  ) : (
+                    eventFinRows.map((r, i) => (
+                      <tr key={`${r.name}-${i}`}>
+                        <td>{i + 1}</td>
+                        <td className="cd-wrap"><strong>{r.name}</strong></td>
+                        <td>{r.dept}</td>
+                        <td>{r.fee > 0 ? `₹${r.fee}` : '—'}</td>
+                        <td>{r.targetTeams}</td>
+                        <td>₹{r.estRevenue.toLocaleString()}</td>
+                        <td><strong>{r.paidTeams}</strong></td>
+                        <td>{r.paidCount}</td>
+                        <td>{r.internal} / {r.external}</td>
+                        <td><strong>₹{r.actualRevenue.toLocaleString()}</strong></td>
+                        {onEditEvent && (
+                          <td className="cd-row-actions">
+                            {!r.unlisted && <button type="button" onClick={() => onEditEvent(r.name)}>Edit Event</button>}
+                          </td>
+                        )}
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={4}><strong>{hasFinFilters ? `Filtered Total (${eventFinRows.length} events)` : `Total (All ${eventFinRows.length} Events)`}</strong></td>
+                    <td><strong>{filteredFinTotals.targetTeams}</strong></td>
+                    <td><strong>₹{filteredFinTotals.estRevenue.toLocaleString()}</strong></td>
+                    <td><strong>{filteredFinTotals.paidTeams}</strong></td>
+                    <td><strong>{filteredFinTotals.paidCount}</strong></td>
+                    <td><strong>{filteredFinTotals.internal} / {filteredFinTotals.external}</strong></td>
+                    <td><strong>₹{filteredFinTotals.actualRevenue.toLocaleString()}</strong></td>
+                    {onEditEvent && <td />}
+                  </tr>
+                </tfoot>
               </table>
             </div>
           </div>
@@ -850,44 +926,155 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
 
       {/* 2. External Packages */}
       {subTab === 'packages' && (
-        <div className="cd-card">
-          <h2>External General Registration Tiers</h2>
-          <p className="cd-sub" style={{ marginTop: 0 }}>
-            Bulk discounts apply dynamically on standard passes — <strong>Pass only:</strong> {bulkSummaryLine.passParts} |{' '}
-            <strong>With stay:</strong> {bulkSummaryLine.stayParts}. (Earlier ₹375 / ₹525 labels were 25% off the old ₹500 / ₹700 prices.)
-          </p>
-          <div className="cd-table-wrap">
-            <table className="cd-table">
-              <thead>
-                <tr>
-                  <th>Package Tier</th>
-                  <th>Paid Count</th>
-                  <th>Total Revenue</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pkgStats.length === 0 ? (
-                  <tr><td colSpan={3} className="cd-empty">No external package payments recorded yet.</td></tr>
-                ) : (
-                  pkgStats.map((p) => (
-                    <tr key={p.key || p.name}>
-                      <td><strong>{p.name}</strong></td>
-                      <td>{p.count}</td>
-                      <td><strong>₹{Number(p.totalAmt || 0).toLocaleString()}</strong></td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-              {pkgStats.length > 0 && (
-                <tfoot>
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="cd-card">
+            <h2>External General Registration Tiers</h2>
+            <p className="cd-sub" style={{ marginTop: 0 }}>
+              Bulk discounts apply dynamically on standard passes — <strong>Pass only:</strong> {bulkSummaryLine.passParts} |{' '}
+              <strong>With stay:</strong> {bulkSummaryLine.stayParts}. (Earlier ₹375 / ₹525 labels were 25% off the old ₹500 / ₹700 prices.)
+            </p>
+            <div className="cd-table-wrap">
+              <table className="cd-table">
+                <thead>
                   <tr>
-                    <td><strong>Total External General Passes</strong></td>
-                    <td><strong>{finTotals.totalPkgCount}</strong></td>
-                    <td><strong>₹{finTotals.totalPkgRev.toLocaleString()}</strong></td>
+                    <th>Package Tier</th>
+                    <th>Paid Count</th>
+                    <th>Total Revenue</th>
                   </tr>
-                </tfoot>
+                </thead>
+                <tbody>
+                  {pkgStats.length === 0 ? (
+                    <tr><td colSpan={3} className="cd-empty">No external package payments recorded yet.</td></tr>
+                  ) : (
+                    pkgStats.map((p) => (
+                      <tr
+                        key={p.key || p.name}
+                        style={{ cursor: 'pointer', background: extTierFilter === p.key ? 'var(--ap-accent-soft)' : undefined }}
+                        onClick={() => setExtTierFilter(extTierFilter === p.key ? 'paid' : (p.key || 'paid'))}
+                        title="Click to filter the details table below"
+                      >
+                        <td><strong>{p.name}</strong></td>
+                        <td>{p.count}</td>
+                        <td><strong>₹{Number(p.totalAmt || 0).toLocaleString()}</strong></td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                {pkgStats.length > 0 && (
+                  <tfoot>
+                    <tr>
+                      <td><strong>Total External General Passes</strong></td>
+                      <td><strong>{finTotals.totalPkgCount}</strong></td>
+                      <td><strong>₹{finTotals.totalPkgRev.toLocaleString()}</strong></td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
+          </div>
+
+          <div className="cd-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+              <h2 style={{ marginBottom: 4 }}>External Registration Details ({filteredExtRows.length})</h2>
+              <span className="cd-badge cd-badge--ok">
+                Paid in view: ₹{filteredExtTotalAmt.toLocaleString()}
+              </span>
+            </div>
+            <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+              <input
+                type="search"
+                aria-label="Search external registrations"
+                placeholder="Search name, email, mobile, college, ID, Txn ID..."
+                value={extSearch}
+                onChange={(e) => setExtSearch(e.target.value)}
+              />
+              <select aria-label="Filter external by tier" value={extTierFilter} onChange={(e) => setExtTierFilter(e.target.value)}>
+                <option value="paid">Paid Passes Only ({extRows.filter((r) => r.is_paid).length})</option>
+                <option value="pass">Pass only</option>
+                <option value="stay">Pass with stay</option>
+                <option value="bulk_pass">Bulk pass only</option>
+                <option value="bulk_stay">Bulk with stay</option>
+                <option value="unpaid">Unpaid / No Pass ({extRows.filter((r) => !r.is_paid).length})</option>
+                <option value="all">All External Sign-ups ({extRows.length})</option>
+              </select>
+              <select aria-label="Filter external by branch" value={extBranchFilter} onChange={(e) => setExtBranchFilter(e.target.value)}>
+                <option value="ALL">All Branches</option>
+                {extBranches.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+              {(extSearch.trim() || extTierFilter !== 'paid' || extBranchFilter !== 'ALL') && (
+                <button
+                  type="button"
+                  className="cd-btn cd-btn--ghost"
+                  onClick={() => { setExtSearch(''); setExtTierFilter('paid'); setExtBranchFilter('ALL'); }}
+                >
+                  Clear filters
+                </button>
               )}
-            </table>
+            </div>
+            <div className="cd-table-wrap">
+              <table className="cd-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>College / Branch</th>
+                    <th>Mobile</th>
+                    <th>Package</th>
+                    <th>Stepcone ID</th>
+                    <th>Amount / Status</th>
+                    <th>Txn ID</th>
+                    <th>Events</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredExtRows.length === 0 ? (
+                    <tr><td colSpan={9} className="cd-empty">{extLoading ? 'Loading external registrations…' : 'No external registrations match your filters.'}</td></tr>
+                  ) : (
+                    filteredExtRows.map((r, i) => (
+                      <tr key={r.id || `${r.email}-${i}`}>
+                        <td>{i + 1}</td>
+                        <td className="cd-wrap">
+                          <strong>{r.username || '—'}</strong>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.email || '—'}</div>
+                        </td>
+                        <td className="cd-wrap">
+                          <div>{r.college || '—'}</div>
+                          <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
+                            {[r.branch, r.term ? `Yr ${r.term}` : '', r.gender].filter(Boolean).join(' · ') || '—'}
+                          </div>
+                        </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {r.mobile ? <a className="ap-phone-link" href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : '—'}
+                        </td>
+                        <td>
+                          <span className={`cd-badge ${r.is_paid ? 'cd-badge--ok' : 'cd-badge--pending'}`}>
+                            {r.package_label}
+                          </span>
+                        </td>
+                        <td><code>{r.stepcone_id || '—'}</code></td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <strong>₹{r.is_paid ? Number(r.paid_amount || 0).toLocaleString() : '0'}</strong>
+                          <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>
+                            {r.is_paid ? 'Paid' : (r.TransStatus || 'unpaid')}
+                          </div>
+                        </td>
+                        <td><code>{r.TransId || '—'}</code></td>
+                        <td className="cd-wrap" style={{ maxWidth: 220 }}>
+                          {Number(r.event_count || 0) > 0 ? (
+                            <>
+                              <strong>{r.event_count} event{Number(r.event_count) === 1 ? '' : 's'}</strong>
+                              <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>{r.event_names}</div>
+                            </>
+                          ) : '—'}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -917,9 +1104,7 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
             </select>
           </div>
           <p className="cd-sub" style={{ marginTop: 0 }}>
-            {readOnly
-              ? <>Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'} (view-only — approvals and deletions are handled in the Admin Panel).</>
-              : <>Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'}. Deleting a pending event removes the unpaid row; deleting a pending pass only clears its transaction fields and keeps the student account intact.</>}
+            Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'}. Deleting a pending event removes the unpaid row; deleting a pending pass only clears its transaction fields and keeps the student account intact.
           </p>
           <div className="cd-table-wrap">
             <table className="cd-table">
@@ -933,12 +1118,12 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
                   <th>Txn ID</th>
                   <th>Amount</th>
                   <th>Status</th>
-                  {!readOnly && <th>Action</th>}
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredPending.length === 0 ? (
-                  <tr><td colSpan={readOnly ? 8 : 9} className="cd-empty">No transactions match your filters right now.</td></tr>
+                  <tr><td colSpan={9} className="cd-empty">No transactions match your filters right now.</td></tr>
                 ) : (
                   filteredPending.map((r, i) => (
                     <tr key={`${r.TransId}-${i}`}>
@@ -964,16 +1149,14 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
                       <td><code>{r.TransId}</code></td>
                       <td>₹{Number(r.amount || 0).toLocaleString()}</td>
                       <td><span className="cd-badge cd-badge--pending">{r.TransStatus}</span></td>
-                      {!readOnly && (
-                        <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
-                          <button type="button" className="cd-yes" onClick={() => openApproveModal(r)}>
-                            Verify &amp; Approve
-                          </button>
-                          <button type="button" className="cd-no" onClick={() => setDeletePendModal(r)}>
-                            Delete
-                          </button>
-                        </td>
-                      )}
+                      <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                        <button type="button" className="cd-yes" onClick={() => openApproveModal(r)}>
+                          Verify &amp; Approve
+                        </button>
+                        <button type="button" className="cd-no" onClick={() => setDeletePendModal(r)}>
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -1029,7 +1212,7 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
                 <option value="external">Other Colleges</option>
                 <option value="gmrit">GMRIT</option>
               </select>
-              {!readOnly && refSelectedIds.length > 0 && (
+              {refSelectedIds.length > 0 && (
                 <button
                   type="button"
                   className="cd-btn cd-btn--danger"
@@ -1043,19 +1226,15 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
               )}
             </div>
             <p className="cd-sub" style={{ marginTop: 0 }}>
-              {readOnly
-                ? <>Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'} (view-only — deletions are handled in the Admin Panel).</>
-                : <>Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.</>}
+              Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.
             </p>
             <div className="cd-table-wrap">
               <table className="cd-table">
                 <thead>
                   <tr>
-                    {!readOnly && (
-                      <th style={{ width: 34 }}>
-                        <input type="checkbox" aria-label="Select all visible referrals" checked={allRefVisibleSelected} onChange={toggleAllRefVisible} />
-                      </th>
-                    )}
+                    <th style={{ width: 34 }}>
+                      <input type="checkbox" aria-label="Select all visible referrals" checked={allRefVisibleSelected} onChange={toggleAllRefVisible} />
+                    </th>
                     <th>#</th>
                     <th>Student</th>
                     <th>College</th>
@@ -1065,27 +1244,25 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
                     <th>Type</th>
                     <th>Paid</th>
                     <th>Signed Up</th>
-                    {!readOnly && <th>Action</th>}
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {refRows.length === 0 ? (
-                    <tr><td colSpan={readOnly ? 9 : 11} className="cd-empty">{refLoading ? 'Loading referrals…' : 'No referrals found.'}</td></tr>
+                    <tr><td colSpan={11} className="cd-empty">{refLoading ? 'Loading referrals…' : 'No referrals found.'}</td></tr>
                   ) : (
                     refRows.map((r, i) => {
                       const rid = Number(r.id);
                       return (
                         <tr key={rid}>
-                          {!readOnly && (
-                            <td>
-                              <input
-                                type="checkbox"
-                                aria-label={`Select referral ${r.email}`}
-                                checked={refSelectedIds.includes(rid)}
-                                onChange={() => toggleOneRef(rid)}
-                              />
-                            </td>
-                          )}
+                          <td>
+                            <input
+                              type="checkbox"
+                              aria-label={`Select referral ${r.email}`}
+                              checked={refSelectedIds.includes(rid)}
+                              onChange={() => toggleOneRef(rid)}
+                            />
+                          </td>
                           <td>{refRows.length - i}</td>
                           <td>{r.name || '—'}</td>
                           <td>{r.college || (r.affiliated === '1' ? 'GMRIT' : '—')}</td>
@@ -1097,17 +1274,15 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
                           <td>{r.affiliated === '1' ? 'GMRIT' : 'Other college'}</td>
                           <td>{Number(r.paid) ? 'Yes' : 'No'}</td>
                           <td>{when(r.created)}</td>
-                          {!readOnly && (
-                            <td className="cd-row-actions">
-                              <button
-                                type="button"
-                                className="cd-no"
-                                onClick={() => setRefDeleteModal({ ids: [rid], label: `referral for ${r.name || r.email}` })}
-                              >
-                                Delete
-                              </button>
-                            </td>
-                          )}
+                          <td className="cd-row-actions">
+                            <button
+                              type="button"
+                              className="cd-no"
+                              onClick={() => setRefDeleteModal({ ids: [rid], label: `referral for ${r.name || r.email}` })}
+                            >
+                              Delete
+                            </button>
+                          </td>
                         </tr>
                       );
                     })
@@ -1119,8 +1294,8 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         </div>
       )}
 
-      {/* 5. Non-Registered GMRIT (Admin only) */}
-      {!readOnly && subTab === 'nonreg' && (
+      {/* 5. Non-Registered GMRIT */}
+      {subTab === 'nonreg' && (
         <div>
           <div className="cd-card">
             <div className="cd-grid" style={{ alignItems: 'end' }}>
@@ -1220,8 +1395,8 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         </div>
       )}
 
-      {/* Styled Transaction Approval Modal (Admin only) */}
-      {!readOnly && approveModal && (
+      {/* Styled Transaction Approval Modal */}
+      {approveModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">
           <div className="sc-modal">
             <h2>Confirm Payment Approval</h2>
@@ -1254,8 +1429,8 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         </div>
       )}
 
-      {/* Delete Pending Payment Modal (Admin only) */}
-      {!readOnly && deletePendModal && (
+      {/* Delete Pending Payment Modal */}
+      {deletePendModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">
           <div className="sc-modal">
             <h2>Delete Pending Transaction?</h2>
@@ -1278,8 +1453,8 @@ export default function AdminFinance({ onEditEvent, readOnly = false }) {
         </div>
       )}
 
-      {/* Delete Referral Test Data Modal (Admin only) */}
-      {!readOnly && refDeleteModal && (
+      {/* Delete Referral Test Data Modal */}
+      {refDeleteModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true">
           <div className="sc-modal">
             <h2>Delete Referral Data?</h2>
