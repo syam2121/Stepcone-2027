@@ -52,6 +52,7 @@ const CheckoutEvent = () => {
           <div className="co-summary">
             <p className="co-eyebrow">Checkout</p>
             <h1>{data.eventName}</h1>
+            {data.game && <p className="co-sub">Game: <strong>{data.game}</strong></p>}
             {data.teamName && <p className="co-sub">Team: <strong>{data.teamName}</strong></p>}
 
             <h2>Members ({team.length})</h2>

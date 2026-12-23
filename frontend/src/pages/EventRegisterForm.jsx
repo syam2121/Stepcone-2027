@@ -36,7 +36,9 @@ const EventRegisterForm = () => {
     const max = Math.max(1, Number(event?.teamSize) || 1);
     const min = Math.min(max, Math.max(1, Number(event?.minTeamSize) || max));
 
+    const isEsports = /\besports\s+arena\b/i.test(event?.name || '');
     const [teamName, setTeamName] = useState('');
+    const [esportsGame, setEsportsGame] = useState('');
     const [leadEmail, setLeadEmail] = useState('');
     const [leadLocked, setLeadLocked] = useState(false);
     const [size, setSize] = useState(max);
@@ -50,6 +52,7 @@ const EventRegisterForm = () => {
         setSize(max);
         setMembers(Array(Math.max(0, max - 1)).fill(''));
         setPhones(Array(Math.max(0, max - 1)).fill(''));
+        setEsportsGame('');
         setError('');
     }, [event?.name, max, min]);
 
@@ -146,6 +149,10 @@ const EventRegisterForm = () => {
         e.preventDefault();
         setError('');
 
+        if (isEsports && !esportsGame) {
+            setError('Please select a game: BGMI or Free Fire.');
+            return;
+        }
         if (!teamName.trim()) {
             setError(max === 1 ? 'Enter your name or participant tag.' : 'Enter your team name.');
             return;
@@ -176,15 +183,20 @@ const EventRegisterForm = () => {
             return;
         }
 
+        const finalTeamName = isEsports
+            ? `[${esportsGame}] ${teamName.trim()}`.slice(0, 80)
+            : teamName.trim();
+
         const formDataValue = {
             email: leadEmail.trim(),
-            teamName: teamName.trim(),
+            teamName: finalTeamName,
             teamLead: leadEmail.trim(),
             members: shownMembers.map((m) => m.trim()),
             phones: allPhones.map(cleanPhone),
             eventName: event.name,
             teamSize: people,
             amount: teamFee(event, people),
+            ...(isEsports ? { game: esportsGame } : {}),
             ...(isPerPerson(event) ? { perPerson: Number(event.registrationFee) } : {}),
         };
         try { sessionStorage.setItem('sc-checkout', JSON.stringify(formDataValue)); } catch { /* private mode */ }
@@ -220,6 +232,24 @@ const EventRegisterForm = () => {
                                 : <>Use your registered STEPCONE / GMRIT JNTU email (external students need the General Pass: ₹{passPrices().passOnly}, or ₹{passPrices().withStay} with stay).</>}
                         </p>
                     </header>
+
+                    {isEsports && (
+                        <div className="rf-row rf-row--single" style={{ marginBottom: 12 }}>
+                            <div className="rf-field">
+                                <label htmlFor="rf-esports-game">Select Game</label>
+                                <select
+                                    id="rf-esports-game"
+                                    required
+                                    value={esportsGame}
+                                    onChange={(e) => { if (error) setError(''); setEsportsGame(e.target.value); }}
+                                >
+                                    <option value="">-- Choose BGMI or Free Fire --</option>
+                                    <option value="BGMI">BGMI</option>
+                                    <option value="Free Fire">Free Fire</option>
+                                </select>
+                            </div>
+                        </div>
+                    )}
 
                     <div className={min < max ? 'rf-row rf-row--top' : 'rf-row rf-row--single'}>
                         <div className="rf-field">
