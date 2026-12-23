@@ -4,6 +4,7 @@ import axios from 'axios';
 import { notify } from '../../utils/notify.js';
 import { APP_BASE, BASE } from '../../utils/paths.js';
 import { exportExcelSheet } from '../../utils/exportTools.js';
+import { loadEventsCatalog } from './components/eventsCatalog.js';
 import './Spoc.css';
 import './AdminTheme.css';
 import useLiveRefresh from '../../utils/useLiveRefresh.js';
@@ -39,6 +40,13 @@ const AdminSpocs = () => {
     const [confirmModal, setConfirmModal] = useState(null); // { title, message, onConfirm, danger? }
     const [pwModal, setPwModal] = useState(null);       // { row, password }
 
+    // Dept count email sender
+    const [mailDept, setMailDept] = useState('ALL');
+    const [mailEvent, setMailEvent] = useState('');
+    const [mailBusy, setMailBusy] = useState(false);
+    const [mailPreview, setMailPreview] = useState(null);
+    const [eventCatalog, setEventCatalog] = useState([]);
+
     const load = useCallback(async () => {
         try {
             const res = await axios.post(API, { action: 'list' });
@@ -51,6 +59,7 @@ const AdminSpocs = () => {
     }, []);
 
     useEffect(() => { load(); }, [load]);
+    useEffect(() => { loadEventsCatalog().then((c) => setEventCatalog(c.flatEvents || [])).catch(() => {}); }, []);
     useLiveRefresh(load, { everyMs: 60000 });
 
     const save = async (e) => {
@@ -208,6 +217,48 @@ const AdminSpocs = () => {
         });
     };
 
+    const mailEventOptions = useMemo(() => {
+        if (mailDept === 'ALL') return eventCatalog;
+        return eventCatalog.filter((e) => String(e.dept || '').toUpperCase() === mailDept.toUpperCase());
+    }, [eventCatalog, mailDept]);
+
+    const previewDeptMail = async () => {
+        setMailBusy(true);
+        try {
+            const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
+                dept: mailDept,
+                event_name: mailEvent,
+                preview: true,
+            });
+            if (res.data?.status === 'success') setMailPreview(res.data);
+            else notify(res.data?.message || 'Could not load preview.', 'error');
+        } catch {
+            notify('Could not preview count email.', 'error');
+        } finally {
+            setMailBusy(false);
+        }
+    };
+
+    const sendDeptMail = async () => {
+        const targetLabel = mailDept === 'ALL' ? 'all departments (each SPOC gets their own; CSE Allied gets combined 13 events)' : mailDept;
+        const evLabel = mailEvent ? ` for "${mailEvent}"` : '';
+        if (!window.confirm(`Send live registration count email${evLabel} to active SPOCs of ${targetLabel}?`)) return;
+        setMailBusy(true);
+        try {
+            const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
+                dept: mailDept,
+                event_name: mailEvent,
+                preview: false,
+            });
+            notify(res.data?.message || 'Done.', res.data?.status === 'success' ? 'ok' : 'error');
+            setMailPreview(null);
+        } catch {
+            notify('Could not send count emails.', 'error');
+        } finally {
+            setMailBusy(false);
+        }
+    };
+
     const copyCreds = async () => {
         if (!credModal) return;
         const txt = `STEPCONE 2027 SPOC Login\nURL: ${window.location.origin}${APP_BASE}spocs\nDepartment: ${credModal.dept}${credModal.sub_dept ? ` (${credModal.sub_dept})` : ''}\nUsername: ${credModal.username}\nPassword: ${credModal.password}`;
@@ -250,6 +301,77 @@ const AdminSpocs = () => {
                             );
                         })}
                     </div>
+                </section>
+
+                <section className="cd-card" aria-label="Send department count email to SPOCs">
+                    <h2>Send Live Department Count Email to SPOCs</h2>
+                    <p className="cd-sub" style={{ marginTop: 0 }}>
+                        Emails the latest paid event-wise counts (teams, participants, Int/Ext, present) to active SPOCs.
+                        Selecting <strong>CSE/IT/AI&amp;ML/AI&amp;DS</strong> sends the <strong>combined allied events</strong> table to all 4 allied SPOCs.
+                    </p>
+                    <div className="cd-grid" style={{ alignItems: 'end' }}>
+                        <label htmlFor="spoc-mail-dept">
+                            Target Branch / Department
+                            <select
+                                id="spoc-mail-dept"
+                                value={mailDept}
+                                onChange={(e) => { setMailDept(e.target.value); setMailEvent(''); setMailPreview(null); }}
+                            >
+                                <option value="ALL">All Departments (Send Each Their Own)</option>
+                                {DEPTS.map((d) => (
+                                    <option key={d} value={d}>{d === 'CSE/IT/AI&ML/AI&DS' ? 'CSE/IT/AI&ML/AI&DS (Combined Allied Events)' : d}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label htmlFor="spoc-mail-event">
+                            Event Filter (Optional)
+                            <select
+                                id="spoc-mail-event"
+                                value={mailEvent}
+                                onChange={(e) => { setMailEvent(e.target.value); setMailPreview(null); }}
+                            >
+                                <option value="">All Events in Selected Dept</option>
+                                {mailEventOptions.map((ev) => (
+                                    <option key={ev.name} value={ev.name}>{ev.name} ({ev.dept})</option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+                    <div className="cd-actions" style={{ marginTop: 12 }}>
+                        <button type="button" className="cd-btn cd-btn--ghost" disabled={mailBusy} onClick={previewDeptMail}>
+                            {mailBusy ? 'Loading…' : 'Preview Recipients & Counts'}
+                        </button>
+                        <button type="button" className="cd-btn cd-btn--green" disabled={mailBusy} onClick={sendDeptMail}>
+                            {mailBusy ? 'Sending…' : 'Send Count Mail Now'}
+                        </button>
+                    </div>
+                    {mailPreview && (
+                        <div className="cd-table-wrap" style={{ marginTop: 14 }}>
+                            <table className="cd-table">
+                                <thead>
+                                    <tr><th>Department</th><th>Events</th><th>Teams</th><th>Pax</th><th>Recipients (Email)</th></tr>
+                                </thead>
+                                <tbody>
+                                    {(mailPreview.departments || []).length === 0 ? (
+                                        <tr><td colSpan={5} className="cd-empty">No active SPOCs with valid emails found.</td></tr>
+                                    ) : mailPreview.departments.map((d) => (
+                                        <tr key={d.dept}>
+                                            <td><strong>{d.label}</strong></td>
+                                            <td>{d.events}</td>
+                                            <td>{d.teams}</td>
+                                            <td>{d.participants}</td>
+                                            <td className="cd-wrap">{d.recipients.map((r) => `${r.name} <${r.email}>`).join(', ')}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            {mailPreview.missingEmail > 0 && (
+                                <p className="cd-sub" style={{ margin: '8px 0 0' }}>
+                                    Note: {mailPreview.missingEmail} approved SPOC(s) have no email address saved and will be skipped.
+                                </p>
+                            )}
+                        </div>
+                    )}
                 </section>
 
                 {pending.length > 0 && (

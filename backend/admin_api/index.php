@@ -144,7 +144,8 @@ if ($action === 'treasurer') {
 if ($action === 'audit_log') {
     $f = STATE_DIR . '/audit.log';
     $lines = is_file($f) ? (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) : [];
-    out(['ok' => true, 'lines' => array_reverse(array_slice($lines, -100))]);
+    $limit = max(100, min(1000, (int) ($_GET['limit'] ?? 500)));
+    out(['ok' => true, 'lines' => array_reverse(array_slice($lines, -$limit)), 'total' => count($lines)]);
 }
 
 if ($action === 'change_admin_password') {

@@ -678,17 +678,33 @@ html[data-theme] .ap-shell .cd-table tbody tr:hover td.ap-sticky-actions {
 
 /* Code / Log viewer */
 .ap-log-box {
-  background: var(--ap-ink);
-  color: var(--ap-line);
+  background: #0b1220 !important;
+  color: #e2e8f0 !important;
+  border: 1px solid var(--ap-line-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: .78rem;
-  line-height: 1.55;
+  font-size: .8rem;
+  line-height: 1.6;
   padding: 14px 16px;
   border-radius: 12px;
-  max-height: 460px;
+  max-height: 480px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
+}
+.ap-log-row {
+  display: grid;
+  grid-template-columns: 165px 120px 1fr;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  align-items: start;
+}
+.ap-log-row:last-child { border-bottom: 0; }
+.ap-log-time { color: #94a3b8; font-size: .75rem; white-space: nowrap; }
+.ap-log-ip { color: #38bdf8; font-size: .75rem; white-space: nowrap; }
+.ap-log-msg { color: #f1f5f9; word-break: break-word; }
+@media (max-width: 720px) {
+  .ap-log-row { grid-template-columns: 1fr; gap: 2px; }
 }
 
 /* Form controls inside ap-shell */

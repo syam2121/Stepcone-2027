@@ -46,6 +46,9 @@ export default function AdminSystem() {
 
   // Audit Log
   const [auditLines, setAuditLines] = useState([]);
+  const [auditTotal, setAuditTotal] = useState(0);
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditFilter, setAuditFilter] = useState('ALL'); // ALL | LOGIN | SPOC | TREASURER | PAYMENT | CONTENT | MAIL | DELETE | SECURITY
 
   // Snapshots
   const [snapName, setSnapName] = useState('siteConfig');
@@ -228,8 +231,9 @@ export default function AdminSystem() {
   const loadAudit = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=audit_log`);
+      const res = await axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=audit_log&limit=500`);
       setAuditLines(res.data?.lines || []);
+      setAuditTotal(Number(res.data?.total || (res.data?.lines || []).length));
     } catch {
       notify('Could not load audit log.', 'error');
     } finally {
@@ -940,20 +944,73 @@ export default function AdminSystem() {
         </div>
       )}
 
-      {subTab === 'audit' && (
-        <div className="cd-card">
-          <div className="cd-head">
-            <div>
-              <h2>Recent Admin Audit Entries ({auditLines.length})</h2>
-              <p className="cd-sub">Latest admin logins, status approvals, config saves, and table edits.</p>
+      {subTab === 'audit' && (() => {
+        const parsed = auditLines.map((raw) => {
+          const m = String(raw || '').match(/^(\S+)\s+(\S+)\s+(.*)$/);
+          if (!m) return { raw, time: '', ip: '', msg: raw };
+          let niceTime = m[1];
+          try {
+            niceTime = new Date(m[1]).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          } catch { /* keep raw */ }
+          return { raw, time: niceTime, ip: m[2], msg: m[3] };
+        });
+        const q = auditSearch.trim().toLowerCase();
+        const filtered = parsed.filter((e) => {
+          const up = e.msg.toUpperCase();
+          if (auditFilter === 'LOGIN' && !up.includes('LOGIN')) return false;
+          if (auditFilter === 'SPOC' && !up.includes('SPOC')) return false;
+          if (auditFilter === 'TREASURER' && !up.includes('TREASURER')) return false;
+          if (auditFilter === 'PAYMENT' && !/(APPROVE|PAYMENT|SPOT|EXT_PASS|BULK|PAY)/.test(up)) return false;
+          if (auditFilter === 'CONTENT' && !/(CONTENT|POSTER|EVENT|WHATSAPP|RENAME)/.test(up)) return false;
+          if (auditFilter === 'MAIL' && !/(MAIL|SMTP|BROADCAST|QUERY_REPLY|OTP)/.test(up)) return false;
+          if (auditFilter === 'DELETE' && !/(DELETE|REMOVE|RESET)/.test(up)) return false;
+          if (auditFilter === 'SECURITY' && !/(SITE |PASSWORD|TREASURER_CREDENTIALS|BACKUP|RESTORE|LOGIN_FAIL)/.test(up)) return false;
+          if (q && !e.raw.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        return (
+          <div className="cd-card">
+            <div className="cd-head" style={{ flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <h2>Recent Admin &amp; System Audit Entries ({filtered.length}{auditTotal > auditLines.length ? ` of ${auditTotal}` : ''})</h2>
+                <p className="cd-sub">Live log of admin/treasurer/SPOC logins, approvals, deletes, event edits, mail sends, backups, and security events.</p>
+              </div>
+              <button type="button" className="cd-btn cd-btn--ghost" onClick={loadAudit} disabled={loading}>Refresh</button>
             </div>
-            <button type="button" className="cd-btn cd-btn--ghost" onClick={loadAudit} disabled={loading}>Refresh</button>
+            <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+              <input
+                type="search"
+                aria-label="Search audit log"
+                placeholder="Search action, IP, email, event, ID..."
+                value={auditSearch}
+                onChange={(e) => setAuditSearch(e.target.value)}
+              />
+              <select aria-label="Filter audit category" value={auditFilter} onChange={(e) => setAuditFilter(e.target.value)}>
+                <option value="ALL">All Actions ({parsed.length})</option>
+                <option value="LOGIN">Logins</option>
+                <option value="SPOC">SPOC Activity</option>
+                <option value="TREASURER">Treasurer Activity</option>
+                <option value="PAYMENT">Payments &amp; Approvals</option>
+                <option value="CONTENT">Events &amp; Content</option>
+                <option value="MAIL">Emails &amp; SMTP</option>
+                <option value="DELETE">Deletes &amp; Resets</option>
+                <option value="SECURITY">Security &amp; Backups</option>
+              </select>
+            </div>
+            <div className="ap-log-box">
+              {filtered.length === 0 ? (
+                <div style={{ color: '#cbd5e1' }}>{auditLines.length ? 'No audit entries match your filter.' : 'No audit entries logged yet.'}</div>
+              ) : filtered.map((e, i) => (
+                <div key={`${e.time}-${i}`} className="ap-log-row">
+                  <span className="ap-log-time">{e.time || '—'}</span>
+                  <span className="ap-log-ip">{e.ip || '—'}</span>
+                  <span className="ap-log-msg">{e.msg}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="ap-log-box">
-            {auditLines.length ? auditLines.join('\n') : 'No audit entries logged yet.'}
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {subTab === 'security' && (
         <div style={{ display: 'grid', gap: 16 }}>

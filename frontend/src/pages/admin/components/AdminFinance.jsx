@@ -20,6 +20,7 @@ export default function AdminFinance({ onEditEvent }) {
   const [paidRows, setPaidRows] = useState([]);
   const [searchFin, setSearchFin] = useState('');
   const [deptFilter, setDeptFilter] = useState('ALL');
+  const [eventNameFilter, setEventNameFilter] = useState('ALL');
   const [activityFilter, setActivityFilter] = useState('ALL'); // ALL | ACTIVE | ZERO
   const [sortFin, setSortFin] = useState('revenue'); // revenue | teams | pax | name
 
@@ -36,6 +37,7 @@ export default function AdminFinance({ onEditEvent }) {
   const [pendingCount, setPendingCount] = useState(0);
   const [pendStatusFilter, setPendStatusFilter] = useState('pending'); // pending | failed | all
   const [pendTypeFilter, setPendTypeFilter] = useState('ALL'); // ALL | Event | Package
+  const [pendEventFilter, setPendEventFilter] = useState('ALL');
   const [searchPend, setSearchPend] = useState('');
   const [approveModal, setApproveModal] = useState(null);
   const [approveAmount, setApproveAmount] = useState('');
@@ -307,12 +309,18 @@ export default function AdminFinance({ onEditEvent }) {
 
   const maxDeptPax = useMemo(() => Math.max(1, ...deptSummaryRows.map((d) => d.paidCount)), [deptSummaryRows]);
 
-  const hasFinFilters = Boolean(searchFin.trim() || deptFilter !== 'ALL' || activityFilter !== 'ALL');
+  const hasFinFilters = Boolean(searchFin.trim() || deptFilter !== 'ALL' || eventNameFilter !== 'ALL' || activityFilter !== 'ALL');
+
+  const finEventOptions = useMemo(() => {
+    const list = deptFilter === 'ALL' ? allEventFinRows : allEventFinRows.filter((r) => String(r.dept || '-') === deptFilter);
+    return list.map((r) => r.name).sort((a, b) => a.localeCompare(b));
+  }, [allEventFinRows, deptFilter]);
 
   const eventFinRows = useMemo(() => {
     const q = searchFin.trim().toLowerCase();
     const list = allEventFinRows.filter((r) => {
       if (deptFilter !== 'ALL' && String(r.dept || '-') !== deptFilter) return false;
+      if (eventNameFilter !== 'ALL' && r.name !== eventNameFilter) return false;
       if (activityFilter === 'ACTIVE' && r.paidTeams <= 0 && r.paidCount <= 0) return false;
       if (activityFilter === 'ZERO' && (r.paidTeams > 0 || r.paidCount > 0)) return false;
       if (q && !`${r.name} ${r.dept}`.toLowerCase().includes(q)) return false;
@@ -324,7 +332,7 @@ export default function AdminFinance({ onEditEvent }) {
       if (sortFin === 'name') return a.name.localeCompare(b.name);
       return b.actualRevenue - a.actualRevenue || b.paidTeams - a.paidTeams || b.estRevenue - a.estRevenue;
     });
-  }, [allEventFinRows, searchFin, deptFilter, activityFilter, sortFin]);
+  }, [allEventFinRows, searchFin, deptFilter, eventNameFilter, activityFilter, sortFin]);
 
   // Top KPI totals always reflect ALL events (never distorted by table search filter)
   const finTotals = useMemo(() => {
@@ -359,6 +367,15 @@ export default function AdminFinance({ onEditEvent }) {
     actualRevenue: eventFinRows.reduce((s, r) => s + r.actualRevenue, 0),
   }), [eventFinRows]);
 
+  const pendEventOptions = useMemo(() => {
+    const s = new Set();
+    pendingRows.forEach((r) => {
+      const n = String(r.Eventname || '').trim();
+      if (n) s.add(n);
+    });
+    return Array.from(s).sort((a, b) => a.localeCompare(b));
+  }, [pendingRows]);
+
   const filteredPending = useMemo(() => {
     const q = searchPend.trim().toLowerCase();
     return pendingRows.filter((r) => {
@@ -367,10 +384,11 @@ export default function AdminFinance({ onEditEvent }) {
       if (pendStatusFilter === 'pending' && isFailed) return false;
       if (pendStatusFilter === 'failed' && !isFailed) return false;
       if (pendTypeFilter !== 'ALL' && String(r.Type || '') !== pendTypeFilter) return false;
+      if (pendEventFilter !== 'ALL' && String(r.Eventname || '').trim() !== pendEventFilter) return false;
       if (!q) return true;
       return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(q));
     });
-  }, [pendingRows, searchPend, pendStatusFilter, pendTypeFilter]);
+  }, [pendingRows, searchPend, pendStatusFilter, pendTypeFilter, pendEventFilter]);
 
   // Bulk tier options (dynamic from siteConfig passPrices + bulkDiscounts)
   const bulkOptionList = useMemo(() => {
@@ -837,10 +855,16 @@ export default function AdminFinance({ onEditEvent }) {
                 value={searchFin}
                 onChange={(e) => setSearchFin(e.target.value)}
               />
-              <select aria-label="Filter by department" value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
+              <select aria-label="Filter by department" value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setEventNameFilter('ALL'); }}>
                 <option value="ALL">All Departments ({allEventFinRows.length})</option>
                 {deptSummaryRows.map((d) => (
                   <option key={d.dept} value={d.dept}>{d.dept} ({d.paidCount} pax)</option>
+                ))}
+              </select>
+              <select aria-label="Filter by event" value={eventNameFilter} onChange={(e) => setEventNameFilter(e.target.value)}>
+                <option value="ALL">All Events ({finEventOptions.length})</option>
+                {finEventOptions.map((en) => (
+                  <option key={en} value={en}>{en}</option>
                 ))}
               </select>
               <select aria-label="Filter by registration activity" value={activityFilter} onChange={(e) => setActivityFilter(e.target.value)}>
@@ -858,7 +882,7 @@ export default function AdminFinance({ onEditEvent }) {
                 <button
                   type="button"
                   className="cd-btn cd-btn--ghost"
-                  onClick={() => { setSearchFin(''); setDeptFilter('ALL'); setActivityFilter('ALL'); }}
+                  onClick={() => { setSearchFin(''); setDeptFilter('ALL'); setEventNameFilter('ALL'); setActivityFilter('ALL'); }}
                 >
                   Clear filters
                 </button>
@@ -1096,6 +1120,12 @@ export default function AdminFinance({ onEditEvent }) {
               <option value="ALL">All Types</option>
               <option value="Event">Event Registrations</option>
               <option value="Package">General Passes</option>
+            </select>
+            <select aria-label="Filter pending by event" value={pendEventFilter} onChange={(e) => setPendEventFilter(e.target.value)}>
+              <option value="ALL">All Events / Passes</option>
+              {pendEventOptions.map((en) => (
+                <option key={en} value={en}>{en}</option>
+              ))}
             </select>
             <select aria-label="Filter pending by status" value={pendStatusFilter} onChange={(e) => setPendStatusFilter(e.target.value)}>
               <option value="pending">Pending Only</option>
