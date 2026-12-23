@@ -1710,7 +1710,7 @@
               "id": 29,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Pixel to Prediction – Computer Vision & Deep Learning Challenge",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Pixel_To_Prediction.webp",
               "ruleBook": "/EVENT_SOP/CSE/Pixel_to_Prediction_SOP.pdf",
               "description": "Pixel to Prediction is a computer vision competition where teams train image models on a deliberately noisy multi-class dataset and compete on a live leaderboard. It tests both model design and practical training skill.\n\nTeams build data pipelines, try architectures such as ResNet, EfficientNet or ConvNeXt, tune their training, and are scored on macro F1-score, accuracy and inference speed on a hidden test set. Teams may use PyTorch, TensorFlow/Keras, OpenCV or FastAI on their own hardware, Google Colab, Kaggle or the lab workstations.",
@@ -1736,8 +1736,8 @@
               ],
               "studentCoordinators": [
                 {
-                  "name": "KVS Vardhan",
-                  "details": "Dept: CSE · 3rd Yr, ph: 7337508184"
+                  "name": "R. Bhuvan",
+                  "details": "Dept: AI&ML · 3rd Yr, ph: 9391216956"
                 },
                 {
                   "name": "V Lakshith",
@@ -1754,15 +1754,15 @@
               "secondPrize": "₹4,000",
               "rounds": [
                 {
-                  "name": "Round 1: Dataset exploration and baseline",
+                  "name": "Round 1: Data Exploration & Preprocessing",
                   "details": "10,000 labelled training images across 10 classes are released. Teams build their pipeline and baseline model and submit predictions for the first leaderboard."
                 },
                 {
-                  "name": "Round 2: Optimisation sprint",
+                  "name": "Round 2: Model Development & Optimization",
                   "details": "Teams improve their architecture and training (transfer learning, schedulers, regularisation) while the leaderboard updates."
                 },
                 {
-                  "name": "Round 3: Final evaluation and defence",
+                  "name": "Round 3: Prediction & Evaluation",
                   "details": "Final submission is scored on an unseen test set. The top 5 teams present a 5-minute defence of their approach to the jury."
                 }
               ],
@@ -3138,7 +3138,7 @@
               "id": 38,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Esports Arena",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Esports_Arena.webp",
               "ruleBook": "/EVENT_SOP/CSE/Esports_Arena_SOP.pdf",
               "description": "Esports Arena is a competitive mobile squad tournament featuring both BGMI and Free Fire. Choose your game (BGMI or Free Fire) while registering and compete in custom tournament rooms for placement and elimination points.\n\nIt rewards teamwork, communication, strategy and composure under pressure.",
@@ -3193,7 +3193,7 @@
                 "Mobile phones only: no tablets, emulators, triggers or controllers.",
                 "Hacks, VPNs or glitches lead to disqualification. Scoring follows the official BGIS points table."
               ],
-              "totalPrize": "₹7,000"
+              "totalPrize": "₹12,000+"
             },
             {
               "id": 39,
