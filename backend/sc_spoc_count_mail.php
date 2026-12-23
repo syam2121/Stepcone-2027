@@ -26,8 +26,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $in = json_decode(file_get_contents('php://input'), true) ?: [];
 $targetDept = trim((string) ($in['dept'] ?? 'ALL'));
 $eventFilter = trim((string) ($in['event_name'] ?? ''));
+$recipientGroup = strtolower(trim((string) ($in['recipient_group'] ?? 'all'))); // all | faculty | student | portal
+if (!in_array($recipientGroup, ['all', 'faculty', 'student', 'portal'], true)) $recipientGroup = 'all';
 $preview = !empty($in['preview']);
 $normTarget = ($targetDept === '' || strtoupper($targetDept) === 'ALL') ? 'ALL' : sc_coord_norm_dept($targetDept);
+
+/** Loads active aboutTeam.json (live admin override first, then bundled/public). */
+function sc_load_about_team_json(): array
+{
+    $files = [
+        __DIR__ . '/admin_api/content/aboutTeam.json',
+        dirname(__DIR__) . '/Assets/aboutTeam.json',
+        dirname(__DIR__) . '/frontend/out/Assets/aboutTeam.json',
+        dirname(__DIR__) . '/frontend/public/Assets/aboutTeam.json',
+    ];
+    foreach ($files as $f) {
+        if (!is_file($f)) continue;
+        $data = json_decode((string) file_get_contents($f), true);
+        if (is_array($data)) return $data;
+    }
+    return [];
+}
 
 try {
     $db = sc_pdo();
@@ -79,29 +98,75 @@ try {
         if ((int) ($r['attended'] ?? 0) === 1) $counts[$k]['present']++;
     }
 
-    // 3. Load approved SPOCs with valid emails
-    $spocs = $db->query(
-        "SELECT id, name, username, email, dept, sub_dept
-         FROM coordinators
-         WHERE (status = 'approved' OR status IS NULL OR status = '')
-         ORDER BY dept, sub_dept, name"
-    )->fetchAll(PDO::FETCH_ASSOC);
-
+    // 3. Collect recipients according to recipient_group (faculty | student | all | portal)
     $recipientsByDept = [];
+    $seenByDept = [];
     $missingEmail = 0;
-    foreach ($spocs as $s) {
-        $dKey = sc_coord_norm_dept((string) ($s['dept'] ?? ''));
-        if ($normTarget !== 'ALL' && $dKey !== $normTarget) continue;
-        $em = trim((string) ($s['email'] ?? ''));
+
+    $addRecipient = function (string $deptRaw, string $name, string $emailRaw, string $roleLabel, string $subDept = '') use (
+        $normTarget, &$recipientsByDept, &$seenByDept, &$missingEmail
+    ): void {
+        $dKey = sc_coord_norm_dept($deptRaw);
+        if ($dKey === '') return;
+        if ($normTarget !== 'ALL' && $dKey !== $normTarget) return;
+        $em = trim($emailRaw);
         if ($em === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
             $missingEmail++;
-            continue;
+            return;
         }
+        $emKey = strtolower($em);
+        if (!empty($seenByDept[$dKey][$emKey])) return;
+        $seenByDept[$dKey][$emKey] = true;
         $recipientsByDept[$dKey][] = [
-            'name' => (string) $s['name'],
+            'name' => $name,
             'email' => $em,
-            'sub_dept' => (string) ($s['sub_dept'] ?? ''),
+            'role' => $roleLabel,
+            'sub_dept' => $subDept,
         ];
+    };
+
+    if ($recipientGroup === 'faculty' || $recipientGroup === 'student' || $recipientGroup === 'all') {
+        $team = sc_load_about_team_json();
+        if ($recipientGroup === 'faculty' || $recipientGroup === 'all') {
+            foreach (($team['facultyRepresentatives'] ?? []) as $fr) {
+                $addRecipient(
+                    (string) ($fr['dept'] ?? ''),
+                    (string) ($fr['name'] ?? 'Faculty SPOC'),
+                    (string) ($fr['mail'] ?? ''),
+                    'Faculty SPOC',
+                    (string) ($fr['dept'] ?? '')
+                );
+            }
+        }
+        if ($recipientGroup === 'student' || $recipientGroup === 'all') {
+            foreach (($team['studentRepresentatives'] ?? []) as $sr) {
+                $addRecipient(
+                    (string) ($sr['dept'] ?? ''),
+                    (string) ($sr['name'] ?? 'Student SPOC'),
+                    (string) ($sr['mail'] ?? ''),
+                    (string) ($sr['designation'] ?? 'Student SPOC'),
+                    (string) ($sr['dept'] ?? '')
+                );
+            }
+        }
+    }
+
+    if ($recipientGroup === 'portal') {
+        $spocs = $db->query(
+            "SELECT id, name, username, email, dept, sub_dept
+             FROM coordinators
+             WHERE (status = 'approved' OR status IS NULL OR status = '')
+             ORDER BY dept, sub_dept, name"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($spocs as $s) {
+            $addRecipient(
+                (string) ($s['dept'] ?? ''),
+                (string) $s['name'],
+                (string) ($s['email'] ?? ''),
+                'SPOC Portal Login',
+                (string) ($s['sub_dept'] ?? '')
+            );
+        }
     }
 
     // Helper: build HTML + summary for a department
@@ -255,7 +320,7 @@ try {
         }
     }
 
-    sc_pw_audit("SPOC_COUNT_MAIL dept={$normTarget}" . ($eventFilter !== '' ? " event={$eventFilter}" : '') . " sent={$sent} failed={$failed}");
+    sc_pw_audit("SPOC_COUNT_MAIL group={$recipientGroup} dept={$normTarget}" . ($eventFilter !== '' ? " event={$eventFilter}" : '') . " sent={$sent} failed={$failed}");
 
     echo json_encode([
         "status" => $sent > 0 ? "success" : "error",

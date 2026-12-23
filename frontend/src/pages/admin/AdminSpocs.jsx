@@ -42,6 +42,7 @@ const AdminSpocs = () => {
 
     // Dept count email sender
     const [mailDept, setMailDept] = useState('ALL');
+    const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal
     const [mailEvent, setMailEvent] = useState('');
     const [mailBusy, setMailBusy] = useState(false);
     const [mailPreview, setMailPreview] = useState(null);
@@ -227,6 +228,7 @@ const AdminSpocs = () => {
         try {
             const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
+                recipient_group: mailGroup,
                 event_name: mailEvent,
                 preview: true,
             });
@@ -240,13 +242,20 @@ const AdminSpocs = () => {
     };
 
     const sendDeptMail = async () => {
-        const targetLabel = mailDept === 'ALL' ? 'all departments (each SPOC gets their own; CSE Allied gets combined 13 events)' : mailDept;
+        const groupLabel = {
+            all: 'Faculty + Student SPOCs',
+            faculty: 'Faculty SPOCs only',
+            student: 'Student SPOCs only',
+            portal: 'SPOC Portal login accounts',
+        }[mailGroup] || 'SPOCs';
+        const targetLabel = mailDept === 'ALL' ? 'all departments (each SPOC gets their own; CSE Allied gets combined allied events)' : mailDept;
         const evLabel = mailEvent ? ` for "${mailEvent}"` : '';
-        if (!window.confirm(`Send live registration count email${evLabel} to active SPOCs of ${targetLabel}?`)) return;
+        if (!window.confirm(`Send live registration count email${evLabel} to ${groupLabel} of ${targetLabel}?`)) return;
         setMailBusy(true);
         try {
             const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
+                recipient_group: mailGroup,
                 event_name: mailEvent,
                 preview: false,
             });
@@ -310,6 +319,19 @@ const AdminSpocs = () => {
                         Selecting <strong>CSE/IT/AI&amp;ML/AI&amp;DS</strong> sends the <strong>combined allied events</strong> table to all 4 allied SPOCs.
                     </p>
                     <div className="cd-grid" style={{ alignItems: 'end' }}>
+                        <label htmlFor="spoc-mail-group">
+                            Recipient Group
+                            <select
+                                id="spoc-mail-group"
+                                value={mailGroup}
+                                onChange={(e) => { setMailGroup(e.target.value); setMailPreview(null); }}
+                            >
+                                <option value="all">All SPOCs (Faculty + Student)</option>
+                                <option value="faculty">Faculty SPOCs Only (8)</option>
+                                <option value="student">Student SPOCs Only (16)</option>
+                                <option value="portal">SPOC Portal Logins Only</option>
+                            </select>
+                        </label>
                         <label htmlFor="spoc-mail-dept">
                             Target Branch / Department
                             <select
@@ -360,7 +382,7 @@ const AdminSpocs = () => {
                                             <td>{d.events}</td>
                                             <td>{d.teams}</td>
                                             <td>{d.participants}</td>
-                                            <td className="cd-wrap">{d.recipients.map((r) => `${r.name} <${r.email}>`).join(', ')}</td>
+                                            <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role})` : ''} <${r.email}>`).join(', ')}</td>
                                         </tr>
                                     ))}
                                 </tbody>
