@@ -49,21 +49,8 @@ if ($method === "POST") {
         }
 
         $mail = new PHPMailer(true);
-        $mail->isSMTP();
-        $mail->SMTPSecure = 'tls';
-        $mail->SMTPAuth = true;
-        $mail->Port = 587;
-
-        if ($affiliated == "1") {
-            $mail->Username = sc_conf()['smtp_outlook_user'] ?? '';
-            $mail->Password = sc_conf()['smtp_outlook_pass'] ?? '';
-            $mail->Host = 'smtp-mail.outlook.com';
-            $mail->setFrom((sc_conf()['smtp_outlook_user'] ?? '') ?: 'stepcone@gmritdu.edu.in', 'StepCone Team');
-        } else {
-            sc_smtp($mail);
-        }
+        $mail->CharSet = 'UTF-8';
         $mail->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027 Enquiries');
-
         $mail->addAddress($email);
         $mail->isHTML(true);
         $mail->Subject = 'Response from STEPCONE Team';
@@ -100,10 +87,40 @@ if ($method === "POST") {
         $queryId = (int) ($userQueryData['id'] ?? 0);
         $replyText = trim((string) $userQueryData['reply']);
         $sent = false;
-        try {
-            $sent = $mail->send();
-        } catch (Exception $e) {
-            error_log('queries mail: ' . $e->getMessage());
+        $mailError = '';
+        $outlookUser = trim((string) (sc_conf()['smtp_outlook_user'] ?? ''));
+        $outlookPass = (string) (sc_conf()['smtp_outlook_pass'] ?? '');
+
+        if ($affiliated === "1" && $outlookUser !== '' && $outlookPass !== '') {
+            try {
+                $mail->isSMTP();
+                $mail->SMTPSecure = 'tls';
+                $mail->SMTPAuth = true;
+                $mail->Port = 587;
+                $mail->Host = 'smtp-mail.outlook.com';
+                $mail->Username = $outlookUser;
+                $mail->Password = $outlookPass;
+                $mail->setFrom($outlookUser, 'StepCone Team');
+                $sent = $mail->send();
+            } catch (\Throwable $oe) {
+                $mailError = 'Outlook: ' . $oe->getMessage();
+                error_log('queries mail outlook failed, falling back to pool: ' . $oe->getMessage());
+            }
+        }
+
+        if (!$sent) {
+            try {
+                $sent = sc_smtp_send($mail, 'StepCone Team');
+                if (!$sent) {
+                    $poolErr = trim((string) ($mail->ErrorInfo ?? ''));
+                    $mailError = $poolErr !== '' ? $poolErr : ($mailError ?: 'No working SMTP sender configured in Admin -> System -> SMTP Pool.');
+                } else {
+                    $mailError = '';
+                }
+            } catch (\Throwable $e) {
+                $mailError = $e->getMessage();
+                error_log('queries mail pool: ' . $e->getMessage());
+            }
         }
 
         if ($sent) {
@@ -155,11 +172,17 @@ if ($method === "POST") {
 
     if ($allQueriesData) {
         $out = ["status" => "success", "allQueriesData" => $allQueriesData];
-        if ($replyRequested) $out['replySent'] = (bool) $sent;
+        if ($replyRequested) {
+            $out['replySent'] = (bool) $sent;
+            if (!$sent && $mailError !== '') $out['mailError'] = $mailError;
+        }
         echo json_encode($out);
     } else {
         $out = ["status" => "success", "allQueriesData" => [], "message" => "No Active Queries Found"];
-        if ($replyRequested) $out['replySent'] = (bool) $sent;
+        if ($replyRequested) {
+            $out['replySent'] = (bool) $sent;
+            if (!$sent && $mailError !== '') $out['mailError'] = $mailError;
+        }
         echo json_encode($out);
     }
 }

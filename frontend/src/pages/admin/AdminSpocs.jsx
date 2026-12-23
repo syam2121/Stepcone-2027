@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
@@ -48,6 +48,8 @@ const AdminSpocs = () => {
     const [mailAttach, setMailAttach] = useState('dept'); // dept | event | both | none
     const [mailBusy, setMailBusy] = useState(false);
     const [mailPreview, setMailPreview] = useState(null);
+    const [mailProgress, setMailProgress] = useState(null); // { active, total, done, sent, failed, pct, current, elapsedSec, etaSec, cancelled, errors }
+    const mailCancelRef = useRef(false);
     const [eventCatalog, setEventCatalog] = useState([]);
 
     const load = useCallback(async () => {
@@ -245,6 +247,13 @@ const AdminSpocs = () => {
         }
     };
 
+    const fmtSec = (sec) => {
+        const s = Math.max(0, Math.round(sec || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
+    };
+
     const sendDeptMail = async () => {
         const groupLabel = {
             all: 'Faculty + Student SPOCs',
@@ -255,18 +264,107 @@ const AdminSpocs = () => {
         const targetLabel = mailDept === 'ALL' ? 'all departments (each SPOC gets their own; CSE Allied gets combined allied events)' : mailDept;
         const evLabel = mailEvent ? ` for "${mailEvent}"` : '';
         if (!window.confirm(`Send live registration count email${evLabel} to ${groupLabel} of ${targetLabel}?`)) return;
+
+        mailCancelRef.current = false;
         setMailBusy(true);
         try {
-            const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
+            const pRes = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
                 recipient_group: mailGroup,
                 event_name: mailEvent,
                 report_date: mailDate,
                 attach_mode: mailAttach,
-                preview: false,
+                preview: true,
             });
-            notify(res.data?.message || 'Done.', res.data?.status === 'success' ? 'ok' : 'error');
-            setMailPreview(null);
+            if (pRes.data?.status !== 'success') {
+                notify(pRes.data?.message || 'Could not prepare recipient list.', 'error');
+                setMailBusy(false);
+                return;
+            }
+            setMailPreview(pRes.data);
+            const queue = [];
+            (pRes.data.departments || []).forEach((d) => {
+                if ((d.events || 0) === 0) return;
+                (d.recipients || []).forEach((r) => {
+                    queue.push({ dept: d.dept, label: d.label, name: r.name, email: r.email, role: r.role || '' });
+                });
+            });
+            if (!queue.length) {
+                notify('No active SPOC recipients with valid email addresses found.', 'error');
+                setMailBusy(false);
+                return;
+            }
+
+            const startedAt = Date.now();
+            let sent = 0;
+            let failed = 0;
+            const errors = [];
+            // Initial estimate: ~2.8s per SMTP message with attachments
+            setMailProgress({
+                active: true,
+                total: queue.length,
+                done: 0,
+                sent: 0,
+                failed: 0,
+                pct: 0,
+                current: `${queue[0].name} (${queue[0].email})`,
+                elapsedSec: 0,
+                etaSec: queue.length * 2.8,
+                cancelled: false,
+                errors: [],
+            });
+
+            for (let i = 0; i < queue.length; i += 1) {
+                if (mailCancelRef.current) {
+                    const elapsedSec = (Date.now() - startedAt) / 1000;
+                    setMailProgress((prev) => ({ ...prev, active: false, cancelled: true, elapsedSec, etaSec: 0, current: 'Cancelled by admin' }));
+                    notify(`Stopped sending: ${sent} sent, ${failed} failed before cancel.`, 'error');
+                    setMailBusy(false);
+                    return;
+                }
+                const item = queue[i];
+                setMailProgress((prev) => ({ ...prev, current: `${item.name} (${item.email})` }));
+                try {
+                    const r = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
+                        dept: mailDept,
+                        recipient_group: mailGroup,
+                        event_name: mailEvent,
+                        report_date: mailDate,
+                        attach_mode: mailAttach,
+                        single_email: item.email,
+                        single_name: item.name,
+                        single_dept: item.dept,
+                    });
+                    if (r.data?.status === 'success') sent += 1;
+                    else {
+                        failed += 1;
+                        errors.push(`${item.email}: ${r.data?.message || 'Failed'}`);
+                    }
+                } catch {
+                    failed += 1;
+                    errors.push(`${item.email}: Request failed`);
+                }
+                const done = i + 1;
+                const elapsedSec = (Date.now() - startedAt) / 1000;
+                const avg = elapsedSec / done;
+                const etaSec = Math.max(0, (queue.length - done) * avg);
+                const pct = Math.round((done / queue.length) * 100);
+                setMailProgress({
+                    active: done < queue.length,
+                    total: queue.length,
+                    done,
+                    sent,
+                    failed,
+                    pct,
+                    current: done < queue.length ? `${queue[done].name} (${queue[done].email})` : 'Completed!',
+                    elapsedSec,
+                    etaSec,
+                    cancelled: false,
+                    errors: errors.slice(0, 8),
+                });
+            }
+
+            notify(`Finished sending SPOC count mail: ${sent} sent${failed > 0 ? `, ${failed} failed` : ''}.`, sent > 0 ? 'ok' : 'error');
         } catch {
             notify('Could not send count emails.', 'error');
         } finally {
@@ -392,9 +490,53 @@ const AdminSpocs = () => {
                             {mailBusy ? 'Loading…' : 'Preview Recipients & Counts'}
                         </button>
                         <button type="button" className="cd-btn cd-btn--green" disabled={mailBusy} onClick={sendDeptMail}>
-                            {mailBusy ? 'Sending…' : 'Send Count Mail Now'}
+                            {mailBusy && mailProgress?.active ? `Sending… ${mailProgress.pct}%` : mailBusy ? 'Preparing…' : 'Send Count Mail Now'}
                         </button>
+                        {mailBusy && mailProgress?.active && (
+                            <button type="button" className="cd-btn cd-btn--danger" onClick={() => { mailCancelRef.current = true; }}>
+                                Stop Sending
+                            </button>
+                        )}
                     </div>
+                    {mailProgress && (
+                        <div className="ap-mail-prog" role="status" aria-live="polite">
+                            <div className="ap-mail-prog-top">
+                                <div>
+                                    <strong>
+                                        {mailProgress.active
+                                            ? 'Sending count emails…'
+                                            : mailProgress.cancelled
+                                                ? 'Sending cancelled'
+                                                : 'All emails processed'}
+                                    </strong>
+                                    <div style={{ fontSize: '.78rem', color: 'var(--ap-text-2)' }}>
+                                        {mailProgress.current}
+                                    </div>
+                                </div>
+                                <span className="ap-mail-prog-pct">{mailProgress.pct}%</span>
+                            </div>
+                            <div className="ap-mail-prog-track">
+                                <div
+                                    className={`ap-mail-prog-fill${mailProgress.active ? ' is-running' : ''}`}
+                                    style={{ width: `${mailProgress.pct}%` }}
+                                />
+                            </div>
+                            <div className="ap-mail-prog-meta">
+                                <span>
+                                    Progress: <strong>{mailProgress.done} / {mailProgress.total}</strong> ({mailProgress.sent} sent{mailProgress.failed > 0 ? ` · ${mailProgress.failed} failed` : ''})
+                                </span>
+                                <span>
+                                    Elapsed: <strong>{fmtSec(mailProgress.elapsedSec)}</strong>
+                                    {mailProgress.active ? <> · ETA: <strong>~{fmtSec(mailProgress.etaSec)}</strong> left</> : null}
+                                </span>
+                            </div>
+                            {mailProgress.errors?.length > 0 && (
+                                <div style={{ fontSize: '.76rem', color: 'var(--ap-red)' }}>
+                                    {mailProgress.errors.join(' | ')}
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {mailPreview && (
                         <div className="cd-table-wrap" style={{ marginTop: 14 }}>
                             <table className="cd-table">

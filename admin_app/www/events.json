@@ -1710,7 +1710,7 @@
               "id": 29,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Pixel to Prediction – Computer Vision & Deep Learning Challenge",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Pixel_To_Prediction.webp",
               "ruleBook": "/EVENT_SOP/CSE/Pixel_to_Prediction_SOP.pdf",
               "description": "Pixel to Prediction is a computer vision competition where teams train image models on a deliberately noisy multi-class dataset and compete on a live leaderboard. It tests both model design and practical training skill.\n\nTeams build data pipelines, try architectures such as ResNet, EfficientNet or ConvNeXt, tune their training, and are scored on macro F1-score, accuracy and inference speed on a hidden test set. Teams may use PyTorch, TensorFlow/Keras, OpenCV or FastAI on their own hardware, Google Colab, Kaggle or the lab workstations.",
@@ -1736,8 +1736,8 @@
               ],
               "studentCoordinators": [
                 {
-                  "name": "KVS Vardhan",
-                  "details": "Dept: CSE · 3rd Yr, ph: 7337508184"
+                  "name": "R. Bhuvan",
+                  "details": "Dept: AI&ML · 3rd Yr, ph: 9391216956"
                 },
                 {
                   "name": "V Lakshith",
@@ -1754,15 +1754,15 @@
               "secondPrize": "₹4,000",
               "rounds": [
                 {
-                  "name": "Round 1: Dataset exploration and baseline",
+                  "name": "Round 1: Data Exploration & Preprocessing",
                   "details": "10,000 labelled training images across 10 classes are released. Teams build their pipeline and baseline model and submit predictions for the first leaderboard."
                 },
                 {
-                  "name": "Round 2: Optimisation sprint",
+                  "name": "Round 2: Model Development & Optimization",
                   "details": "Teams improve their architecture and training (transfer learning, schedulers, regularisation) while the leaderboard updates."
                 },
                 {
-                  "name": "Round 3: Final evaluation and defence",
+                  "name": "Round 3: Prediction & Evaluation",
                   "details": "Final submission is scored on an unseen test set. The top 5 teams present a 5-minute defence of their approach to the jury."
                 }
               ],
@@ -2116,7 +2116,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Genai_Rag.webp",
               "ruleBook": "/EVENT_SOP/CSE/Generative_AI_Enterprise_RAG_Workshop_SOP.pdf",
-              "description": "A full-day, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
+              "description": "A 3–4 hour, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
               "facultyCoordinators": [
                 {
                   "name": "Dr. N. Lakshmi Devi",
@@ -2155,7 +2155,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Foundation models and embeddings",
@@ -2188,7 +2188,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Predictx.webp",
               "ruleBook": "/EVENT_SOP/CSE/PredictX_SOP.pdf",
-              "description": "PredictX is a full-day, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
+              "description": "PredictX is a 3–4 hour, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. Ch. Bharathi",
@@ -2227,7 +2227,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Exploratory analysis and data cleaning",
@@ -2261,7 +2261,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Cybernex.webp",
               "ruleBook": "/EVENT_SOP/CSE/CyberNex_SOP.pdf",
-              "description": "CyberNex is a full-day, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
+              "description": "CyberNex is a 3–4 hour, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
               "facultyCoordinators": [
                 {
                   "name": "Mr. K.Srinivas",
@@ -2294,7 +2294,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Reconnaissance and network mapping",
@@ -2328,7 +2328,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Qubit_Quest.webp",
               "ruleBook": "/EVENT_SOP/CSE/Qubit_Quest_SOP.pdf",
-              "description": "Qubit Quest is a full-day introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
+              "description": "Qubit Quest is a 3–4 hour introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. K. Venkata Lakshmi",
@@ -2361,7 +2361,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "Full day",
+              "duration": "3–4 hours",
               "rounds": [
                 {
                   "name": "Module 1: Quantum foundations and the qubit",
@@ -2988,7 +2988,7 @@
               "teamTarget": 40,
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
-              "registrationFee": "400",
+              "registrationFee": "600",
               "teamSize": 4,
               "minTeamSize": 3,
               "firstPrize": "₹4,000",
@@ -3016,7 +3016,7 @@
               "id": 36,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Meme Mania",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Meme_Mania.webp",
               "ruleBook": "/EVENT_SOP/CSE/Meme_Mania_SOP.pdf",
               "description": "Meme Mania is a timed meme-making contest about engineering and campus life: exam stress, coding bugs, placement season and hostel life. Participants make original memes in short sprints, and the best ones are screened for the audience.\n\nIt rewards relatable humour, original wit and clean design. Memes must be original and free of vulgarity, politics, religion or personal attacks.",
@@ -3046,8 +3046,8 @@
                   "details": "Dept: CSE (AI&ML) · 3rd Yr, ph: 9398874279"
                 },
                 {
-                  "name": "N. Siri Nandini",
-                  "details": "Dept: IT · 3rd Yr, ph: 9704940518"
+                  "name": "S. Naga Edukondalu",
+                  "details": "Dept: CSE · 2nd Yr, ph: 9177989995"
                 }
               ],
               "teamTarget": 40,
@@ -3055,7 +3055,7 @@
               "externalTeamsTarget": 25,
               "registrationFee": "600",
               "teamSize": 4,
-              "minTeamSize": 3,
+              "minTeamSize": 1,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
@@ -3138,10 +3138,10 @@
               "id": 38,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Esports Arena",
-              "date": "",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Esports_Arena.webp",
               "ruleBook": "/EVENT_SOP/CSE/Esports_Arena_SOP.pdf",
-              "description": "Esports Arena is a BGMI squad tournament run under competitive esports rules. Squads of four play custom rooms on Erangel and Miramar and earn points for placement and eliminations.\n\nIt rewards teamwork, communication, strategy and composure under pressure, with a semi-final on Miramar and a grand final on Erangel for the top 16 squads.",
+              "description": "Esports Arena is a competitive mobile squad tournament featuring both BGMI and Free Fire. Choose your game (BGMI or Free Fire) while registering and compete in custom tournament rooms for placement and elimination points.\n\nIt rewards teamwork, communication, strategy and composure under pressure.",
               "facultyCoordinators": [
                 {
                   "name": "Mr. S. Chanti",
@@ -3193,7 +3193,7 @@
                 "Mobile phones only: no tablets, emulators, triggers or controllers.",
                 "Hacks, VPNs or glitches lead to disqualification. Scoring follows the official BGIS points table."
               ],
-              "totalPrize": "₹7,000"
+              "totalPrize": "₹12,000+"
             },
             {
               "id": 39,

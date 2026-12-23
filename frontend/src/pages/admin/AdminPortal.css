@@ -707,6 +707,71 @@ html[data-theme] .ap-shell .cd-table tbody tr:hover td.ap-sticky-actions {
   .ap-log-row { grid-template-columns: 1fr; gap: 2px; }
 }
 
+/* Animated mail sending progress bar */
+@keyframes scMailShimmer {
+  0% { background-position: 0 0; }
+  100% { background-position: 44px 0; }
+}
+.ap-mail-prog {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--ap-raised);
+  border: 1px solid var(--ap-line-strong);
+  display: grid;
+  gap: 8px;
+}
+.ap-mail-prog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ap-mail-prog-pct {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ap-ok);
+  font-variant-numeric: tabular-nums;
+}
+.ap-mail-prog-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+  border: 1px solid var(--ap-line);
+}
+.ap-mail-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: #16a34a;
+  background-image: linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.22) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.22) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 44px 44px;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ap-mail-prog-fill.is-running {
+  animation: scMailShimmer 1s linear infinite;
+}
+.ap-mail-prog-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: .8rem;
+  color: var(--ap-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Form controls inside ap-shell */
 .ap-shell input:not([type="checkbox"]):not([type="color"]):not([type="radio"]):not([type="file"]),
 .ap-shell select,

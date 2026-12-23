@@ -24,9 +24,10 @@ const Queries = () => {
             const list = response.data?.allQueriesData;
             setStoredQueries(Array.isArray(list) ? list : []);
             if (typeof response.data?.replySent === 'boolean') {
+                const detail = response.data?.mailError ? ` (${response.data.mailError})` : '';
                 notify(response.data.replySent
                     ? 'Reply emailed and query marked done.'
-                    : 'Reply recorded, but email could not be sent (check mail settings).',
+                    : `Email could not be sent${detail}. Query kept pending so you can retry.`,
                 response.data.replySent ? 'ok' : 'error');
             }
         } catch (e) {

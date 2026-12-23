@@ -38,6 +38,9 @@ if (!in_array($attachMode, ['none', 'dept', 'event', 'both'], true)) $attachMode
 $reportDate = trim((string) ($in['report_date'] ?? ''));
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $reportDate)) $reportDate = date('Y-m-d');
 $preview = !empty($in['preview']);
+$singleEmail = trim((string) ($in['single_email'] ?? ''));
+$singleName = trim((string) ($in['single_name'] ?? 'SPOC'));
+$singleDept = trim((string) ($in['single_dept'] ?? ''));
 $normTarget = ($targetDept === '' || strtoupper($targetDept) === 'ALL') ? 'ALL' : sc_coord_norm_dept($targetDept);
 
 /** Loads active aboutTeam.json (live admin override first, then bundled/public). */
@@ -420,6 +423,54 @@ try {
             "missingEmail" => $missingEmail,
             "departments" => $summary,
         ]);
+        exit();
+    }
+
+    if ($singleEmail !== '') {
+        if (!filter_var($singleEmail, FILTER_VALIDATE_EMAIL)) {
+            echo json_encode(["status" => "error", "message" => "Invalid recipient email."]);
+            exit();
+        }
+        $dKey = sc_coord_norm_dept($singleDept !== '' ? $singleDept : $normTarget);
+        $rep = $buildReport($dKey);
+        if ($rep['event_count'] === 0) {
+            echo json_encode(["status" => "error", "message" => "No events found for department {$dKey}."]);
+            exit();
+        }
+        $subject = "STEPCONE 2027 — {$rep['label']} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
+        if ($eventFilter !== '') {
+            $subject = "STEPCONE 2027 — {$eventFilter} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
+        }
+        sc_load_phpmailer();
+        try {
+            $m = new \PHPMailer\PHPMailer\PHPMailer(true);
+            $m->isSMTP();
+            $m->SMTPAuth = true;
+            $m->SMTPSecure = 'tls';
+            $m->Port = 587;
+            $m->CharSet = 'UTF-8';
+            sc_smtp($m);
+            $m->addAddress($singleEmail, $singleName !== '' ? $singleName : 'SPOC');
+            $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
+            $m->isHTML(true);
+            $m->Subject = $subject;
+            $m->Body = $rep['html'];
+            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            foreach ($rep['attachments'] as $att) {
+                $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
+            }
+            try {
+                $m->send();
+            } catch (Throwable $e1) {
+                if (sc_smtp_backup($m)) $m->send();
+                else throw $e1;
+            }
+            sc_pw_audit("SPOC_COUNT_MAIL_ONE to={$singleEmail} dept={$dKey} date={$reportDate} attach={$attachMode}");
+            echo json_encode(["status" => "success", "sent" => 1, "email" => $singleEmail]);
+        } catch (Throwable $e) {
+            sc_pw_audit("SPOC_COUNT_MAIL_FAIL to={$singleEmail} dept={$dKey}");
+            echo json_encode(["status" => "error", "message" => $e->getMessage(), "email" => $singleEmail]);
+        }
         exit();
     }
 
