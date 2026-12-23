@@ -187,6 +187,10 @@ const EventRegisterForm = () => {
             ? `[${esportsGame}] ${teamName.trim()}`.slice(0, 80)
             : teamName.trim();
 
+        const gameCategory = isEsports
+            ? (esportsGame === 'BGMI' ? 'PUBG/BGMI' : 'Free Fire')
+            : '';
+
         const formDataValue = {
             email: leadEmail.trim(),
             teamName: finalTeamName,
@@ -196,7 +200,7 @@ const EventRegisterForm = () => {
             eventName: event.name,
             teamSize: people,
             amount: teamFee(event, people),
-            ...(isEsports ? { game: esportsGame } : {}),
+            ...(isEsports ? { game: esportsGame, gameCategory } : {}),
             ...(isPerPerson(event) ? { perPerson: Number(event.registrationFee) } : {}),
         };
         try { sessionStorage.setItem('sc-checkout', JSON.stringify(formDataValue)); } catch { /* private mode */ }
