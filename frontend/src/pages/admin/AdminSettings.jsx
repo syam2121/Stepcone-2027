@@ -714,20 +714,37 @@ const AdminSettings = ({ focusEvent = '' }) => {
         .filter((p) => p.name.trim() || p.details.trim())
         .map((p) => ({ name: p.name.trim(), details: p.details.trim() }));
 
-      if (isNew || (editDraft.category && editDraft.category !== editDraft.origCategory)) {
+      const srcDeptObj = !isNew ? nextEvents.events[editDraft.catIndex]?.departments?.[editDraft.deptIndex] : null;
+      const srcDeptName = String(srcDeptObj?.dept || '').trim();
+      const normDeptBucket = (raw) => {
+        const u = String(raw || '').toUpperCase().replace(/[\s_()]+/g, '');
+        if (u.includes('CSE') || u.includes('AIML') || u.includes('AI&ML') || u.includes('AIDS') || u.includes('AI&DS') || u === 'IT' || u.includes('SOAC')) {
+          return 'CSE/IT/AI&ML/AI&DS';
+        }
+        if (u.includes('MECH')) return 'MECH';
+        if (u.includes('CIVIL')) return 'CIVIL';
+        if (u.includes('ECE')) return 'ECE';
+        if (u.includes('EEE')) return 'EEE';
+        if (u.includes('CENTRAL')) return 'CENTRAL';
+        return String(raw || '').trim();
+      };
+      const targetDeptKey = normDeptBucket(target.dept || srcDeptName || 'CENTRAL') || 'CENTRAL';
+      const catChanged = !!(editDraft.category && editDraft.category !== editDraft.origCategory);
+      const deptChanged = !isNew && srcDeptName !== '' && normDeptBucket(srcDeptName).toLowerCase() !== targetDeptKey.toLowerCase();
+
+      if (isNew || catChanged || deptChanged) {
         if (!isNew && srcList) srcList.splice(editDraft.evIndex, 1);
-        const catKey = editDraft.category || 'central';
+        const catKey = editDraft.category || editDraft.origCategory || 'central';
         let destCat = nextEvents.events.find((c) => c.eventType === catKey);
         if (!destCat) {
           destCat = { eventType: catKey, departments: [] };
           nextEvents.events.push(destCat);
         }
         if (!Array.isArray(destCat.departments)) destCat.departments = [];
-        const deptKey = (target.dept || 'CENTRAL').trim();
-        let destDept = destCat.departments.find((dp) => String(dp.dept || '').toLowerCase() === deptKey.toLowerCase())
-          || destCat.departments[0];
+        // Never fall back to destCat.departments[0] (which wrongly moved CSE/EEE events into CIVIL).
+        let destDept = destCat.departments.find((dp) => normDeptBucket(dp.dept).toLowerCase() === targetDeptKey.toLowerCase());
         if (!destDept) {
-          destDept = { dept: deptKey, events: [] };
+          destDept = { dept: targetDeptKey, events: [] };
           destCat.departments.push(destDept);
         }
         if (!Array.isArray(destDept.events)) destDept.events = [];
