@@ -43,6 +43,8 @@ export default function AdminFinance({ onEditEvent }) {
   const [approveModal, setApproveModal] = useState(null);
   const [approveAmount, setApproveAmount] = useState('');
   const [approving, setApproving] = useState(false);
+  const [syncingEb, setSyncingEb] = useState(false);
+  const [syncSummary, setSyncSummary] = useState(null);
   const [deletePendModal, setDeletePendModal] = useState(null);
   const [deletingPend, setDeletingPend] = useState(false);
 
@@ -481,6 +483,25 @@ export default function AdminFinance({ onEditEvent }) {
       return true;
     });
   }, []);
+
+  const syncWithEasebuzz = async (singleTxnid = '') => {
+    setSyncingEb(true);
+    try {
+      const payload = singleTxnid ? { txnid: singleTxnid } : { limit: 40 };
+      const res = await axios.post(`${BASE}stepcone_backend/sc_treasurer_sync_easebuzz.php`, payload);
+      if (res.data?.status === 'success') {
+        setSyncSummary(res.data);
+        notify(res.data.message || 'Synced with Easebuzz.', res.data.approved > 0 ? 'ok' : 'info');
+        await Promise.all([loadPending(includeFailed), loadFinancials(includeFailed)]);
+      } else {
+        notify(res.data?.message || 'Could not sync with Easebuzz.', 'error');
+      }
+    } catch (err) {
+      notify(err?.response?.data?.message || 'Easebuzz sync failed. Check server upload.', 'error');
+    } finally {
+      setSyncingEb(false);
+    }
+  };
 
   const openApproveModal = (row) => {
     setApproveModal(row);
@@ -1401,7 +1422,25 @@ export default function AdminFinance({ onEditEvent }) {
               <option value="failed">Failed Attempts Only</option>
               <option value="all">All (Pending + Failed)</option>
             </select>
+            <button
+              type="button"
+              className="cd-btn cd-btn--green"
+              disabled={syncingEb}
+              onClick={() => syncWithEasebuzz('')}
+              title="Checks every pending transaction directly with Easebuzz API and auto-approves confirmed paid ones"
+            >
+              {syncingEb ? 'Checking Easebuzz…' : 'Sync All with Easebuzz'}
+            </button>
           </div>
+          {syncSummary && (
+            <div style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 10, border: '1px solid var(--ap-line)', background: 'var(--ap-accent-soft)', fontSize: '.86rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span>
+                <strong>Easebuzz Sync:</strong> Checked <b>{syncSummary.checked}</b> · Approved <b>{syncSummary.approved}</b> · Failed <b>{syncSummary.failed}</b> · Still pending <b>{syncSummary.stillPending}</b>
+                {syncSummary.errors > 0 ? ` · Lookup issues: ${syncSummary.errors}` : ''}
+              </span>
+              <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '3px 10px', fontSize: '.76rem' }} onClick={() => setSyncSummary(null)}>Dismiss</button>
+            </div>
+          )}
           <p className="cd-sub" style={{ marginTop: 0 }}>
             Showing <strong>{filteredPending.length}</strong> transaction{filteredPending.length === 1 ? '' : 's'}. Deleting a pending event removes the unpaid row; deleting a pending pass only clears its transaction fields and keeps the student account intact.
           </p>
@@ -1449,6 +1488,9 @@ export default function AdminFinance({ onEditEvent }) {
                       <td>₹{Number(r.amount || 0).toLocaleString()}</td>
                       <td><span className="cd-badge cd-badge--pending">{r.TransStatus}</span></td>
                       <td className="cd-row-actions" style={{ whiteSpace: 'nowrap' }}>
+                        <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 9px', fontSize: '.76rem' }} disabled={syncingEb} onClick={() => syncWithEasebuzz(r.TransId)} title="Check this transaction ID directly with Easebuzz">
+                          Check
+                        </button>
                         <button type="button" className="cd-yes" onClick={() => openApproveModal(r)}>
                           Verify &amp; Approve
                         </button>

@@ -59,6 +59,7 @@
             'sc_treasurer_non_registered_stats.php',
             'sc_treasurer_non_registered_list.php',
             'sc_treasurer_update_status.php',
+            'sc_treasurer_sync_easebuzz.php',
             'sc_treasurer_delete_pending.php',
             'sc_treasurer_referrals.php',
             'sc_admin.php',
