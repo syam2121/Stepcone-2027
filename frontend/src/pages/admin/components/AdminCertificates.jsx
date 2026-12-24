@@ -59,6 +59,9 @@ export default function AdminCertificates() {
   // Filters
   const [eventFilter, setEventFilter] = useState('ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
+  const [branchFilter, setBranchFilter] = useState('ALL');
+  const [yearFilter, setYearFilter] = useState('ALL');
+  const [affFilter, setAffFilter] = useState('ALL'); // ALL | 1 | 0
   const [attendanceFilter, setAttendanceFilter] = useState('ATTENDED'); // ATTENDED | ALL | ABSENT
   const [certFilter, setCertFilter] = useState('ALL'); // ALL | NOT_ISSUED | ISSUED | EMAILED | REVOKED
   const [search, setSearch] = useState('');
@@ -176,12 +179,17 @@ export default function AdminCertificates() {
   }, [catalog]);
 
   const deptNames = useMemo(() => [...new Set(catalog.map((e) => e.dept).filter(Boolean))], [catalog]);
+  const branchOptions = useMemo(() => [...new Set(rows.map((r) => String(r.Branch || '').trim().toUpperCase()).filter((v) => v && v !== '-'))].sort(), [rows]);
+  const certEventOptions = useMemo(() => catalog.filter((e) => deptFilter === 'ALL' || e.dept === deptFilter), [catalog, deptFilter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       if (eventFilter !== 'ALL' && r.Eventname !== eventFilter) return false;
       if (deptFilter !== 'ALL' && eventDeptMap.get(r.Eventname) !== deptFilter) return false;
+      if (branchFilter !== 'ALL' && String(r.Branch || '').trim().toUpperCase() !== branchFilter) return false;
+      if (yearFilter !== 'ALL' && String(r.Term || '').replace(/[^0-9]/g, '') !== yearFilter) return false;
+      if (affFilter !== 'ALL' && String(r.Affiliated ?? '1') !== affFilter) return false;
       const isAtt = Number(r.attended || 0) === 1;
       if (attendanceFilter === 'ATTENDED' && !isAtt) return false;
       if (attendanceFilter === 'ABSENT' && isAtt) return false;
@@ -198,7 +206,7 @@ export default function AdminCertificates() {
       return [r.name, r.email, r.mobile, r.Eventname, r.teamId, r.Teamname, r.cert_id, r.Branch, r.College]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
-  }, [rows, eventFilter, deptFilter, eventDeptMap, attendanceFilter, certFilter, search]);
+  }, [rows, eventFilter, deptFilter, branchFilter, yearFilter, affFilter, eventDeptMap, attendanceFilter, certFilter, search]);
 
   const eligibleAttendedFiltered = useMemo(
     () => filtered.filter((r) => Number(r.attended || 0) === 1),
@@ -561,15 +569,34 @@ export default function AdminCertificates() {
 
       {subTab === 'recipients' && (
         <div className="cd-card">
-          <div className="cd-toolbar">
-            <select aria-label="Filter by department" value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
+          <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <select aria-label="Filter by department" value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setEventFilter('ALL'); }}>
               <option value="ALL">All Departments</option>
               {deptNames.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
 
             <select aria-label="Filter by event" value={eventFilter} onChange={(e) => setEventFilter(e.target.value)}>
-              <option value="ALL">All Events</option>
-              {catalog.map((ev) => <option key={ev.name} value={ev.name}>{ev.name}</option>)}
+              <option value="ALL">All Events ({certEventOptions.length})</option>
+              {certEventOptions.map((ev) => <option key={ev.name} value={ev.name}>{ev.name}</option>)}
+            </select>
+
+            <select aria-label="Filter by student branch" value={branchFilter} onChange={(e) => setBranchFilter(e.target.value)}>
+              <option value="ALL">All Branches</option>
+              {branchOptions.map((b) => <option key={b} value={b}>{b}</option>)}
+            </select>
+
+            <select aria-label="Filter by year" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
+              <option value="ALL">All Years</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+
+            <select aria-label="Filter by affiliation" value={affFilter} onChange={(e) => setAffFilter(e.target.value)}>
+              <option value="ALL">Internal &amp; External</option>
+              <option value="1">Internal (GMRIT)</option>
+              <option value="0">External</option>
             </select>
 
             <select aria-label="Filter by attendance" value={attendanceFilter} onChange={(e) => setAttendanceFilter(e.target.value)}>
@@ -587,6 +614,20 @@ export default function AdminCertificates() {
             </select>
 
             <input type="search" placeholder="Search name, email, mobile, event, SC27 ID…" value={search} onChange={(e) => setSearch(e.target.value)} />
+
+            {(deptFilter !== 'ALL' || eventFilter !== 'ALL' || branchFilter !== 'ALL' || yearFilter !== 'ALL' || affFilter !== 'ALL' || attendanceFilter !== 'ATTENDED' || certFilter !== 'ALL' || search.trim()) && (
+              <button
+                type="button"
+                className="cd-btn cd-btn--ghost"
+                onClick={() => {
+                  setDeptFilter('ALL'); setEventFilter('ALL'); setBranchFilter('ALL');
+                  setYearFilter('ALL'); setAffFilter('ALL'); setAttendanceFilter('ATTENDED');
+                  setCertFilter('ALL'); setSearch('');
+                }}
+              >
+                Clear
+              </button>
+            )}
           </div>
 
           <div className="cd-actions" style={{ marginBottom: 14, flexWrap: 'wrap' }}>

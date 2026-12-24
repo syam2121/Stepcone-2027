@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { notify } from '../../utils/notify.js';
 import { BASE } from '../../utils/paths.js';
-import { exportExcelSheet, exportPrintablePdf, resolveRuleBookUrl } from '../../utils/exportTools.js';
+import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf, exportZipOfExcelFiles, resolveRuleBookUrl } from '../../utils/exportTools.js';
 import './Spoc.css';
 import './AdminTheme.css';
 import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
@@ -322,6 +322,69 @@ const SpocDashboard = () => {
             ]),
             onBusy: setPdfBusy,
         });
+    };
+
+    const downloadRegsPack = async (mode /* 'zip' | 'multi' */) => {
+        const byEv = new Map();
+        filteredRows.forEach((r) => {
+            const en = String(r.Eventname || '').trim();
+            if (!en) return;
+            if (!byEv.has(en)) byEv.set(en, []);
+            byEv.get(en).push(r);
+        });
+        const evNames = Array.from(byEv.keys()).sort((a, b) => a.localeCompare(b));
+        if (!evNames.length) return;
+        const cols = ['S.No', 'Event Name', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
+        const mapRow = (r, i) => [
+            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
+            /^FREEWS-/i.test(String(r.TransId || ''))
+                ? `${r.College || 'External'} - External Free Promotion`
+                : r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
+            r.Branch || '—', r.Term || '—',
+            /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount || '0',
+            Number(r.attended) === 1 ? 'Present' : 'Absent',
+        ];
+        const summarySheet = {
+            filename: '00_Summary.xlsx',
+            sheetName: 'Summary',
+            title: `${scopeTitle} — Event-wise Summary`,
+            subtitle: `${evNames.length} events | ${filteredRows.length} participants`,
+            columns: ['#', 'Event', 'Teams', 'Total Pax', 'Internal', 'External', 'Present'],
+            rows: evNames.map((en, idx) => {
+                const list = byEv.get(en) || [];
+                const tms = new Set(list.map((r) => `${r.Eventname}__${r.teamId || r.id}`)).size;
+                const intl = list.filter((r) => String(r.Affiliated ?? '1') === '1').length;
+                const pres = list.filter((r) => Number(r.attended || 0) === 1).length;
+                return [idx + 1, en, tms, list.length, intl, list.length - intl, pres];
+            }),
+        };
+        const slug = String(session?.dept || 'Dept').replace(/[^A-Za-z0-9]+/g, '_');
+        if (mode === 'zip') {
+            const files = [
+                summarySheet,
+                ...evNames.map((en) => ({
+                    filename: `${en.replace(/[^A-Za-z0-9]+/g, '_').slice(0, 50)}.xlsx`,
+                    sheetName: en,
+                    title: `${en} — Registrations`,
+                    subtitle: `${(byEv.get(en) || []).length} participant(s)`,
+                    columns: cols,
+                    rows: (byEv.get(en) || []).map(mapRow),
+                })),
+            ];
+            await exportZipOfExcelFiles({ files, zipName: `${slug}_Event_Wise_Sheets.zip` });
+        } else {
+            const sheets = [
+                summarySheet,
+                ...evNames.map((en) => ({
+                    sheetName: en,
+                    title: `${en} — Registrations`,
+                    subtitle: `${(byEv.get(en) || []).length} participant(s)`,
+                    columns: cols,
+                    rows: (byEv.get(en) || []).map(mapRow),
+                })),
+            ];
+            await exportMultiSheetExcel({ sheets, filename: `${slug}_Event_Wise_MultiSheet.xlsx` });
+        }
     };
 
     const downloadRegsExcel = () => {
@@ -782,6 +845,12 @@ const SpocDashboard = () => {
                                     <span className="cd-badge cd-badge--ok">{filteredRows.length} matching records</span>
                                     <button type="button" className="cd-btn cd-btn--green" onClick={downloadRegsExcel} disabled={!filteredRows.length}>
                                         Download Excel (.xlsx)
+                                    </button>
+                                    <button type="button" className="cd-btn cd-btn--ghost" onClick={() => downloadRegsPack('multi')} disabled={!filteredRows.length}>
+                                        Multi-Sheet Excel
+                                    </button>
+                                    <button type="button" className="cd-btn cd-btn--ghost" onClick={() => downloadRegsPack('zip')} disabled={!filteredRows.length}>
+                                        Events ZIP (.xlsx)
                                     </button>
                                     <button type="button" className="cd-btn" onClick={downloadRegsPdf} disabled={!filteredRows.length}>
                                         Download PDF

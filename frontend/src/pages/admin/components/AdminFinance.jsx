@@ -53,6 +53,7 @@ export default function AdminFinance({ onEditEvent }) {
   const [refLoading, setRefLoading] = useState(false);
   const [refMemberFilter, setRefMemberFilter] = useState('');
   const [refTypeFilter, setRefTypeFilter] = useState('');
+  const [refPaidFilter, setRefPaidFilter] = useState('ALL'); // ALL | PAID | UNPAID
   const [refSearch, setRefSearch] = useState('');
   const [refSelectedIds, setRefSelectedIds] = useState([]);
   const [refDeleteModal, setRefDeleteModal] = useState(null); // { ids: number[], label: string }
@@ -64,6 +65,7 @@ export default function AdminFinance({ onEditEvent }) {
   const [nonRegList, setNonRegList] = useState([]);
   const [nonRegBranch, setNonRegBranch] = useState('ALL');
   const [nonRegTerm, setNonRegTerm] = useState('ALL');
+  const [nonRegGender, setNonRegGender] = useState('ALL');
   const [nonRegSearch, setNonRegSearch] = useState('');
 
   const includeFailed = pendStatusFilter !== 'pending';
@@ -593,15 +595,26 @@ export default function AdminFinance({ onEditEvent }) {
     [nonRegList]
   );
 
+  const filteredRefRows = useMemo(() => refRows.filter((r) => {
+    if (refPaidFilter === 'PAID' && !Number(r.paid)) return false;
+    if (refPaidFilter === 'UNPAID' && Number(r.paid)) return false;
+    return true;
+  }), [refRows, refPaidFilter]);
+
   const filteredNonReg = useMemo(() => {
     const q = nonRegSearch.trim().toLowerCase();
     return nonRegList.filter((r) => {
       if (nonRegBranch !== 'ALL' && String(r.branch || '').toUpperCase() !== nonRegBranch.toUpperCase()) return false;
       if (nonRegTerm !== 'ALL' && String(r.term || '') !== nonRegTerm) return false;
+      if (nonRegGender !== 'ALL') {
+        const g = String(r.gender || '').trim().toUpperCase();
+        const norm = g === 'M' || g === 'MALE' ? 'Male' : (g === 'F' || g === 'FEMALE' ? 'Female' : '');
+        if (norm !== nonRegGender) return false;
+      }
       if (!q) return true;
       return `${r.username} ${r.jntuno} ${r.email} ${r.mobile} ${r.branch}`.toLowerCase().includes(q);
     });
-  }, [nonRegList, nonRegBranch, nonRegTerm, nonRegSearch]);
+  }, [nonRegList, nonRegBranch, nonRegTerm, nonRegGender, nonRegSearch]);
 
   const extBranches = useMemo(() => {
     const s = new Set();
@@ -771,9 +784,9 @@ export default function AdminFinance({ onEditEvent }) {
     } else if (subTab === 'referrals') {
       exportExcelSheet({
         title: 'STEPCONE 2027 - Referrals List',
-        subtitle: `${refRows.length} referral records`,
+        subtitle: `${filteredRefRows.length} referral records`,
         columns: ['#', 'Student', 'College', 'Email', 'Mobile', 'Referred By', 'Code', 'Type', 'Paid', 'Signed Up'],
-        rows: refRows.map((r, i) => [i + 1, r.name || '-', r.college || (r.affiliated === '1' ? 'GMRIT' : '-'), r.email, r.mobile || '-', r.member || r.code, r.code, r.affiliated === '1' ? 'GMRIT' : 'Other college', Number(r.paid) ? 'Yes' : 'No', r.created || '-']),
+        rows: filteredRefRows.map((r, i) => [i + 1, r.name || '-', r.college || (r.affiliated === '1' ? 'GMRIT' : '-'), r.email, r.mobile || '-', r.member || r.code, r.code, r.affiliated === '1' ? 'GMRIT' : 'Other college', Number(r.paid) ? 'Yes' : 'No', r.created || '-']),
         sheetName: 'Referrals',
         filename: 'Stepcone_Referrals.xlsx',
       });
@@ -1498,6 +1511,16 @@ export default function AdminFinance({ onEditEvent }) {
                 <option value="external">Other Colleges</option>
                 <option value="gmrit">GMRIT</option>
               </select>
+              <select aria-label="Filter by payment status" value={refPaidFilter} onChange={(e) => setRefPaidFilter(e.target.value)}>
+                <option value="ALL">All Payment States</option>
+                <option value="PAID">Paid Only</option>
+                <option value="UNPAID">Unpaid Only</option>
+              </select>
+              {(refMemberFilter || refTypeFilter || refPaidFilter !== 'ALL' || refSearch.trim()) && (
+                <button type="button" className="cd-btn cd-btn--ghost" onClick={() => { setRefMemberFilter(''); setRefTypeFilter(''); setRefPaidFilter('ALL'); setRefSearch(''); }}>
+                  Clear
+                </button>
+              )}
               {refSelectedIds.length > 0 && (
                 <button
                   type="button"
@@ -1512,7 +1535,7 @@ export default function AdminFinance({ onEditEvent }) {
               )}
             </div>
             <p className="cd-sub" style={{ marginTop: 0 }}>
-              Showing <strong>{refRows.length}</strong> referral record{refRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.
+              Showing <strong>{filteredRefRows.length}</strong> referral record{filteredRefRows.length === 1 ? '' : 's'}. Select test entries and delete them cleanly — this only removes the referral row and never deletes any student login account.
             </p>
             <div className="cd-table-wrap">
               <table className="cd-table">
@@ -1534,10 +1557,10 @@ export default function AdminFinance({ onEditEvent }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {refRows.length === 0 ? (
+                  {filteredRefRows.length === 0 ? (
                     <tr><td colSpan={11} className="cd-empty">{refLoading ? 'Loading referrals…' : 'No referrals found.'}</td></tr>
                   ) : (
-                    refRows.map((r, i) => {
+                    filteredRefRows.map((r, i) => {
                       const rid = Number(r.id);
                       return (
                         <tr key={rid}>
@@ -1549,7 +1572,7 @@ export default function AdminFinance({ onEditEvent }) {
                               onChange={() => toggleOneRef(rid)}
                             />
                           </td>
-                          <td>{refRows.length - i}</td>
+                          <td>{filteredRefRows.length - i}</td>
                           <td>{r.name || '—'}</td>
                           <td>{r.college || (r.affiliated === '1' ? 'GMRIT' : '—')}</td>
                           <td>{r.email}</td>
@@ -1610,6 +1633,14 @@ export default function AdminFinance({ onEditEvent }) {
                   {nonRegTerms.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
+                </select>
+              </label>
+              <label htmlFor="nonreg-gender">
+                Gender
+                <select id="nonreg-gender" name="nonRegGender" value={nonRegGender} onChange={(e) => setNonRegGender(e.target.value)}>
+                  <option value="ALL">All Genders</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
                 </select>
               </label>
               <label htmlFor="nonreg-search">

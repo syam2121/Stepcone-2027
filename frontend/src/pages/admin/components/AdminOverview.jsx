@@ -11,6 +11,10 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('departments');
   const [search, setSearch] = useState('');
+  const [ovDept, setOvDept] = useState('ALL');
+  const [ovCat, setOvCat] = useState('ALL');
+  const [ovEvent, setOvEvent] = useState('ALL');
+  const [ovActivity, setOvActivity] = useState('ALL'); // ALL | ACTIVE | ZERO
   const [eventsSummary, setEventsSummary] = useState([]);
   const [deptSummary, setDeptSummary] = useState({ departments: [], by_event: [] });
   const [centralSummary, setCentralSummary] = useState({ central_events: [], general_registration: {} });
@@ -120,11 +124,29 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
         paid_external: Number(row.paid_external || 0),
       });
     });
+    const allList = Array.from(map.values()).sort((a, b) => b.paid - a.paid || a.name.localeCompare(b.name));
     const q = search.trim().toLowerCase();
-    return Array.from(map.values())
-      .filter((r) => !q || `${r.name} ${r.dept} ${r.eventType}`.toLowerCase().includes(q))
-      .sort((a, b) => b.paid - a.paid || a.name.localeCompare(b.name));
-  }, [catalog, eventsSummary, search]);
+    return allList.filter((r) => {
+      if (ovDept !== 'ALL' && String(r.dept || '-') !== ovDept) return false;
+      if (ovCat !== 'ALL' && String(r.eventType || '-').toLowerCase() !== ovCat.toLowerCase()) return false;
+      if (ovEvent !== 'ALL' && r.name !== ovEvent) return false;
+      if (ovActivity === 'ACTIVE' && r.paid <= 0 && r.paid_teams <= 0) return false;
+      if (ovActivity === 'ZERO' && (r.paid > 0 || r.paid_teams > 0)) return false;
+      if (q && !`${r.name} ${r.dept} ${r.eventType}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [catalog, eventsSummary, search, ovDept, ovCat, ovEvent, ovActivity]);
+
+  const ovDepts = useMemo(() => [...new Set(catalog.map((e) => e.dept).filter(Boolean))].sort(), [catalog]);
+  const ovCats = useMemo(() => [...new Set(catalog.map((e) => String(e.eventType || '').toLowerCase()).filter(Boolean))].sort(), [catalog]);
+  const ovEventOpts = useMemo(
+    () => catalog
+      .filter((e) => (ovDept === 'ALL' || e.dept === ovDept) && (ovCat === 'ALL' || String(e.eventType || '').toLowerCase() === ovCat))
+      .map((e) => e.name)
+      .sort((a, b) => a.localeCompare(b)),
+    [catalog, ovDept, ovCat]
+  );
+  const hasOvFilters = Boolean(search.trim() || ovDept !== 'ALL' || ovCat !== 'ALL' || ovEvent !== 'ALL' || ovActivity !== 'ALL');
 
   const maxDeptCount = useMemo(
     () => Math.max(1, ...deptSummary.departments.map((d) => Number(d.participants || 0))),
@@ -292,7 +314,24 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
 
       {tab === 'events' && (
         <div className="cd-card">
-          <div className="cd-toolbar">
+          <div className="cd-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <select aria-label="Filter by department" value={ovDept} onChange={(e) => { setOvDept(e.target.value); setOvEvent('ALL'); }}>
+              <option value="ALL">All Departments</option>
+              {ovDepts.map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+            <select aria-label="Filter by category" value={ovCat} onChange={(e) => { setOvCat(e.target.value); setOvEvent('ALL'); }}>
+              <option value="ALL">All Categories</option>
+              {ovCats.map((c) => <option key={c} value={c}>{c.toUpperCase()}</option>)}
+            </select>
+            <select aria-label="Filter by event" value={ovEvent} onChange={(e) => setOvEvent(e.target.value)}>
+              <option value="ALL">All Events ({ovEventOpts.length})</option>
+              {ovEventOpts.map((en) => <option key={en} value={en}>{en}</option>)}
+            </select>
+            <select aria-label="Filter by registration activity" value={ovActivity} onChange={(e) => setOvActivity(e.target.value)}>
+              <option value="ALL">All Activity</option>
+              <option value="ACTIVE">With Registrations (&gt;0)</option>
+              <option value="ZERO">Zero Registrations (0)</option>
+            </select>
             <input
               id="ov-event-search"
               name="ovEventSearch"
@@ -302,6 +341,15 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {hasOvFilters && (
+              <button
+                type="button"
+                className="cd-btn cd-btn--ghost"
+                onClick={() => { setOvDept('ALL'); setOvCat('ALL'); setOvEvent('ALL'); setOvActivity('ALL'); setSearch(''); }}
+              >
+                Clear
+              </button>
+            )}
           </div>
           <div className="cd-table-wrap">
             <table className="cd-table">
