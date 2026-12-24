@@ -23,6 +23,7 @@ const Profile = () => {
     const [freePick, setFreePick] = useState('');
     const [freeBusy, setFreeBusy] = useState(false);
     const [eventsReload, setEventsReload] = useState(0);
+    const [checkingTxn, setCheckingTxn] = useState('');
 
     useEffect(() => {
         try {
@@ -81,7 +82,25 @@ const Profile = () => {
             .then((res) => { if (!cancelled) setUserData(res.data || {}); })
             .catch(() => { if (!cancelled) setLoadError('Could not load your profile. Please refresh the page.'); });
         return () => { cancelled = true; };
-    }, []);
+    }, [eventsReload]);
+
+    const verifyMyPayment = async (txnid, kind = 'event') => {
+        if (!txnid || checkingTxn) return;
+        setCheckingTxn(txnid);
+        try {
+            const res = await axios.post(`${BASE}stepcone_backend/verify_my_payment.php`, { txnid, kind });
+            const st = res.data?.status;
+            const msg = res.data?.message || 'Checked payment status.';
+            notify(msg, st === 'success' ? 'ok' : st === 'failed' ? 'error' : 'info');
+            if (st === 'success' || st === 'failed') {
+                setEventsReload((n) => n + 1);
+            }
+        } catch (err) {
+            notify(err?.response?.data?.message || 'Could not verify payment right now. Please try again.', 'error');
+        } finally {
+            setCheckingTxn('');
+        }
+    };
 
     const email = userData?.user?.email;
     useEffect(() => {
@@ -228,6 +247,17 @@ const Profile = () => {
                                     </>
                                 )}
                             </dl>
+                            {external && !paid && user.TransId && String(user.TransStatus || '').toLowerCase() === 'pending' && (
+                                <button
+                                    type="button"
+                                    className="pf-btn"
+                                    disabled={checkingTxn === user.TransId}
+                                    onClick={() => verifyMyPayment(user.TransId, 'pass')}
+                                    style={{ marginBottom: 8 }}
+                                >
+                                    {checkingTxn === user.TransId ? 'Checking payment…' : '↻ Refresh Pass Payment Status'}
+                                </button>
+                            )}
                             {external && paid && (
                                 <button
                                     type="button"
@@ -276,6 +306,17 @@ const Profile = () => {
                                             <span className="pf-ev-name">{ev.eventName || 'Event'}</span>
                                             <span className="pf-ev-team">Team ID: {ev.teamId || '—'}</span>
                                             <span className={`pf-tag pf-tag--${ev.TransStatus}`}>{STATUS[ev.TransStatus]}</span>
+                                            {ev.TransStatus === 'pending' && ev.TransId && (
+                                                <button
+                                                    type="button"
+                                                    className="pf-bill-btn"
+                                                    disabled={checkingTxn === ev.TransId}
+                                                    onClick={() => verifyMyPayment(ev.TransId, 'event')}
+                                                    title="Re-check this payment status directly with Easebuzz"
+                                                >
+                                                    {checkingTxn === ev.TransId ? 'Checking…' : '↻ Refresh Status'}
+                                                </button>
+                                            )}
                                             {isFreeWs(ev) && <span className="pf-tag pf-tag--free">Free with pass</span>}
                                             {ev.TransStatus === 'success' && Number(ev.attended) === 1 && (
                                                 <span className="pf-tag pf-tag--attended">Attended ✓</span>
