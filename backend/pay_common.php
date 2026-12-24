@@ -283,6 +283,33 @@ function sc_is_registration_open(array $event): bool
     return true;
 }
 
+/** Returns custom admin error message when a department/central event registration gate is stopped. */
+function sc_registration_closed_message(array $event): string
+{
+    $regs = sc_site_config()['registrations'] ?? [];
+    $errs = is_array($regs['departmentErrors'] ?? null) ? $regs['departmentErrors'] : [];
+    $cat = strtolower(trim((string) ($event['_category'] ?? '')));
+    if ($cat === 'central' && ($regs['centralOpen'] ?? true) === false) {
+        $m = trim((string) ($errs['CENTRAL'] ?? ''));
+        return $m !== '' ? $m : 'Central event registrations are currently stopped. Please try again later.';
+    }
+    $deptRaw = strtoupper(trim((string) ($event['dept'] ?? ($event['_dept'] ?? ''))));
+    $deptsOpen = $regs['departmentsOpen'] ?? null;
+    if ($deptRaw !== '' && is_array($deptsOpen)) {
+        $aliases = ['AI&ML' => 'AIML', 'AI&DS' => 'AIDS', 'MECHANICAL' => 'MECH'];
+        $tokens = preg_split('/[\s\/,|]+/', $deptRaw) ?: [];
+        foreach ($tokens as $tok) {
+            $tok = $aliases[$tok] ?? $tok;
+            if ($tok !== '' && array_key_exists($tok, $deptsOpen) && !(bool) $deptsOpen[$tok]) {
+                $m = trim((string) ($errs[$tok] ?? $errs['CSE_ALLIED'] ?? ''));
+                if ($m !== '') return $m;
+                return $tok . ' department event registrations are currently stopped. Please try again later.';
+            }
+        }
+    }
+    return 'Registrations for this event or department are currently closed.';
+}
+
 // ---- Output helpers ------------------------------------------------------
 
 /** Show a browser alert safely (no HTML/JS injection) and stop. */

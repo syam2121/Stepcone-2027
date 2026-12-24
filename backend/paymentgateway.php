@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
         sc_alert_exit('This event could not be found. Please start again from the event page.');
     }
     if (!sc_is_registration_open($event)) {
-        sc_alert_exit('Registrations for this event or department are currently closed.');
+        sc_alert_exit(sc_registration_closed_message($event));
     }
     $targetCap = (int) ($event['teamTarget'] ?? 0);
     if ($targetCap <= 0) {

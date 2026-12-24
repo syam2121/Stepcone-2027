@@ -31,6 +31,30 @@ export const isEventClosed = (ev, category = '') => {
   return false;
 };
 
+export const getDeptBlockMessage = (ev, category = '') => {
+  if (!ev) return '';
+  const regs = getSiteConfig()?.registrations;
+  if (!regs || typeof regs !== 'object') return '';
+  const errs = regs.departmentErrors && typeof regs.departmentErrors === 'object' ? regs.departmentErrors : {};
+  const cat = String(category || ev._category || ev.eventType || '').trim().toLowerCase();
+  if (cat === 'central' && regs.centralOpen === false) {
+    return String(errs.CENTRAL || '').trim() || 'Central event registrations are currently stopped. Please try again later.';
+  }
+  const deptsOpen = regs.departmentsOpen;
+  const deptRaw = String(ev.dept || ev._dept || '').trim().toUpperCase();
+  if (deptRaw && deptsOpen && typeof deptsOpen === 'object') {
+    const tokens = deptRaw.split(/[\s/,|]+/).filter(Boolean);
+    for (const rawTok of tokens) {
+      const tok = DEPT_ALIASES[rawTok] || rawTok;
+      if (Object.prototype.hasOwnProperty.call(deptsOpen, tok) && deptsOpen[tok] === false) {
+        const msg = String(errs[tok] || errs.CSE_ALLIED || '').trim();
+        return msg || `${tok} department event registrations are currently stopped. Please try again later.`;
+      }
+    }
+  }
+  return '';
+};
+
 export const isGeneralRegistrationOpen = () => {
   const regs = getSiteConfig()?.registrations;
   return !regs || regs.generalOpen !== false;

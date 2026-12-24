@@ -5,7 +5,7 @@ import { mayBeSignedIn, clearSignedInNote } from '../utils/session.js';
 import './EventPage.css';
 import { posterFor } from '../utils/eventPosters.js';
 import { PATHS, BASE } from '../utils/paths.js';
-import { findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
+import { findLiveEvent, resolvePublicRuleBookUrl, getEventSlotInfo, getRecommendedDeptEvents, getDeptBlockMessage } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 
@@ -190,6 +190,7 @@ const EventDetails = () => {
     const fee = String(event.registrationFee ?? '').trim();
     const slotInfo = getEventSlotInfo(event, fromCategory);
     const closed = slotInfo.closed;
+    const blockMsg = closed ? getDeptBlockMessage(event, fromCategory) : '';
     const blocked = closed || slotInfo.full;
     const feeText = (closed || slotInfo.full)
       ? 'Registrations closed'
@@ -231,7 +232,7 @@ const EventDetails = () => {
       .map(([k, v]) => ({ title: humanize(k), items: asList(v) }));
 
     return {
-      fee, closed, blocked, slotInfo, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
+      fee, closed, blockMsg, blocked, slotInfo, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
       highlights: asList(event.highlights),
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
@@ -369,6 +370,12 @@ const EventDetails = () => {
               )}
             </div>
             {view.registrationNote && <p className="ed-note"><Icon d={I.info} size={16} /> {view.registrationNote}</p>}
+
+            {view.blockMsg && (
+              <div role="alert" style={{ marginTop: 14, padding: '12px 16px', borderRadius: 10, border: '1px solid rgba(239,68,68,.55)', background: 'rgba(239,68,68,.12)', color: '#fecaca', fontWeight: 600, fontSize: '.94rem' }}>
+                {view.blockMsg}
+              </div>
+            )}
 
             {(view.slotInfo.full || view.closed) && view.recommendations.length > 0 && (
               <Section

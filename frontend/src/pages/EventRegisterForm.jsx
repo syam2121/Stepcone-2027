@@ -3,7 +3,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../Components/Navbar.jsx';
 import './EventRegisterForm.css';
-import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
+import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvents, getDeptBlockMessage } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { PATHS, BASE } from '../utils/paths.js';
@@ -85,15 +85,16 @@ const EventRegisterForm = () => {
 
     const slotInfo = getEventSlotInfo(event, category);
     if (slotInfo.closed || slotInfo.full) {
+        const blockMsg = slotInfo.closed ? getDeptBlockMessage(event, category) : '';
         const recs = getRecommendedDeptEvents(eventsData, event, 4);
         return (
             <>
                 <Navbar />
                 <main className="rf-page"><div className="rf-card rf-card--sm">
                     <p className="rf-eyebrow">Registration</p>
-                    <h1>Registrations closed</h1>
-                    <p className="rf-sub">
-                        Registrations for {event.name} are closed.
+                    <h1>{blockMsg ? 'Department Registrations Stopped' : 'Registrations closed'}</h1>
+                    <p className="rf-sub" role={blockMsg ? 'alert' : undefined} style={blockMsg ? { color: '#ef4444', fontWeight: 600 } : undefined}>
+                        {blockMsg || `Registrations for ${event.name} are closed.`}
                         {recs.length > 0 ? ` Open ${event.dept || 'department'} events you can join:` : ''}
                     </p>
                     {recs.length > 0 && (

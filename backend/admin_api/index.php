@@ -141,6 +141,92 @@ if ($action === 'treasurer') {
     out(['ok' => true, 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
 }
 
+// ---- Department-wise event registration switches (live siteConfig.json) ---
+function sc_load_site_cfg_doc(): array
+{
+    $override = __DIR__ . '/content/siteConfig.json';
+    $fallback = dirname(__DIR__, 2) . '/Assets/siteConfig.json';
+    $path = is_file($override) ? $override : (is_file($fallback) ? $fallback : '');
+    $doc = ($path !== '') ? json_decode((string) @file_get_contents($path), true) : null;
+    if (!is_array($doc)) $doc = [];
+    if (!isset($doc['registrations']) || !is_array($doc['registrations'])) $doc['registrations'] = [];
+    if (!isset($doc['registrations']['centralOpen'])) $doc['registrations']['centralOpen'] = true;
+    if (!isset($doc['registrations']['generalOpen'])) $doc['registrations']['generalOpen'] = true;
+    if (!isset($doc['registrations']['departmentsOpen']) || !is_array($doc['registrations']['departmentsOpen'])) {
+        $doc['registrations']['departmentsOpen'] = [];
+    }
+    foreach (['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'] as $dk) {
+        if (!array_key_exists($dk, $doc['registrations']['departmentsOpen'])) {
+            $doc['registrations']['departmentsOpen'][$dk] = true;
+        }
+    }
+    if (!isset($doc['registrations']['departmentErrors']) || !is_array($doc['registrations']['departmentErrors'])) {
+        $doc['registrations']['departmentErrors'] = [];
+    }
+    return $doc;
+}
+
+if ($action === 'dept_gates_get') {
+    $doc = sc_load_site_cfg_doc();
+    $regs = $doc['registrations'];
+    out([
+        'ok' => true,
+        'generalOpen' => (bool) ($regs['generalOpen'] ?? true),
+        'centralOpen' => (bool) ($regs['centralOpen'] ?? true),
+        'departmentsOpen' => $regs['departmentsOpen'],
+        'departmentErrors' => (object) $regs['departmentErrors'],
+    ]);
+}
+
+if ($action === 'dept_gates_set') {
+    if ($method !== 'POST') fail('POST required', 405);
+    $b = body();
+    $key = strtoupper(trim((string) ($b['key'] ?? '')));
+    $open = !empty($b['open']);
+    $msg = trim((string) ($b['message'] ?? ''));
+
+    $valid = ['CENTRAL', 'CSE_ALLIED', 'CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+    if (!in_array($key, $valid, true)) fail('Unknown department key.');
+
+    $doc = sc_load_site_cfg_doc();
+    if ($key === 'CENTRAL') {
+        $doc['registrations']['centralOpen'] = $open;
+        if ($open) unset($doc['registrations']['departmentErrors']['CENTRAL']);
+        elseif ($msg !== '') $doc['registrations']['departmentErrors']['CENTRAL'] = $msg;
+    } elseif ($key === 'CSE_ALLIED') {
+        foreach (['CSE', 'IT', 'AIML', 'AIDS'] as $dk) {
+            $doc['registrations']['departmentsOpen'][$dk] = $open;
+            if ($open) unset($doc['registrations']['departmentErrors'][$dk]);
+            elseif ($msg !== '') $doc['registrations']['departmentErrors'][$dk] = $msg;
+        }
+        if ($open) unset($doc['registrations']['departmentErrors']['CSE_ALLIED']);
+        elseif ($msg !== '') $doc['registrations']['departmentErrors']['CSE_ALLIED'] = $msg;
+    } else {
+        $doc['registrations']['departmentsOpen'][$key] = $open;
+        if ($open) unset($doc['registrations']['departmentErrors'][$key]);
+        elseif ($msg !== '') $doc['registrations']['departmentErrors'][$key] = $msg;
+    }
+
+    $dir = __DIR__ . '/content';
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    $target = $dir . '/siteConfig.json';
+    $json = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    if ($json === false || @file_put_contents($target, $json, LOCK_EX) === false) {
+        fail('Could not save siteConfig.json (check folder permissions)', 500);
+    }
+    @unlink(STATE_DIR . '/availability_cache.json');
+    audit("DEPT_GATE $key " . ($open ? 'OPEN' : 'STOP') . (!$open && $msg !== '' ? ' msg=' . substr($msg, 0, 80) : ''));
+
+    $regs = $doc['registrations'];
+    out([
+        'ok' => true,
+        'generalOpen' => (bool) ($regs['generalOpen'] ?? true),
+        'centralOpen' => (bool) ($regs['centralOpen'] ?? true),
+        'departmentsOpen' => $regs['departmentsOpen'],
+        'departmentErrors' => (object) $regs['departmentErrors'],
+    ]);
+}
+
 if ($action === 'audit_log') {
     $f = STATE_DIR . '/audit.log';
     $lines = is_file($f) ? (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) : [];

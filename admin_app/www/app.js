@@ -13,7 +13,7 @@
 
   var PER_PAGE = 25;
   var DEFAULT_SITE = 'https://gmrit.edu.in/stepcone';
-  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, evSummary: [], version: null, refresh: null, siteOn: true, treasurerOn: true, verify: null, pollTimer: null };
+  var state = { site: webSite || load('site') || DEFAULT_SITE, token: load('token'), eventsJson: null, evSummary: [], deptGates: null, version: null, refresh: null, siteOn: true, treasurerOn: true, verify: null, pollTimer: null };
   function normEv(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
   function loadLiveEvents() {
     return api('content_get', { query: 'name=events' }).then(function (j) {
@@ -273,8 +273,88 @@
     switchBox.replaceChildren(siteCard, treas, full);
   }
 
+  var DEPT_GATE_LIST = [
+    { key: 'CENTRAL', label: 'Central Events' },
+    { key: 'CSE_ALLIED', label: 'CSE & Allied (CSE / IT / AIML / AIDS)' },
+    { key: 'CIVIL', label: 'CIVIL' },
+    { key: 'MECH', label: 'MECH' },
+    { key: 'ECE', label: 'ECE' },
+    { key: 'EEE', label: 'EEE' }
+  ];
+  function isDeptGateOpen(gates, key) {
+    if (!gates) return true;
+    if (key === 'CENTRAL') return gates.centralOpen !== false;
+    var map = gates.departmentsOpen || {};
+    if (key === 'CSE_ALLIED') return ['CSE', 'IT', 'AIML', 'AIDS'].some(function (k) { return map[k] !== false; });
+    return map[key] !== false;
+  }
+  function deptGateMsg(gates, key) {
+    var errs = (gates && gates.departmentErrors) || {};
+    if (key === 'CSE_ALLIED') return errs.CSE_ALLIED || errs.CSE || '';
+    return errs[key] || '';
+  }
+  function refreshDeptGates() {
+    return api('dept_gates_get').then(function (j) {
+      state.deptGates = j;
+      drawDeptGates();
+    }).catch(function () { /* ignore if backend not updated yet */ });
+  }
+  function askDeptGate(item, wantOpen) {
+    if (wantOpen) {
+      api('dept_gates_set', { body: { key: item.key, open: true, message: '' } }).then(function (j) {
+        state.deptGates = j; drawDeptGates(); toast(item.label + ' events OPEN');
+      }).catch(function (e) { toast(e.message); });
+      return;
+    }
+    var curMsg = deptGateMsg(state.deptGates, item.key) || (item.label + ' event registrations are temporarily stopped. Please try again later.');
+    var inp = h('textarea', { rows: 3, style: 'width:100%;margin-top:6px' });
+    inp.value = curMsg;
+    var bg = sheet('Stop ' + item.label + ' Events?', h('div', {}, [
+      h('p', { class: 'muted' }, 'Students will immediately see this error message and cannot register for any ' + item.label + ' event until you turn it back ON.'),
+      h('label', {}, 'Error message shown to students'),
+      inp,
+      h('div', { class: 'btnrow' }, [
+        h('button', { class: 'btn light', onclick: function () { bg.remove(); } }, 'Cancel'),
+        h('button', { class: 'btn red', onclick: function (e) {
+          e.target.disabled = true;
+          api('dept_gates_set', { body: { key: item.key, open: false, message: inp.value.trim() } }).then(function (j) {
+            bg.remove(); state.deptGates = j; drawDeptGates(); toast(item.label + ' events STOPPED');
+          }).catch(function (err) { e.target.disabled = false; toast(err.message); });
+        } }, 'Stop Events')
+      ])
+    ]));
+  }
+  var deptGateBox;
+  function drawDeptGates() {
+    if (!deptGateBox || !deptGateBox.isConnected) return;
+    var g = state.deptGates;
+    if (!g) {
+      deptGateBox.replaceChildren(h('p', { class: 'muted' }, 'Loading department controls…'));
+      return;
+    }
+    var rows = DEPT_GATE_LIST.map(function (item) {
+      var isOpen = isDeptGateOpen(g, item.key);
+      var msg = deptGateMsg(g, item.key);
+      return h('div', { class: 'panel row', style: 'margin-bottom:8px' }, [
+        h('div', { style: 'min-width:0;flex:1;padding-right:10px' }, [
+          h('div', { class: 'panel-title' }, item.label),
+          h('div', { class: 'muted', style: isOpen ? '' : 'color:#dc2626' }, isOpen ? 'OPEN — Accepting registrations' : ('STOPPED — ' + (msg || 'Registrations paused')))
+        ]),
+        h('button', {
+          class: 'minis ' + (isOpen ? 'on' : ''),
+          role: 'switch',
+          'aria-checked': isOpen ? 'true' : 'false',
+          'aria-label': item.label + ' registration switch',
+          onclick: function () { askDeptGate(item, !isOpen); }
+        }, h('span'))
+      ]);
+    });
+    deptGateBox.replaceChildren.apply(deptGateBox, rows);
+  }
+
   // ---- dashboard: first screen ----
   function viewDashboard() {
+    deptGateBox = h('div', { class: 'switches' });
     var liveBox = h('div', { class: 'tiles', style: 'margin-bottom:12px' }, [
       h('div', { class: 'tile' }, [h('b', {}, '…'), h('span', {}, 'Paid Participants')]),
       h('div', { class: 'tile' }, [h('b', {}, '…'), h('span', {}, 'Paid Teams')]),
@@ -302,7 +382,7 @@
         );
       }).catch(function () { /* keep placeholders if offline */ });
     }
-    state.refresh = function () { loadDashStats(); buildSidebar(); };
+    state.refresh = function () { loadDashStats(); buildSidebar(); refreshDeptGates(); };
     switchBox = h('div', { class: 'switches' });
     var tiles = [
       ['All events data', 'Every registration, all events', 'all'],
@@ -316,15 +396,19 @@
     setMain(h('div', { class: 'dash' }, [
       h('div', { class: 'between', style: 'margin-bottom:8px' }, [
         h('h1', { style: 'margin:0' }, 'Dashboard'),
-        h('button', { class: 'btn light sm', onclick: function () { toast('Refreshing live data…'); loadDashStats(); buildSidebar(); if (native) refreshSiteState(); } }, 'Refresh Live')
+        h('button', { class: 'btn light sm', onclick: function () { toast('Refreshing live data…'); loadDashStats(); buildSidebar(); refreshDeptGates(); if (native) refreshSiteState(); } }, 'Refresh Live')
       ]),
       h('h2', { class: 'sec' }, 'Live Summary'),
       liveBox,
       native ? switchBox : h('p', { class: 'note' }, 'The website ON/OFF switch is only in the Android app.'),
+      h('h2', { class: 'sec' }, 'Department Event Controls (ON / OFF)'),
+      deptGateBox,
       h('h2', { class: 'sec' }, 'Data'),
       h('div', { class: 'tiles' }, tiles)
     ]));
     loadDashStats();
+    drawDeptGates();
+    refreshDeptGates();
     if (native) { drawSwitches(); refreshSiteState().then(function () { if (!state.verify) runVerify(); }); }
   }
 
