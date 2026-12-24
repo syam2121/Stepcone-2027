@@ -28,7 +28,7 @@ const VALID_SECTIONS = new Set([
 
 const SECTION_META = {
   overview: ['Overview & Analytics', 'Central, department, and event metrics across STEPCONE 2027'],
-  finance: ['Finance & Approvals', 'Event collections, department counts, pending payment approvals/deletes, referral cleanup, and non-registered GMRIT audit'],
+  finance: ['Finance & Treasurer Dashboard', 'Revenue, department counts, packages, external registrations, pending payments, and referrals'],
   registrations: ['Registrations & Attendance', 'Filter participants, reset passwords, mark attendance, and export reports'],
   certificates: ['Certificates', 'Design templates, generate SC27 certificate IDs, and email attended participants'],
   settings: ['Events, Fees & Registration Gates', 'Add/edit events, prizes, coordinators, WhatsApp links, SOP PDFs, posters, slot caps, and theme gates'],

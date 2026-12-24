@@ -16,7 +16,7 @@ export const ADMIN_SECTIONS = [
     group: 'Command Center',
     items: [
       { id: 'overview', label: 'Overview & Analytics', route: ADMIN_BASE_PATH },
-      { id: 'finance', label: 'Finance & Approvals', route: `${ADMIN_BASE_PATH}?tab=finance` },
+      { id: 'finance', label: 'Finance & Treasurer', route: `${ADMIN_BASE_PATH}?tab=finance` },
       { id: 'registrations', label: 'Registrations & Attendance', route: `${ADMIN_BASE_PATH}?tab=registrations` },
       { id: 'certificates', label: 'Certificates', route: `${ADMIN_BASE_PATH}?tab=certificates` },
     ],
