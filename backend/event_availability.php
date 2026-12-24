@@ -5,7 +5,17 @@ require_once __DIR__ . '/utils/bootstrap.php';
 require_once __DIR__ . '/utils/coordinators.php';
 
 sc_json_headers('GET');
-header('Cache-Control: no-cache, must-revalidate');
+header('Cache-Control: public, max-age=30, stale-while-revalidate=60');
+
+$cacheFile = __DIR__ . '/admin_api/state/availability_cache.json';
+$cacheTtl = 30; // seconds: protects MySQL from traffic spikes without stale registration checks
+if (is_file($cacheFile) && (time() - (int) @filemtime($cacheFile)) < $cacheTtl) {
+    $cached = @file_get_contents($cacheFile);
+    if (is_string($cached) && $cached !== '') {
+        echo $cached;
+        exit();
+    }
+}
 
 try {
     $db = sc_db();
@@ -54,7 +64,14 @@ try {
         }
     }
 
-    Response::success('ok', ['availability' => $availability]);
+    $payload = json_encode(['status' => 'success', 'message' => 'ok', 'availability' => $availability]);
+    if ($payload !== false && is_dir(dirname($cacheFile))) {
+        $tmp = $cacheFile . '.tmp';
+        if (@file_put_contents($tmp, $payload, LOCK_EX) !== false) {
+            @rename($tmp, $cacheFile);
+        }
+    }
+    echo $payload !== false ? $payload : '{"status":"success","availability":{}}';
 } catch (Throwable $e) {
     error_log('event_availability: ' . $e->getMessage());
     Response::error('Could not compute availability.', [], 500);

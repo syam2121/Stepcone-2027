@@ -68,8 +68,8 @@ export function hydrateCachedOverrides() {
 async function fetchAndApply() {
   lastFetchedAt = Date.now();
   const [res, avRes] = await Promise.allSettled([
-    fetch(`${ENDPOINT}?name=all`, { cache: 'no-cache' }),
-    fetch(AVAILABILITY_ENDPOINT, { cache: 'no-cache' }),
+    fetch(`${ENDPOINT}?name=all`, { cache: 'default' }),
+    fetch(AVAILABILITY_ENDPOINT, { cache: 'default' }),
   ]);
 
   let updatedAny = false;
@@ -111,7 +111,7 @@ async function fetchAndApply() {
 
 export function refreshContentOverrides(force = false) {
   if (inflight) return inflight;
-  if (!force && Date.now() - lastFetchedAt < 15000) return Promise.resolve();
+  if (!force && Date.now() - lastFetchedAt < 60000) return Promise.resolve();
   inflight = fetchAndApply()
     .catch(() => {})
     .finally(() => { inflight = null; });
@@ -120,7 +120,7 @@ export function refreshContentOverrides(force = false) {
 
 export async function applyContentOverrides() {
   hydrateCachedOverrides();
-  refreshContentOverrides(true);
+  refreshContentOverrides(false);
 }
 
 export function getSiteConfig() {

@@ -60,17 +60,23 @@ RewriteRule ^.*$ /stepcone/stepcone_backend/admin_api/site_off_500.php [L]
 # 2. Browser caching, chosen by where the file lives:
 #    bundle/        built files; the name changes whenever the content changes -> cache for a year
 #    *.html, *.json the page itself and data files                              -> always check for a newer copy (cheap 304)
-#    images, PDFs   public/Assets files, same name when replaced                -> one day
+#    fonts          never change for a given filename                           -> 30 days
+#    images         public/Assets files, same name when replaced                -> 7 days
+#    PDFs, media    SOPs and media                                              -> one day
 #    (PHP responses set their own headers and are not touched here)
 <IfModule mod_rewrite.c>
   RewriteRule ^bundle/ - [E=SC_CACHE_LONG:1,L]
   RewriteRule ^$ - [E=SC_CACHE_CHECK:1,L]
   RewriteRule \.(html?|json)$ - [E=SC_CACHE_CHECK:1,L]
-  RewriteRule \.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf|pdf|mp4|webm|mp3)$ - [E=SC_CACHE_DAY:1,L]
+  RewriteRule \.(woff2?|ttf|otf)$ - [E=SC_CACHE_MONTH:1,L]
+  RewriteRule \.(png|jpe?g|gif|webp|svg|ico)$ - [E=SC_CACHE_WEEK:1,L]
+  RewriteRule \.(pdf|mp4|webm|mp3)$ - [E=SC_CACHE_DAY:1,L]
 </IfModule>
 <IfModule mod_headers.c>
   Header append Vary Accept-Encoding "expr=%{CONTENT_TYPE} =~ m#^(text/|application/javascript|application/json|image/svg)#"
   Header set Cache-Control "public, max-age=31536000, immutable" env=SC_CACHE_LONG
   Header set Cache-Control "no-cache" env=SC_CACHE_CHECK
+  Header set Cache-Control "public, max-age=2592000" env=SC_CACHE_MONTH
+  Header set Cache-Control "public, max-age=604800" env=SC_CACHE_WEEK
   Header set Cache-Control "public, max-age=86400" env=SC_CACHE_DAY
 </IfModule>

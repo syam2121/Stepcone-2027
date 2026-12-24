@@ -25,7 +25,7 @@ foreach (($name === 'all' ? SETS : [$name]) as $set) {
     if (is_file($f)) $files[$set] = $f;
 }
 
-header('Cache-Control: no-cache, must-revalidate');
+header('Cache-Control: public, max-age=' . FRESH_FOR . ', stale-while-revalidate=300');
 
 if (!$files) {
     http_response_code($name === 'all' ? 204 : 404);
@@ -38,9 +38,11 @@ $parts = [];
 foreach ($files as $set => $f) {
     $parts[] = $set . ':' . filemtime($f) . ':' . filesize($f);
 }
-$etag = '"' . sha1(implode('|', $parts)) . '"';
+$etagRaw = sha1(implode('|', $parts));
+$etag = '"' . $etagRaw . '"';
 header('ETag: ' . $etag);
-if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+$inm = (string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '');
+if ($inm !== '' && (trim($inm) === $etag || strpos($inm, $etagRaw) !== false)) {
     http_response_code(304);
     exit;
 }
