@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { BASE } from '../../../utils/paths';
-import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
+import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { loadEventsCatalog } from './eventsCatalog';
 import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
@@ -14,6 +14,7 @@ export default function AdminFinance({ onEditEvent }) {
   const [subTab, setSubTab] = useState('financials'); // financials | packages | pending | referrals | nonreg
   const [loading, setLoading] = useState(false);
   const [busyPdf, setBusyPdf] = useState(false);
+  const [busyCombinedExcel, setBusyCombinedExcel] = useState(false);
 
   // Financials + filters
   const [catalog, setCatalog] = useState([]);
@@ -309,6 +310,73 @@ export default function AdminFinance({ onEditEvent }) {
 
   const maxDeptPax = useMemo(() => Math.max(1, ...deptSummaryRows.map((d) => d.paidCount)), [deptSummaryRows]);
 
+  // Branch-wise breakdown by the student's OWN branch (Internal vs External, unique students & total pax)
+  const branchSummaryRows = useMemo(() => {
+    const map = new Map();
+    paidRows.forEach((r) => {
+      const rawB = String(r.Branch || '').trim().toUpperCase();
+      const branch = rawB && rawB !== '-' && rawB !== 'NULL' ? rawB : 'UNKNOWN';
+      const cur = map.get(branch) || {
+        branch,
+        uniqueEmails: new Set(),
+        intEmails: new Set(),
+        extEmails: new Set(),
+        teams: new Set(),
+        pax: 0,
+        internal: 0,
+        external: 0,
+      };
+      const email = String(r.email || '').trim().toLowerCase();
+      const tid = String(r.teamId || '').trim();
+      const tKey = tid && tid !== '0' ? `${normEventName(r.Eventname)}::${tid}` : `row-${r.id}`;
+      const isInt = String(r.Affiliated ?? '1') === '1';
+      cur.pax += 1;
+      cur.teams.add(tKey);
+      if (email) cur.uniqueEmails.add(email);
+      if (isInt) {
+        cur.internal += 1;
+        if (email) cur.intEmails.add(email);
+      } else {
+        cur.external += 1;
+        if (email) cur.extEmails.add(email);
+      }
+      map.set(branch, cur);
+    });
+    return Array.from(map.values())
+      .map((b) => ({
+        branch: b.branch,
+        uniqueStudents: b.uniqueEmails.size,
+        uniqueInt: b.intEmails.size,
+        uniqueExt: b.extEmails.size,
+        teams: b.teams.size,
+        pax: b.pax,
+        internal: b.internal,
+        external: b.external,
+      }))
+      .sort((a, b) => b.pax - a.pax || b.uniqueStudents - a.uniqueStudents || a.branch.localeCompare(b.branch));
+  }, [paidRows]);
+
+  const branchTotals = useMemo(() => {
+    const allU = new Set();
+    const intU = new Set();
+    const extU = new Set();
+    paidRows.forEach((r) => {
+      const em = String(r.email || '').trim().toLowerCase();
+      if (!em) return;
+      allU.add(em);
+      if (String(r.Affiliated ?? '1') === '1') intU.add(em);
+      else extU.add(em);
+    });
+    return {
+      uniqueStudents: allU.size,
+      uniqueInt: intU.size,
+      uniqueExt: extU.size,
+      pax: paidRows.length,
+      internal: paidRows.filter((r) => String(r.Affiliated ?? '1') === '1').length,
+      external: paidRows.filter((r) => String(r.Affiliated ?? '1') !== '1').length,
+    };
+  }, [paidRows]);
+
   const hasFinFilters = Boolean(searchFin.trim() || deptFilter !== 'ALL' || eventNameFilter !== 'ALL' || activityFilter !== 'ALL');
 
   const finEventOptions = useMemo(() => {
@@ -560,15 +628,123 @@ export default function AdminFinance({ onEditEvent }) {
     [filteredExtRows]
   );
 
+  const exportRegVsNonRegExcel = async () => {
+    setBusyCombinedExcel(true);
+    try {
+      const [evRes, nrRes] = await Promise.all([
+        paidRows.length ? Promise.resolve({ data: { status: 'success', EventData: paidRows } }) : axios.post(`${BASE}stepcone_backend/sc_admin.php`, { event: 'allevents' }),
+        axios.get(`${BASE}stepcone_backend/sc_treasurer_non_registered_list.php?event=Global`),
+      ]);
+      const allPaid = evRes?.data?.status === 'success' && Array.isArray(evRes.data.EventData) ? evRes.data.EventData : [];
+      const notReg = nrRes?.data?.status === 'success' && Array.isArray(nrRes.data.data) ? nrRes.data.data : [];
+
+      // Deduplicate registered students by email
+      const stuMap = new Map();
+      allPaid.forEach((r) => {
+        const em = String(r.email || '').trim().toLowerCase();
+        const key = em || `row-${r.id}`;
+        const cur = stuMap.get(key) || {
+          name: r.name || '-',
+          email: r.email || '-',
+          mobile: r.mobile || '-',
+          branch: String(r.Branch || '-').trim().toUpperCase() || '-',
+          term: r.Term || '-',
+          gender: r.Gender || '-',
+          type: String(r.Affiliated ?? '1') === '1' ? 'Internal (GMRIT)' : 'External',
+          events: new Set(),
+        };
+        if (r.Eventname) cur.events.add(String(r.Eventname).trim());
+        stuMap.set(key, cur);
+      });
+      const regStudents = Array.from(stuMap.values()).sort((a, b) => a.type.localeCompare(b.type) || a.branch.localeCompare(b.branch) || a.name.localeCompare(b.name));
+      const intRegCount = regStudents.filter((s) => s.type === 'Internal (GMRIT)').length;
+      const extRegCount = regStudents.length - intRegCount;
+
+      await exportMultiSheetExcel({
+        filename: 'STEPCONE_2027_Registered_vs_NotRegistered.xlsx',
+        sheets: [
+          {
+            sheetName: 'Summary',
+            title: 'STEPCONE 2027 - Registered vs Not Registered Summary',
+            columns: ['Metric', 'Count / Value'],
+            rows: [
+              ['Total Registered Unique Students (Paid)', regStudents.length],
+              ['Internal (GMRIT) Unique Registered Students', intRegCount],
+              ['External Unique Registered Students', extRegCount],
+              ['Not Registered GMRIT Students', notReg.length],
+              ['Total GMRIT Students (Registered + Not Registered)', intRegCount + notReg.length],
+              ['Total Event Registrations (Seats/Pax)', allPaid.length],
+              ['Total Event Revenue Collected (INR)', finTotals.totalEventRev],
+              ['Total General Passes Collected (INR)', finTotals.totalPkgRev],
+              ['Grand Total Collected (INR)', finTotals.grandTotal],
+            ],
+          },
+          {
+            sheetName: 'Registered Students',
+            title: 'Registered Students (Unique, Paid Events)',
+            subtitle: `${regStudents.length} unique students (${intRegCount} Internal, ${extRegCount} External)`,
+            columns: ['#', 'Name', 'Email', 'Mobile', 'Branch', 'Year', 'Gender', 'Type', 'Events Count', 'Events Registered'],
+            rows: regStudents.map((s, i) => [
+              i + 1, s.name, s.email, s.mobile, s.branch, s.term, s.gender, s.type, s.events.size, Array.from(s.events).join(', '),
+            ]),
+          },
+          {
+            sheetName: 'Not Registered Students',
+            title: 'Not Registered GMRIT Students',
+            subtitle: `${notReg.length} GMRIT students without any paid event registration`,
+            columns: ['#', 'Name', 'JNTU No', 'Branch', 'Year', 'Section', 'Mobile', 'Email', 'Gender'],
+            rows: notReg.map((r, i) => [
+              i + 1, r.username || '-', r.jntuno || '-', r.branch || '-', r.term || '-', r.section || '-', r.mobile || '-', r.email || '-', r.gender || '-',
+            ]),
+          },
+        ],
+      });
+      notify(`Exported ${regStudents.length} registered & ${notReg.length} not-registered students.`, 'ok');
+    } catch {
+      notify('Could not export Registered vs Not Registered Excel.', 'error');
+    } finally {
+      setBusyCombinedExcel(false);
+    }
+  };
+
   const exportCurrentExcel = () => {
     if (subTab === 'financials') {
-      exportExcelSheet({
-        title: 'STEPCONE 2027 - Financial Revenue Summary',
-        subtitle: `Grand Total Collected: ₹${finTotals.grandTotal.toLocaleString()} (Events: ₹${finTotals.totalEventRev.toLocaleString()} | Passes: ₹${finTotals.totalPkgRev.toLocaleString()})`,
-        columns: ['#', 'Event', 'Dept', 'Fee (₹)', 'Target Teams', 'Est Revenue', 'Paid Teams', 'Paid Pax', 'Internal', 'External', 'Actual Collected (₹)'],
-        rows: eventFinRows.map((r, i) => [i + 1, r.name, r.dept, r.fee, r.targetTeams, r.estRevenue, r.paidTeams, r.paidCount, r.internal, r.external, r.actualRevenue]),
-        sheetName: 'Financials',
-        filename: 'Stepcone_Financial_Summary.xlsx',
+      exportMultiSheetExcel({
+        filename: 'STEPCONE_2027_Finance_And_Branch_Report.xlsx',
+        sheets: [
+          {
+            sheetName: 'Department Wise',
+            title: 'Department-wise Registration & Amount Collected',
+            subtitle: `Grand Total Collected: ₹${finTotals.grandTotal.toLocaleString()} (Events: ₹${finTotals.totalEventRev.toLocaleString()} | Passes: ₹${finTotals.totalPkgRev.toLocaleString()})`,
+            columns: ['#', 'Department', 'Events', 'Paid Teams', 'Paid Pax', 'Internal', 'External', 'Amount Collected (INR)'],
+            rows: [
+              ...deptSummaryRows.map((d, i) => [i + 1, d.dept, d.events, d.paidTeams, d.paidCount, d.internal, d.external, d.actualRevenue]),
+              ['', 'GRAND TOTAL (Events)', allEventFinRows.length, finTotals.totalPaidTeams, finTotals.totalPaidPax, finTotals.totalInternal, finTotals.totalExternal, finTotals.totalEventRev],
+              ['', 'External General Passes', '', finTotals.totalPkgCount, '', '', '', finTotals.totalPkgRev],
+              ['', 'GRAND TOTAL (Events + Passes)', '', '', '', '', '', finTotals.grandTotal],
+            ],
+          },
+          {
+            sheetName: 'Event Wise',
+            title: 'Event-wise Registration & Amount Collected',
+            subtitle: `Filter Dept: ${deptFilter} | Total Event Collected: ₹${finTotals.totalEventRev.toLocaleString()}`,
+            columns: ['#', 'Event', 'Department', 'Fee (INR)', 'Target Teams', 'Est Revenue (INR)', 'Paid Teams', 'Paid Pax', 'Internal', 'External', 'Amount Collected (INR)'],
+            rows: [
+              ...eventFinRows.map((r, i) => [i + 1, r.name, r.dept, r.fee, r.targetTeams, r.estRevenue, r.paidTeams, r.paidCount, r.internal, r.external, r.actualRevenue]),
+              ['', 'TOTAL (Shown Rows)', '', '', '', '', eventFinRows.reduce((s, r) => s + r.paidTeams, 0), eventFinRows.reduce((s, r) => s + r.paidCount, 0), eventFinRows.reduce((s, r) => s + r.internal, 0), eventFinRows.reduce((s, r) => s + r.external, 0), eventFinRows.reduce((s, r) => s + r.actualRevenue, 0)],
+            ],
+          },
+          {
+            sheetName: 'Branch Wise',
+            title: 'Branch-wise Students Registered (Internal vs External)',
+            subtitle: `Unique Students: ${branchTotals.uniqueStudents} (${branchTotals.uniqueInt} Internal / ${branchTotals.uniqueExt} External) | Total Registrations (Pax): ${branchTotals.pax}`,
+            columns: ['#', 'Branch', 'Unique Students', 'Total Registrations (Pax)', 'Teams', 'Internal (Unique)', 'External (Unique)', 'Internal (Pax)', 'External (Pax)'],
+            rows: [
+              ...branchSummaryRows.map((b, i) => [i + 1, b.branch, b.uniqueStudents, b.pax, b.teams, b.uniqueInt, b.uniqueExt, b.internal, b.external]),
+              ['', 'ALL BRANCHES TOTAL', branchTotals.uniqueStudents, branchTotals.pax, '', branchTotals.uniqueInt, branchTotals.uniqueExt, branchTotals.internal, branchTotals.external],
+            ],
+          },
+        ],
       });
     } else if (subTab === 'packages') {
       exportExcelSheet({
@@ -702,6 +878,15 @@ export default function AdminFinance({ onEditEvent }) {
             disabled={loading || refLoading || extLoading}
           >
             {(loading || refLoading || extLoading) ? 'Loading...' : 'Refresh'}
+          </button>
+          <button
+            type="button"
+            className="cd-btn cd-btn--green"
+            disabled={busyCombinedExcel}
+            onClick={exportRegVsNonRegExcel}
+            title="Downloads 1 Excel file with separate Summary, Registered Students, and Not Registered Students sheets"
+          >
+            {busyCombinedExcel ? 'Exporting...' : 'Reg vs Not-Reg Excel'}
           </button>
           {(subTab === 'financials' || subTab === 'packages' || subTab === 'pending' || subTab === 'referrals' || subTab === 'nonreg') && (
             <button type="button" className="cd-btn cd-btn--ghost" onClick={exportCurrentExcel}>Excel (.xlsx)</button>
@@ -841,6 +1026,77 @@ export default function AdminFinance({ onEditEvent }) {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* Branch-wise Student Breakdown (Student's OWN Branch: Internal vs External) */}
+          <div className="cd-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+              <div>
+                <h2 style={{ marginBottom: 2 }}>Branch-wise Registered Students (Internal vs External)</h2>
+                <p className="cd-sub" style={{ marginTop: 0 }}>
+                  Grouped by the <strong>student&apos;s own branch</strong> — {branchTotals.uniqueStudents} unique students ({branchTotals.uniqueInt} Internal · {branchTotals.uniqueExt} External), {branchTotals.pax} total event registrations.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="cd-btn cd-btn--ghost"
+                onClick={() => exportExcelSheet({
+                  title: 'STEPCONE 2027 - Branch-wise Registered Students (Internal vs External)',
+                  subtitle: `Unique: ${branchTotals.uniqueStudents} (${branchTotals.uniqueInt} Internal / ${branchTotals.uniqueExt} External) | Total Pax: ${branchTotals.pax}`,
+                  columns: ['#', 'Branch', 'Unique Students', 'Total Pax', 'Teams', 'Internal (Unique)', 'External (Unique)', 'Internal (Pax)', 'External (Pax)'],
+                  rows: [
+                    ...branchSummaryRows.map((b, i) => [i + 1, b.branch, b.uniqueStudents, b.pax, b.teams, b.uniqueInt, b.uniqueExt, b.internal, b.external]),
+                    ['', 'TOTAL', branchTotals.uniqueStudents, branchTotals.pax, '', branchTotals.uniqueInt, branchTotals.uniqueExt, branchTotals.internal, branchTotals.external],
+                  ],
+                  sheetName: 'Branch Wise',
+                  filename: 'STEPCONE_2027_Branch_Wise_Students.xlsx',
+                })}
+              >
+                Export Branch Excel
+              </button>
+            </div>
+            <div className="cd-table-wrap">
+              <table className="cd-table">
+                <thead>
+                  <tr>
+                    <th>Branch</th>
+                    <th>Unique Students</th>
+                    <th>Total Pax</th>
+                    <th>Teams</th>
+                    <th>Internal (Students / Pax)</th>
+                    <th>External (Students / Pax)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {branchSummaryRows.length === 0 ? (
+                    <tr><td colSpan={6} className="cd-empty">No paid registrations yet.</td></tr>
+                  ) : (
+                    branchSummaryRows.map((b) => (
+                      <tr key={b.branch}>
+                        <td><strong>{b.branch}</strong></td>
+                        <td><strong>{b.uniqueStudents}</strong></td>
+                        <td>{b.pax}</td>
+                        <td>{b.teams}</td>
+                        <td>{b.uniqueInt} / {b.internal}</td>
+                        <td>{b.uniqueExt} / {b.external}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                {branchSummaryRows.length > 0 && (
+                  <tfoot>
+                    <tr>
+                      <td><strong>All Branches</strong></td>
+                      <td><strong>{branchTotals.uniqueStudents}</strong></td>
+                      <td><strong>{branchTotals.pax}</strong></td>
+                      <td><strong>—</strong></td>
+                      <td><strong>{branchTotals.uniqueInt} / {branchTotals.internal}</strong></td>
+                      <td><strong>{branchTotals.uniqueExt} / {branchTotals.external}</strong></td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
             </div>
           </div>
 

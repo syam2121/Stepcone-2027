@@ -24,6 +24,34 @@ export async function exportExcelSheet({ title, subtitle = '', columns, rows, sh
   XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
 }
 
+/** Exports multiple named worksheets into one clean .xlsx workbook. */
+export async function exportMultiSheetExcel({ sheets, filename = 'report.xlsx' }) {
+  const XLSX = await import('xlsx');
+  const wb = XLSX.utils.book_new();
+  (sheets || []).forEach(({ sheetName, title, subtitle = '', columns, rows }) => {
+    const aoa = [
+      ['GMR INSTITUTE OF TECHNOLOGY'],
+      ['STEPCONE 2027'],
+      [title || sheetName || 'Report'],
+      [subtitle || `Generated on: ${new Date().toLocaleString()}`],
+      [],
+      columns,
+      ...(rows || []).map((r) => columns.map((_, idx) => (r[idx] == null ? '' : r[idx]))),
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = columns.map((col, idx) => {
+      let maxLen = String(col).length;
+      for (let i = 0; i < Math.min((rows || []).length, 400); i++) {
+        const val = String(rows[i]?.[idx] ?? '');
+        if (val.length > maxLen) maxLen = val.length;
+      }
+      return { wch: Math.min(50, Math.max(10, maxLen + 3)) };
+    });
+    XLSX.utils.book_append_sheet(wb, ws, String(sheetName || 'Sheet').slice(0, 31));
+  });
+  XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
+}
+
 const escHtml = (v) => String(v ?? '')
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
