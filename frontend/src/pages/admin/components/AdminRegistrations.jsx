@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { BASE } from '../../../utils/paths';
-import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
+import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf, exportZipOfExcelFiles } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
 import { BRANCH_OPTIONS, loadEventsCatalog } from './eventsCatalog';
 import { passPrices } from '../../../utils/passPrices.js';
@@ -43,6 +43,7 @@ export default function AdminRegistrations({ preset }) {
   const [selectedEvent, setSelectedEvent] = useState(preset?.eventName || '');
   const [branch, setBranch] = useState(preset?.branch || 'ALL');
   const [deptFilter, setDeptFilter] = useState('ALL');
+  const [eventFilter, setEventFilter] = useState('ALL');
   const [termFilter, setTermFilter] = useState('ALL');
   const [sectionFilter, setSectionFilter] = useState('ALL');
   const [genderFilter, setGenderFilter] = useState('ALL');
@@ -78,6 +79,8 @@ export default function AdminRegistrations({ preset }) {
   const [bulkCsvText, setBulkCsvText] = useState('');
   const [bulkDelModal, setBulkDelModal] = useState(null);
   const [billModal, setBillModal] = useState(null);
+  const [packModal, setPackModal] = useState(null); // { dept, search, selected: Set, useFilters }
+  const [packBusy, setPackBusy] = useState(false);
 
   const openBill = (heading, bill) => setBillModal({ heading, bill });
 
@@ -163,6 +166,7 @@ export default function AdminRegistrations({ preset }) {
     return rows.filter((r) => {
       if (currentKind === 'event') {
         if (deptEventNames && !deptEventNames.has(r.Eventname)) return false;
+        if (dataset === 'allevents' && eventFilter !== 'ALL' && String(r.Eventname || '').trim() !== eventFilter) return false;
         if (branch !== 'ALL' && String(r.Branch || r.branch || '').trim().toUpperCase() !== branch) return false;
         if (termFilter !== 'ALL') {
           const digits = String(r.Term || r.term || '').replace(/[^0-9]/g, '');
@@ -214,7 +218,30 @@ export default function AdminRegistrations({ preset }) {
         return String(v ?? '').toLowerCase().includes(q);
       });
     });
-  }, [rows, currentKind, deptEventNames, branch, termFilter, sectionFilter, genderFilter, mobileFilter, affiliationFilter, attendedFilter, evCountFilter, search]);
+  }, [rows, currentKind, deptEventNames, eventFilter, branch, termFilter, sectionFilter, genderFilter, mobileFilter, affiliationFilter, attendedFilter, evCountFilter, search]);
+
+  // Event-wise counts from currently loaded paid event rows (for dropdown & ZIP/multi-sheet pack modal)
+  const eventCountMap = useMemo(() => {
+    const m = new Map();
+    if (currentKind !== 'event') return m;
+    rows.forEach((r) => {
+      const en = String(r.Eventname || '').trim();
+      if (!en) return;
+      const cur = m.get(en) || { pax: 0, teams: new Set() };
+      cur.pax += 1;
+      const tid = String(r.teamId || '').trim();
+      cur.teams.add(tid && tid !== '0' ? `t:${tid}` : `r:${r.id}`);
+      m.set(en, cur);
+    });
+    return m;
+  }, [rows, currentKind]);
+
+  const deptScopedEventOptions = useMemo(() => {
+    const list = deptFilter === 'ALL'
+      ? catalog.flatEvents
+      : catalog.flatEvents.filter((e) => e.dept === deptFilter);
+    return list.map((e) => e.name);
+  }, [catalog.flatEvents, deptFilter]);
 
   const nonRegSections = useMemo(() => {
     if (currentKind !== 'nonreg') return [];
@@ -778,20 +805,175 @@ export default function AdminRegistrations({ preset }) {
   };
 
   const handleExcel = () => {
-    const label = dataset === 'event' ? selectedEvent : (DATASETS.find((d) => d.id === dataset)?.label || dataset);
+    const label = dataset === 'event'
+      ? selectedEvent
+      : (dataset === 'allevents' && eventFilter !== 'ALL' ? eventFilter : (DATASETS.find((d) => d.id === dataset)?.label || dataset));
     const { cols, out } = buildExportShape();
     exportExcelSheet({
       title: `STEPCONE 2027 - ${label}`,
       subtitle: `${filtered.length} filtered rows (${new Date().toLocaleString()})`,
       columns: cols,
       rows: out,
-      sheetName: 'Registrations',
-      filename: `Stepcone_${dataset}_${branch}.xlsx`,
+      sheetName: eventFilter !== 'ALL' ? eventFilter.slice(0, 31) : 'Registrations',
+      filename: `Stepcone_${(eventFilter !== 'ALL' ? eventFilter : dataset).replace(/[^A-Za-z0-9_-]+/g, '_')}_${branch}.xlsx`,
     });
   };
 
+  const openEventsPackModal = async () => {
+    let sourceRows = rows;
+    if (dataset !== 'allevents') {
+      setPackBusy(true);
+      try {
+        const res = await axios.post(`${BASE}stepcone_backend/sc_admin.php`, { event: 'allevents' });
+        sourceRows = res.data?.status === 'success' && Array.isArray(res.data.EventData) ? res.data.EventData : [];
+      } catch {
+        notify('Could not load event registrations for export.', 'error');
+        setPackBusy(false);
+        return;
+      }
+      setPackBusy(false);
+    }
+    const counts = new Map();
+    sourceRows.forEach((r) => {
+      const en = String(r.Eventname || '').trim();
+      if (!en) return;
+      counts.set(en, (counts.get(en) || 0) + 1);
+    });
+    const allEvNames = Array.from(new Set([...catalog.flatEvents.map((e) => e.name), ...counts.keys()])).sort((a, b) => a.localeCompare(b));
+    const initialSelected = allEvNames.filter((n) => (counts.get(n) || 0) > 0);
+    setPackModal({
+      dept: deptFilter || 'ALL',
+      search: '',
+      useFilters: dataset === 'allevents' && (branch !== 'ALL' || termFilter !== 'ALL' || affiliationFilter !== 'ALL' || attendedFilter !== 'ALL' || Boolean(search.trim())),
+      sourceRows,
+      allEvents: allEvNames,
+      selected: initialSelected.length ? initialSelected : allEvNames,
+    });
+  };
+
+  const runEventsPackExport = async (mode /* 'zip' | 'multi' */) => {
+    if (!packModal || !packModal.selected.length) {
+      notify('Select at least one event to export.', 'error');
+      return;
+    }
+    setPackBusy(true);
+    try {
+      const q = search.trim().toLowerCase();
+      const baseRows = packModal.useFilters
+        ? packModal.sourceRows.filter((r) => {
+          if (branch !== 'ALL' && String(r.Branch || r.branch || '').trim().toUpperCase() !== branch) return false;
+          if (termFilter !== 'ALL') {
+            const digits = String(r.Term || r.term || '').replace(/[^0-9]/g, '');
+            if (digits !== termFilter) return false;
+          }
+          if (affiliationFilter !== 'ALL' && String(r.Affiliated ?? '') !== affiliationFilter) return false;
+          if (attendedFilter === 'YES' && !Number(r.attended || 0)) return false;
+          if (attendedFilter === 'NO' && Number(r.attended || 0)) return false;
+          if (q && !Object.values(r).some((v) => !(v && typeof v === 'object') && String(v ?? '').toLowerCase().includes(q))) return false;
+          return true;
+        })
+        : packModal.sourceRows;
+
+      const byEv = new Map();
+      baseRows.forEach((r) => {
+        const en = String(r.Eventname || '').trim();
+        if (!en) return;
+        if (!byEv.has(en)) byEv.set(en, []);
+        byEv.get(en).push(r);
+      });
+
+      const deptByEv = new Map(catalog.flatEvents.map((e) => [e.name, e.dept]));
+      const evCols = ['#', 'Event', 'Name', 'Email', 'Mobile', 'Branch', 'Year', 'Type', 'Team Name', 'Team ID', 'Amount', 'Trans ID', 'Attended'];
+      const mapRow = (r, i) => [
+        i + 1,
+        r.Eventname,
+        r.name,
+        r.email,
+        r.mobile,
+        r.Branch || r.branch || '-',
+        r.Term || r.term || '-',
+        /^FREEWS-/i.test(String(r.TransId || '')) ? 'External - Free Promotion' : String(r.Affiliated) === '1' ? 'Internal' : 'External',
+        r.Teamname || '-',
+        r.teamId || '-',
+        /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount ?? 0,
+        r.TransId || '-',
+        Number(r.attended || 0) ? 'Present' : 'No',
+      ];
+
+      const chosen = [...packModal.selected].sort((a, b) => a.localeCompare(b));
+      let totalPax = 0;
+      const summaryRows = chosen.map((evName, idx) => {
+        const list = byEv.get(evName) || [];
+        const teams = new Set(list.map((r) => (r.teamId && String(r.teamId) !== '0' ? `t:${r.teamId}` : `r:${r.id}`))).size;
+        const intl = list.filter((r) => String(r.Affiliated) === '1').length;
+        const ext = list.length - intl;
+        const pres = list.filter((r) => Number(r.attended || 0) === 1).length;
+        totalPax += list.length;
+        return [idx + 1, evName, deptByEv.get(evName) || '-', teams, list.length, intl, ext, pres];
+      });
+      summaryRows.push(['', 'TOTAL SELECTED', '', '', totalPax, '', '', '']);
+
+      const filterNote = packModal.useFilters
+        ? `Filters applied: Branch=${branch}, Year=${termFilter}, Affiliation=${affiliationFilter}, Attendance=${attendedFilter}`
+        : 'All paid registrations (no filters applied)';
+
+      const summarySheet = {
+        filename: '00_Summary.xlsx',
+        sheetName: 'Summary',
+        title: 'STEPCONE 2027 - Selected Events Summary',
+        subtitle: `${chosen.length} event(s) | ${totalPax} participants | ${filterNote}`,
+        columns: ['#', 'Event Name', 'Department', 'Paid Teams', 'Total Pax', 'Internal', 'External', 'Present'],
+        rows: summaryRows,
+      };
+
+      if (mode === 'zip') {
+        const files = [
+          summarySheet,
+          ...chosen.map((evName) => {
+            const list = byEv.get(evName) || [];
+            const dSlug = String(deptByEv.get(evName) || 'EVENT').replace(/[^A-Za-z0-9]+/g, '_');
+            const eSlug = evName.replace(/[^A-Za-z0-9]+/g, '_').slice(0, 48);
+            return {
+              filename: `${dSlug}_${eSlug}.xlsx`,
+              sheetName: evName,
+              title: `${evName} (${deptByEv.get(evName) || 'Event'})`,
+              subtitle: `${list.length} participant(s) | ${filterNote}`,
+              columns: evCols,
+              rows: list.map(mapRow),
+            };
+          }),
+        ];
+        await exportZipOfExcelFiles({ files, zipName: 'STEPCONE_2027_Event_Wise_Sheets.zip' });
+        notify(`Downloaded ZIP with ${chosen.length} event Excel sheet(s) + Summary.`, 'ok');
+      } else {
+        const sheets = [
+          summarySheet,
+          ...chosen.map((evName) => {
+            const list = byEv.get(evName) || [];
+            return {
+              sheetName: evName,
+              title: `${evName} (${deptByEv.get(evName) || 'Event'})`,
+              subtitle: `${list.length} participant(s) | ${filterNote}`,
+              columns: evCols,
+              rows: list.map(mapRow),
+            };
+          }),
+        ];
+        await exportMultiSheetExcel({ sheets, filename: 'STEPCONE_2027_Event_Wise_MultiSheet.xlsx' });
+        notify(`Downloaded 1 Excel file with ${chosen.length} event sheet(s) + Summary.`, 'ok');
+      }
+      setPackModal(null);
+    } catch {
+      notify('Could not generate event-wise Excel export.', 'error');
+    } finally {
+      setPackBusy(false);
+    }
+  };
+
   const handlePdf = async () => {
-    const label = dataset === 'event' ? selectedEvent : (DATASETS.find((d) => d.id === dataset)?.label || dataset);
+    const label = dataset === 'event'
+      ? selectedEvent
+      : (dataset === 'allevents' && eventFilter !== 'ALL' ? eventFilter : (DATASETS.find((d) => d.id === dataset)?.label || dataset));
     const { cols, out } = buildExportShape();
     await exportPrintablePdf({
       title: `STEPCONE 2027 - ${label}`,
@@ -868,6 +1050,9 @@ export default function AdminRegistrations({ preset }) {
           <button type="button" className="cd-btn cd-btn--ghost" onClick={handleExcel} disabled={!filtered.length}>
             Excel (.xlsx)
           </button>
+          <button type="button" className="cd-btn cd-btn--ghost" onClick={openEventsPackModal} disabled={packBusy}>
+            {packBusy ? 'Preparing…' : 'Events ZIP / Sheets'}
+          </button>
           <button type="button" className="cd-btn" onClick={handlePdf} disabled={!filtered.length}>
             PDF Report
           </button>
@@ -909,15 +1094,27 @@ export default function AdminRegistrations({ preset }) {
           )}
 
           {dataset === 'allevents' && (
-            <label htmlFor="reg-dept">
-              Event Department
-              <select id="reg-dept" name="deptFilter" value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setPage(1); }}>
-                <option value="ALL">All Departments</option>
-                {catalog.deptNames.map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
-            </label>
+            <>
+              <label htmlFor="reg-dept">
+                Event Department
+                <select id="reg-dept" name="deptFilter" value={deptFilter} onChange={(e) => { setDeptFilter(e.target.value); setEventFilter('ALL'); setPage(1); }}>
+                  <option value="ALL">All Departments</option>
+                  {catalog.deptNames.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="reg-ev-filter">
+                Event Name
+                <select id="reg-ev-filter" name="eventFilter" value={eventFilter} onChange={(e) => { setEventFilter(e.target.value); setPage(1); }}>
+                  <option value="ALL">All Events ({deptScopedEventOptions.length})</option>
+                  {deptScopedEventOptions.map((en) => {
+                    const cnt = eventCountMap.get(en)?.pax || 0;
+                    return <option key={en} value={en}>{en} ({cnt})</option>;
+                  })}
+                </select>
+              </label>
+            </>
           )}
 
           {currentKind !== 'bulk' && (
@@ -2130,6 +2327,104 @@ export default function AdminRegistrations({ preset }) {
           </div>
         </div>
       )}
+
+      {/* Event-Wise Excel Sheets / ZIP Export Modal */}
+      {packModal && (() => {
+        const deptByEv = new Map(catalog.flatEvents.map((e) => [e.name, e.dept]));
+        const countByEv = new Map();
+        packModal.sourceRows.forEach((r) => {
+          const en = String(r.Eventname || '').trim();
+          if (!en) return;
+          const cur = countByEv.get(en) || { pax: 0, teams: new Set() };
+          cur.pax += 1;
+          cur.teams.add(r.teamId && String(r.teamId) !== '0' ? `t:${r.teamId}` : `r:${r.id}`);
+          countByEv.set(en, cur);
+        });
+        const pq = packModal.search.trim().toLowerCase();
+        const visible = packModal.allEvents.filter((en) => {
+          if (packModal.dept !== 'ALL' && (deptByEv.get(en) || '') !== packModal.dept) return false;
+          if (pq && !`${en} ${deptByEv.get(en) || ''}`.toLowerCase().includes(pq)) return false;
+          return true;
+        });
+        const selSet = new Set(packModal.selected);
+        const toggleEv = (en) => {
+          const next = new Set(selSet);
+          if (next.has(en)) next.delete(en); else next.add(en);
+          setPackModal({ ...packModal, selected: Array.from(next) });
+        };
+        return (
+          <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !packBusy) setPackModal(null); }}>
+            <div className="sc-modal" style={{ maxWidth: 680 }}>
+              <div className="ap-modal-head">
+                <h2>Download Event-Wise Excel Sheets</h2>
+                <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setPackModal(null)} disabled={packBusy}>Close ✕</button>
+              </div>
+              <p className="cd-sub" style={{ marginTop: 0 }}>
+                Select specific events (or all) to download either a <strong>ZIP</strong> of separate Excel files or <strong>1 multi-sheet Excel</strong> workbook (includes a Summary sheet).
+              </p>
+              <div className="cd-grid" style={{ alignItems: 'end', marginBottom: 10 }}>
+                <label htmlFor="pack-dept">
+                  Department Filter
+                  <select id="pack-dept" value={packModal.dept} onChange={(e) => setPackModal({ ...packModal, dept: e.target.value })}>
+                    <option value="ALL">All Departments</option>
+                    {catalog.deptNames.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </label>
+                <label htmlFor="pack-search">
+                  Search Event
+                  <input id="pack-search" type="search" placeholder="Filter event list..." value={packModal.search} onChange={(e) => setPackModal({ ...packModal, search: e.target.value })} />
+                </label>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }} onClick={() => setPackModal({ ...packModal, selected: Array.from(new Set([...packModal.selected, ...visible])) })}>
+                  Select Shown ({visible.length})
+                </button>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }} onClick={() => setPackModal({ ...packModal, selected: packModal.allEvents.filter((n) => (countByEv.get(n)?.pax || 0) > 0) })}>
+                  Only With Registrations
+                </button>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }} onClick={() => setPackModal({ ...packModal, selected: [] })}>
+                  Clear All
+                </button>
+                <span className="cd-badge cd-badge--ok" style={{ marginLeft: 'auto' }}>{packModal.selected.length} selected</span>
+              </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, fontSize: '.85rem', cursor: 'pointer' }}>
+                <input type="checkbox" checked={!!packModal.useFilters} onChange={(e) => setPackModal({ ...packModal, useFilters: e.target.checked })} />
+                <span>Apply current page filters (Branch: <b>{branch}</b>, Year: <b>{termFilter}</b>, Affiliation: <b>{affiliationFilter}</b>, Attendance: <b>{attendedFilter}</b>)</span>
+              </label>
+              <div style={{ maxHeight: 280, overflowY: 'auto', border: '1px solid var(--ap-line)', borderRadius: 10, padding: 8, display: 'grid', gap: 4, marginBottom: 14 }}>
+                {visible.length === 0 ? (
+                  <p className="cd-sub" style={{ textAlign: 'center', margin: 16 }}>No events match.</p>
+                ) : visible.map((en) => {
+                  const st = countByEv.get(en);
+                  const pax = st?.pax || 0;
+                  const tms = st?.teams?.size || 0;
+                  return (
+                    <label key={en} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', background: selSet.has(en) ? 'var(--ap-accent-soft)' : 'transparent' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '.86rem' }}>
+                        <input type="checkbox" checked={selSet.has(en)} onChange={() => toggleEv(en)} />
+                        <strong>{en}</strong>
+                        <span style={{ color: 'var(--ap-text-3)', fontSize: '.76rem' }}>{deptByEv.get(en) || '-'}</span>
+                      </span>
+                      <span style={{ fontSize: '.78rem', color: pax > 0 ? 'var(--ap-accent)' : 'var(--ap-text-3)', whiteSpace: 'nowrap' }}>
+                        {pax} pax · {tms} teams
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="cd-actions" style={{ justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setPackModal(null)} disabled={packBusy}>Cancel</button>
+                <button type="button" className="cd-btn cd-btn--ghost" onClick={() => runEventsPackExport('multi')} disabled={packBusy || !packModal.selected.length}>
+                  {packBusy ? 'Building…' : '1 Multi-Sheet Excel (.xlsx)'}
+                </button>
+                <button type="button" className="cd-btn cd-btn--green" onClick={() => runEventsPackExport('zip')} disabled={packBusy || !packModal.selected.length}>
+                  {packBusy ? 'Building ZIP…' : 'Download ZIP (Separate .xlsx)'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <ThermalBillModal
         open={!!billModal}

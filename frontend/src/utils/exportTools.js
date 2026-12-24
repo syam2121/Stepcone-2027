@@ -24,32 +24,150 @@ export async function exportExcelSheet({ title, subtitle = '', columns, rows, sh
   XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
 }
 
+const makeUniqueSheetName = (raw, used) => {
+  let clean = String(raw || 'Sheet').replace(/[\\/*?:[\]]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Sheet';
+  let candidate = clean.slice(0, 31).trim();
+  let n = 2;
+  while (used.has(candidate.toLowerCase())) {
+    const suffix = ` (${n++})`;
+    candidate = `${clean.slice(0, Math.max(1, 31 - suffix.length)).trim()}${suffix}`;
+  }
+  used.add(candidate.toLowerCase());
+  return candidate;
+};
+
+/** Builds a clean single-sheet .xlsx Uint8Array (with auto-sized columns and autofilter). */
+function buildWorksheet(XLSX, { title, subtitle = '', columns, rows }) {
+  const aoa = [
+    ['GMR INSTITUTE OF TECHNOLOGY'],
+    ['STEPCONE 2027'],
+    [title || 'Report'],
+    [subtitle || `Generated on: ${new Date().toLocaleString()}`],
+    [],
+    columns,
+    ...(rows || []).map((r) => columns.map((_, idx) => (r[idx] == null ? '' : r[idx]))),
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = columns.map((col, idx) => {
+    let maxLen = String(col).length;
+    for (let i = 0; i < Math.min((rows || []).length, 400); i++) {
+      const val = String(rows[i]?.[idx] ?? '');
+      if (val.length > maxLen) maxLen = val.length;
+    }
+    return { wch: Math.min(50, Math.max(10, maxLen + 3)) };
+  });
+  if (columns.length > 0 && (rows || []).length > 0) {
+    ws['!autofilter'] = {
+      ref: XLSX.utils.encode_range({ s: { r: 5, c: 0 }, e: { r: 5 + rows.length, c: columns.length - 1 } }),
+    };
+  }
+  return ws;
+}
+
 /** Exports multiple named worksheets into one clean .xlsx workbook. */
 export async function exportMultiSheetExcel({ sheets, filename = 'report.xlsx' }) {
   const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
-  (sheets || []).forEach(({ sheetName, title, subtitle = '', columns, rows }) => {
-    const aoa = [
-      ['GMR INSTITUTE OF TECHNOLOGY'],
-      ['STEPCONE 2027'],
-      [title || sheetName || 'Report'],
-      [subtitle || `Generated on: ${new Date().toLocaleString()}`],
-      [],
-      columns,
-      ...(rows || []).map((r) => columns.map((_, idx) => (r[idx] == null ? '' : r[idx]))),
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = columns.map((col, idx) => {
-      let maxLen = String(col).length;
-      for (let i = 0; i < Math.min((rows || []).length, 400); i++) {
-        const val = String(rows[i]?.[idx] ?? '');
-        if (val.length > maxLen) maxLen = val.length;
-      }
-      return { wch: Math.min(50, Math.max(10, maxLen + 3)) };
-    });
-    XLSX.utils.book_append_sheet(wb, ws, String(sheetName || 'Sheet').slice(0, 31));
+  const used = new Set();
+  (sheets || []).forEach((s) => {
+    const ws = buildWorksheet(XLSX, { ...s, title: s.title || s.sheetName });
+    const tabName = makeUniqueSheetName(s.sheetName || 'Sheet', used);
+    XLSX.utils.book_append_sheet(wb, ws, tabName);
   });
   XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
+}
+
+// Tiny zero-dependency ZIP (STORE method 0 — .xlsx files are already compressed internally).
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/** Packs multiple Excel sheets as separate .xlsx files inside one .zip download (zero extra deps). */
+export async function exportZipOfExcelFiles({ files, zipName = 'STEPCONE_2027_Reports.zip' }) {
+  const XLSX = await import('xlsx');
+  const enc = new TextEncoder();
+  const entries = (files || []).map((f) => {
+    const wb = XLSX.utils.book_new();
+    const ws = buildWorksheet(XLSX, f);
+    XLSX.utils.book_append_sheet(wb, ws, makeUniqueSheetName(f.sheetName || 'Sheet', new Set()));
+    const raw = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const data = new Uint8Array(raw);
+    const fname = String(f.filename || 'report.xlsx').replace(/[\\/:*?"<>|]+/g, '_');
+    return { nameBytes: enc.encode(fname.endsWith('.xlsx') ? fname : `${fname}.xlsx`), data, crc: crc32(data) };
+  });
+
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+  entries.forEach((e) => {
+    const lh = new Uint8Array(30 + e.nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034B50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8
+    lv.setUint16(8, 0, true);      // STORE
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, e.crc, true);
+    lv.setUint32(18, e.data.length, true);
+    lv.setUint32(22, e.data.length, true);
+    lv.setUint16(26, e.nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(e.nameBytes, 30);
+    localParts.push(lh, e.data);
+
+    const ch = new Uint8Array(46 + e.nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014B50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); // UTF-8
+    cv.setUint16(10, 0, true);     // STORE
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, e.crc, true);
+    cv.setUint32(20, e.data.length, true);
+    cv.setUint32(24, e.data.length, true);
+    cv.setUint16(28, e.nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(e.nameBytes, 46);
+    centralParts.push(ch);
+
+    offset += lh.length + e.data.length;
+  });
+
+  const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054B50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  const blob = new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = zipName.endsWith('.zip') ? zipName : `${zipName}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
 const escHtml = (v) => String(v ?? '')
