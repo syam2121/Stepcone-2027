@@ -113,6 +113,8 @@ $eventName = trim((string) ($in['eventName'] ?? ''));
 $workshops = fw_workshops();
 if ($eventName === '' || !isset($workshops[$eventName])) fw_fail('Please choose one of the listed workshops.');
 $event = $workshops[$eventName];
+$stealthErr = sc_dept_stealth_block_message($event);
+if ($stealthErr !== '') fw_fail($stealthErr);
 if (!sc_is_registration_open($event)) fw_fail('Registrations for this workshop are closed. Please choose another workshop.');
 
 $txnid = 'FREEWS-' . strtoupper(substr(uniqid(), -8)) . random_int(100, 999);

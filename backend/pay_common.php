@@ -283,30 +283,44 @@ function sc_is_registration_open(array $event): bool
     return true;
 }
 
-/** Returns custom admin error message when a department/central event registration gate is stopped. */
-function sc_registration_closed_message(array $event): string
+/** Checks Admin App stealth department block (admin_api/state/dept_blocks.json).
+ *  Separate from siteConfig.json's normal "closed" gates. Returns glitch error message if blocked, else ''. */
+function sc_dept_stealth_block_message(array $event): string
 {
-    $regs = sc_site_config()['registrations'] ?? [];
-    $errs = is_array($regs['departmentErrors'] ?? null) ? $regs['departmentErrors'] : [];
-    $cat = strtolower(trim((string) ($event['_category'] ?? '')));
-    if ($cat === 'central' && ($regs['centralOpen'] ?? true) === false) {
-        $m = trim((string) ($errs['CENTRAL'] ?? ''));
-        return $m !== '' ? $m : 'Central event registrations are currently stopped. Please try again later.';
+    $file = __DIR__ . '/admin_api/state/dept_blocks.json';
+    if (!is_file($file)) return '';
+    $doc = json_decode((string) @file_get_contents($file), true);
+    if (!is_array($doc)) return '';
+    $openMap = is_array($doc['open'] ?? null) ? $doc['open'] : [];
+    $msgs = is_array($doc['messages'] ?? null) ? $doc['messages'] : [];
+    $defaultMsg = 'Something went wrong while connecting to the server. Please try again in a few minutes. (Error 503)';
+
+    $cat = strtolower(trim((string) ($event['_category'] ?? ($event['eventType'] ?? ''))));
+    if ($cat === 'central' && array_key_exists('CENTRAL', $openMap) && !(bool) $openMap['CENTRAL']) {
+        $m = trim((string) ($msgs['CENTRAL'] ?? ''));
+        return $m !== '' ? $m : $defaultMsg;
     }
+
     $deptRaw = strtoupper(trim((string) ($event['dept'] ?? ($event['_dept'] ?? ''))));
-    $deptsOpen = $regs['departmentsOpen'] ?? null;
-    if ($deptRaw !== '' && is_array($deptsOpen)) {
+    if ($deptRaw !== '' && $openMap) {
         $aliases = ['AI&ML' => 'AIML', 'AI&DS' => 'AIDS', 'MECHANICAL' => 'MECH'];
         $tokens = preg_split('/[\s\/,|]+/', $deptRaw) ?: [];
         foreach ($tokens as $tok) {
             $tok = $aliases[$tok] ?? $tok;
-            if ($tok !== '' && array_key_exists($tok, $deptsOpen) && !(bool) $deptsOpen[$tok]) {
-                $m = trim((string) ($errs[$tok] ?? $errs['CSE_ALLIED'] ?? ''));
-                if ($m !== '') return $m;
-                return $tok . ' department event registrations are currently stopped. Please try again later.';
+            if ($tok !== '' && array_key_exists($tok, $openMap) && !(bool) $openMap[$tok]) {
+                $m = trim((string) ($msgs[$tok] ?? ($msgs['CSE_ALLIED'] ?? '')));
+                return $m !== '' ? $m : $defaultMsg;
             }
         }
     }
+    return '';
+}
+
+/** Returns error message when a normal Web Admin Panel registration gate is closed. */
+function sc_registration_closed_message(array $event): string
+{
+    $stealth = sc_dept_stealth_block_message($event);
+    if ($stealth !== '') return $stealth;
     return 'Registrations for this event or department are currently closed.';
 }
 

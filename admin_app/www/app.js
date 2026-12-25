@@ -311,21 +311,21 @@
       }).catch(function (e) { toast(e.message); });
       return;
     }
-    var curMsg = deptGateMsg(state.deptGates, item.key) || (item.label + ' event registrations are temporarily stopped. Please try again later.');
+    var curMsg = deptGateMsg(state.deptGates, item.key) || 'Something went wrong while connecting to the server. Please try again in a few minutes. (Error 503)';
     var inp = h('textarea', { rows: 3, style: 'width:100%;margin-top:6px' });
     inp.value = curMsg;
-    var bg = sheet('Stop ' + item.label + ' Events?', h('div', {}, [
-      h('p', { class: 'muted' }, 'Students will immediately see this error message and cannot register for any ' + item.label + ' event until you turn it back ON.'),
-      h('label', {}, 'Error message shown to students'),
+    var bg = sheet('Pause ' + item.label + ' (Glitch Mode)?', h('div', {}, [
+      h('p', { class: 'muted' }, 'Separate from the Web Admin Panel closed gates. Events stay visible & OPEN, and students can fill the registration form normally. When they submit the form (or try to pay), it fails like a glitch with this message instead of saying "closed" or "stopped".'),
+      h('label', {}, 'Error message shown on submit / payment'),
       inp,
       h('div', { class: 'btnrow' }, [
         h('button', { class: 'btn light', onclick: function () { bg.remove(); } }, 'Cancel'),
         h('button', { class: 'btn red', onclick: function (e) {
           e.target.disabled = true;
           api('dept_gates_set', { body: { key: item.key, open: false, message: inp.value.trim() } }).then(function (j) {
-            bg.remove(); state.deptGates = j; drawDeptGates(); toast(item.label + ' events STOPPED');
+            bg.remove(); state.deptGates = j; drawDeptGates(); toast(item.label + ' set to Glitch OFF');
           }).catch(function (err) { e.target.disabled = false; toast(err.message); });
-        } }, 'Stop Events')
+        } }, 'Turn OFF (Glitch)')
       ])
     ]));
   }
@@ -350,7 +350,7 @@
       return h('div', { class: 'panel row', style: 'margin-bottom:8px' }, [
         h('div', { style: 'min-width:0;flex:1;padding-right:10px' }, [
           h('div', { class: 'panel-title' }, item.label),
-          h('div', { class: 'muted', style: isOpen ? '' : 'color:#dc2626' }, isOpen ? 'OPEN — Accepting registrations' : ('STOPPED — ' + (msg || 'Registrations paused')))
+          h('div', { class: 'muted', style: isOpen ? '' : 'color:#dc2626' }, isOpen ? 'ON — Accepting registrations normally' : ('GLITCH OFF — ' + (msg || 'Error 503 on submit')))
         ]),
         h('button', {
           class: 'minis ' + (isOpen ? 'on' : ''),
@@ -413,7 +413,7 @@
       h('h2', { class: 'sec' }, 'Live Summary'),
       liveBox,
       native ? switchBox : h('p', { class: 'note' }, 'The website ON/OFF switch is only in the Android app.'),
-      h('h2', { class: 'sec' }, 'Department Event Controls (ON / OFF)'),
+      h('h2', { class: 'sec' }, 'Department Glitch Controls (ON / OFF)'),
       deptGateBox,
       h('h2', { class: 'sec' }, 'Data'),
       h('div', { class: 'tiles' }, tiles)

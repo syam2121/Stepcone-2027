@@ -92,6 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     if (!$event) {
         sc_alert_exit('This event could not be found. Please start again from the event page.');
     }
+    $stealthErr = sc_dept_stealth_block_message($event);
+    if ($stealthErr !== '') {
+        sc_alert_exit($stealthErr);
+    }
     if (!sc_is_registration_open($event)) {
         sc_alert_exit(sc_registration_closed_message($event));
     }

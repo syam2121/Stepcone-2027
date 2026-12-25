@@ -3,7 +3,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../Components/Navbar.jsx';
 import './EventRegisterForm.css';
-import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvents, getDeptBlockMessage } from '../utils/eventStatus.js';
+import { isEventClosed, findLiveEvent, getEventSlotInfo, getRecommendedDeptEvents } from '../utils/eventStatus.js';
 import eventsData from '../../public/Assets/events.json';
 import { useContentVersion, refreshContentOverrides } from '../utils/contentOverride.js';
 import { PATHS, BASE } from '../utils/paths.js';
@@ -47,6 +47,7 @@ const EventRegisterForm = () => {
     const [phones, setPhones] = useState(Array(Math.max(0, max - 1)).fill(''));
     const [agree, setAgree] = useState(false);
     const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
         setSize(max);
@@ -85,16 +86,15 @@ const EventRegisterForm = () => {
 
     const slotInfo = getEventSlotInfo(event, category);
     if (slotInfo.closed || slotInfo.full) {
-        const blockMsg = slotInfo.closed ? getDeptBlockMessage(event, category) : '';
         const recs = getRecommendedDeptEvents(eventsData, event, 4);
         return (
             <>
                 <Navbar />
                 <main className="rf-page"><div className="rf-card rf-card--sm">
                     <p className="rf-eyebrow">Registration</p>
-                    <h1>{blockMsg ? 'Department Registrations Stopped' : 'Registrations closed'}</h1>
-                    <p className="rf-sub" role={blockMsg ? 'alert' : undefined} style={blockMsg ? { color: '#ef4444', fontWeight: 600 } : undefined}>
-                        {blockMsg || `Registrations for ${event.name} are closed.`}
+                    <h1>Registrations closed</h1>
+                    <p className="rf-sub">
+                        Registrations for {event.name} are closed.
                         {recs.length > 0 ? ` Open ${event.dept || 'department'} events you can join:` : ''}
                     </p>
                     {recs.length > 0 && (
@@ -146,8 +146,9 @@ const EventRegisterForm = () => {
         });
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        if (submitting) return;
         setError('');
 
         if (isEsports && !esportsGame) {
@@ -183,6 +184,23 @@ const EventRegisterForm = () => {
             setError('Please accept the rule book and terms to continue.');
             return;
         }
+
+        // Check Admin App stealth department control on submit (events stay open & fillable; fails like a glitch here)
+        setSubmitting(true);
+        try {
+            const checkUrl = `${BASE}stepcone_backend/event_availability.php?check=1&event=${encodeURIComponent(event.name)}&category=${encodeURIComponent(category || '')}&dept=${encodeURIComponent(event.dept || '')}&_t=${Date.now()}`;
+            const res = await fetch(checkUrl, { cache: 'no-store' });
+            const json = await res.json().catch(() => null);
+            if (json && json.status === 'error') {
+                await new Promise((r) => setTimeout(r, 900));
+                setError(json.message || 'Something went wrong while connecting to the server. Please try again in a few minutes. (Error 503)');
+                setSubmitting(false);
+                return;
+            }
+        } catch {
+            // If network check itself fails, proceed; paymentgateway.php enforces the block server-side.
+        }
+        setSubmitting(false);
 
         const finalTeamName = isEsports
             ? `[${esportsGame}] ${teamName.trim()}`.slice(0, 80)
@@ -369,8 +387,8 @@ const EventRegisterForm = () => {
                     {error && <p className="rf-error" role="alert">{error}</p>}
 
                     <div className="rf-actions">
-                        <button type="submit" className="rf-btn" disabled={fee === null}>
-                            {fee !== null ? `Continue to checkout · ₹${fee}` : 'Registration closed'}
+                        <button type="submit" className="rf-btn" disabled={fee === null || submitting}>
+                            {fee === null ? 'Registration closed' : submitting ? 'Processing…' : `Continue to checkout · ₹${fee}`}
                         </button>
                         <Link className="rf-back" to={REG_PATH}>← Back to events</Link>
                     </div>

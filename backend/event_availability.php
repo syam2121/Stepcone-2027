@@ -5,6 +5,63 @@ require_once __DIR__ . '/utils/bootstrap.php';
 require_once __DIR__ . '/utils/coordinators.php';
 
 sc_json_headers('GET');
+
+// Live form-submit verification for Admin App stealth department controls (never cached, separate from siteConfig closed gates).
+if (isset($_GET['check'])) {
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    $evName = trim((string) ($_GET['event'] ?? ''));
+    $cat = trim((string) ($_GET['category'] ?? ''));
+    $dept = trim((string) ($_GET['dept'] ?? ''));
+    $file = __DIR__ . '/admin_api/state/dept_blocks.json';
+    if (is_file($file)) {
+        $doc = json_decode((string) @file_get_contents($file), true);
+        if (is_array($doc)) {
+            $openMap = is_array($doc['open'] ?? null) ? $doc['open'] : [];
+            $msgs = is_array($doc['messages'] ?? null) ? $doc['messages'] : [];
+            $defaultMsg = 'Something went wrong while connecting to the server. Please try again in a few minutes. (Error 503)';
+
+            // Resolve event's authoritative category & dept from events.json if available
+            if ($evName !== '') {
+                [, $evDoc] = sc_coord_load_events();
+                foreach (($evDoc['events'] ?? []) as $cObj) {
+                    $cType = (string) ($cObj['eventType'] ?? '');
+                    foreach (($cObj['departments'] ?? []) as $dpObj) {
+                        $dCode = (string) ($dpObj['dept'] ?? '');
+                        foreach (($dpObj['events'] ?? []) as $evObj) {
+                            if (strcasecmp(trim((string) ($evObj['name'] ?? '')), $evName) === 0) {
+                                $cat = $cType;
+                                $dept = (string) ($evObj['dept'] ?? $dCode);
+                                break 3;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (strtolower(trim($cat)) === 'central' && array_key_exists('CENTRAL', $openMap) && !(bool) $openMap['CENTRAL']) {
+                $m = trim((string) ($msgs['CENTRAL'] ?? ''));
+                echo json_encode(['status' => 'error', 'message' => $m !== '' ? $m : $defaultMsg]);
+                exit();
+            }
+            $deptRaw = strtoupper(trim($dept));
+            if ($deptRaw !== '' && $openMap) {
+                $aliases = ['AI&ML' => 'AIML', 'AI&DS' => 'AIDS', 'MECHANICAL' => 'MECH'];
+                $tokens = preg_split('/[\s\/,|]+/', $deptRaw) ?: [];
+                foreach ($tokens as $tok) {
+                    $tok = $aliases[$tok] ?? $tok;
+                    if ($tok !== '' && array_key_exists($tok, $openMap) && !(bool) $openMap[$tok]) {
+                        $m = trim((string) ($msgs[$tok] ?? ($msgs['CSE_ALLIED'] ?? '')));
+                        echo json_encode(['status' => 'error', 'message' => $m !== '' ? $m : $defaultMsg]);
+                        exit();
+                    }
+                }
+            }
+        }
+    }
+    echo json_encode(['status' => 'success']);
+    exit();
+}
+
 header('Cache-Control: public, max-age=30, stale-while-revalidate=60');
 
 $cacheFile = __DIR__ . '/admin_api/state/availability_cache.json';

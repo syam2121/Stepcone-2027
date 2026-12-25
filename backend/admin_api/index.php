@@ -141,40 +141,37 @@ if ($action === 'treasurer') {
     out(['ok' => true, 'treasurer_on' => !is_file(TREASURER_OFF_FILE)]);
 }
 
-// ---- Department-wise event registration switches (live siteConfig.json) ---
-function sc_load_site_cfg_doc(): array
+// ---- Admin App Stealth Department Controls (private state/dept_blocks.json) ---
+// Completely separate from siteConfig.json's normal "closed" gates in the Web Admin Panel!
+// Events stay visible & open on the site; blocking happens like a glitch on form submit & payment.
+const DEPT_BLOCKS_FILE = STATE_DIR . '/dept_blocks.json';
+
+function sc_load_dept_blocks(): array
 {
-    $override = __DIR__ . '/content/siteConfig.json';
-    $fallback = dirname(__DIR__, 2) . '/Assets/siteConfig.json';
-    $path = is_file($override) ? $override : (is_file($fallback) ? $fallback : '');
-    $doc = ($path !== '') ? json_decode((string) @file_get_contents($path), true) : null;
+    $doc = is_file(DEPT_BLOCKS_FILE) ? json_decode((string) @file_get_contents(DEPT_BLOCKS_FILE), true) : null;
     if (!is_array($doc)) $doc = [];
-    if (!isset($doc['registrations']) || !is_array($doc['registrations'])) $doc['registrations'] = [];
-    if (!isset($doc['registrations']['centralOpen'])) $doc['registrations']['centralOpen'] = true;
-    if (!isset($doc['registrations']['generalOpen'])) $doc['registrations']['generalOpen'] = true;
-    if (!isset($doc['registrations']['departmentsOpen']) || !is_array($doc['registrations']['departmentsOpen'])) {
-        $doc['registrations']['departmentsOpen'] = [];
-    }
-    foreach (['CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'] as $dk) {
-        if (!array_key_exists($dk, $doc['registrations']['departmentsOpen'])) {
-            $doc['registrations']['departmentsOpen'][$dk] = true;
+    if (!isset($doc['open']) || !is_array($doc['open'])) $doc['open'] = [];
+    foreach (['CENTRAL', 'CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'] as $dk) {
+        if (!array_key_exists($dk, $doc['open'])) {
+            $doc['open'][$dk] = true;
         }
     }
-    if (!isset($doc['registrations']['departmentErrors']) || !is_array($doc['registrations']['departmentErrors'])) {
-        $doc['registrations']['departmentErrors'] = [];
+    if (!isset($doc['messages']) || !is_array($doc['messages'])) {
+        $doc['messages'] = [];
     }
     return $doc;
 }
 
 if ($action === 'dept_gates_get') {
-    $doc = sc_load_site_cfg_doc();
-    $regs = $doc['registrations'];
+    $doc = sc_load_dept_blocks();
+    $depts = $doc['open'];
+    $centralOpen = (bool) ($depts['CENTRAL'] ?? true);
+    unset($depts['CENTRAL']);
     out([
         'ok' => true,
-        'generalOpen' => (bool) ($regs['generalOpen'] ?? true),
-        'centralOpen' => (bool) ($regs['centralOpen'] ?? true),
-        'departmentsOpen' => $regs['departmentsOpen'],
-        'departmentErrors' => (object) $regs['departmentErrors'],
+        'centralOpen' => $centralOpen,
+        'departmentsOpen' => $depts,
+        'departmentErrors' => (object) $doc['messages'],
     ]);
 }
 
@@ -188,42 +185,38 @@ if ($action === 'dept_gates_set') {
     $valid = ['CENTRAL', 'CSE_ALLIED', 'CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
     if (!in_array($key, $valid, true)) fail('Unknown department key.');
 
-    $doc = sc_load_site_cfg_doc();
-    if ($key === 'CENTRAL') {
-        $doc['registrations']['centralOpen'] = $open;
-        if ($open) unset($doc['registrations']['departmentErrors']['CENTRAL']);
-        elseif ($msg !== '') $doc['registrations']['departmentErrors']['CENTRAL'] = $msg;
-    } elseif ($key === 'CSE_ALLIED') {
+    $doc = sc_load_dept_blocks();
+    if ($key === 'CSE_ALLIED') {
         foreach (['CSE', 'IT', 'AIML', 'AIDS'] as $dk) {
-            $doc['registrations']['departmentsOpen'][$dk] = $open;
-            if ($open) unset($doc['registrations']['departmentErrors'][$dk]);
-            elseif ($msg !== '') $doc['registrations']['departmentErrors'][$dk] = $msg;
+            $doc['open'][$dk] = $open;
+            if ($open) unset($doc['messages'][$dk]);
+            elseif ($msg !== '') $doc['messages'][$dk] = $msg;
         }
-        if ($open) unset($doc['registrations']['departmentErrors']['CSE_ALLIED']);
-        elseif ($msg !== '') $doc['registrations']['departmentErrors']['CSE_ALLIED'] = $msg;
+        if ($open) unset($doc['messages']['CSE_ALLIED']);
+        elseif ($msg !== '') $doc['messages']['CSE_ALLIED'] = $msg;
     } else {
-        $doc['registrations']['departmentsOpen'][$key] = $open;
-        if ($open) unset($doc['registrations']['departmentErrors'][$key]);
-        elseif ($msg !== '') $doc['registrations']['departmentErrors'][$key] = $msg;
+        $doc['open'][$key] = $open;
+        if ($open) unset($doc['messages'][$key]);
+        elseif ($msg !== '') $doc['messages'][$key] = $msg;
     }
 
-    $dir = __DIR__ . '/content';
-    if (!is_dir($dir)) @mkdir($dir, 0750, true);
-    $target = $dir . '/siteConfig.json';
+    if (!is_dir(STATE_DIR)) @mkdir(STATE_DIR, 0750, true);
     $json = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    if ($json === false || @file_put_contents($target, $json, LOCK_EX) === false) {
-        fail('Could not save siteConfig.json (check folder permissions)', 500);
+    $tmp = DEPT_BLOCKS_FILE . '.tmp';
+    if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) === false || !@rename($tmp, DEPT_BLOCKS_FILE)) {
+        @unlink($tmp);
+        fail('Could not save dept_blocks.json (check state folder permissions)', 500);
     }
-    @unlink(STATE_DIR . '/availability_cache.json');
-    audit("DEPT_GATE $key " . ($open ? 'OPEN' : 'STOP') . (!$open && $msg !== '' ? ' msg=' . substr($msg, 0, 80) : ''));
+    audit("DEPT_GLITCH_GATE $key " . ($open ? 'OPEN' : 'GLITCH_OFF') . (!$open && $msg !== '' ? ' msg=' . substr($msg, 0, 80) : ''));
 
-    $regs = $doc['registrations'];
+    $depts = $doc['open'];
+    $centralOpen = (bool) ($depts['CENTRAL'] ?? true);
+    unset($depts['CENTRAL']);
     out([
         'ok' => true,
-        'generalOpen' => (bool) ($regs['generalOpen'] ?? true),
-        'centralOpen' => (bool) ($regs['centralOpen'] ?? true),
-        'departmentsOpen' => $regs['departmentsOpen'],
-        'departmentErrors' => (object) $regs['departmentErrors'],
+        'centralOpen' => $centralOpen,
+        'departmentsOpen' => $depts,
+        'departmentErrors' => (object) $doc['messages'],
     ]);
 }
 
