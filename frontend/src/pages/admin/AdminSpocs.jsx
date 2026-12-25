@@ -256,7 +256,9 @@ const AdminSpocs = () => {
         return m > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
     };
 
-    const sendDeptMail = async () => {
+    const sendDeptMail = async (overrideGroup = null) => {
+        const activeGroup = overrideGroup || mailGroup;
+        if (overrideGroup) setMailGroup(overrideGroup);
         const groupLabel = {
             all: 'Faculty + Student SPOCs',
             faculty: 'Faculty SPOCs only',
@@ -265,12 +267,18 @@ const AdminSpocs = () => {
             convenors: 'Faculty Convenors & Co-Convenor',
             official: 'Official Mail (stepcone@gmrit.edu.in)',
             custom: 'Custom email(s)',
-        }[mailGroup] || 'SPOCs';
-        if (mailGroup === 'custom' && !mailCustomEmails.trim()) {
+            coordinators_all: 'All Event Coordinators (Faculty + Student — Event-Wise)',
+            coordinators_faculty: 'Faculty Event Coordinators Only (Event-Wise)',
+            coordinators_student: 'Student Event Coordinators Only (Event-Wise)',
+        }[activeGroup] || 'SPOCs';
+        if (activeGroup === 'custom' && !mailCustomEmails.trim()) {
             notify('Please enter at least one email address in Custom / Additional Emails.', 'error');
             return;
         }
-        const targetLabel = mailDept === 'ALL' ? 'all departments (each SPOC gets their own; CSE Allied gets combined allied events)' : mailDept;
+        const isCoord = activeGroup.startsWith('coordinators_');
+        const targetLabel = mailDept === 'ALL'
+            ? (isCoord ? 'all departments (each coordinator receives ONLY their assigned event(s))' : 'all departments (each SPOC gets their own; CSE Allied gets combined allied events)')
+            : mailDept;
         const evLabel = mailEvent ? ` for "${mailEvent}"` : '';
         if (!window.confirm(`Send live registration count email${evLabel} to ${groupLabel} of ${targetLabel}?`)) return;
 
@@ -279,7 +287,7 @@ const AdminSpocs = () => {
         try {
             const pRes = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
-                recipient_group: mailGroup,
+                recipient_group: activeGroup,
                 custom_emails: mailCustomEmails,
                 event_name: mailEvent,
                 report_date: mailDate,
@@ -296,11 +304,23 @@ const AdminSpocs = () => {
             (pRes.data.departments || []).forEach((d) => {
                 if ((d.events || 0) === 0) return;
                 (d.recipients || []).forEach((r) => {
-                    queue.push({ dept: d.dept, label: d.label, name: r.name, email: r.email, role: r.role || '' });
+                    queue.push({
+                        dept: d.dept,
+                        label: d.label,
+                        name: r.name,
+                        email: r.email,
+                        role: r.role || '',
+                        events: Array.isArray(r.events) ? r.events : [],
+                    });
                 });
             });
             if (!queue.length) {
-                notify('No active SPOC recipients with valid email addresses found.', 'error');
+                notify(
+                    isCoord
+                        ? 'No coordinators with resolved emails found. Add coordinator emails in Settings & Events or use Custom / Additional Emails.'
+                        : 'No active SPOC recipients with valid email addresses found.',
+                    'error'
+                );
                 setMailBusy(false);
                 return;
             }
@@ -337,7 +357,7 @@ const AdminSpocs = () => {
                 try {
                     const r = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                         dept: mailDept,
-                        recipient_group: mailGroup,
+                        recipient_group: activeGroup,
                         custom_emails: mailCustomEmails,
                         event_name: mailEvent,
                         report_date: mailDate,
@@ -345,6 +365,7 @@ const AdminSpocs = () => {
                         single_email: item.email,
                         single_name: item.name,
                         single_dept: item.dept,
+                        ...(item.events?.length ? { single_events: item.events } : {}),
                     });
                     if (r.data?.status === 'success') sent += 1;
                     else {
@@ -427,11 +448,12 @@ const AdminSpocs = () => {
                     </div>
                 </section>
 
-                <section className="cd-card" aria-label="Send department count email to SPOCs">
-                    <h2>Send Live Department Count Email to SPOCs</h2>
+                <section className="cd-card" aria-label="Send department count email to SPOCs and event coordinators">
+                    <h2>Send Live Count Email to SPOCs &amp; Event Coordinators</h2>
                     <p className="cd-sub" style={{ marginTop: 0 }}>
-                        Emails the latest paid event-wise counts (teams, participants, Int/Ext, present) to active SPOCs.
+                        Emails the latest paid event-wise counts (teams, participants, Int/Ext, present) to active SPOCs or event coordinators.
                         Selecting <strong>CSE/IT/AI&amp;ML/AI&amp;DS</strong> sends the <strong>combined allied events</strong> table to all 4 allied SPOCs.
+                        Using <strong>Send to Coordinators</strong> sends each coordinator <strong>only their assigned event(s)</strong> (emails are auto-resolved from <em>Settings &amp; Events</em>, student mobile lookup in DB, and <em>About Team</em>).
                     </p>
                     <div className="cd-grid" style={{ alignItems: 'end' }}>
                         <label htmlFor="spoc-mail-group">
@@ -445,6 +467,9 @@ const AdminSpocs = () => {
                                 <option value="faculty">Faculty SPOCs Only (8)</option>
                                 <option value="student">Student SPOCs Only (16)</option>
                                 <option value="portal">SPOC Portal Logins Only</option>
+                                <option value="coordinators_all">All Event Coordinators (Faculty + Student — Event-Wise)</option>
+                                <option value="coordinators_faculty">Faculty Event Coordinators Only (Event-Wise)</option>
+                                <option value="coordinators_student">Student Event Coordinators Only (Event-Wise)</option>
                                 <option value="convenors">Faculty Convenors &amp; Co-Convenor</option>
                                 <option value="official">Official Mail (stepcone@gmrit.edu.in)</option>
                                 <option value="custom">Custom / Other Email(s) Only</option>
@@ -513,8 +538,19 @@ const AdminSpocs = () => {
                         <button type="button" className="cd-btn cd-btn--ghost" disabled={mailBusy} onClick={previewDeptMail}>
                             {mailBusy ? 'Loading…' : 'Preview Recipients & Counts'}
                         </button>
-                        <button type="button" className="cd-btn cd-btn--green" disabled={mailBusy} onClick={sendDeptMail}>
-                            {mailBusy && mailProgress?.active ? `Sending… ${mailProgress.pct}%` : mailBusy ? 'Preparing…' : 'Send Count Mail Now'}
+                        <button type="button" className="cd-btn cd-btn--green" disabled={mailBusy} onClick={() => sendDeptMail()}>
+                            {mailBusy && mailProgress?.active && !mailGroup.startsWith('coordinators_') ? `Sending… ${mailProgress.pct}%` : mailBusy ? 'Preparing…' : 'Send Count Mail Now'}
+                        </button>
+                        <button
+                            type="button"
+                            className="cd-btn"
+                            style={{ background: '#0284c7', borderColor: '#0284c7', color: '#fff' }}
+                            disabled={mailBusy}
+                            onClick={() => sendDeptMail(mailGroup.startsWith('coordinators_') ? mailGroup : 'coordinators_all')}
+                        >
+                            {mailBusy && mailProgress?.active && mailGroup.startsWith('coordinators_')
+                                ? `Sending to Coordinators… ${mailProgress.pct}%`
+                                : 'Send to Coordinators'}
                         </button>
                         {mailBusy && mailProgress?.active && (
                             <button type="button" className="cd-btn cd-btn--danger" onClick={() => { mailCancelRef.current = true; }}>
@@ -565,27 +601,45 @@ const AdminSpocs = () => {
                         <div className="cd-table-wrap" style={{ marginTop: 14 }}>
                             <table className="cd-table">
                                 <thead>
-                                    <tr><th>Department</th><th>Events</th><th>Today (T/P)</th><th>Total (T/P)</th><th>Attachments</th><th>Recipients (Email)</th></tr>
+                                    <tr><th>{mailPreview.is_coordinator_mode ? 'Event / Scope' : 'Department'}</th><th>Events</th><th>Today (T/P)</th><th>Total (T/P)</th><th>Attachments</th><th>Recipients (Email)</th></tr>
                                 </thead>
                                 <tbody>
                                     {(mailPreview.departments || []).length === 0 ? (
-                                        <tr><td colSpan={6} className="cd-empty">No active SPOCs with valid emails found.</td></tr>
-                                    ) : mailPreview.departments.map((d) => (
-                                        <tr key={d.dept}>
+                                        <tr><td colSpan={6} className="cd-empty">No recipients with valid emails found.</td></tr>
+                                    ) : mailPreview.departments.map((d, idx) => (
+                                        <tr key={`${d.dept}-${d.label}-${idx}`}>
                                             <td><strong>{d.label}</strong></td>
                                             <td>{d.events}</td>
                                             <td>{mailPreview.has_timestamp_col ? `${d.today_teams} / ${d.today_participants}` : '—'}</td>
                                             <td><strong>{d.teams} / {d.participants}</strong></td>
                                             <td>{(d.attachment_names || []).length} CSV</td>
-                                            <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role})` : ''} <${r.email}>`).join(', ')}</td>
+                                            <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role}${r.source ? ` · ${r.source}` : ''})` : ''} <${r.email}>`).join(', ')}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                             {mailPreview.missingEmail > 0 && (
                                 <p className="cd-sub" style={{ margin: '8px 0 0' }}>
-                                    Note: {mailPreview.missingEmail} approved SPOC(s) have no email address saved and will be skipped.
+                                    Note: {mailPreview.missingEmail} recipient(s) have no email address resolved and will be skipped.
+                                    {mailPreview.is_coordinator_mode ? ' You can add coordinator emails under Settings & Events → Edit Event.' : ''}
                                 </p>
+                            )}
+                            {Array.isArray(mailPreview.skippedRecipients) && mailPreview.skippedRecipients.length > 0 && (
+                                <details style={{ marginTop: 10 }}>
+                                    <summary style={{ cursor: 'pointer', fontSize: '.84rem', fontWeight: 600, color: 'var(--ap-gold)' }}>
+                                        View skipped coordinators missing email ({mailPreview.skippedRecipients.length})
+                                    </summary>
+                                    <table className="cd-table" style={{ marginTop: 8, fontSize: '.8rem' }}>
+                                        <thead><tr><th>Name</th><th>Role</th><th>Event</th><th>Dept</th><th>Phone</th></tr></thead>
+                                        <tbody>
+                                            {mailPreview.skippedRecipients.map((s, i) => (
+                                                <tr key={`${s.name}-${s.event}-${i}`}>
+                                                    <td>{s.name}</td><td>{s.role}</td><td>{s.event}</td><td>{s.dept}</td><td>{s.phone || '—'}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </details>
                             )}
                         </div>
                     )}

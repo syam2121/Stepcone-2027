@@ -1,7 +1,8 @@
 <?php
-// Admin-only: Send live department event-wise registration count email (TODAY's count + TOTAL till date)
-// with Excel-compatible CSV attachments (dept-wise and/or event-wise) to Faculty/Student SPOCs.
+// Admin-only: Send live department / event-wise registration count email (TODAY's count + TOTAL till date)
+// with Excel-compatible CSV attachments (dept-wise and/or event-wise) to Faculty/Student SPOCs or Event Coordinators.
 // - recipient_group: 'all' | 'faculty' | 'student' | 'portal' | 'convenors' | 'official' | 'custom'
+//                    | 'coordinators_all' | 'coordinators_faculty' | 'coordinators_student'
 // - custom_emails: optional comma/newline-separated extra emails
 // - dept: 'ALL' | 'CSE/IT/AI&ML/AI&DS' | 'CIVIL' | 'MECH' | 'ECE' | 'EEE' | 'CENTRAL'
 // - event_name: optional single-event filter
@@ -33,7 +34,9 @@ $in = json_decode(file_get_contents('php://input'), true) ?: [];
 $targetDept = trim((string) ($in['dept'] ?? 'ALL'));
 $eventFilter = trim((string) ($in['event_name'] ?? ''));
 $recipientGroup = strtolower(trim((string) ($in['recipient_group'] ?? 'all')));
-if (!in_array($recipientGroup, ['all', 'faculty', 'student', 'portal', 'convenors', 'official', 'custom'], true)) $recipientGroup = 'all';
+$allowedGroups = ['all', 'faculty', 'student', 'portal', 'convenors', 'official', 'custom', 'coordinators_all', 'coordinators_faculty', 'coordinators_student'];
+if (!in_array($recipientGroup, $allowedGroups, true)) $recipientGroup = 'all';
+$isCoordGroup = str_starts_with($recipientGroup, 'coordinators_');
 $customEmailsRaw = (string) ($in['custom_emails'] ?? '');
 $customEmails = [];
 if (trim($customEmailsRaw) !== '') {
@@ -53,6 +56,13 @@ $preview = !empty($in['preview']);
 $singleEmail = trim((string) ($in['single_email'] ?? ''));
 $singleName = trim((string) ($in['single_name'] ?? 'SPOC'));
 $singleDept = trim((string) ($in['single_dept'] ?? ''));
+$singleEvents = [];
+if (!empty($in['single_events']) && is_array($in['single_events'])) {
+    foreach ($in['single_events'] as $se) {
+        $se = trim((string) $se);
+        if ($se !== '') $singleEvents[] = $se;
+    }
+}
 $normTarget = ($targetDept === '' || strtoupper($targetDept) === 'ALL') ? 'ALL' : sc_coord_norm_dept($targetDept);
 
 /** Loads active aboutTeam.json (live admin override first, then bundled/public). */
@@ -93,6 +103,29 @@ function sc_safe_filename(string $s): string
     return substr($s !== '' ? $s : 'Report', 0, 50);
 }
 
+/** Extracts last 10 digits of an Indian mobile number from free text. */
+function sc_extract_phone10(string $s): string
+{
+    if (preg_match('/(?:^|\D)([6-9]\d{9})(?:\D|$)/', $s, $m)) {
+        return $m[1];
+    }
+    $digits = preg_replace('/\D+/', '', $s);
+    if (strlen($digits) >= 10) {
+        $tail = substr($digits, -10);
+        if ($tail[0] >= '6') return $tail;
+    }
+    return '';
+}
+
+/** Normalizes a person's name for fuzzy email matching (ignores titles like Dr./Mr./Ms. and punctuation). */
+function sc_norm_person_name(string $s): string
+{
+    $s = strtolower(trim($s));
+    $s = preg_replace('/\b(dr|mr|mrs|ms|prof|smt|sri)\.?\s+/i', '', $s);
+    $s = preg_replace('/[^a-z]+/', '', $s);
+    return $s;
+}
+
 try {
     $db = sc_pdo();
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -113,6 +146,8 @@ try {
     // 1. Load events catalog (live admin override first)
     [, $evData] = sc_coord_load_events();
     $eventsByDept = [];
+    $eventMetaByKey = [];
+    $eventCoords = [];
     foreach (($evData['events'] ?? []) as $cat) {
         $catType = (string) ($cat['eventType'] ?? '');
         foreach (($cat['departments'] ?? []) as $d) {
@@ -121,11 +156,20 @@ try {
                 $name = trim((string) ($ev['name'] ?? ''));
                 if ($name === '') continue;
                 if ($eventFilter !== '' && strcasecmp($name, $eventFilter) !== 0) continue;
-                $eventsByDept[$deptKey][] = [
+                $meta = [
                     'name' => $name,
+                    'dept' => $deptKey,
                     'category' => strtoupper($catType),
                     'fee' => (string) ($ev['registrationFee'] ?? '0'),
                     'target' => (int) ($ev['teamTarget'] ?? 0),
+                ];
+                $eventsByDept[$deptKey][] = $meta;
+                $eventMetaByKey[strtolower(preg_replace('/\s+/', ' ', $name))] = $meta;
+                $eventCoords[] = [
+                    'name' => $name,
+                    'dept' => $deptKey,
+                    'faculty' => is_array($ev['facultyCoordinators'] ?? null) ? $ev['facultyCoordinators'] : [],
+                    'student' => is_array($ev['studentCoordinators'] ?? null) ? $ev['studentCoordinators'] : [],
                 ];
             }
         }
@@ -195,6 +239,8 @@ try {
     $recipientsByDept = [];
     $seenByDept = [];
     $missingEmail = 0;
+    $skippedRecipients = [];
+    $coordBuckets = []; // emailLower => ['name','email','role','dept','events'=>[],'eventKeys'=>[]]
 
     $addRecipient = function (string $deptRaw, string $name, string $emailRaw, string $roleLabel, string $subDept = '') use (
         $normTarget, &$recipientsByDept, &$seenByDept, &$missingEmail
@@ -217,6 +263,133 @@ try {
             'sub_dept' => $subDept,
         ];
     };
+
+    if ($isCoordGroup) {
+        // Build server-side email lookup maps (explicit JSON email -> gmrit mobile -> coordinators mobile -> aboutTeam name)
+        $phoneToEmail = [];
+        try {
+            $gq = $db->query("SELECT email, mobile FROM gmrit WHERE email IS NOT NULL AND email <> '' AND mobile IS NOT NULL AND mobile <> ''");
+            while ($gr = $gq->fetch(PDO::FETCH_ASSOC)) {
+                $em = trim((string) ($gr['email'] ?? ''));
+                if (!filter_var($em, FILTER_VALIDATE_EMAIL)) continue;
+                $ph = sc_extract_phone10((string) ($gr['mobile'] ?? ''));
+                if ($ph !== '' && !isset($phoneToEmail[$ph])) $phoneToEmail[$ph] = $em;
+            }
+        } catch (Throwable $ge) { /* ignore optional lookup failure */ }
+
+        try {
+            $cq = $db->query("SELECT email, mobile FROM coordinators WHERE email IS NOT NULL AND email <> '' AND mobile IS NOT NULL AND mobile <> ''");
+            while ($cr = $cq->fetch(PDO::FETCH_ASSOC)) {
+                $em = trim((string) ($cr['email'] ?? ''));
+                if (!filter_var($em, FILTER_VALIDATE_EMAIL)) continue;
+                $ph = sc_extract_phone10((string) ($cr['mobile'] ?? ''));
+                if ($ph !== '' && !isset($phoneToEmail[$ph])) $phoneToEmail[$ph] = $em;
+            }
+        } catch (Throwable $ce) { /* ignore optional lookup failure */ }
+
+        $nameToEmail = [];
+        $team = sc_load_about_team_json();
+        foreach (['facultyConvenors', 'facultyCoordinators', 'facultyRepresentatives', 'studentRepresentatives', 'centralSpocs', 'studentCouncil'] as $grpKey) {
+            foreach (($team[$grpKey] ?? []) as $member) {
+                if (!is_array($member)) continue;
+                $em = trim((string) ($member['mail'] ?? $member['email'] ?? ''));
+                if (!filter_var($em, FILTER_VALIDATE_EMAIL)) continue;
+                $nk = sc_norm_person_name((string) ($member['name'] ?? ''));
+                if ($nk !== '' && !isset($nameToEmail[$nk])) $nameToEmail[$nk] = $em;
+            }
+        }
+
+        $wantFac = ($recipientGroup === 'coordinators_all' || $recipientGroup === 'coordinators_faculty');
+        $wantStu = ($recipientGroup === 'coordinators_all' || $recipientGroup === 'coordinators_student');
+        $skippedSeen = [];
+
+        foreach ($eventCoords as $ec) {
+            $dKey = $ec['dept'];
+            if ($normTarget !== 'ALL' && $dKey !== $normTarget) continue;
+            $evName = $ec['name'];
+            $evKey = strtolower(preg_replace('/\s+/', ' ', $evName));
+
+            $groups = [];
+            if ($wantFac) $groups[] = ['role' => 'Faculty Coordinator', 'list' => $ec['faculty']];
+            if ($wantStu) $groups[] = ['role' => 'Student Coordinator', 'list' => $ec['student']];
+
+            foreach ($groups as $grp) {
+                foreach ($grp['list'] as $person) {
+                    if (!is_array($person)) continue;
+                    $pName = trim((string) ($person['name'] ?? ''));
+                    if ($pName === '') continue;
+                    $details = (string) ($person['details'] ?? '');
+                    $ph = sc_extract_phone10($details . ' ' . (string) ($person['mobile'] ?? '') . ' ' . (string) ($person['phone'] ?? ''));
+
+                    $em = trim((string) ($person['email'] ?? $person['mail'] ?? ''));
+                    $source = 'events.json';
+                    if ($em === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
+                        if ($ph !== '' && isset($phoneToEmail[$ph])) {
+                            $em = $phoneToEmail[$ph];
+                            $source = 'mobile lookup';
+                        } else {
+                            $nk = sc_norm_person_name($pName);
+                            if ($nk !== '' && isset($nameToEmail[$nk])) {
+                                $em = $nameToEmail[$nk];
+                                $source = 'team directory';
+                            } else {
+                                $em = '';
+                            }
+                        }
+                    }
+
+                    if ($em === '') {
+                        $missingEmail++;
+                        $skKey = strtolower($pName) . '|' . strtolower($evName);
+                        if (!isset($skippedSeen[$skKey])) {
+                            $skippedSeen[$skKey] = true;
+                            $skippedRecipients[] = [
+                                'name' => $pName,
+                                'role' => $grp['role'],
+                                'event' => $evName,
+                                'dept' => $dKey,
+                                'phone' => $ph,
+                            ];
+                        }
+                        continue;
+                    }
+
+                    $emKey = strtolower($em);
+                    if (!isset($coordBuckets[$emKey])) {
+                        $coordBuckets[$emKey] = [
+                            'name' => $pName,
+                            'email' => $em,
+                            'role' => $grp['role'],
+                            'dept' => $dKey,
+                            'source' => $source,
+                            'events' => [],
+                            'eventKeys' => [],
+                        ];
+                    }
+                    if (!isset($coordBuckets[$emKey]['eventKeys'][$evKey])) {
+                        $coordBuckets[$emKey]['eventKeys'][$evKey] = true;
+                        $coordBuckets[$emKey]['events'][] = $evName;
+                    }
+                }
+            }
+        }
+
+        // Keep any custom extra emails in coordinator mode too (gets filtered dept/event summary)
+        if ($customEmails) {
+            $scopeKey = $normTarget === 'ALL' ? 'ALL' : $normTarget;
+            foreach ($customEmails as $em) {
+                $emKey = strtolower($em);
+                if (!empty($coordBuckets[$emKey])) continue;
+                $seenByDept[$scopeKey][$emKey] = true;
+                $recipientsByDept[$scopeKey][] = [
+                    'name' => $em,
+                    'email' => $em,
+                    'role' => 'Custom Recipient',
+                    'sub_dept' => $scopeKey,
+                ];
+            }
+        }
+    }
 
     if ($recipientGroup === 'faculty' || $recipientGroup === 'student' || $recipientGroup === 'all') {
         $team = sc_load_about_team_json();
@@ -274,7 +447,7 @@ try {
         ];
     }
 
-    if ($customEmails) {
+    if (!$isCoordGroup && $customEmails) {
         $scopeKey = $normTarget === 'ALL' ? 'ALL' : $normTarget;
         foreach ($customEmails as $em) {
             $emKey = strtolower($em);
@@ -292,9 +465,20 @@ try {
     $niceDate = date('d M Y', strtotime($reportDate));
     $hasTimeCol = ($timeCol !== '');
 
-    // Helper: build HTML + CSV attachments for a department (or 'ALL' combined)
-    $buildReport = function (string $dKey) use ($eventsByDept, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode): array {
-        if ($dKey === 'ALL') {
+    // Helper: build HTML + CSV attachments for a department ('ALL' combined) or an explicit event list (coordinator mode)
+    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '') use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode): array {
+        if (count($onlyEvents) > 0) {
+            $evs = [];
+            $seenEv = [];
+            foreach ($onlyEvents as $evName) {
+                $ek = strtolower(preg_replace('/\s+/', ' ', trim((string) $evName)));
+                if ($ek === '' || isset($seenEv[$ek])) continue;
+                if (isset($eventMetaByKey[$ek])) {
+                    $seenEv[$ek] = true;
+                    $evs[] = $eventMetaByKey[$ek];
+                }
+            }
+        } elseif ($dKey === 'ALL') {
             $evs = [];
             foreach ($eventsByDept as $deptCode => $list) {
                 foreach ($list as $item) {
@@ -414,9 +598,11 @@ try {
             }
         }
 
-        $label = $dKey === 'ALL'
-            ? 'All Departments (Combined Event Summary)'
-            : ($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE & Allied (CSE / IT / AI&ML / AI&DS — Combined Events)' : $dKey);
+        $label = $customHeading !== ''
+            ? $customHeading
+            : ($dKey === 'ALL'
+                ? 'All Departments (Combined Event Summary)'
+                : ($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE & Allied (CSE / IT / AI&ML / AI&DS — Combined Events)' : $dKey));
         $nowStr = date('d M Y, h:i A');
         $portalUrl = 'https://gmrit.edu.in/stepcone/spocs';
         $attachListHtml = '';
@@ -468,6 +654,32 @@ try {
     };
 
     $summary = [];
+    if ($isCoordGroup) {
+        foreach ($coordBuckets as $cb) {
+            $evLabel = count($cb['events']) === 1 ? $cb['events'][0] : (count($cb['events']) . ' Assigned Events');
+            $rep = $buildReport($cb['dept'], $cb['events'], "Event Coordinator Summary — {$evLabel}");
+            if ($rep['event_count'] === 0) continue;
+            $summary[] = [
+                'dept' => $cb['dept'],
+                'label' => $evLabel,
+                'events' => $rep['event_count'],
+                'event_names' => $cb['events'],
+                'today_teams' => $rep['today_teams'],
+                'today_participants' => $rep['today_participants'],
+                'teams' => $rep['teams'],
+                'participants' => $rep['participants'],
+                'attachment_names' => $rep['attachment_names'],
+                'recipients' => [[
+                    'name' => $cb['name'],
+                    'email' => $cb['email'],
+                    'role' => $cb['role'],
+                    'sub_dept' => $cb['dept'],
+                    'source' => $cb['source'],
+                    'events' => $cb['events'],
+                ]],
+            ];
+        }
+    }
     foreach ($recipientsByDept as $dKey => $recs) {
         $rep = $buildReport($dKey);
         $summary[] = [
@@ -487,9 +699,11 @@ try {
         echo json_encode([
             "status" => "success",
             "preview" => true,
+            "is_coordinator_mode" => $isCoordGroup,
             "report_date" => $reportDate,
             "has_timestamp_col" => $hasTimeCol,
             "missingEmail" => $missingEmail,
+            "skippedRecipients" => $skippedRecipients,
             "departments" => $summary,
         ]);
         exit();
@@ -501,9 +715,14 @@ try {
             exit();
         }
         $dKey = sc_coord_norm_dept($singleDept !== '' ? $singleDept : $normTarget);
-        $rep = $buildReport($dKey);
+        if (count($singleEvents) > 0) {
+            $evTitle = count($singleEvents) === 1 ? $singleEvents[0] : (count($singleEvents) . ' Assigned Events');
+            $rep = $buildReport($dKey, $singleEvents, "Event Coordinator Summary — {$evTitle}");
+        } else {
+            $rep = $buildReport($dKey);
+        }
         if ($rep['event_count'] === 0) {
-            echo json_encode(["status" => "error", "message" => "No events found for department {$dKey}."]);
+            echo json_encode(["status" => "error", "message" => "No events found for {$dKey}."]);
             exit();
         }
         $subject = "STEPCONE 2027 — {$rep['label']} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
@@ -519,7 +738,7 @@ try {
             $m->Port = 587;
             $m->CharSet = 'UTF-8';
             sc_smtp($m);
-            $m->addAddress($singleEmail, $singleName !== '' ? $singleName : 'SPOC');
+            $m->addAddress($singleEmail, $singleName !== '' ? $singleName : 'Coordinator');
             $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
             $m->isHTML(true);
             $m->Subject = $subject;
@@ -534,7 +753,8 @@ try {
                 if (sc_smtp_backup($m)) $m->send();
                 else throw $e1;
             }
-            sc_pw_audit("SPOC_COUNT_MAIL_ONE to={$singleEmail} dept={$dKey} date={$reportDate} attach={$attachMode}");
+            $auditTag = count($singleEvents) > 0 ? 'COORD_COUNT_MAIL_ONE' : 'SPOC_COUNT_MAIL_ONE';
+            sc_pw_audit("{$auditTag} to={$singleEmail} dept={$dKey} date={$reportDate} attach={$attachMode}");
             echo json_encode(["status" => "success", "sent" => 1, "email" => $singleEmail]);
         } catch (Throwable $e) {
             sc_pw_audit("SPOC_COUNT_MAIL_FAIL to={$singleEmail} dept={$dKey}");
@@ -543,12 +763,12 @@ try {
         exit();
     }
 
-    if (!$recipientsByDept) {
+    if (!$recipientsByDept && !$coordBuckets) {
         echo json_encode([
             "status" => "error",
             "message" => $missingEmail > 0
-                ? "No active SPOCs with valid email addresses found ({$missingEmail} missing email)."
-                : "No active SPOCs found for the selected group and department.",
+                ? "No recipients with valid email addresses found ({$missingEmail} missing email)."
+                : "No recipients found for the selected group and department.",
         ]);
         exit();
     }
@@ -557,6 +777,41 @@ try {
     $sent = 0;
     $failed = 0;
     $errors = [];
+
+    foreach ($coordBuckets as $cb) {
+        $evTitle = count($cb['events']) === 1 ? $cb['events'][0] : (count($cb['events']) . ' Assigned Events');
+        $rep = $buildReport($cb['dept'], $cb['events'], "Event Coordinator Summary — {$evTitle}");
+        if ($rep['event_count'] === 0) continue;
+        $subject = "STEPCONE 2027 — {$rep['label']} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
+        try {
+            $m = new \PHPMailer\PHPMailer\PHPMailer(true);
+            $m->isSMTP();
+            $m->SMTPAuth = true;
+            $m->SMTPSecure = 'tls';
+            $m->Port = 587;
+            $m->CharSet = 'UTF-8';
+            sc_smtp($m);
+            $m->addAddress($cb['email'], $cb['name']);
+            $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
+            $m->isHTML(true);
+            $m->Subject = $subject;
+            $m->Body = $rep['html'];
+            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            foreach ($rep['attachments'] as $att) {
+                $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
+            }
+            try {
+                $m->send();
+            } catch (Throwable $e1) {
+                if (sc_smtp_backup($m)) $m->send();
+                else throw $e1;
+            }
+            $sent++;
+        } catch (Throwable $e) {
+            $failed++;
+            $errors[] = $cb['email'] . ': ' . $e->getMessage();
+        }
+    }
 
     foreach ($recipientsByDept as $dKey => $recs) {
         $rep = $buildReport($dKey);

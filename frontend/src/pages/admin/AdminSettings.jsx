@@ -89,7 +89,7 @@ const normalizePeople = (arr, withPhoto = false) => (Array.isArray(arr) ? arr : 
   .map((p) => ({
     name: String(p.name || ''),
     details: String(p.details || ''),
-    ...(withPhoto ? { photo: String(p.photo || ''), designation: String(p.designation || '') } : {}),
+    ...(withPhoto ? { photo: String(p.photo || ''), designation: String(p.designation || ''), email: String(p.email || p.mail || '') } : {}),
   }));
 
 const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl = '') => ({
@@ -699,6 +699,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
         .map((p) => ({
           name: p.name.trim(),
           details: p.details.trim(),
+          ...(p.email?.trim() ? { email: p.email.trim() } : {}),
           ...(p.photo?.trim() ? { photo: p.photo.trim() } : {}),
           ...(p.designation?.trim() ? { designation: p.designation.trim() } : {}),
         }));
@@ -707,6 +708,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
         .map((p) => ({
           name: p.name.trim(),
           details: p.details.trim(),
+          ...(p.email?.trim() ? { email: p.email.trim() } : {}),
           ...(p.photo?.trim() ? { photo: p.photo.trim() } : {}),
           ...(p.designation?.trim() ? { designation: p.designation.trim() } : {}),
         }));
@@ -1509,7 +1511,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>Faculty Coordinators ({editDraft.facultyCoordinators.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
-                      onClick={() => addListPerson('facultyCoordinators', { name: '', details: '', photo: '', designation: '' })}>
+                      onClick={() => addListPerson('facultyCoordinators', { name: '', details: '', email: '', photo: '', designation: '' })}>
                       + Add Faculty
                     </button>
                   </div>
@@ -1518,7 +1520,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
                       const imgUrl = previewPhotoUrl(p.photo);
                       const upKey = `facultyCoordinators:${i}`;
                       return (
-                        <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.95fr) auto' }}>
+                        <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.75fr) minmax(0,.9fr) minmax(0,.95fr) minmax(0,.9fr) auto' }}>
                           {imgUrl ? (
                             <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--ap-line-strong)' }} />
                           ) : (
@@ -1530,6 +1532,8 @@ const AdminSettings = ({ focusEvent = '' }) => {
                             onChange={(e) => updateListPerson('facultyCoordinators', i, 'designation', e.target.value)} />
                           <input placeholder="Details (admin internal ph/dept)" value={p.details}
                             onChange={(e) => updateListPerson('facultyCoordinators', i, 'details', e.target.value)} />
+                          <input placeholder="Email (for summary mail)" type="email" value={p.email || ''}
+                            onChange={(e) => updateListPerson('facultyCoordinators', i, 'email', e.target.value)} />
                           <div style={{ display: 'flex', gap: 4 }}>
                             <input placeholder="Photo path or URL" value={p.photo || ''} style={{ minWidth: 0 }}
                               onChange={(e) => updateListPerson('facultyCoordinators', i, 'photo', e.target.value)} />
@@ -1557,7 +1561,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>Student Coordinators ({editDraft.studentCoordinators.length})</strong>
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.8rem' }}
-                      onClick={() => addListPerson('studentCoordinators', { name: '', details: '', photo: '', designation: '' })}>
+                      onClick={() => addListPerson('studentCoordinators', { name: '', details: '', email: '', photo: '', designation: '' })}>
                       + Add Student
                     </button>
                   </div>
@@ -1566,7 +1570,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
                       const imgUrl = previewPhotoUrl(p.photo);
                       const upKey = `studentCoordinators:${i}`;
                       return (
-                        <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.9fr) auto' }}>
+                        <div key={i} className="ap-repeat-row" style={{ gridTemplateColumns: '34px minmax(0,1fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,.95fr) minmax(0,.85fr) auto' }}>
                           {imgUrl ? (
                             <img src={imgUrl} alt="" style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--ap-line-strong)' }} />
                           ) : (
@@ -1578,6 +1582,8 @@ const AdminSettings = ({ focusEvent = '' }) => {
                             onChange={(e) => updateListPerson('studentCoordinators', i, 'designation', e.target.value)} />
                           <input placeholder="Details (e.g. ph: 9110705452)" value={p.details}
                             onChange={(e) => updateListPerson('studentCoordinators', i, 'details', e.target.value)} />
+                          <input placeholder="Email (optional, auto-matched by ph)" type="email" value={p.email || ''}
+                            onChange={(e) => updateListPerson('studentCoordinators', i, 'email', e.target.value)} />
                           <div style={{ display: 'flex', gap: 4 }}>
                             <input placeholder="Photo (optional)" value={p.photo || ''} style={{ minWidth: 0 }}
                               onChange={(e) => updateListPerson('studentCoordinators', i, 'photo', e.target.value)} />
