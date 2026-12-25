@@ -1,7 +1,23 @@
 import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 
-export const BRANCH_OPTIONS = ['ALL', 'CSE', 'IT', 'AIML', 'AIDS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+export const BRANCH_OPTIONS = ['ALL', 'CSE', 'IT', 'AI&ML', 'AI&DS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+
+/** Combines branch variants (e.g. AIML / AI&ML / CSE(AI&ML) -> AI&ML, AIDS / AI&DS -> AI&DS). */
+export function normalizeBranch(raw) {
+  const s = String(raw || '').trim().toUpperCase();
+  if (!s || s === '-' || s === 'NULL' || s === 'N/A') return 'UNKNOWN';
+  const compact = s.replace(/[^A-Z]/g, '');
+  if (compact.includes('AIML') || compact.includes('MACHINELEARNING')) return 'AI&ML';
+  if (compact.includes('AIDS') || compact.includes('DATASCIENCE')) return 'AI&DS';
+  if (compact === 'IT' || compact.includes('INFORMATIONTECH')) return 'IT';
+  if (compact.includes('CSE') || compact.includes('COMPUTER')) return 'CSE';
+  if (compact.includes('ECE') || compact.includes('ELECTRONICS')) return 'ECE';
+  if (compact.includes('EEE') || compact.includes('ELECTRICAL')) return 'EEE';
+  if (compact.includes('MECH')) return 'MECH';
+  if (compact.includes('CIVIL') || compact === 'CE') return 'CIVIL';
+  return s;
+}
 
 export async function loadEventsCatalog() {
   let doc = null;

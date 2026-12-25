@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
-import { loadEventsCatalog } from './eventsCatalog';
+import { loadEventsCatalog, normalizeBranch } from './eventsCatalog';
 import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
@@ -318,8 +318,7 @@ export default function AdminFinance({ onEditEvent }) {
   const branchSummaryRows = useMemo(() => {
     const map = new Map();
     paidRows.forEach((r) => {
-      const rawB = String(r.Branch || '').trim().toUpperCase();
-      const branch = rawB && rawB !== '-' && rawB !== 'NULL' ? rawB : 'UNKNOWN';
+      const branch = normalizeBranch(r.Branch);
       const cur = map.get(branch) || {
         branch,
         uniqueEmails: new Set(),
@@ -600,8 +599,9 @@ export default function AdminFinance({ onEditEvent }) {
   const nonRegBranches = useMemo(() => {
     const map = new Map();
     nonRegStats.forEach((s) => {
-      const b = s.branch || 'OTHER';
-      map.set(b, (map.get(b) || 0) + Number(s.count || 0));
+      const b = normalizeBranch(s.branch);
+      const key = b === 'UNKNOWN' ? 'OTHER' : b;
+      map.set(key, (map.get(key) || 0) + Number(s.count || 0));
     });
     return Array.from(map.entries()).map(([branch, count]) => ({ branch, count })).sort((a, b) => b.count - a.count);
   }, [nonRegStats]);
@@ -625,7 +625,7 @@ export default function AdminFinance({ onEditEvent }) {
   const filteredNonReg = useMemo(() => {
     const q = nonRegSearch.trim().toLowerCase();
     return nonRegList.filter((r) => {
-      if (nonRegBranch !== 'ALL' && String(r.branch || '').toUpperCase() !== nonRegBranch.toUpperCase()) return false;
+      if (nonRegBranch !== 'ALL' && normalizeBranch(r.branch) !== nonRegBranch) return false;
       if (nonRegTerm !== 'ALL' && String(r.term || '') !== nonRegTerm) return false;
       if (nonRegGender !== 'ALL') {
         const g = String(r.gender || '').trim().toUpperCase();
@@ -640,8 +640,8 @@ export default function AdminFinance({ onEditEvent }) {
   const extBranches = useMemo(() => {
     const s = new Set();
     extRows.forEach((r) => {
-      const b = String(r.branch || '').trim();
-      if (b) s.add(b);
+      const b = normalizeBranch(r.branch);
+      if (b && b !== 'UNKNOWN') s.add(b);
     });
     return Array.from(s).sort();
   }, [extRows]);
@@ -651,7 +651,7 @@ export default function AdminFinance({ onEditEvent }) {
     return extRows.filter((r) => {
       if (extTierFilter === 'paid' && !r.is_paid) return false;
       if (['pass', 'stay', 'bulk_pass', 'bulk_stay', 'unpaid'].includes(extTierFilter) && r.package_type !== extTierFilter) return false;
-      if (extBranchFilter !== 'ALL' && String(r.branch || '').trim() !== extBranchFilter) return false;
+      if (extBranchFilter !== 'ALL' && normalizeBranch(r.branch) !== extBranchFilter) return false;
       if (!q) return true;
       return `${r.username} ${r.email} ${r.mobile} ${r.college} ${r.branch} ${r.stepcone_id} ${r.TransId} ${r.package_label} ${r.event_names}`.toLowerCase().includes(q);
     });

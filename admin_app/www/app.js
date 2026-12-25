@@ -294,10 +294,15 @@
     return errs[key] || '';
   }
   function refreshDeptGates() {
+    state.deptGatesError = '';
     return api('dept_gates_get').then(function (j) {
       state.deptGates = j;
+      state.deptGatesError = '';
       drawDeptGates();
-    }).catch(function () { /* ignore if backend not updated yet */ });
+    }).catch(function (e) {
+      state.deptGatesError = (e && e.message) ? e.message : 'Could not load department controls.';
+      drawDeptGates();
+    });
   }
   function askDeptGate(item, wantOpen) {
     if (wantOpen) {
@@ -329,7 +334,14 @@
     if (!deptGateBox || !deptGateBox.isConnected) return;
     var g = state.deptGates;
     if (!g) {
-      deptGateBox.replaceChildren(h('p', { class: 'muted' }, 'Loading department controls…'));
+      if (state.deptGatesError) {
+        deptGateBox.replaceChildren(h('div', { class: 'panel' }, [
+          h('div', { class: 'err' }, 'Department controls unavailable: ' + state.deptGatesError + ' (Make sure latest stepcone_backend/admin_api/index.php is uploaded.)'),
+          h('button', { class: 'btn light sm', style: 'margin-top:8px', onclick: function () { state.deptGatesError = ''; drawDeptGates(); refreshDeptGates(); } }, 'Retry')
+        ]));
+      } else {
+        deptGateBox.replaceChildren(h('p', { class: 'muted' }, 'Loading department controls…'));
+      }
       return;
     }
     var rows = DEPT_GATE_LIST.map(function (item) {

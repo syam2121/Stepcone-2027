@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf, exportZipOfExcelFiles } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
-import { BRANCH_OPTIONS, loadEventsCatalog } from './eventsCatalog';
+import { BRANCH_OPTIONS, loadEventsCatalog, normalizeBranch } from './eventsCatalog';
 import { passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 import ThermalBillModal from '../../../Components/ui/ThermalBillModal';
@@ -167,7 +167,7 @@ export default function AdminRegistrations({ preset }) {
       if (currentKind === 'event') {
         if (deptEventNames && !deptEventNames.has(r.Eventname)) return false;
         if (dataset === 'allevents' && eventFilter !== 'ALL' && String(r.Eventname || '').trim() !== eventFilter) return false;
-        if (branch !== 'ALL' && String(r.Branch || r.branch || '').trim().toUpperCase() !== branch) return false;
+        if (branch !== 'ALL' && normalizeBranch(r.Branch || r.branch) !== branch) return false;
         if (termFilter !== 'ALL') {
           const digits = String(r.Term || r.term || '').replace(/[^0-9]/g, '');
           if (digits !== termFilter) return false;
@@ -176,7 +176,7 @@ export default function AdminRegistrations({ preset }) {
         if (attendedFilter === 'YES' && !Number(r.attended || 0)) return false;
         if (attendedFilter === 'NO' && Number(r.attended || 0)) return false;
       } else if (currentKind === 'student') {
-        if (branch !== 'ALL' && String(r.branch || '').trim().toUpperCase() !== branch) return false;
+        if (branch !== 'ALL' && normalizeBranch(r.branch) !== branch) return false;
         if (termFilter !== 'ALL') {
           const digits = String(r.term || '').replace(/[^0-9]/g, '');
           if (digits !== termFilter) return false;
@@ -191,7 +191,7 @@ export default function AdminRegistrations({ preset }) {
           if (evCountFilter === '5+' && n < 5) return false;
         }
       } else if (currentKind === 'nonreg') {
-        if (branch !== 'ALL' && String(r.branch || '').trim().toUpperCase() !== branch) return false;
+        if (branch !== 'ALL' && normalizeBranch(r.branch) !== branch) return false;
         if (termFilter !== 'ALL') {
           const digits = String(r.term || '').replace(/[^0-9]/g, '');
           if (digits !== termFilter) return false;
@@ -247,7 +247,7 @@ export default function AdminRegistrations({ preset }) {
     if (currentKind !== 'nonreg') return [];
     const s = new Set();
     rows.forEach((r) => {
-      if (branch !== 'ALL' && String(r.branch || '').trim().toUpperCase() !== branch) return;
+      if (branch !== 'ALL' && normalizeBranch(r.branch) !== branch) return;
       const sec = String(r.section || '').trim();
       if (sec) s.add(sec);
     });
@@ -861,7 +861,7 @@ export default function AdminRegistrations({ preset }) {
       const q = search.trim().toLowerCase();
       const baseRows = packModal.useFilters
         ? packModal.sourceRows.filter((r) => {
-          if (branch !== 'ALL' && String(r.Branch || r.branch || '').trim().toUpperCase() !== branch) return false;
+          if (branch !== 'ALL' && normalizeBranch(r.Branch || r.branch) !== branch) return false;
           if (termFilter !== 'ALL') {
             const digits = String(r.Term || r.term || '').replace(/[^0-9]/g, '');
             if (digits !== termFilter) return false;

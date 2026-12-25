@@ -44,8 +44,21 @@ if ($method === "POST") {
         $conds = [];
         $params = [];
         if ($branch !== '' && strtoupper($branch) !== 'ALL') {
-            $conds[] = "TRIM(branch) = :branch";
-            $params[':branch'] = $branch;
+            $compact = preg_replace('/[^A-Z]/', '', strtoupper($branch));
+            if (strpos($compact, 'AIML') !== false) {
+                $conds[] = "REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', '') LIKE '%AIML%'";
+            } elseif (strpos($compact, 'AIDS') !== false) {
+                $conds[] = "REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', '') LIKE '%AIDS%'";
+            } elseif ($compact === 'IT') {
+                $conds[] = "UPPER(TRIM(branch)) = 'IT'";
+            } elseif (strpos($compact, 'MECH') !== false) {
+                $conds[] = "UPPER(TRIM(branch)) LIKE '%MECH%'";
+            } elseif (strpos($compact, 'CIVIL') !== false || $compact === 'CE') {
+                $conds[] = "(UPPER(TRIM(branch)) LIKE '%CIVIL%' OR UPPER(TRIM(branch)) = 'CE')";
+            } else {
+                $conds[] = "UPPER(TRIM(branch)) = UPPER(:branch)";
+                $params[':branch'] = $branch;
+            }
         }
         if ($table === 'non_gmrit') {
             // by package TYPE (stay flag + bulk transaction), so it keeps working when the prices change

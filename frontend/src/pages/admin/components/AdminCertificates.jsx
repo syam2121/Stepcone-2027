@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { notify } from '../../../utils/notify';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
-import { loadEventsCatalog } from './eventsCatalog';
+import { loadEventsCatalog, normalizeBranch } from './eventsCatalog';
 import { DEFAULT_CERT_FIELDS, renderCertificateToCanvas, downloadCanvasPng } from '../../../utils/certificateCanvas';
 
 const CERT_API = `${BASE}stepcone_backend/sc_certificates.php`;
@@ -179,7 +179,7 @@ export default function AdminCertificates() {
   }, [catalog]);
 
   const deptNames = useMemo(() => [...new Set(catalog.map((e) => e.dept).filter(Boolean))], [catalog]);
-  const branchOptions = useMemo(() => [...new Set(rows.map((r) => String(r.Branch || '').trim().toUpperCase()).filter((v) => v && v !== '-'))].sort(), [rows]);
+  const branchOptions = useMemo(() => [...new Set(rows.map((r) => normalizeBranch(r.Branch)).filter((v) => v && v !== 'UNKNOWN'))].sort(), [rows]);
   const certEventOptions = useMemo(() => catalog.filter((e) => deptFilter === 'ALL' || e.dept === deptFilter), [catalog, deptFilter]);
 
   const filtered = useMemo(() => {
@@ -187,7 +187,7 @@ export default function AdminCertificates() {
     return rows.filter((r) => {
       if (eventFilter !== 'ALL' && r.Eventname !== eventFilter) return false;
       if (deptFilter !== 'ALL' && eventDeptMap.get(r.Eventname) !== deptFilter) return false;
-      if (branchFilter !== 'ALL' && String(r.Branch || '').trim().toUpperCase() !== branchFilter) return false;
+      if (branchFilter !== 'ALL' && normalizeBranch(r.Branch) !== branchFilter) return false;
       if (yearFilter !== 'ALL' && String(r.Term || '').replace(/[^0-9]/g, '') !== yearFilter) return false;
       if (affFilter !== 'ALL' && String(r.Affiliated ?? '1') !== affFilter) return false;
       const isAtt = Number(r.attended || 0) === 1;

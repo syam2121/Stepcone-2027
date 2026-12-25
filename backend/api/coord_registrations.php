@@ -16,9 +16,19 @@ try {
 
     $rows = [];
     if ($allowedNames) {
+        $gCols = [];
+        try {
+            $gCols = array_column($db->query('SHOW COLUMNS FROM gmrit')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        } catch (Throwable $ce) {
+            $gCols = [];
+        }
+        $jntuExpr = in_array('jntu', $gCols, true)
+            ? "COALESCE(NULLIF(TRIM(g.jntu), ''), '')"
+            : (in_array('jntuno', $gCols, true) ? "COALESCE(NULLIF(TRIM(g.jntuno), ''), '')" : "''");
         $phs = implode(',', array_fill(0, count($allowedNames), '?'));
         $st = $db->prepare("
             SELECT e.*,
+                   $jntuExpr AS jntu,
                    CASE WHEN e.Affiliated = '0'
                         THEN COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(n.mobile), ''), NULLIF(TRIM(g.mobile), ''), '')
                         ELSE COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), NULLIF(TRIM(n.mobile), ''), '')

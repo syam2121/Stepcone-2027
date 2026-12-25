@@ -4,6 +4,7 @@ import axios from 'axios';
 import { notify } from '../../utils/notify.js';
 import { BASE } from '../../utils/paths.js';
 import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf, exportZipOfExcelFiles, resolveRuleBookUrl } from '../../utils/exportTools.js';
+import { normalizeBranch } from './components/eventsCatalog.js';
 import './Spoc.css';
 import './AdminTheme.css';
 import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
@@ -215,9 +216,15 @@ const SpocDashboard = () => {
 
     const branchesAvailable = useMemo(() => {
         const s = new Set();
-        (rows || []).forEach((r) => { if (r.Branch) s.add(String(r.Branch).trim()); });
+        if (session?.dept === 'CSE/IT/AI&ML/AI&DS') {
+            ['CSE', 'IT', 'AI&ML', 'AI&DS'].forEach((b) => s.add(b));
+        }
+        (rows || []).forEach((r) => {
+            const nb = normalizeBranch(r.Branch);
+            if (nb && nb !== 'UNKNOWN') s.add(nb);
+        });
         return [...s].sort();
-    }, [rows]);
+    }, [rows, session?.dept]);
 
     const termsAvailable = useMemo(() => {
         const s = new Set();
@@ -229,7 +236,7 @@ const SpocDashboard = () => {
         const needle = q.trim().toLowerCase();
         return (rows || []).filter((r) => {
             if (eventFilter !== 'ALL' && r.Eventname !== eventFilter) return false;
-            if (branchFilter !== 'ALL' && String(r.Branch || '').trim() !== branchFilter) return false;
+            if (branchFilter !== 'ALL' && normalizeBranch(r.Branch) !== branchFilter) return false;
             if (termFilter !== 'ALL' && String(r.Term || '').trim() !== termFilter) return false;
             if (genderFilter !== 'ALL') {
                 const g = String(r.Gender || '').trim().toUpperCase();
@@ -340,7 +347,7 @@ const SpocDashboard = () => {
             /^FREEWS-/i.test(String(r.TransId || ''))
                 ? `${r.College || 'External'} - External Free Promotion`
                 : r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
-            r.Branch || '—', r.Term || '—',
+            normalizeBranch(r.Branch) === 'UNKNOWN' ? '—' : normalizeBranch(r.Branch), r.Term || '—',
             /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount || '0',
             Number(r.attended) === 1 ? 'Present' : 'Absent',
         ];
@@ -394,7 +401,7 @@ const SpocDashboard = () => {
             /^FREEWS-/i.test(String(r.TransId || ''))
                 ? `${r.College || 'External'} - External Free Promotion`
                 : r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
-            r.Branch || '—', r.Term || '—',
+            normalizeBranch(r.Branch) === 'UNKNOWN' ? '—' : normalizeBranch(r.Branch), r.Term || '—',
             /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount || '0',
             Number(r.attended) === 1 ? 'Present' : 'Absent',
         ]);

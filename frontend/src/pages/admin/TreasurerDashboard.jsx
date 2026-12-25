@@ -132,7 +132,7 @@ export function TreasurerScreen() {
         <main className="ap-main">
           <div className="ap-container ap-embedded">
             <Suspense fallback={<p className="cd-sub">Loading the treasurer dashboard…</p>}>
-              <AdminFinance readOnly />
+              <AdminFinance />
             </Suspense>
           </div>
         </main>
