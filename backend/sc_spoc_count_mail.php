@@ -15,15 +15,28 @@ require_once __DIR__ . '/utils/features.php';
 require_once __DIR__ . '/utils/passwords.php';
 date_default_timezone_set('Asia/Kolkata');
 
+$isSpocMode = defined('SC_COORD_MAIL_DEPT');
+$spocUser = $isSpocMode ? (string) SC_COORD_MAIL_USER : '';
+$spocSubDept = $isSpocMode ? (string) (defined('SC_COORD_MAIL_SUB_DEPT') ? SC_COORD_MAIL_SUB_DEPT : '') : '';
+$spocAllowedKeys = [];
+if ($isSpocMode && defined('SC_COORD_MAIL_ALLOWED_EVENTS') && is_array(SC_COORD_MAIL_ALLOWED_EVENTS)) {
+    foreach (SC_COORD_MAIL_ALLOWED_EVENTS as $ae) {
+        $ek = strtolower(preg_replace('/\s+/', ' ', trim((string) $ae)));
+        if ($ek !== '') $spocAllowedKeys[$ek] = true;
+    }
+}
+
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, X-Admin-Token");
+header("Access-Control-Allow-Headers: Content-Type, X-Admin-Token, X-Coord-Token");
 header("Content-Type: application/json; charset=utf-8");
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(204);
     exit();
 }
-require __DIR__ . '/admin_guard.php';
+if (!$isSpocMode) {
+    require __DIR__ . '/admin_guard.php';
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["status" => "error", "message" => "Invalid request method."]);
@@ -31,13 +44,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $in = json_decode(file_get_contents('php://input'), true) ?: [];
-$targetDept = trim((string) ($in['dept'] ?? 'ALL'));
+$targetDept = $isSpocMode ? (string) SC_COORD_MAIL_DEPT : trim((string) ($in['dept'] ?? 'ALL'));
 $eventFilter = trim((string) ($in['event_name'] ?? ''));
-$recipientGroup = strtolower(trim((string) ($in['recipient_group'] ?? 'all')));
-$allowedGroups = ['all', 'faculty', 'student', 'portal', 'convenors', 'official', 'custom', 'coordinators_all', 'coordinators_faculty', 'coordinators_student'];
-if (!in_array($recipientGroup, $allowedGroups, true)) $recipientGroup = 'all';
+if ($isSpocMode && $eventFilter !== '') {
+    $efKey = strtolower(preg_replace('/\s+/', ' ', $eventFilter));
+    if (empty($spocAllowedKeys[$efKey])) {
+        http_response_code(403);
+        echo json_encode(["status" => "error", "message" => "You can only email coordinators for events in your department."]);
+        exit();
+    }
+}
+$recipientGroup = strtolower(trim((string) ($in['recipient_group'] ?? ($isSpocMode ? 'coordinators_student' : 'all'))));
+$allowedGroups = $isSpocMode
+    ? ['coordinators_all', 'coordinators_faculty', 'coordinators_student']
+    : ['all', 'faculty', 'student', 'portal', 'convenors', 'official', 'custom', 'coordinators_all', 'coordinators_faculty', 'coordinators_student'];
+if (!in_array($recipientGroup, $allowedGroups, true)) $recipientGroup = $isSpocMode ? 'coordinators_student' : 'all';
 $isCoordGroup = str_starts_with($recipientGroup, 'coordinators_');
-$customEmailsRaw = (string) ($in['custom_emails'] ?? '');
+$customEmailsRaw = $isSpocMode ? '' : (string) ($in['custom_emails'] ?? '');
 $customEmails = [];
 if (trim($customEmailsRaw) !== '') {
     foreach (preg_split('/[\s,;]+/', $customEmailsRaw) as $tok) {
@@ -64,7 +87,9 @@ if (!empty($in['single_events']) && is_array($in['single_events'])) {
         if ($se !== '') $singleEvents[] = $se;
     }
 }
-$normTarget = ($targetDept === '' || strtoupper($targetDept) === 'ALL') ? 'ALL' : sc_coord_norm_dept($targetDept);
+$normTarget = $isSpocMode
+    ? sc_coord_norm_dept((string) SC_COORD_MAIL_DEPT)
+    : (($targetDept === '' || strtoupper($targetDept) === 'ALL') ? 'ALL' : sc_coord_norm_dept($targetDept));
 
 /** Loads active aboutTeam.json (live admin override first, then bundled/public). */
 function sc_load_about_team_json(): array
@@ -492,7 +517,7 @@ try {
     $hasTimeCol = ($timeCol !== '');
 
     // Helper: build HTML + CSV attachments for a department ('ALL' combined) or an explicit event list (coordinator mode)
-    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '') use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode, $customNote): array {
+    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '') use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode, $customNote, $isSpocMode, $spocSubDept, $normTarget): array {
         if (count($onlyEvents) > 0) {
             $evs = [];
             $seenEv = [];
@@ -639,8 +664,11 @@ try {
                 . "<ul style='margin:6px 0 0;padding-left:18px'>" . implode('', $names) . "</ul></div>";
         }
         $todayKpi = $hasTimeCol ? "{$totTodayTeams} teams / {$totTodayPax} pax" : "N/A";
+        $noteSender = $isSpocMode
+            ? ('Note from ' . htmlspecialchars($spocSubDept !== '' ? "{$spocSubDept} SPOC" : "{$normTarget} SPOC", ENT_QUOTES, 'UTF-8') . ':')
+            : 'Note from STEPCONE Team:';
         $noteHtml = $customNote !== ''
-            ? "<div style='margin:0 0 14px;padding:10px 14px;background:#fefce8;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:6px;font-size:13px;color:#78350f'><strong>Note from STEPCONE Team:</strong> " . nl2br(htmlspecialchars($customNote, ENT_QUOTES, 'UTF-8')) . "</div>"
+            ? "<div style='margin:0 0 14px;padding:10px 14px;background:#fefce8;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:6px;font-size:13px;color:#78350f'><strong>{$noteSender}</strong> " . nl2br(htmlspecialchars($customNote, ENT_QUOTES, 'UTF-8')) . "</div>"
             : '';
         $html = "<div style='font-family:Segoe UI,Arial,sans-serif;max-width:740px;margin:0 auto;color:#0f172a'>"
             . "<div style='background:#0b1220;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0'>"
@@ -744,7 +772,18 @@ try {
             echo json_encode(["status" => "error", "message" => "Invalid recipient email."]);
             exit();
         }
-        $dKey = sc_coord_norm_dept($singleDept !== '' ? $singleDept : $normTarget);
+        $dKey = $isSpocMode ? $normTarget : sc_coord_norm_dept($singleDept !== '' ? $singleDept : $normTarget);
+        if ($isSpocMode) {
+            $emKeyCheck = strtolower($singleEmail);
+            if (!isset($coordBuckets[$emKeyCheck])) {
+                http_response_code(403);
+                echo json_encode(["status" => "error", "message" => "Recipient is not an assigned coordinator for your department."]);
+                exit();
+            }
+            // In SPOC mode, ALWAYS derive assigned events from the server-resolved coordinator bucket
+            $singleEvents = $coordBuckets[$emKeyCheck]['events'];
+            $singleName = $coordBuckets[$emKeyCheck]['name'];
+        }
         if (count($singleEvents) > 0) {
             $evTitle = count($singleEvents) === 1 ? $singleEvents[0] : (count($singleEvents) . ' Assigned Events');
             $rep = $buildReport($dKey, $singleEvents, "Event Coordinator Summary — {$evTitle}");
@@ -783,11 +822,13 @@ try {
                 if (sc_smtp_backup($m)) $m->send();
                 else throw $e1;
             }
-            $auditTag = count($singleEvents) > 0 ? 'COORD_COUNT_MAIL_ONE' : 'SPOC_COUNT_MAIL_ONE';
+            $auditTag = $isSpocMode
+                ? "SPOC_COORD_MAIL by={$spocUser}"
+                : (count($singleEvents) > 0 ? 'COORD_COUNT_MAIL_ONE' : 'SPOC_COUNT_MAIL_ONE');
             sc_pw_audit("{$auditTag} to={$singleEmail} dept={$dKey} date={$reportDate} attach={$attachMode}");
             echo json_encode(["status" => "success", "sent" => 1, "email" => $singleEmail]);
         } catch (Throwable $e) {
-            sc_pw_audit("SPOC_COUNT_MAIL_FAIL to={$singleEmail} dept={$dKey}");
+            sc_pw_audit(($isSpocMode ? "SPOC_COORD_MAIL_FAIL by={$spocUser}" : 'SPOC_COUNT_MAIL_FAIL') . " to={$singleEmail} dept={$dKey}");
             echo json_encode(["status" => "error", "message" => $e->getMessage(), "email" => $singleEmail]);
         }
         exit();
@@ -882,7 +923,7 @@ try {
         }
     }
 
-    sc_pw_audit("SPOC_COUNT_MAIL group={$recipientGroup} dept={$normTarget} date={$reportDate} attach={$attachMode}" . ($eventFilter !== '' ? " event={$eventFilter}" : '') . " sent={$sent} failed={$failed}");
+    sc_pw_audit(($isSpocMode ? "SPOC_COORD_MAIL_BULK by={$spocUser}" : 'SPOC_COUNT_MAIL') . " group={$recipientGroup} dept={$normTarget} date={$reportDate} attach={$attachMode}" . ($eventFilter !== '' ? " event={$eventFilter}" : '') . " sent={$sent} failed={$failed}");
 
     echo json_encode([
         "status" => $sent > 0 ? "success" : "error",

@@ -10,6 +10,7 @@ import './AdminTheme.css';
 import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
 import useLiveRefresh from '../../utils/useLiveRefresh.js';
 import SpocUnregistered from './SpocUnregistered.jsx';
+import SpocCoordinatorMail from './SpocCoordinatorMail.jsx';
 
 const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
@@ -44,7 +45,8 @@ const SpocDashboard = () => {
     const [pdfBusy, setPdfBusy] = useState(false);
     const [error, setError] = useState('');
 
-    const [tab, setTab] = useState('overview'); // 'overview' | 'registrations' | 'manage'
+    const [tab, setTab] = useState('overview'); // 'overview' | 'registrations' | 'unregistered' | 'coordmail' | 'manage'
+    const [coordMailEvent, setCoordMailEvent] = useState('');
     const [deptEvents, setDeptEvents] = useState([]);
     const [rows, setRows] = useState(null);
 
@@ -694,6 +696,9 @@ const SpocDashboard = () => {
                     <button type="button" className={`cd-tab ${tab === 'unregistered' ? 'is-active' : ''}`} onClick={() => setTab('unregistered')}>
                         Not Registered Students
                     </button>
+                    <button type="button" className={`cd-tab ${tab === 'coordmail' ? 'is-active' : ''}`} onClick={() => setTab('coordmail')}>
+                        Send to Coordinators
+                    </button>
                     <button type="button" className={`cd-tab ${tab === 'manage' ? 'is-active' : ''}`} onClick={() => setTab('manage')}>
                         Update Event Details &amp; SOPs
                     </button>
@@ -773,6 +778,7 @@ const SpocDashboard = () => {
                                                 </td>
                                                 <td className="cd-row-actions">
                                                     <button type="button" onClick={() => { setEventFilter(ev.name); setPage(1); setTab('registrations'); }}>Registrations</button>
+                                                    <button type="button" onClick={() => { setCoordMailEvent(ev.name); setTab('coordmail'); }}>Mail Coords</button>
                                                     <button type="button" onClick={() => { setEditEventName(ev.name); setTab('manage'); }}>Edit / SOP</button>
                                                 </td>
                                             </tr>
@@ -982,6 +988,15 @@ const SpocDashboard = () => {
                         subDept={session.sub_dept || ''}
                         onViewRegistered={() => setTab('registrations')}
                         onPdfBusy={setPdfBusy}
+                    />
+                )}
+
+                {tab === 'coordmail' && (
+                    <SpocCoordinatorMail
+                        token={session.token}
+                        scopeTitle={scopeTitle}
+                        deptEvents={deptEvents}
+                        initialEvent={coordMailEvent}
                     />
                 )}
 
