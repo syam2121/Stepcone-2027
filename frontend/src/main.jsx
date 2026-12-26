@@ -13,7 +13,7 @@ import SiteBackground from './Components/SiteBackground.jsx';
 import './utils/network.js';
 import RouteErrorBoundary from './Components/RouteErrorBoundary.jsx';
 import RouteLoading from './Components/RouteLoading.jsx';
-import { hydrateCachedOverrides, refreshContentOverrides } from './utils/contentOverride.js';
+import { hydrateCachedOverrides, refreshContentOverrides, useContentVersion, isPageHidden } from './utils/contentOverride.js';
 import { startThemeEffects } from './utils/themeEffects.js';
 import { isAdmin } from './utils/adminAuth.js';
 import { isLite } from './utils/lite.js';
@@ -58,6 +58,12 @@ const RequireAdmin = ({ children }) => {
   return isAdmin() ? children : <Navigate to="/admin" replace state={{ from: loc.pathname + loc.search }} />;
 };
 
+// Public page visibility gate controlled from Admin Panel -> Settings -> Website Pages (never blocks admin/spocs/treasurer).
+const PageGate = ({ pageKey, children }) => {
+  useContentVersion();
+  return isPageHidden(pageKey) ? <InvalidPage /> : children;
+};
+
 
 // Links made before the site used clean addresses look like /stepcone/#/login: turn them into /stepcone/login
 if (window.location.hash.startsWith('#/')) {
@@ -78,20 +84,20 @@ if (!window.__scSiteOff && document.getElementById('root')) createRoot(document.
         <div id="content" tabIndex={-1} style={{ outline: 'none' }}>
         <RouteErrorBoundary>
         <Routes>
-          <Route path="/" element={<MainPage />} />
-          <Route path="/events" element={<EventsLanding />} />
-          <Route path="/events/:category" element={<EventsPage />} />
-          <Route path={PATHS.eventDetails} element={<EventDetails />} />
+          <Route path="/" element={<PageGate pageKey="home"><MainPage /></PageGate>} />
+          <Route path="/events" element={<PageGate pageKey="events"><EventsLanding /></PageGate>} />
+          <Route path="/events/:category" element={<PageGate pageKey="events"><EventsPage /></PageGate>} />
+          <Route path={PATHS.eventDetails} element={<PageGate pageKey="eventDetails"><EventDetails /></PageGate>} />
           <Route path={PATHS.register} element={<Navigate to="/events?view=all" replace />} />
-          <Route path={PATHS.general} element={<GeneralRegistration />} />
-          <Route path="/bulk-registration" element={<BulkRegistration />} />
-          <Route path={PATHS.eventForm} element={<EventRegisterForm />} />
-          <Route path={PATHS.signup} element={<SignUp />} />
-          <Route path={PATHS.login} element={<Login />} />
-          <Route path={PATHS.profile} element={<Profile />} />
+          <Route path={PATHS.general} element={<PageGate pageKey="generalReg"><GeneralRegistration /></PageGate>} />
+          <Route path="/bulk-registration" element={<PageGate pageKey="bulkReg"><BulkRegistration /></PageGate>} />
+          <Route path={PATHS.eventForm} element={<PageGate pageKey="eventForm"><EventRegisterForm /></PageGate>} />
+          <Route path={PATHS.signup} element={<PageGate pageKey="signup"><SignUp /></PageGate>} />
+          <Route path={PATHS.login} element={<PageGate pageKey="login"><Login /></PageGate>} />
+          <Route path={PATHS.profile} element={<PageGate pageKey="profile"><Profile /></PageGate>} />
           <Route path={PATHS.resetPassword} element={<ResetPassword />} />
-          <Route path={PATHS.team} element={<AboutPage />} />
-          <Route path={PATHS.about} element={<Details />} />
+          <Route path={PATHS.team} element={<PageGate pageKey="team"><AboutPage /></PageGate>} />
+          <Route path={PATHS.about} element={<PageGate pageKey="about"><Details /></PageGate>} />
           {LEGACY_ROUTES.map((r) => <Route key={r.from} path={r.from} element={<Navigate to={r.to} replace />} />)}
           <Route path="/B90sc86-2025-adm-g19M98R" element={<RequireAdmin from="/B90sc86-2025-adm-g19M98R"><StepconeAdmin /></RequireAdmin>} />
           <Route path="/B90sc86-2025-adm-g19M98R/settings" element={<Navigate to="/B90sc86-2025-adm-g19M98R?tab=settings" replace />} />
@@ -107,14 +113,14 @@ if (!window.__scSiteOff && document.getElementById('root')) createRoot(document.
           <Route path="/spocs" element={<SpocDashboard />} />
           <Route path="/spoc" element={<Navigate to="/spocs" replace />} />
           <Route path="/coordinator" element={<Navigate to="/spocs" replace />} />
-          <Route path="/aboutTeam" element={<AboutPage />} />
+          <Route path="/aboutTeam" element={<PageGate pageKey="team"><AboutPage /></PageGate>} />
           <Route path="/techcrew" element={<Navigate to="/aboutTeam#tech-crew" replace />} />
           <Route path="/tech-crew" element={<Navigate to="/aboutTeam#tech-crew" replace />} />
-          <Route path="/event-monitors" element={<EventMonitors />} />
-          <Route path="/council-referrals" element={<CouncilReferrals />} />
-          <Route path="/privacypolicy" element={<Privacy_policy />} />
-          <Route path="/termsconditions" element={<Terms_conditions />} />
-          <Route path="/checkout" element={<CheckoutEvent />} />
+          <Route path="/event-monitors" element={<PageGate pageKey="eventMonitors"><EventMonitors /></PageGate>} />
+          <Route path="/council-referrals" element={<PageGate pageKey="councilReferrals"><CouncilReferrals /></PageGate>} />
+          <Route path="/privacypolicy" element={<PageGate pageKey="privacy"><Privacy_policy /></PageGate>} />
+          <Route path="/termsconditions" element={<PageGate pageKey="terms"><Terms_conditions /></PageGate>} />
+          <Route path="/checkout" element={<PageGate pageKey="checkout"><CheckoutEvent /></PageGate>} />
           <Route path="/admin" element={<Admin_Login />} />
           <Route path='*' element={<InvalidPage />} />
         </Routes>

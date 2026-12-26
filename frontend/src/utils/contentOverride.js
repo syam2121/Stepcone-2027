@@ -127,6 +127,11 @@ export function getSiteConfig() {
   return defaultSiteConfig;
 }
 
+export function isPageHidden(pageKey) {
+  const hp = defaultSiteConfig?.hiddenPages;
+  return Boolean(hp && typeof hp === 'object' && hp[pageKey] === true);
+}
+
 export function getAvailabilityMap() {
   return availabilityMap;
 }

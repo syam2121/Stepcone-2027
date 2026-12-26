@@ -48,6 +48,7 @@ if (trim($customEmailsRaw) !== '') {
     }
 }
 $customEmails = array_values($customEmails);
+$customNote = trim((string) ($in['custom_note'] ?? ''));
 $attachMode = strtolower(trim((string) ($in['attach_mode'] ?? 'dept')));
 if (!in_array($attachMode, ['none', 'dept', 'event', 'both'], true)) $attachMode = 'dept';
 $reportDate = trim((string) ($in['report_date'] ?? ''));
@@ -265,8 +266,34 @@ try {
     };
 
     if ($isCoordGroup) {
-        // Build server-side email lookup maps (explicit JSON email -> gmrit mobile -> coordinators mobile -> aboutTeam name)
+        // Build server-side email lookup maps:
+        // 1. explicit email in events.json (checked per person below)
+        // 2. private admin_api/state/coordinator_emails.json (never publicly exposed)
+        // 3. gmrit DB mobile match
+        // 4. coordinators DB mobile match
+        // 5. aboutTeam.json name match
         $phoneToEmail = [];
+        $nameToEmail = [];
+        $privFile = __DIR__ . '/admin_api/state/coordinator_emails.json';
+        if (is_file($privFile)) {
+            $priv = json_decode((string) @file_get_contents($privFile), true);
+            if (is_array($priv)) {
+                foreach (($priv['by_phone'] ?? []) as $phKey => $emVal) {
+                    $em = trim((string) $emVal);
+                    $ph = sc_extract_phone10((string) $phKey);
+                    if ($ph !== '' && filter_var($em, FILTER_VALIDATE_EMAIL)) {
+                        $phoneToEmail[$ph] = $em;
+                    }
+                }
+                foreach (($priv['by_name'] ?? []) as $nmKey => $emVal) {
+                    $em = trim((string) $emVal);
+                    $nk = sc_norm_person_name((string) $nmKey);
+                    if ($nk !== '' && filter_var($em, FILTER_VALIDATE_EMAIL)) {
+                        $nameToEmail[$nk] = $em;
+                    }
+                }
+            }
+        }
         try {
             $gq = $db->query("SELECT email, mobile FROM gmrit WHERE email IS NOT NULL AND email <> '' AND mobile IS NOT NULL AND mobile <> ''");
             while ($gr = $gq->fetch(PDO::FETCH_ASSOC)) {
@@ -287,7 +314,6 @@ try {
             }
         } catch (Throwable $ce) { /* ignore optional lookup failure */ }
 
-        $nameToEmail = [];
         $team = sc_load_about_team_json();
         foreach (['facultyConvenors', 'facultyCoordinators', 'facultyRepresentatives', 'studentRepresentatives', 'centralSpocs', 'studentCouncil'] as $grpKey) {
             foreach (($team[$grpKey] ?? []) as $member) {
@@ -466,7 +492,7 @@ try {
     $hasTimeCol = ($timeCol !== '');
 
     // Helper: build HTML + CSV attachments for a department ('ALL' combined) or an explicit event list (coordinator mode)
-    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '') use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode): array {
+    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '') use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode, $customNote): array {
         if (count($onlyEvents) > 0) {
             $evs = [];
             $seenEv = [];
@@ -613,12 +639,16 @@ try {
                 . "<ul style='margin:6px 0 0;padding-left:18px'>" . implode('', $names) . "</ul></div>";
         }
         $todayKpi = $hasTimeCol ? "{$totTodayTeams} teams / {$totTodayPax} pax" : "N/A";
+        $noteHtml = $customNote !== ''
+            ? "<div style='margin:0 0 14px;padding:10px 14px;background:#fefce8;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:6px;font-size:13px;color:#78350f'><strong>Note from STEPCONE Team:</strong> " . nl2br(htmlspecialchars($customNote, ENT_QUOTES, 'UTF-8')) . "</div>"
+            : '';
         $html = "<div style='font-family:Segoe UI,Arial,sans-serif;max-width:740px;margin:0 auto;color:#0f172a'>"
             . "<div style='background:#0b1220;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0'>"
             . "<h2 style='margin:0;font-size:18px'>STEPCONE 2027 — Daily &amp; Total Registration Counts</h2>"
             . "<p style='margin:4px 0 0;font-size:13px;color:#cbd5e1'>{$label} &bull; Report Date: {$niceDate} &bull; Sent {$nowStr} IST</p>"
             . "</div>"
             . "<div style='border:1px solid #e2e8f0;border-top:0;padding:18px 22px;border-radius:0 0 10px 10px;background:#ffffff'>"
+            . $noteHtml
             . "<table style='width:100%;border-collapse:separate;border-spacing:8px 0;margin:0 -8px 14px'><tr>"
             . "<td style='background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#166534;font-weight:700'>TODAY ({$niceDate})</div><div style='font-size:17px;font-weight:800;color:#14532d'>{$todayKpi}</div></td>"
             . "<td style='background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#1e40af;font-weight:700'>TOTAL TILL NOW</div><div style='font-size:17px;font-weight:800;color:#1e3a8a'>{$totTeams} teams / {$totPax} pax</div></td>"

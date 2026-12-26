@@ -50,7 +50,27 @@ const DEFAULT_CFG = {
   passPrices: { ...PASS_DEFAULTS },
   socialLinks: { ...DEFAULT_SOCIAL_LINKS },
   navxLink: { ...DEFAULT_NAVX_LINK },
+  hiddenPages: {},
 };
+
+const PAGE_VISIBILITY_FIELDS = [
+  ['home', 'Home Page', '/'],
+  ['events', 'Events Listing', '/events'],
+  ['eventDetails', 'Event Details', '/event-details'],
+  ['eventForm', 'Event Register Form', '/event-register'],
+  ['checkout', 'Event Checkout', '/checkout'],
+  ['generalReg', 'General Registration', '/general-registration'],
+  ['bulkReg', 'Bulk Registration', '/bulk-registration'],
+  ['about', 'About STEPCONE', '/about'],
+  ['team', 'Team & Tech Crew', '/aboutTeam'],
+  ['eventMonitors', 'Event Monitors', '/event-monitors'],
+  ['councilReferrals', 'Council Referrals', '/council-referrals'],
+  ['login', 'Student Login', '/login'],
+  ['signup', 'Student Sign Up', '/signup'],
+  ['profile', 'Student Profile', '/profile'],
+  ['privacy', 'Privacy Policy', '/privacypolicy'],
+  ['terms', 'Terms & Conditions', '/termsconditions'],
+];
 
 const PRICE_FIELDS = [
   ['passOnly', 'Pass only (no stay)'],
@@ -872,6 +892,44 @@ const AdminSettings = ({ focusEvent = '' }) => {
           {(cfg.helpDesk || []).length === 0 && <p className="cd-sub">No numbers: the footer will show only the email addresses.</p>}
           <button type="button" className="cd-btn cd-btn--ghost" style={{ marginTop: 4 }}
             onClick={() => setCfg({ ...cfg, helpDesk: [...(cfg.helpDesk || []), { name: '', role: '', phone: '' }] })}>+ Add number</button>
+        </div>
+
+        <div className="cd-sublist-box">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+            <strong>Hide / Show Website Pages</strong>
+            <div className="cd-actions" style={{ gap: 6 }}>
+              <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                onClick={() => setCfg({ ...cfg, hiddenPages: {} })}>Show All Pages</button>
+              <button type="button" className="cd-btn" style={{ padding: '4px 12px', fontSize: '.78rem' }}
+                onClick={saveSiteConfig} disabled={savingCfg}>{savingCfg ? 'Saving…' : 'Save Pages'}</button>
+            </div>
+          </div>
+          <p className="cd-sub" style={{ margin: '0 0 10px' }}>
+            Click any page to hide or show it on the live website. Hidden pages display a normal &quot;Page not found&quot; screen. (<code>/admin</code>, <code>/spocs</code>, and <code>/treasurer</code> stay accessible so you are never locked out.)
+          </p>
+          <div className="cd-cov-grid" style={{ marginBottom: 0 }}>
+            {PAGE_VISIBILITY_FIELDS.map(([key, label, path]) => {
+              const hidden = Boolean(cfg.hiddenPages?.[key]);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setCfg((prev) => ({
+                    ...prev,
+                    hiddenPages: { ...(prev.hiddenPages || {}), [key]: !hidden },
+                  }))}
+                  className={`cd-cov-item ${hidden ? 'is-missing' : 'is-covered'}`}
+                  aria-pressed={hidden}
+                >
+                  <strong style={{ fontSize: '.88rem', color: 'var(--ap-ink)' }}>{label}</strong>
+                  <span style={{ fontSize: '.74rem', color: 'var(--ap-text-3)' }}>{path}</span>
+                  <span style={{ fontSize: '.76rem', fontWeight: 700, color: hidden ? 'var(--ap-red)' : 'var(--ap-ok)' }}>
+                    {hidden ? 'HIDDEN (Click to Show)' : 'VISIBLE (Click to Hide)'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="cd-sublist-box">

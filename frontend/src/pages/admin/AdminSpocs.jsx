@@ -42,13 +42,16 @@ const AdminSpocs = () => {
 
     // Dept count email sender
     const [mailDept, setMailDept] = useState('ALL');
-    const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal | convenors | official | custom
+    const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal | coordinators_all | coordinators_faculty | coordinators_student | convenors | official | custom
     const [mailCustomEmails, setMailCustomEmails] = useState('');
+    const [mailNote, setMailNote] = useState('');
     const [mailEvent, setMailEvent] = useState('');
     const [mailDate, setMailDate] = useState(() => new Date().toISOString().slice(0, 10));
     const [mailAttach, setMailAttach] = useState('dept'); // dept | event | both | none
     const [mailBusy, setMailBusy] = useState(false);
     const [mailPreview, setMailPreview] = useState(null);
+    const [mailSelected, setMailSelected] = useState({}); // email -> bool
+    const [mailPreviewQuery, setMailPreviewQuery] = useState('');
     const [mailProgress, setMailProgress] = useState(null); // { active, total, done, sent, failed, pct, current, elapsedSec, etaSec, cancelled, errors }
     const mailCancelRef = useRef(false);
     const [eventCatalog, setEventCatalog] = useState([]);
@@ -235,13 +238,20 @@ const AdminSpocs = () => {
                 dept: mailDept,
                 recipient_group: mailGroup,
                 custom_emails: mailCustomEmails,
+                custom_note: mailNote,
                 event_name: mailEvent,
                 report_date: mailDate,
                 attach_mode: mailAttach,
                 preview: true,
             });
-            if (res.data?.status === 'success') setMailPreview(res.data);
-            else notify(res.data?.message || 'Could not load preview.', 'error');
+            if (res.data?.status === 'success') {
+                setMailPreview(res.data);
+                const sel = {};
+                (res.data.departments || []).forEach((d) => {
+                    (d.recipients || []).forEach((r) => { sel[String(r.email).toLowerCase()] = true; });
+                });
+                setMailSelected(sel);
+            } else notify(res.data?.message || 'Could not load preview.', 'error');
         } catch {
             notify('Could not preview count email.', 'error');
         } finally {
@@ -256,7 +266,7 @@ const AdminSpocs = () => {
         return m > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
     };
 
-    const sendDeptMail = async (overrideGroup = null) => {
+    const sendDeptMail = async (overrideGroup = null, onlySelected = false) => {
         const activeGroup = overrideGroup || mailGroup;
         if (overrideGroup) setMailGroup(overrideGroup);
         const groupLabel = {
@@ -289,6 +299,7 @@ const AdminSpocs = () => {
                 dept: mailDept,
                 recipient_group: activeGroup,
                 custom_emails: mailCustomEmails,
+                custom_note: mailNote,
                 event_name: mailEvent,
                 report_date: mailDate,
                 attach_mode: mailAttach,
@@ -304,6 +315,7 @@ const AdminSpocs = () => {
             (pRes.data.departments || []).forEach((d) => {
                 if ((d.events || 0) === 0) return;
                 (d.recipients || []).forEach((r) => {
+                    if (onlySelected && !mailSelected[String(r.email).toLowerCase()]) return;
                     queue.push({
                         dept: d.dept,
                         label: d.label,
@@ -359,6 +371,7 @@ const AdminSpocs = () => {
                         dept: mailDept,
                         recipient_group: activeGroup,
                         custom_emails: mailCustomEmails,
+                        custom_note: mailNote,
                         event_name: mailEvent,
                         report_date: mailDate,
                         attach_mode: mailAttach,
@@ -533,8 +546,18 @@ const AdminSpocs = () => {
                                 onChange={(e) => { setMailCustomEmails(e.target.value); setMailPreview(null); }}
                             />
                         </label>
+                        <label htmlFor="spoc-mail-note" style={{ gridColumn: '1 / -1' }}>
+                            Optional Note / Message (included inside the email above the table)
+                            <input
+                                id="spoc-mail-note"
+                                type="text"
+                                placeholder="e.g. Please follow up with your event participants and confirm venue readiness by Monday."
+                                value={mailNote}
+                                onChange={(e) => setMailNote(e.target.value)}
+                            />
+                        </label>
                     </div>
-                    <div className="cd-actions" style={{ marginTop: 12 }}>
+                    <div className="cd-actions" style={{ marginTop: 12, flexWrap: 'wrap' }}>
                         <button type="button" className="cd-btn cd-btn--ghost" disabled={mailBusy} onClick={previewDeptMail}>
                             {mailBusy ? 'Loading…' : 'Preview Recipients & Counts'}
                         </button>
@@ -552,6 +575,20 @@ const AdminSpocs = () => {
                                 ? `Sending to Coordinators… ${mailProgress.pct}%`
                                 : 'Send to Coordinators'}
                         </button>
+                        {mailPreview && (mailPreview.departments || []).length > 0 && (() => {
+                            const selCount = Object.values(mailSelected).filter(Boolean).length;
+                            return selCount > 0 ? (
+                                <button
+                                    type="button"
+                                    className="cd-btn"
+                                    style={{ background: '#7c3aed', borderColor: '#7c3aed', color: '#fff' }}
+                                    disabled={mailBusy}
+                                    onClick={() => sendDeptMail(null, true)}
+                                >
+                                    Send Selected ({selCount})
+                                </button>
+                            ) : null;
+                        })()}
                         {mailBusy && mailProgress?.active && (
                             <button type="button" className="cd-btn cd-btn--danger" onClick={() => { mailCancelRef.current = true; }}>
                                 Stop Sending
@@ -599,23 +636,68 @@ const AdminSpocs = () => {
                     )}
                     {mailPreview && (
                         <div className="cd-table-wrap" style={{ marginTop: 14 }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                                <input
+                                    type="search"
+                                    placeholder="Filter preview by event, coordinator name, or email…"
+                                    value={mailPreviewQuery}
+                                    onChange={(e) => setMailPreviewQuery(e.target.value)}
+                                    style={{ maxWidth: 340, flex: '1 1 220px' }}
+                                />
+                                <div className="cd-actions" style={{ gap: 6 }}>
+                                    <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                                        onClick={() => {
+                                            const next = {};
+                                            (mailPreview.departments || []).forEach((d) => (d.recipients || []).forEach((r) => { next[String(r.email).toLowerCase()] = true; }));
+                                            setMailSelected(next);
+                                        }}>Select All</button>
+                                    <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
+                                        onClick={() => setMailSelected({})}>Clear</button>
+                                </div>
+                            </div>
                             <table className="cd-table">
                                 <thead>
-                                    <tr><th>{mailPreview.is_coordinator_mode ? 'Event / Scope' : 'Department'}</th><th>Events</th><th>Today (T/P)</th><th>Total (T/P)</th><th>Attachments</th><th>Recipients (Email)</th></tr>
+                                    <tr><th style={{ width: 34 }}>Send</th><th>{mailPreview.is_coordinator_mode ? 'Event / Scope' : 'Department'}</th><th>Events</th><th>Today (T/P)</th><th>Total (T/P)</th><th>Attachments</th><th>Recipients (Email)</th></tr>
                                 </thead>
                                 <tbody>
-                                    {(mailPreview.departments || []).length === 0 ? (
-                                        <tr><td colSpan={6} className="cd-empty">No recipients with valid emails found.</td></tr>
-                                    ) : mailPreview.departments.map((d, idx) => (
-                                        <tr key={`${d.dept}-${d.label}-${idx}`}>
-                                            <td><strong>{d.label}</strong></td>
-                                            <td>{d.events}</td>
-                                            <td>{mailPreview.has_timestamp_col ? `${d.today_teams} / ${d.today_participants}` : '—'}</td>
-                                            <td><strong>{d.teams} / {d.participants}</strong></td>
-                                            <td>{(d.attachment_names || []).length} CSV</td>
-                                            <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role}${r.source ? ` · ${r.source}` : ''})` : ''} <${r.email}>`).join(', ')}</td>
-                                        </tr>
-                                    ))}
+                                    {(() => {
+                                        const pq = mailPreviewQuery.trim().toLowerCase();
+                                        const shown = (mailPreview.departments || []).filter((d) => {
+                                            if (!pq) return true;
+                                            const rTxt = (d.recipients || []).map((r) => `${r.name} ${r.email} ${r.role || ''}`).join(' ');
+                                            return `${d.label} ${d.dept} ${rTxt}`.toLowerCase().includes(pq);
+                                        });
+                                        if (!shown.length) return <tr><td colSpan={7} className="cd-empty">No matching recipients found.</td></tr>;
+                                        return shown.map((d, idx) => {
+                                            const recEmails = (d.recipients || []).map((r) => String(r.email).toLowerCase());
+                                            const allChecked = recEmails.length > 0 && recEmails.every((em) => mailSelected[em]);
+                                            return (
+                                                <tr key={`${d.dept}-${d.label}-${idx}`}>
+                                                    <td>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={allChecked}
+                                                            onChange={(e) => {
+                                                                const checked = e.target.checked;
+                                                                setMailSelected((prev) => {
+                                                                    const next = { ...prev };
+                                                                    recEmails.forEach((em) => { next[em] = checked; });
+                                                                    return next;
+                                                                });
+                                                            }}
+                                                            aria-label={`Select ${d.label}`}
+                                                        />
+                                                    </td>
+                                                    <td><strong>{d.label}</strong></td>
+                                                    <td>{d.events}</td>
+                                                    <td>{mailPreview.has_timestamp_col ? `${d.today_teams} / ${d.today_participants}` : '—'}</td>
+                                                    <td><strong>{d.teams} / {d.participants}</strong></td>
+                                                    <td>{(d.attachment_names || []).length} CSV</td>
+                                                    <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role}${r.source ? ` · ${r.source}` : ''})` : ''} <${r.email}>`).join(', ')}</td>
+                                                </tr>
+                                            );
+                                        });
+                                    })()}
                                 </tbody>
                             </table>
                             {mailPreview.missingEmail > 0 && (
