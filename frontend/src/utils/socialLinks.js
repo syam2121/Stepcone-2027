@@ -17,7 +17,7 @@ export const SOCIAL_FIELDS = [
 ];
 
 export const DEFAULT_NAVX_LINK = {
-  enabled: true,
+  enabled: false,
   label: 'Explore NavX',
   url: '',
 };

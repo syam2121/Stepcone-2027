@@ -972,7 +972,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
               checked={cfg.navxLink?.enabled !== false}
               onChange={(e) => setCfg({ ...cfg, navxLink: { ...DEFAULT_NAVX_LINK, ...(cfg.navxLink || {}), enabled: e.target.checked } })}
             />
-            Show NavX button in footer
+            Show NavX button in footer <span style={{ fontWeight: 400, color: 'var(--ap-text-2)' }}>(only shown when an external URL is set or NAVX Team has members)</span>
           </label>
           <div className="cd-grid" style={{ gap: 10 }}>
             <label htmlFor="navx-label" style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>

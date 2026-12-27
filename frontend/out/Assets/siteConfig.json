@@ -68,7 +68,7 @@
     "facebook": "https://www.facebook.com/GMRITofficial/"
   },
   "navxLink": {
-    "enabled": true,
+    "enabled": false,
     "label": "Explore NavX",
     "url": ""
   },

@@ -25,7 +25,8 @@
       "name": "G. Sreeja",
       "designation": "President",
       "image": "/stepcone/Assets/about_info/council/sreeja.webp",
-      "instagram": "https://www.instagram.com/sreeja_girijala"
+      "instagram": "https://www.instagram.com/sreeja_girijala",
+      "phone": "9392406443"
     },
     {
       "id": 402,
@@ -68,14 +69,16 @@
       "name": "Harsha Vardhan",
       "designation": "General Secretary",
       "image": "/stepcone/Assets/about_info/council/harsha.webp",
-      "instagram": "https://www.instagram.com/harshaaaaaww_"
+      "instagram": "https://www.instagram.com/harshaaaaaww_",
+      "phone": "9110797288"
     },
     {
       "id": 407,
       "name": "A. Revanth",
       "designation": "Joint Secretary 1",
       "image": "/stepcone/Assets/about_info/council/revanth.webp",
-      "instagram": "https://www.instagram.com/i_rev_._01"
+      "instagram": "https://www.instagram.com/i_rev_._01",
+      "phone": "9059343157"
     },
     {
       "id": 408,
@@ -92,14 +95,16 @@
       "name": "Roshini",
       "designation": "Joint Secretary 2",
       "image": "/stepcone/Assets/about_info/council/roshini.webp",
-      "instagram": "https://www.instagram.com/_.roshini_.eunoia._"
+      "instagram": "https://www.instagram.com/_.roshini_.eunoia._",
+      "phone": "7396541146"
     },
     {
       "id": 410,
       "name": "B. Sai Lokesh",
       "designation": "Joint Secretary 2",
       "image": "/stepcone/Assets/about_info/council/lokesh.webp",
-      "instagram": "https://www.instagram.com/mr.sailokesh"
+      "instagram": "https://www.instagram.com/mr.sailokesh",
+      "phone": "8074347599"
     },
     {
       "id": 411,
