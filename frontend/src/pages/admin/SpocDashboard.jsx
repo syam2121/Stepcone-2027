@@ -49,6 +49,7 @@ const SpocDashboard = () => {
     const [coordMailEvent, setCoordMailEvent] = useState('');
     const [deptEvents, setDeptEvents] = useState([]);
     const [rows, setRows] = useState(null);
+    const [crossDeptRows, setCrossDeptRows] = useState([]);
 
     // Overview filters
     const [ovSearch, setOvSearch] = useState('');
@@ -86,6 +87,7 @@ const SpocDashboard = () => {
         setSession(null);
         setDeptEvents([]);
         setRows(null);
+        setCrossDeptRows([]);
     }, []);
 
     const loadData = useCallback(() => {
@@ -96,6 +98,7 @@ const SpocDashboard = () => {
                     const evs = Array.isArray(res.data.events) ? res.data.events : [];
                     setDeptEvents(evs);
                     setRows(Array.isArray(res.data.rows) ? res.data.rows : []);
+                    setCrossDeptRows(Array.isArray(res.data.cross_dept_rows) ? res.data.cross_dept_rows : []);
                     if (evs.length && !editEventName) {
                         setEditEventName(evs[0].name);
                     }
@@ -216,28 +219,56 @@ const SpocDashboard = () => {
         });
     }, [deptEvents, ovCat, ovSearch]);
 
+    const crossDeptEvents = useMemo(() => {
+        const map = new Map();
+        crossDeptRows.forEach((r) => {
+            const nm = String(r.Eventname || '').trim();
+            if (!nm) return;
+            if (!map.has(nm)) map.set(nm, { name: nm, dept: r.event_dept || 'OTHER', count: 0 });
+            map.get(nm).count += 1;
+        });
+        return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }, [crossDeptRows]);
+
+    const otherDeptNamesSet = useMemo(
+        () => new Set(crossDeptEvents.map((e) => e.name)),
+        [crossDeptEvents]
+    );
+
+    const activeSourceRows = useMemo(() => {
+        if (eventFilter === 'OTHER_DEPT') return crossDeptRows;
+        if (eventFilter === 'ALL_INCL_OTHER') return [...(rows || []), ...crossDeptRows];
+        if (otherDeptNamesSet.has(eventFilter)) return crossDeptRows;
+        return rows || [];
+    }, [eventFilter, rows, crossDeptRows, otherDeptNamesSet]);
+
     const branchesAvailable = useMemo(() => {
         const s = new Set();
         if (session?.dept === 'CSE/IT/AI&ML/AI&DS') {
             ['CSE', 'IT', 'AI&ML', 'AI&DS'].forEach((b) => s.add(b));
         }
-        (rows || []).forEach((r) => {
+        [...(rows || []), ...crossDeptRows].forEach((r) => {
             const nb = normalizeBranch(r.Branch);
             if (nb && nb !== 'UNKNOWN') s.add(nb);
         });
         return [...s].sort();
-    }, [rows, session?.dept]);
+    }, [rows, crossDeptRows, session?.dept]);
 
     const termsAvailable = useMemo(() => {
         const s = new Set();
-        (rows || []).forEach((r) => { if (r.Term) s.add(String(r.Term).trim()); });
+        [...(rows || []), ...crossDeptRows].forEach((r) => { if (r.Term) s.add(String(r.Term).trim()); });
         return [...s].sort();
-    }, [rows]);
+    }, [rows, crossDeptRows]);
 
     const filteredRows = useMemo(() => {
         const needle = q.trim().toLowerCase();
-        return (rows || []).filter((r) => {
-            if (eventFilter !== 'ALL' && r.Eventname !== eventFilter) return false;
+        return activeSourceRows.filter((r) => {
+            if (
+                eventFilter !== 'ALL' &&
+                eventFilter !== 'OTHER_DEPT' &&
+                eventFilter !== 'ALL_INCL_OTHER' &&
+                r.Eventname !== eventFilter
+            ) return false;
             if (branchFilter !== 'ALL' && normalizeBranch(r.Branch) !== branchFilter) return false;
             if (termFilter !== 'ALL' && String(r.Term || '').trim() !== termFilter) return false;
             if (genderFilter !== 'ALL') {
@@ -251,7 +282,7 @@ const SpocDashboard = () => {
             if (!needle) return true;
             return Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(needle));
         });
-    }, [rows, eventFilter, branchFilter, termFilter, genderFilter, typeFilter, attFilter, q]);
+    }, [activeSourceRows, eventFilter, branchFilter, termFilter, genderFilter, typeFilter, attFilter, q]);
 
     const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(filteredRows.length / pageSize));
     const pagedRows = useMemo(() => {
@@ -343,9 +374,9 @@ const SpocDashboard = () => {
         });
         const evNames = Array.from(byEv.keys()).sort((a, b) => a.localeCompare(b));
         if (!evNames.length) return;
-        const cols = ['S.No', 'Event Name', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
+        const cols = ['S.No', 'Event Name', 'Event Dept', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
         const mapRow = (r, i) => [
-            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
+            i + 1, r.Eventname, r.is_other_dept ? (r.event_dept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : (r.event_dept || 'Other')) : (session?.dept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : (session?.dept || 'Own Dept')), r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
             /^FREEWS-/i.test(String(r.TransId || ''))
                 ? `${r.College || 'External'} - External Free Promotion`
                 : r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
@@ -397,9 +428,9 @@ const SpocDashboard = () => {
     };
 
     const downloadRegsExcel = () => {
-        const cols = ['S.No', 'Event Name', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
+        const cols = ['S.No', 'Event Name', 'Event Dept', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College / Type', 'Branch', 'Term', 'Amount', 'Attendance'];
         const data = filteredRows.map((r, i) => [
-            i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
+            i + 1, r.Eventname, r.is_other_dept ? (r.event_dept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : (r.event_dept || 'Other')) : (session?.dept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : (session?.dept || 'Own Dept')), r.teamId, r.Teamname, r.name, r.email, r.mobile || '',
             /^FREEWS-/i.test(String(r.TransId || ''))
                 ? `${r.College || 'External'} - External Free Promotion`
                 : r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT'),
@@ -407,7 +438,13 @@ const SpocDashboard = () => {
             /^FREEWS-/i.test(String(r.TransId || '')) ? '0 (Free - General Pass)' : r.amount || '0',
             Number(r.attended) === 1 ? 'Present' : 'Absent',
         ]);
-        const label = eventFilter === 'ALL' ? (session?.dept || 'Department') : eventFilter;
+        const label = eventFilter === 'ALL'
+            ? (session?.dept || 'Department')
+            : eventFilter === 'OTHER_DEPT'
+                ? `${session?.dept || 'Department'}_Other_Dept_Events`
+                : eventFilter === 'ALL_INCL_OTHER'
+                    ? `${session?.dept || 'Department'}_All_Incl_Other_Depts`
+                    : eventFilter;
         exportExcelSheet({
             title: `${label} — Registrations`,
             columns: cols,
@@ -418,7 +455,13 @@ const SpocDashboard = () => {
     };
 
     const downloadRegsPdf = () => {
-        const label = eventFilter === 'ALL' ? `${scopeTitle} — All Registrations` : `${eventFilter} — Attendance & Registrations`;
+        const label = eventFilter === 'ALL'
+            ? `${scopeTitle} — All Department Event Registrations`
+            : eventFilter === 'OTHER_DEPT'
+                ? `${scopeTitle} — Our Students in Other Department Events`
+                : eventFilter === 'ALL_INCL_OTHER'
+                    ? `${scopeTitle} — All Registrations (Dept + Other Dept Events)`
+                    : `${eventFilter} — Attendance & Registrations`;
         const cols = ['S.No', 'Event', 'Team ID', 'Team', 'Name', 'Email', 'Mobile', 'College / Branch', 'Attendance'];
         const data = filteredRows.map((r, i) => [
             i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '—',
@@ -672,7 +715,21 @@ const SpocDashboard = () => {
                     <div className="cd-kpi">
                         <p className="cd-kpi-label">Total Participants</p>
                         <p className="cd-kpi-val">{totals.totalParticipants}</p>
-                        <p className="cd-kpi-sub">{totals.internal} Internal · {totals.external} External</p>
+                        <p className="cd-kpi-sub">
+                            {totals.internal} Internal · {totals.external} External
+                            {crossDeptRows.length > 0 && (
+                                <>
+                                    {' · '}
+                                    <button
+                                        type="button"
+                                        onClick={() => { setEventFilter('OTHER_DEPT'); setPage(1); setTab('registrations'); }}
+                                        style={{ background: 'none', border: 0, padding: 0, color: 'var(--ap-accent, #38bdf8)', cursor: 'pointer', font: 'inherit', fontWeight: 700, textDecoration: 'underline' }}
+                                    >
+                                        +{crossDeptRows.length} in other depts
+                                    </button>
+                                </>
+                            )}
+                        </p>
                     </div>
                     <div className="cd-kpi">
                         <p className="cd-kpi-label">Attendance Present</p>
@@ -798,7 +855,20 @@ const SpocDashboard = () => {
                                     Event
                                     <select id="spoc-ev-filter" name="eventFilter" value={eventFilter} onChange={(e) => { setEventFilter(e.target.value); setPage(1); }}>
                                         <option value="ALL">All Department Events ({deptEvents.length})</option>
-                                        {deptEvents.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
+                                        <option value="OTHER_DEPT">Other Dept Events — Our Students ({crossDeptRows.length})</option>
+                                        <option value="ALL_INCL_OTHER">All (Dept + Other Depts) ({(rows || []).length + crossDeptRows.length})</option>
+                                        <optgroup label="Our Department Events">
+                                            {deptEvents.map((e) => <option key={e.name} value={e.name}>{e.name}</option>)}
+                                        </optgroup>
+                                        {crossDeptEvents.length > 0 && (
+                                            <optgroup label="Other Dept Events (Our Students)">
+                                                {crossDeptEvents.map((e) => (
+                                                    <option key={`other-${e.name}`} value={e.name}>
+                                                        {e.name} ({e.dept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : e.dept} · {e.count})
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        )}
                                     </select>
                                 </label>
                                 <label htmlFor="spoc-branch-filter" style={{ marginTop: 0 }}>
@@ -869,7 +939,9 @@ const SpocDashboard = () => {
                                         Download PDF
                                     </button>
                                     <button type="button" className="cd-btn cd-btn--ghost"
-                                        onClick={() => toggleAttendance(filteredRows.map((r) => r.id), true)} disabled={!filteredRows.length || attBusy}>
+                                        onClick={() => toggleAttendance(filteredRows.filter((r) => !r.is_other_dept).map((r) => r.id), true)}
+                                        disabled={!filteredRows.some((r) => !r.is_other_dept) || attBusy}
+                                        title="Marks attendance only for your own department's events">
                                         Mark Shown Present
                                     </button>
                                 </div>
@@ -894,13 +966,24 @@ const SpocDashboard = () => {
                                         {groupedTeams.length === 0 ? (
                                             <tr><td colSpan="8" className="cd-empty">{rows === null ? 'Loading…' : 'No matching teams yet.'}</td></tr>
                                         ) : groupedTeams.map((t) => {
+                                            const isOther = t.members.some((m) => Boolean(m.is_other_dept));
+                                            const hostDept = t.members.find((m) => m.event_dept)?.event_dept || 'OTHER';
                                             const presentCount = t.members.filter((m) => Number(m.attended) === 1).length;
                                             const allPresent = t.members.length > 0 && presentCount === t.members.length;
                                             return (
                                                 <tr key={`${t.Eventname}-${t.teamId}-${t.Teamname}`}>
                                                     <td><code>{t.teamId}</code></td>
                                                     <td><strong>{t.Teamname}</strong></td>
-                                                    <td className="cd-wrap">{t.Eventname}</td>
+                                                    <td className="cd-wrap">
+                                                        {t.Eventname}
+                                                        {isOther && (
+                                                            <div style={{ marginTop: 3 }}>
+                                                                <span className="cd-badge cd-badge--pending" style={{ fontSize: '.7rem' }}>
+                                                                    Other Dept · {hostDept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : hostDept}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </td>
                                                     <td>{t.College} ({t.Affiliated})</td>
                                                     <td>{t.members.length}</td>
                                                     <td><span className={`cd-badge ${allPresent ? 'cd-badge--ok' : 'cd-badge--pending'}`}>{presentCount}/{t.members.length}</span></td>
@@ -917,10 +1000,14 @@ const SpocDashboard = () => {
                                                         ))}
                                                     </td>
                                                     <td className="cd-row-actions">
-                                                        <button type="button" className={allPresent ? 'cd-yes' : ''} disabled={attBusy}
-                                                            onClick={() => toggleAttendance(t.members.map((m) => m.id), !allPresent)}>
-                                                            {allPresent ? 'Present ✓' : 'Mark Team'}
-                                                        </button>
+                                                        {isOther ? (
+                                                            <span className="cd-badge" style={{ fontSize: '.72rem' }}>Host Dept Check-In</span>
+                                                        ) : (
+                                                            <button type="button" className={allPresent ? 'cd-yes' : ''} disabled={attBusy}
+                                                                onClick={() => toggleAttendance(t.members.map((m) => m.id), !allPresent)}>
+                                                                {allPresent ? 'Present ✓' : 'Mark Team'}
+                                                            </button>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             );
@@ -934,12 +1021,22 @@ const SpocDashboard = () => {
                                         {pagedRows.length === 0 ? (
                                             <tr><td colSpan="8" className="cd-empty">{rows === null ? 'Loading…' : 'No matching registrations yet.'}</td></tr>
                                         ) : pagedRows.map((r, i) => {
+                                            const isOther = Boolean(r.is_other_dept);
                                             const present = Number(r.attended) === 1;
                                             const rowNum = pageSize === 0 ? i + 1 : (Math.min(page, totalPages) - 1) * pageSize + i + 1;
                                             return (
-                                                <tr key={`${r.teamId}-${r.email}-${i}`}>
+                                                <tr key={`${isOther ? 'other-' : ''}${r.teamId}-${r.email}-${i}`}>
                                                     <td>{rowNum}</td>
-                                                    <td className="cd-wrap">{r.Eventname}</td>
+                                                    <td className="cd-wrap">
+                                                        {r.Eventname}
+                                                        {isOther && (
+                                                            <div style={{ marginTop: 3 }}>
+                                                                <span className="cd-badge cd-badge--pending" style={{ fontSize: '.7rem' }}>
+                                                                    Other Dept · {r.event_dept === 'CSE/IT/AI&ML/AI&DS' ? 'CSE Allied' : (r.event_dept || 'OTHER')}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </td>
                                                     <td>
                                                         <strong>{r.Teamname || 'Individual'}</strong>
                                                         {r.teamId && <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>ID: {r.teamId}</div>}
@@ -956,10 +1053,14 @@ const SpocDashboard = () => {
                                                     <td>{r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT')}</td>
                                                     <td>{r.Branch || '—'} / {r.Term || '—'}</td>
                                                     <td className="cd-row-actions">
-                                                        <button type="button" className={present ? 'cd-yes' : ''} disabled={attBusy}
-                                                            onClick={() => toggleAttendance([r.id], !present)}>
-                                                            {present ? 'Present ✓' : 'Mark Present'}
-                                                        </button>
+                                                        {isOther ? (
+                                                            <span className="cd-badge" style={{ fontSize: '.72rem' }}>Host Dept Check-In</span>
+                                                        ) : (
+                                                            <button type="button" className={present ? 'cd-yes' : ''} disabled={attBusy}
+                                                                onClick={() => toggleAttendance([r.id], !present)}>
+                                                                {present ? 'Present ✓' : 'Mark Present'}
+                                                            </button>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             );

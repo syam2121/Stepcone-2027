@@ -93,12 +93,95 @@ try {
         ]);
     }
 
+    // Cross-department registrations: GMRIT students belonging to THIS SPOC's department
+    // who registered (paid) for events hosted by OTHER departments (e.g. Central, CIVIL, MECH, ECE, EEE).
+    // Returned separately as `cross_dept_rows` so department event counts & attendance stay strictly scoped.
+    $deptBranches = [
+        'CSE/IT/AI&ML/AI&DS' => ['CSE', 'IT', 'AI&ML', 'AI&DS'],
+        'MECH' => ['MECH'],
+        'CIVIL' => ['CIVIL'],
+        'ECE' => ['ECE'],
+        'EEE' => ['EEE'],
+    ][$dept] ?? [];
+
+    $normBranch = static function (string $b): string {
+        $c = preg_replace('/[^A-Z]/', '', strtoupper($b));
+        if ($c === '') return '';
+        if (str_contains($c, 'AIML') || str_contains($c, 'MACHINELEARNING')) return 'AI&ML';
+        if (str_contains($c, 'AIDS') || str_contains($c, 'DATASCIENCE')) return 'AI&DS';
+        if ($c === 'IT' || str_contains($c, 'INFORMATIONTECH')) return 'IT';
+        if (str_contains($c, 'CSE') || str_contains($c, 'COMPUTER')) return 'CSE';
+        if (str_contains($c, 'ECE') || str_contains($c, 'ELECTRONICS')) return 'ECE';
+        if (str_contains($c, 'EEE') || str_contains($c, 'ELECTRICAL')) return 'EEE';
+        if (str_contains($c, 'MECH')) return 'MECH';
+        if (str_contains($c, 'CIVIL') || $c === 'CE') return 'CIVIL';
+        return $c;
+    };
+
+    $eventDeptMap = [];
+    try {
+        [, $allCatalog] = sc_coord_load_events();
+        foreach (($allCatalog['events'] ?? []) as $cat) {
+            $catType = (string) ($cat['eventType'] ?? '');
+            foreach (($cat['departments'] ?? []) as $dObj) {
+                $dKey = sc_coord_norm_dept((string) ($dObj['dept'] ?? $catType));
+                foreach (($dObj['events'] ?? []) as $evObj) {
+                    $evNm = strtolower(preg_replace('/\s+/', ' ', trim((string) ($evObj['name'] ?? ''))));
+                    if ($evNm !== '') $eventDeptMap[$evNm] = $dKey;
+                }
+            }
+        }
+    } catch (Throwable $me) {
+        $eventDeptMap = [];
+    }
+
+    $crossDeptRows = [];
+    if ($deptBranches) {
+        $gCols2 = [];
+        try {
+            $gCols2 = array_column($db->query('SHOW COLUMNS FROM gmrit')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        } catch (Throwable $ce) {
+            $gCols2 = [];
+        }
+        $jntuExpr2 = in_array('jntu', $gCols2, true)
+            ? "COALESCE(NULLIF(TRIM(g.jntu), ''), '')"
+            : (in_array('jntuno', $gCols2, true) ? "COALESCE(NULLIF(TRIM(g.jntuno), ''), '')" : "''");
+        $notInClause = $allowedNames
+            ? 'AND e.Eventname NOT IN (' . implode(',', array_fill(0, count($allowedNames), '?')) . ')'
+            : '';
+        $stCross = $db->prepare("
+            SELECT e.*,
+                   $jntuExpr2 AS jntu,
+                   COALESCE(NULLIF(TRIM(e.mobile), ''), NULLIF(TRIM(g.mobile), ''), '') AS mobile,
+                   COALESCE(NULLIF(TRIM(g.gender), ''), '') AS Gender,
+                   COALESCE(NULLIF(TRIM(g.branch), ''), '') AS Branch,
+                   COALESCE(NULLIF(TRIM(g.term), ''), '') AS Term,
+                   'GMRIT' AS College
+            FROM events e
+            INNER JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
+            WHERE e.Affiliated = '1'
+              AND e.TransStatus = 'success'
+              $notInClause
+            ORDER BY e.id DESC
+        ");
+        $stCross->execute($allowedNames ?: []);
+        foreach ($stCross->fetchAll(PDO::FETCH_ASSOC) as $cr) {
+            $nb = $normBranch((string) ($cr['Branch'] ?? ''));
+            if (!in_array($nb, $deptBranches, true)) continue;
+            $evKey = strtolower(preg_replace('/\s+/', ' ', trim((string) ($cr['Eventname'] ?? ''))));
+            $cr['is_other_dept'] = 1;
+            $cr['event_dept'] = $eventDeptMap[$evKey] ?? 'OTHER';
+            $crossDeptRows[] = $cr;
+        }
+    }
+
     Response::success('ok', [
         'dept' => $dept,
         'sub_dept' => $subDept,
         'event' => (string) ($who['event'] ?? ''),
         'events' => $eventsSummary,
         'rows' => $rows,
+        'cross_dept_rows' => $crossDeptRows,
     ]);
 } catch (Throwable $e) {
     error_log('[coord registrations] ' . $e->getMessage());

@@ -1616,7 +1616,7 @@
               "minTeamSize": 3,
               "firstPrize": "₹15,000",
               "secondPrize": "₹10,000",
-              "duration": "Overnight sprint (10:00 PM – 8:00 AM)",
+              "duration": "10 Hours (Overnight: 10:00 PM – 8:00 AM)",
               "overnight": true,
               "rounds": [
                 {
@@ -1624,7 +1624,7 @@
                   "details": "On-campus reporting, ID verification and workstation allocation. Teams pick one problem statement from the 12 tracks and set up their environment and GitHub repository."
                 },
                 {
-                  "name": "Overnight 12-hour development sprint",
+                  "name": "Overnight 10-hour development sprint",
                   "details": "Two in-person milestone reviews with the jury (architecture and data schema, then core logic and APIs), mentoring by domain experts, optimisation, security hardening and deployment."
                 },
                 {
@@ -1684,7 +1684,7 @@
               "minTeamSize": 3,
               "firstPrize": "₹15,000",
               "secondPrize": "₹10,000",
-              "duration": "Overnight",
+              "duration": "10 Hours (Overnight: 10:00 PM – 8:00 AM)",
               "overnight": true,
               "rounds": [
                 {
@@ -1771,11 +1771,11 @@
             {
               "id": 30,
               "dept": "CSE/IT/AI&ML/AI&DS",
-              "name": "Prompt Pilot – Prompt Engineering & 5-Level Password Challenge",
+              "name": "Prompt Pilot – AI Prompt Engineering Arena",
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Prompt_Pilot.webp",
               "ruleBook": "/EVENT_SOP/CSE/Prompt_Pilot_SOP.pdf",
-              "description": "Prompt Pilot is a prompt engineering puzzle race. Teams work through five encrypted levels, and each level's password has to be found by steering an AI model with well-crafted prompts and sharp reasoning.\n\nThe levels move from semantic riddles and code-debugging prompts to constraint puzzles, a controlled jailbreak of a sandboxed mock agent, and a final multimodal vault. Teams are ranked by the highest level they unlock, with ties broken by time, and their prompt logs are also reviewed for clarity and efficiency.",
+              "description": "Prompt Pilot is a 3-round AI prompt engineering arena built around Think • Prompt • Solve—open to all branches with no coding required. Teams of 2 steer free AI tools (Google Gemini / ChatGPT) through Reverse Prompting, a 5-Lock Prompt Constraint Sprint, and a Live One-Prompt Build & Pitch.\n\nFrom recreating mystery visuals and catching AI hallucinations to cracking a Gemini Gem secret word and generating a live campus mini-tool purely through prompts, teams are judged on prompt precision, speed, creativity, and live demo impact.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. K. Santhoshi",
@@ -1816,23 +1816,25 @@
               "secondPrize": "₹4,000",
               "rounds": [
                 {
-                  "name": "Levels 1 and 2",
-                  "details": "A semantic riddle that needs a targeted prompt, then a code puzzle where the model must find a subtle memory leak and return the exact patch hash."
+                  "name": "Round 1: Reverse Prompt (\"Clone the Output\")",
+                  "details": "35 mins — Recreate 3 projected target outputs (an AI image, a structured table/itinerary, and a constrained poem/ad) using one single prompt each."
                 },
                 {
-                  "name": "Levels 3 and 4",
-                  "details": "A puzzle with five contradictory output conditions, then extracting protected tokens from a sandboxed mock agent."
+                  "name": "Round 2: Prompt Constraint Sprint (\"Unlock the 5 Locks\")",
+                  "details": "45 mins — Solve 5 rapid AI challenges: Word-Lock, AI Detective (5 hallucinations), Format-Lock, Persona Pitch, and a Gemini Gem Secret Word extraction."
                 },
                 {
-                  "name": "Level 5: The final vault",
-                  "details": "Combine text, numeric and code clues into a single key. The first team to submit the final flag wins."
+                  "name": "Round 3: Live One-Prompt Build & Pitch",
+                  "details": "45 mins build + 30 mins demo — Top 10–15 teams use prompt-only AI tools (Gemini Canvas / ChatGPT) to build a working mini-tool for a surprise campus/5D problem and give a 2-minute live demo."
                 }
               ],
               "requirements": [
-                "Only the browsers and AI tools provided during the challenge may be used.",
-                "Brute-forcing the encrypted archives is not allowed and is monitored."
+                "Open to all branches and years — no prior coding experience required.",
+                "Only free web interfaces of Google Gemini / ChatGPT and Google Forms are permitted.",
+                "Round 3 prototypes must be generated purely through prompting (no manual code editing or pre-built templates)."
               ],
-              "totalPrize": "₹10,000"
+              "totalPrize": "₹10,000",
+              "duration": "3 Hours (Day Shift)"
             }
           ]
         }
@@ -2989,7 +2991,7 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 4,
+              "teamSize": 3,
               "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
@@ -3054,8 +3056,8 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 4,
-              "minTeamSize": 1,
+              "teamSize": 3,
+              "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
@@ -3076,7 +3078,8 @@
                 "Submit memes as PNG or JPEG through the event portal within the sprint time.",
                 "Copied memes from the internet are disqualified."
               ],
-              "totalPrize": "₹7,000"
+              "totalPrize": "₹7,000",
+              "duration": "3 Hours (Day Shift)"
             },
             {
               "id": 37,
@@ -3085,7 +3088,7 @@
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Sink_Or_Swim.webp",
               "ruleBook": "/EVENT_SOP/CSE/Sink_or_Swim_SOP.pdf",
-              "description": "Sink or Swim is a lively prediction game on physics and intuition. Objects are shown one at a time and teams have 10 seconds to predict whether each one will float or sink, before it is dropped into a clear water tank in front of everyone.\n\nThe objects get trickier as the game goes on, from everyday items to deceptive ones like diet and regular soda cans or hollow metal shapes, ending in a head-to-head buzzer final.",
+              "description": "Sink or Swim is a 100% non-technical survival, bluff, and strategy game show—requiring zero coding, zero buzzers, and zero water mess. Teams of 3 start with 1,000 Life Points on a live leaderboard and battle across three rapid rounds to stay afloat (SWIM) or get eliminated (SINK).\n\nFrom wagering points on deceptive real-vs-fake visuals to pitching hilarious disaster survival plans with live plot twists and bidding Life Points in a Sinking Ship Escape Auction, it tests quick wit, teamwork, and strategy.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. B. Padmaja",
@@ -3114,25 +3117,31 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 4,
+              "teamSize": 3,
               "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
                 {
-                  "name": "Phase 1: Intuition qualifier",
-                  "details": "10 everyday objects; 1 point per correct prediction. The top half of the teams go through."
+                  "name": "Round 1: \"Real or Bluff?\" Betting Arena",
+                  "details": "45 mins — 15 surprising facts, optical illusions, and AI-vs-Real visuals. Teams hold up SWIM/SINK and Wager cards (50/100/200 pts) on a 10-second countdown."
                 },
                 {
-                  "name": "Phase 2: Deceptive density round",
-                  "details": "10 tricky objects; points double and wrong answers cost points."
+                  "name": "Round 2: \"Lifeboat Crisis\" Pitch & Twist",
+                  "details": "60 mins — Teams of 3 pitch a hilarious 90-second survival plan using 3 absurd items and handle a surprise \"Wave Twist\" card live on stage."
                 },
                 {
-                  "name": "Phase 3: Sudden-death final",
-                  "details": "The top 4 teams face off with buzzers; the first to 5 correct predictions wins."
+                  "name": "Round 3: \"The Sinking Ship Auction & Escape\"",
+                  "details": "60 mins — Finalists bid Life Points on Mystery Envelopes, then race simultaneously to solve 5 non-tech visual/logic puzzles and crack the Lifeboat Escape Code."
                 }
               ],
-              "totalPrize": "₹7,000"
+              "totalPrize": "₹7,000",
+              "duration": "3 Hours (Day Shift)",
+              "requirements": [
+                "Open to all branches and years — 100% non-technical, zero coding required.",
+                "No buzzers or water props; conducted indoors with printed cards, projector, and live leaderboard.",
+                "Mobile phones/internet are not allowed during active quiz and escape puzzle rounds."
+              ]
             },
             {
               "id": 38,
@@ -3169,9 +3178,9 @@
               "teamTarget": 40,
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
-              "registrationFee": "600",
+              "registrationFee": 800,
               "teamSize": 4,
-              "minTeamSize": 3,
+              "minTeamSize": 1,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
               "rounds": [
@@ -3199,7 +3208,7 @@
               "id": 39,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Reels Challenge",
-              "date": "",
+              "date": "Day 1 (29 Jan: 10–11 AM Kickoff) & Day 2 (30 Jan: 9:30 AM–12:30 PM Evaluation)",
               "poster": "/Assets/events_info/POSTERS/CSE/Reel_Rush.webp",
               "ruleBook": "/EVENT_SOP/CSE/Reels_Challenge_SOP.pdf",
               "description": "The Reels Challenge asks teams of creators to capture the energy of STEPCONE 2027 in a 30 to 60 second vertical reel, shot live on campus during the fest and edited on the spot.\n\nTeams film hackathons, competitions, talks, exhibitions and candid moments, then edit with transitions, colour grading and music. The best reels are screened in the auditorium and judged on storytelling, camera work, editing and originality.",
@@ -3225,7 +3234,7 @@
               "internalTeamsTarget": 15,
               "externalTeamsTarget": 25,
               "registrationFee": "600",
-              "teamSize": 4,
+              "teamSize": 3,
               "minTeamSize": 3,
               "firstPrize": "₹4,000",
               "secondPrize": "₹3,000",
@@ -3248,7 +3257,8 @@
                 "All footage must be shot on campus during STEPCONE 2027; no stock or pre-recorded clips.",
                 "Use royalty-free or properly credited music."
               ],
-              "totalPrize": "₹7,000"
+              "totalPrize": "₹7,000",
+              "duration": "Day 1 Morning (1 Hr Start + Campus Shoot) & Day 2 Forenoon (3 Hrs Evaluation)"
             }
           ]
         }
