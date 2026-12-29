@@ -1,1 +1,0 @@
-const t=e=>/person|participant|member|head|candidate/i.test(String(e&&e.feeUnit||"")),a=(e,i)=>{const r=Number(e&&e.registrationFee);return Number.isFinite(r)?t(e)?r*Math.max(1,Number(i)||1):r:e&&e.registrationFee};export{t as i,a as t};

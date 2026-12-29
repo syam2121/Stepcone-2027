@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 // Keeps an admin / SPOC panel current without pressing "Refresh": calls `reload` when the tab or window comes back
 // into view (e.g. after testing a payment in another tab) and every `everyMs` while the panel is visible.
 // Skips while offline or hidden, and never runs two reloads at once.
-export default function useLiveRefresh(reload, { everyMs = 30000, enabled = true } = {}) {
+export default function useLiveRefresh(reload, { everyMs = 60000, enabled = true } = {}) {
   const ref = useRef(reload);
   ref.current = reload;
 

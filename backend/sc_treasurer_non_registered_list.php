@@ -54,28 +54,28 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         }
         $sectionCol = in_array('section', $gmritCols, true) ? 'section' : "'' AS section";
 
-        // Get non-registered students details
+        // Get non-registered students details (NOT EXISTS avoids slow O(N*M) NOT IN scans and NULL pitfalls)
         if ($eventName === 'Global') {
-            // Check if student has registered for ANY event
             $query = "
                 SELECT username, $jntuCol, branch, term, $sectionCol, mobile, email, gender
-                FROM gmrit 
-                WHERE email NOT IN (
-                    SELECT email FROM events 
-                    WHERE TransStatus = 'success'
-                    AND email IS NOT NULL AND email != ''
+                FROM gmrit g
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM events e
+                    WHERE e.email = g.email
+                      AND e.TransStatus = 'success'
+                      AND e.email IS NOT NULL AND e.email != ''
                 )
             ";
         } else {
-            // Check specific event in events table
             $query = "
                 SELECT username, $jntuCol, branch, term, $sectionCol, mobile, email, gender
-                FROM gmrit 
-                WHERE email NOT IN (
-                    SELECT email FROM events 
-                    WHERE Eventname = :event 
-                    AND TransStatus = 'success'
-                    AND (Affiliated = '1' OR Affiliated = 1)
+                FROM gmrit g
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM events e
+                    WHERE e.email = g.email
+                      AND e.Eventname = :event
+                      AND e.TransStatus = 'success'
+                      AND (e.Affiliated = '1' OR e.Affiliated = 1)
                 )
             ";
         }

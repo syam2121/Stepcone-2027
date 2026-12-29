@@ -19,9 +19,45 @@ export default defineConfig({
     emptyOutDir: true,
     assetsDir: 'bundle',
     target: 'es2019',
+    // Never preload Admin Portal, Excel exporter, or full events JSON on public Home load
+    modulePreload: {
+      resolveDependencies(_filename, deps) {
+        return deps.filter((d) => !/(^|\/)(admin|xlsx|events-data)-/.test(d));
+      },
+    },
     rollupOptions: {
       output: {
-        manualChunks: { react: ['react', 'react-dom', 'react-router-dom'] },
+        // Group small Home & vendor modules so HTTP/1.1 servers download in ~1-2 waves instead of 8+ waves
+        experimentalMinChunkSize: 15000,
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('xlsx')) return 'xlsx';
+            if (id.includes('react-dom') || id.includes('react-router') || /node_modules[\\/]react[\\/]/.test(id)) return 'react';
+            if (id.includes('axios')) return 'react';
+            return 'vendor';
+          }
+          if (id.includes('public/Assets/events.json')) return 'events-data';
+          if (
+            id.includes('src/Components/ThemeSwitch')
+            || id.includes('src/Components/AnnouncementBar')
+            || id.includes('src/utils/announcements')
+          ) {
+            return 'shared';
+          }
+          if (id.includes('src/pages/admin/')) return 'admin';
+          if (
+            id.includes('src/pages/MainPage')
+            || id.includes('src/old/')
+            || id.includes('src/Components/Navbar')
+            || id.includes('src/Components/Footer')
+            || id.includes('src/Components/Faq')
+            || id.includes('src/Components/MediaPartner')
+            || id.includes('src/Components/StudentBodies_pg4')
+          ) {
+            return 'home';
+          }
+          return undefined;
+        },
       },
     },
   },

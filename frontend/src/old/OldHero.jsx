@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./old-hero.css";
 import "./old-hero-base.css";
 import stepconeImg from '/Assets/STEPCONE[1].webp';
 import InfinityHero from './InfinityHero.jsx';
-import eventsData from '../../public/Assets/events.json';
+import { getAvailabilityMap, useContentVersion } from '../utils/contentOverride.js';
 
 const REGISTER_PATH = '/events?view=all';
 
@@ -32,12 +32,10 @@ const WORD = 'STEPCONE';
 
 const StartingPage = () => {
     const go = useAfterIntro();
-    // counted from the live events data, so it stays right when events are added in the content editor
-    const eventCount = useMemo(
-        () => (eventsData?.events || []).reduce(
-            (n, cat) => n + (cat.departments || []).reduce((m, d) => m + (d.events || []).length, 0), 0),
-        [],
-    );
+    useContentVersion();
+    // Derived from the lightweight 1.5 KB availability map already fetched on load (avoids downloading 131 KB events.json on Home)
+    const liveCount = Object.keys(getAvailabilityMap() || {}).length;
+    const eventCount = liveCount > 0 ? liveCount : 44;
 
     return (
         <div className="position">

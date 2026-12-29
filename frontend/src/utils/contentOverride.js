@@ -7,6 +7,8 @@ const BASE_PREFIX = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const ENDPOINT = `${BASE_PREFIX}stepcone_backend/content_public.php`;
 const AVAILABILITY_ENDPOINT = `${BASE_PREFIX}stepcone_backend/event_availability.php`;
 const CACHE_KEY = 'sc-content-cache-v1';
+const FETCH_TS_KEY = 'sc-content-ts-v1';
+const MIN_REFRESH_MS = 60000;
 
 const SOURCES = {
   events: { load: () => import('../../public/Assets/events.json'), valid: (v) => Array.isArray(v?.events) },
@@ -61,6 +63,8 @@ export function hydrateCachedOverrides() {
         availabilityMap = parsed.availability;
       }
     }
+    const ts = Number(sessionStorage.getItem(FETCH_TS_KEY) || 0);
+    if (Number.isFinite(ts) && ts > 0) lastFetchedAt = ts;
   } catch { /* ignore */ }
   applySiteThemeVars(defaultSiteConfig);
 }
@@ -104,6 +108,7 @@ async function fetchAndApply() {
         siteConfig: defaultSiteConfig,
         availability: availabilityMap,
       }));
+      sessionStorage.setItem(FETCH_TS_KEY, String(Date.now()));
     } catch { /* quota ignored */ }
     emitChange();
   }
@@ -111,7 +116,7 @@ async function fetchAndApply() {
 
 export function refreshContentOverrides(force = false) {
   if (inflight) return inflight;
-  if (!force && Date.now() - lastFetchedAt < 60000) return Promise.resolve();
+  if (!force && lastFetchedAt > 0 && Date.now() - lastFetchedAt < MIN_REFRESH_MS) return Promise.resolve();
   inflight = fetchAndApply()
     .catch(() => {})
     .finally(() => { inflight = null; });

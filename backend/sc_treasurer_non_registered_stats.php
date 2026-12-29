@@ -29,25 +29,30 @@ try {
 
     if ($eventName === 'Global') {
         $query = "
-            SELECT branch, term, COUNT(*) AS count
-            FROM gmrit
-            WHERE email NOT IN (
-                SELECT email FROM events
-                WHERE TransStatus = 'success' AND (Affiliated = '1' OR Affiliated = 1)
+            SELECT g.branch, g.term, COUNT(*) AS count
+            FROM gmrit g
+            WHERE NOT EXISTS (
+                SELECT 1 FROM events e
+                WHERE e.email = g.email
+                  AND e.TransStatus = 'success'
+                  AND (e.Affiliated = '1' OR e.Affiliated = 1)
             )
-            GROUP BY branch, term
+            GROUP BY g.branch, g.term
         ";
         $stmt = $db_conn->prepare($query);
         $stmt->execute();
     } else {
         $query = "
-            SELECT branch, term, COUNT(*) AS count
-            FROM gmrit
-            WHERE email NOT IN (
-                SELECT email FROM events
-                WHERE Eventname = :event AND TransStatus = 'success' AND (Affiliated = '1' OR Affiliated = 1)
+            SELECT g.branch, g.term, COUNT(*) AS count
+            FROM gmrit g
+            WHERE NOT EXISTS (
+                SELECT 1 FROM events e
+                WHERE e.email = g.email
+                  AND e.Eventname = :event
+                  AND e.TransStatus = 'success'
+                  AND (e.Affiliated = '1' OR e.Affiliated = 1)
             )
-            GROUP BY branch, term
+            GROUP BY g.branch, g.term
         ";
         $stmt = $db_conn->prepare($query);
         $stmt->execute([':event' => $eventName]);

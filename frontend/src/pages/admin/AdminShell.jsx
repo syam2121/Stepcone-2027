@@ -64,18 +64,32 @@ export default function AdminShell({
 
   useEffect(() => {
     let alive = true;
+    // Cache sidebar status & badge counts for 60s so switching tabs is instant (no 3-call burst per click)
+    const CACHE_KEY = 'sc-admin-meta-cache-v1';
     const loadMeta = async () => {
       try {
+        const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+        if (cached && Date.now() - Number(cached.ts || 0) < 60000) {
+          if (typeof cached.siteOn === 'boolean') setSiteOn(cached.siteOn);
+          if (typeof cached.treasurerOn === 'boolean') setTrOn(cached.treasurerOn);
+          if (cached.badges) setBadges(cached.badges);
+          return;
+        }
+      } catch { /* ignore */ }
+      try {
         const [st, q, sp] = await Promise.allSettled([
-          axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=status&t=${Date.now()}`),
+          axios.get(`${BASE}stepcone_backend/admin_api/index.php?action=status`),
           axios.post(`${BASE}stepcone_backend/sc_queries_admin.php`, { filter: 'open' }),
           axios.post(`${BASE}stepcone_backend/sc_coordinators.php`, { action: 'list' }),
         ]);
         if (!alive) return;
+        let nextSite = null;
+        let nextTr = true;
         if (st.status === 'fulfilled' && st.value.data?.ok) {
-          setSiteOn(!!st.value.data.site_on);
-          if (typeof st.value.data.treasurer_on === 'boolean') setTrOn(st.value.data.treasurer_on);
-          else setTrOn(true);
+          nextSite = !!st.value.data.site_on;
+          setSiteOn(nextSite);
+          nextTr = typeof st.value.data.treasurer_on === 'boolean' ? st.value.data.treasurer_on : true;
+          setTrOn(nextTr);
         } else {
           setTrOn((prev) => (prev === null ? true : prev));
         }
@@ -87,7 +101,16 @@ export default function AdminShell({
         if (sp.status === 'fulfilled' && Array.isArray(sp.value.data?.coordinators)) {
           pendSpoc = sp.value.data.coordinators.filter((s) => s.status === 'pending').length;
         }
-        setBadges({ queries: openQ, spocs: pendSpoc });
+        const nextBadges = { queries: openQ, spocs: pendSpoc };
+        setBadges(nextBadges);
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            siteOn: nextSite,
+            treasurerOn: nextTr,
+            badges: nextBadges,
+          }));
+        } catch { /* ignore */ }
       } catch {
         /* non-fatal indicator load */
       }
@@ -95,6 +118,7 @@ export default function AdminShell({
     loadMeta();
     const onSync = (e) => {
       if (typeof e?.detail?.treasurer_on === 'boolean') setTrOn(e.detail.treasurer_on);
+      try { sessionStorage.removeItem(CACHE_KEY); } catch { /* ignore */ }
     };
     window.addEventListener('sc-treasurer-switch', onSync);
     return () => {
