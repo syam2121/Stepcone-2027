@@ -1,5 +1,5 @@
 /* Top navigation: logo, a white pill of links, the account button. */
-.nb { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 14px 0; transition: background-color .25s var(--t-ease, ease), box-shadow .25s var(--t-ease, ease), padding .25s var(--t-ease, ease); }
+.nb { position: fixed; top: var(--sc-ann-h, 0px); left: 0; right: 0; z-index: 1000; padding: 14px 0; transition: top .2s ease, background-color .25s var(--t-ease, ease), box-shadow .25s var(--t-ease, ease), padding .25s var(--t-ease, ease); }
 .nb.is-scrolled { background: rgba(255, 255, 255, .92); box-shadow: 0 1px 0 #e2e8f0, 0 8px 24px rgba(15, 23, 42, .05); padding: 10px 0; }
 .nb-in { width: min(1280px, 100%); margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .nb-logo { display: inline-flex; align-items: center; flex: none; }

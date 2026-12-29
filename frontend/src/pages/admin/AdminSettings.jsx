@@ -1121,7 +1121,7 @@ const AdminSettings = ({ focusEvent = '', initialTab = '' }) => {
             </label>
           </div>
           <p className="cd-sub" style={{ margin: '0 0 12px' }}>
-            Appears right below the Home hero banner. Add clickable links (internal like <code>/events?view=all</code> or external <code>https://…</code>), pick Classic Ticker or 3D Perspective Marquee, adjust scroll speed, then press <strong>Save Site Configuration</strong>.
+            Appears pinned at the very top of the Home Page (above the navbar). Add clickable links (internal like <code>/events?view=all</code> or external <code>https://…</code>), pick Classic Ticker or 3D Perspective Marquee, adjust scroll speed, then press <strong>Save Site Configuration</strong>.
           </p>
 
           <div className="cd-grid" style={{ gap: 12, marginBottom: 12 }}>

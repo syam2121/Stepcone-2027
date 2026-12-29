@@ -4,6 +4,7 @@ import AOS from 'aos';
 import 'aos/dist/aos.css';
 
 import Navbar from '../Components/Navbar';
+import AnnouncementBar from '../Components/AnnouncementBar.jsx';
 const MediaPartner = lazy(() => import('../Components/MediaPartner'));
 const StudentBodies_pg4 = lazy(() => import('../Components/StudentBodies_pg4'));
 const Footer = lazy(() => import('../Components/Footer'));
@@ -57,6 +58,7 @@ const MainPage = () => {
           </span>
         </div>
       )}
+      <AnnouncementBar docked="top" />
       <Navbar />
       <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
         <OldTop />

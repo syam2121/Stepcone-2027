@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useContentVersion } from '../utils/contentOverride.js';
 import { getAnnouncementsConfig } from '../utils/announcements.js';
@@ -54,55 +55,91 @@ const AnnouncementItem = ({ item, perspective = false }) => {
   );
 };
 
-// Pure-CSS announcement bar controlled live from Admin > Settings > Home Page Announcement Bar.
+// Pure-CSS announcement bar controlled live from Admin > Settings > Home Marquee & Logos.
 // Supports both the Classic Ticker Bar ('ticker') and a lightweight 3D Perspective Marquee ('perspective').
-const AnnouncementBar = ({ configOverride = null }) => {
+// Pass docked="top" on the Home Page to pin cleanly at the very top above the fixed Navbar.
+const AnnouncementBar = ({ configOverride = null, docked = '' }) => {
   useContentVersion();
+  const barRef = useRef(null);
   const cfg = configOverride || getAnnouncementsConfig();
   const activeItems = (cfg.items || []).filter((it) => it && it.active !== false && String(it.text || '').trim());
+  const visible = Boolean(cfg.enabled && activeItems.length > 0);
+  const isDockedTop = docked === 'top' && !configOverride;
 
-  if (!cfg.enabled || activeItems.length === 0) return null;
+  useEffect(() => {
+    if (!isDockedTop) return undefined;
+    const root = document.documentElement;
+    if (!visible) {
+      root.style.setProperty('--sc-ann-h', '0px');
+      return undefined;
+    }
+    const update = () => {
+      const h = barRef.current ? Math.ceil(barRef.current.getBoundingClientRect().height) : 0;
+      root.style.setProperty('--sc-ann-h', `${h}px`);
+    };
+    update();
+    let ro;
+    if (typeof ResizeObserver !== 'undefined' && barRef.current) {
+      ro = new ResizeObserver(update);
+      ro.observe(barRef.current);
+    }
+    window.addEventListener('resize', update);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.setProperty('--sc-ann-h', '0px');
+    };
+  }, [isDockedTop, visible, cfg.style]);
+
+  if (!visible) return null;
 
   const durationSec = Math.min(80, Math.max(10, Number(cfg.speed) || 32));
+  const dockedCls = isDockedTop ? ' is-docked-top' : '';
 
   if (cfg.style === 'perspective') {
     // Repeat items enough so the tilted ribbon always fills wide screens seamlessly
     const group = activeItems.length >= 3 ? activeItems : [...activeItems, ...activeItems, ...activeItems];
     return (
-      <section className="sc-pm-wrap" aria-label="Latest announcements">
-        <div className="sc-pm-stage">
-          <div className="sc-pm-plane">
-            <div className="sc-pm-track" style={{ animationDuration: `${durationSec}s` }}>
-              <div className="sc-pm-group">
-                {group.map((it, i) => <AnnouncementItem key={`a-${i}`} item={it} perspective />)}
-              </div>
-              <div className="sc-pm-group" aria-hidden="true">
-                {group.map((it, i) => <AnnouncementItem key={`b-${i}`} item={it} perspective />)}
+      <>
+        <section ref={barRef} className={`sc-pm-wrap${dockedCls}`} aria-label="Latest announcements">
+          <div className="sc-pm-stage">
+            <div className="sc-pm-plane">
+              <div className="sc-pm-track" style={{ animationDuration: `${durationSec}s` }}>
+                <div className="sc-pm-group">
+                  {group.map((it, i) => <AnnouncementItem key={`a-${i}`} item={it} perspective />)}
+                </div>
+                <div className="sc-pm-group" aria-hidden="true">
+                  {group.map((it, i) => <AnnouncementItem key={`b-${i}`} item={it} perspective />)}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="sc-pm-fade-x" aria-hidden="true" />
-        <div className="sc-pm-fade-y" aria-hidden="true" />
-      </section>
+          <div className="sc-pm-fade-x" aria-hidden="true" />
+          <div className="sc-pm-fade-y" aria-hidden="true" />
+        </section>
+        {isDockedTop && <div className="sc-ann-spacer" aria-hidden="true" />}
+      </>
     );
   }
 
   // Classic Ticker Bar (black strip, red jagged NEW badge, crisp white text, yellow hover)
   const tickerGroup = activeItems.length >= 2 ? activeItems : [...activeItems, ...activeItems];
   return (
-    <section className="sc-ann-wrap" aria-label="Latest announcements">
-      <div className="sc-ann-viewport">
-        <div className="sc-ann-track" style={{ animationDuration: `${durationSec}s` }}>
-          <div className="sc-ann-group">
-            {tickerGroup.map((it, i) => <AnnouncementItem key={`ta-${i}`} item={it} />)}
-          </div>
-          <div className="sc-ann-group" aria-hidden="true">
-            {tickerGroup.map((it, i) => <AnnouncementItem key={`tb-${i}`} item={it} />)}
+    <>
+      <section ref={barRef} className={`sc-ann-wrap${dockedCls}`} aria-label="Latest announcements">
+        <div className="sc-ann-viewport">
+          <div className="sc-ann-track" style={{ animationDuration: `${durationSec}s` }}>
+            <div className="sc-ann-group">
+              {tickerGroup.map((it, i) => <AnnouncementItem key={`ta-${i}`} item={it} />)}
+            </div>
+            <div className="sc-ann-group" aria-hidden="true">
+              {tickerGroup.map((it, i) => <AnnouncementItem key={`tb-${i}`} item={it} />)}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+      {isDockedTop && <div className="sc-ann-spacer" aria-hidden="true" />}
+    </>
   );
 };
 

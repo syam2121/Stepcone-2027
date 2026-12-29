@@ -1,4 +1,19 @@
 /* Home Page Announcement Bar (Admin-controlled) */
+.sc-ann-wrap.is-docked-top,
+.sc-pm-wrap.is-docked-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  border-top: 0;
+}
+
+.sc-ann-spacer {
+  height: var(--sc-ann-h, 0px);
+  width: 100%;
+  flex-shrink: 0;
+}
 
 /* --- Style 1: Classic Ticker Bar (default) --- */
 .sc-ann-wrap {
