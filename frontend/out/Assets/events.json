@@ -10,7 +10,7 @@
               "id": 40,
               "dept": "CENTRAL",
               "name": "GPL Auction (GMRITDU Premier League)",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CENTRAL/GPL_Auction.webp",
               "ruleBook": "/EVENT_SOP/CENTRAL/GPL_Auction_SOP.pdf",
               "description": "GPL Auction is a cricket-strategy event with a live IPL-style virtual player auction. Participants register in pairs and progress through three rounds to decide the Champion and the Runner-Up.\n\nA cricket knowledge qualifier comes first, then randomly formed four-member teams take on timed cricket guessing challenges, and the top 13 teams build their squads in the live auction. Winners and runners-up receive cash prizes and certificates based on final squad strength.",
@@ -91,13 +91,16 @@
                 "Register in pairs (2 members per registration); finalists play as 4-member auction squads.",
                 "The winner is the team whose Playing XI has the highest total performance points; ties go to the team with more budget left.",
                 "Penalty points apply for missing role quotas or breaking budget and bidding limits."
-              ]
+              ],
+              "time": "2:00 PM – 5:00 PM (Afternoon)",
+              "duration": "Afternoon",
+              "venue": "CDC Seminar Hall"
             },
             {
               "id": 41,
               "dept": "CENTRAL",
               "name": "Project Design Contest (PDC)",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CENTRAL/Project_Design_Contest.webp",
               "ruleBook": "/EVENT_SOP/CENTRAL/Project_Design_Contest_SOP.pdf",
               "description": "The Project Exhibition and Contest is the central technical flagship of STEPCONE 2027: a national exhibition of working hardware and software prototypes.\n\nProjects are shown in their department venues and judged by internal and external expert panels. The top 3 projects from every department move to the central exhibition on Day 2 for the final external jury.",
@@ -169,13 +172,16 @@
                 "Register online with each member's details and the team registration; a Team ID is issued for all communication.",
                 "Judged on design and methodology, innovation, working and societal impact, and presentation. To qualify for prizes a team needs at least 50% in every parameter and 75% overall.",
                 "Decisions of the organisers and judges are final."
-              ]
+              ],
+              "time": "9:30 AM – 1:00 PM (Forenoon)",
+              "duration": "Forenoon",
+              "venue": "CSE Seminar Hall"
             },
             {
               "id": 42,
               "dept": "CENTRAL",
               "name": "Startup Idea Contest (Innovation Challenge)",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CENTRAL/Startup_Idea_Contest.webp",
               "ruleBook": "/EVENT_SOP/CENTRAL/Startup_Idea_Contest_SOP.pdf",
               "description": "The Startup Idea Contest turns bold student ideas into viable ventures. Participants pitch scalable business models that solve real industry problems and defend their strategy before industry mentors and venture capitalists.",
@@ -256,13 +262,16 @@
                 "Judged equally (25% each) on problem relevance and market need, innovation and feasibility, business model and scalability, and pitch clarity and VC defence.",
                 "Startup ideas must be original and free of plagiarism.",
                 "Winning ideas receive cash awards and Innovation Challenge certificates."
-              ]
+              ],
+              "time": "9:30 AM – 1:00 PM (Forenoon)",
+              "duration": "Forenoon",
+              "venue": "CA Lab"
             },
             {
               "id": 43,
               "dept": "CENTRAL",
               "name": "Technical Paper Presentation",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CENTRAL/Technical_Paper_Presentation.webp",
               "ruleBook": "/EVENT_SOP/CENTRAL/Technical_Paper_Presentation_SOP.pdf",
               "description": "The Technical Paper Presentation showcases research results, scientific advances and engineering innovations across all disciplines. Papers can be written by one author or by two authors together.\n\nKey dates: abstract by 10 January 2027, acceptance by 15 January, full paper by 20 January and the presentation slides by 25 January 2027.\n\nThemes: CSE, IT, AI&ML and AI&DS: GenAI and LLMs, AI in healthcare, explainable and ethical AI, AIoT, self-supervised, federated and reinforcement learning, data science, IoT hardware and analytics, blockchain and AI in cybersecurity, DevOps. Civil: AI and ML, 3D-printed construction, IoT, VR planning, green materials, earthquake resilience, intelligent transport, nanomaterials, soil stabilisation, water management, remote sensing and GIS. ECE: 5G and beyond, quantum, underwater and Li-Fi communication, low-power VLSI, MEMS in healthcare, image, video and speech processing, green networks, cryptography and embedded security. EEE: renewable integration, AI in power systems, smart grids and their security, power electronics, power quality and stability, V2G, microgrids, fault diagnosis, efficient motors, control systems, IoT home appliances. Mechanical: green technologies, Industry 4.0, additive manufacturing, digital twins, AI and ML in mechanical engineering, biomechanics, smart materials, automation, HVAC, electric vehicles. Related topics are also welcome.",
@@ -350,13 +359,16 @@
                 "Times New Roman, 12 pt body and 14 pt bold headings, in the order: title, abstract, keywords, introduction, materials and methods, results and discussion, conclusion, references.",
                 "List each author in order with year of study, branch, institute, email and phone, and name one corresponding author."
               ],
-              "feeUnit": "Per person"
+              "feeUnit": "Per person",
+              "time": "9:30 AM – 1:00 PM (Forenoon)",
+              "duration": "Forenoon",
+              "venue": "ML Lab"
             },
             {
               "id": 44,
               "dept": "CENTRAL",
               "name": "Poster Presentation",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CENTRAL/Poster_Presentation.webp",
               "ruleBook": "/EVENT_SOP/CENTRAL/Poster_Presentation_SOP.pdf",
               "description": "The Central Poster Presentation is a visual research forum where teams from any branch present technical investigations, engineering designs, sustainability ideas and prototypes through clear graphical storytelling.",
@@ -402,7 +414,10 @@
                 "Judged on technical content (35%), visual design and layout (25%), innovation and relevance (20%) and the oral presentation and Q&A (20%).",
                 "Every presenting team gets a participation certificate; the top teams win cash prizes and merit certificates."
               ],
-              "feeUnit": "Per person"
+              "feeUnit": "Per person",
+              "time": "9:30 AM – 1:00 PM (Forenoon)",
+              "duration": "Forenoon",
+              "venue": "Cloud Lab"
             }
           ]
         }
@@ -1574,7 +1589,7 @@
               "id": 27,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Hack-Regen 5D – The Multi-Domain Innovation Hackathon",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Hack_Regen_5D.webp",
               "ruleBook": "/EVENT_SOP/CSE/Hack_Regen_5D_SOP.pdf",
               "description": "Hack-Regen 5D is the flagship overnight hackathon of the School of Advanced Computing, built around the theme Disrupt, Design, Develop, Decarbonize and Deliver. Teams take a raw problem statement (Genesis) and turn it into a working, deployed software product (Re-Genesis) in a single on-campus sprint.\n\nAt kick-off each team picks one of 12 tracks: clean energy and climate tech, smart agriculture, healthcare and assistive tech, smart mobility and EVs, water management, waste and the circular economy, FinTech, EdTech, cybersecurity, smart governance, disaster relief, or open innovation. Solutions can use AI, multi-agent workflows, cloud microservices and data analytics, and are judged on innovation, engineering quality, resource efficiency, a live deployment and the team's technical defence.",
@@ -1616,7 +1631,7 @@
               "minTeamSize": 3,
               "firstPrize": "₹15,000",
               "secondPrize": "₹10,000",
-              "duration": "10 Hours (Overnight: 10:00 PM – 8:00 AM)",
+              "duration": "10 Hours (Overnight)",
               "overnight": true,
               "rounds": [
                 {
@@ -1636,13 +1651,15 @@
                 "A public or accessible GitHub repository, a live deployment URL and a 5-minute technical demo are required at the end.",
                 "All code must be written during the hackathon; pre-built templates and proprietary systems are not allowed."
               ],
-              "totalPrize": "₹25,000"
+              "totalPrize": "₹25,000",
+              "time": "10:00 PM – 8:00 AM",
+              "venue": "CSE Labs"
             },
             {
               "id": 28,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "WebNova – The AI × Web Innovation Hackathon",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Webnova.webp",
               "ruleBook": "/EVENT_SOP/CSE/WebNova_SOP.pdf",
               "description": "WebNova is an overnight web engineering hackathon where teams design, build and deploy a full-stack web platform with at least one working AI feature. It brings together modern front-end frameworks, scalable back-ends, AI APIs, vector databases and real-time protocols.\n\nTracks are revealed at kick-off: education and accessibility, smart campus solutions, decentralised community platforms, and open innovation. Teams are free to choose their stack (React, Next.js, Vue, Angular, Svelte, Node.js, FastAPI, Django, Spring Boot and more), and must deploy to a live cloud platform by code freeze.",
@@ -1684,7 +1701,7 @@
               "minTeamSize": 3,
               "firstPrize": "₹15,000",
               "secondPrize": "₹10,000",
-              "duration": "10 Hours (Overnight: 10:00 PM – 8:00 AM)",
+              "duration": "10 Hours (Overnight)",
               "overnight": true,
               "rounds": [
                 {
@@ -1704,13 +1721,15 @@
                 "The web application must include at least one working AI, ML or NLP feature.",
                 "The project must be deployed live (Vercel, Render, AWS, GCP, Azure or Firebase) by code freeze."
               ],
-              "totalPrize": "₹25,000"
+              "totalPrize": "₹25,000",
+              "time": "10:00 PM – 8:00 AM",
+              "venue": "IT Labs"
             },
             {
               "id": 29,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Pixel to Prediction – Computer Vision & Deep Learning Challenge",
-              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Pixel_To_Prediction.webp",
               "ruleBook": "/EVENT_SOP/CSE/Pixel_to_Prediction_SOP.pdf",
               "description": "Pixel to Prediction is a computer vision competition where teams train image models on a deliberately noisy multi-class dataset and compete on a live leaderboard. It tests both model design and practical training skill.\n\nTeams build data pipelines, try architectures such as ResNet, EfficientNet or ConvNeXt, tune their training, and are scored on macro F1-score, accuracy and inference speed on a hidden test set. Teams may use PyTorch, TensorFlow/Keras, OpenCV or FastAI on their own hardware, Google Colab, Kaggle or the lab workstations.",
@@ -1766,13 +1785,16 @@
                   "details": "Final submission is scored on an unseen test set. The top 5 teams present a 5-minute defence of their approach to the jury."
                 }
               ],
-              "totalPrize": "₹10,000"
+              "totalPrize": "₹10,000",
+              "time": "10:00 AM – 1:00 PM",
+              "duration": "3 Hours",
+              "venue": "DA Lab"
             },
             {
               "id": 30,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Prompt Pilot – Multimodal AI Prompt Challenge",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Prompt_Pilot.webp",
               "ruleBook": "/EVENT_SOP/CSE/Prompt_Pilot_SOP.pdf",
               "description": "Prompt Pilot is a 3-round multimodal AI prompt engineering challenge built around Think • Prompt • Solve—open to all branches with no coding required. Teams of 2 compete across Reverse Image Prompting, a 3-File AI Password Crack Challenge, and an AI Video Generation Finale.\n\nParticipants recreate projected target images using text-only prompts, crack 3 sequential clue-locked files using any AI assistant, and transform a surprise written story description into a short AI-generated video.",
@@ -1834,7 +1856,9 @@
                 "Prompt history screenshots must be submitted in Round 1 for fair-play verification."
               ],
               "totalPrize": "₹10,000",
-              "duration": "3 Hours (Day Shift)"
+              "duration": "3 Hours",
+              "time": "2:00 PM – 5:00 PM",
+              "venue": "Deep Learning Lab"
             }
           ]
         }
@@ -2115,7 +2139,7 @@
               "id": 31,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Generative AI & Enterprise RAG Workshop",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Genai_Rag.webp",
               "ruleBook": "/EVENT_SOP/CSE/Generative_AI_Enterprise_RAG_Workshop_SOP.pdf",
               "description": "A 3–4 hour, hands-on workshop on building Generative AI applications with Retrieval-Augmented Generation (RAG). Participants go from how transformers and embeddings work to deploying a working question-answering assistant over their own documents.\n\nWorking in cloud notebooks, participants set up vector databases such as ChromaDB and FAISS, build multi-step pipelines with LangChain and LlamaIndex, apply semantic chunking and prompt engineering, measure quality with RAGAS, and finish by deploying a Streamlit app on top of their RAG pipeline.",
@@ -2157,7 +2181,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "3–4 hours",
+              "duration": "3.5 Hours",
               "rounds": [
                 {
                   "name": "Module 1: Foundation models and embeddings",
@@ -2181,13 +2205,15 @@
               ],
               "highlights": [
                 "Certificate of participation on completing the capstone project."
-              ]
+              ],
+              "time": "9:30 AM – 1:00 PM",
+              "venue": "Deep Learning Lab"
             },
             {
               "id": 32,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "PredictX – Applied Data Science & ML Pipeline Workshop",
-              "date": "",
+              "date": "Day 2 (30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Predictx.webp",
               "ruleBook": "/EVENT_SOP/CSE/PredictX_SOP.pdf",
               "description": "PredictX is a 3–4 hour, practical data science workshop that takes participants through the whole machine learning workflow on real, messy datasets, from cleaning and exploring data to deploying an explainable model.\n\nUsing datasets on fraud, healthcare and customer behaviour, participants practise Pandas and NumPy, visual analysis, leak-free scikit-learn pipelines, gradient boosting with XGBoost and LightGBM, hyperparameter tuning with Optuna, and explaining predictions with SHAP, before building an interactive Streamlit dashboard.",
@@ -2229,7 +2255,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "3–4 hours",
+              "duration": "3.5 Hours",
               "rounds": [
                 {
                   "name": "Module 1: Exploratory analysis and data cleaning",
@@ -2254,13 +2280,15 @@
               "highlights": [
                 "Datasets, starter notebooks and cheat sheets are provided.",
                 "Certificate on completing the lab exercises."
-              ]
+              ],
+              "time": "9:30 AM – 1:00 PM",
+              "venue": "Coding Lab"
             },
             {
               "id": 33,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "CyberNex – Ethical Hacking & Defensive Security Workshop",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Cybernex.webp",
               "ruleBook": "/EVENT_SOP/CSE/CyberNex_SOP.pdf",
               "description": "CyberNex is a 3–4 hour, hands-on cybersecurity workshop covering ethical hacking, vulnerability assessment, penetration testing and defence, all inside isolated sandbox labs.\n\nParticipants learn reconnaissance with OSINT and Nmap, test web applications against the OWASP Top 10 with Burp Suite, explore privilege escalation and the Metasploit Framework, and practise incident response and hardening. The day ends with a timed mini Capture-the-Flag challenge.",
@@ -2296,7 +2324,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "3–4 hours",
+              "duration": "3.5 Hours",
               "rounds": [
                 {
                   "name": "Module 1: Reconnaissance and network mapping",
@@ -2321,13 +2349,15 @@
               ],
               "highlights": [
                 "Completion certificate on finishing the mini-CTF."
-              ]
+              ],
+              "time": "9:30 AM – 1:00 PM",
+              "venue": "IT Lab"
             },
             {
               "id": 34,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Qubit Quest – Applied Quantum Computing Workshop",
-              "date": "",
+              "date": "Day 2 (30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Qubit_Quest.webp",
               "ruleBook": "/EVENT_SOP/CSE/Qubit_Quest_SOP.pdf",
               "description": "Qubit Quest is a 3–4 hour introduction to quantum computing that combines the key ideas with hands-on programming in IBM's Qiskit. Participants build and simulate quantum circuits and run a job on real IBM Quantum hardware in the cloud.\n\nThe workshop covers qubits and the Bloch sphere, quantum gates, superposition and entanglement, Bell states, quantum teleportation and superdense coding, and well-known algorithms such as Deutsch-Jozsa and Grover's search. Basic linear algebra is helpful.",
@@ -2363,7 +2393,7 @@
               "minTeamSize": 1,
               "firstPrize": "to be informed",
               "secondPrize": "to be informed",
-              "duration": "3–4 hours",
+              "duration": "3.5 Hours",
               "rounds": [
                 {
                   "name": "Module 1: Quantum foundations and the qubit",
@@ -2387,7 +2417,9 @@
               ],
               "highlights": [
                 "Certificate on completing all circuit labs."
-              ]
+              ],
+              "time": "9:30 AM – 1:00 PM",
+              "venue": "DA Lab"
             }
           ]
         },
@@ -2959,7 +2991,7 @@
               "id": 35,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "AdZap Showdown",
-              "date": "",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Adzap_Showdown.webp",
               "ruleBook": "/EVENT_SOP/CSE/AdZap_Showdown_SOP.pdf",
               "description": "AdZap Showdown is a fun, spontaneous advertising battle. Teams draw an absurd or flawed product, such as waterproof tea bags or a solar torch that only works in the dark, and have a short time to create a brand, a slogan and a 3-minute live commercial.\n\nIt rewards creativity, humour, persuasive pitching, stage presence and quick thinking when the judges push back.",
@@ -3012,13 +3044,16 @@
               "requirements": [
                 "Performances must stay clean and respectful; profanity or personal insults lead to disqualification."
               ],
-              "totalPrize": "₹7,000"
+              "totalPrize": "₹7,000",
+              "time": "2:00 PM – 5:00 PM",
+              "duration": "3 Hours",
+              "venue": "CSE Seminar Hall"
             },
             {
               "id": 36,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Meme Mania",
-              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
+              "date": "Day 1 (29 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Meme_Mania.webp",
               "ruleBook": "/EVENT_SOP/CSE/Meme_Mania_SOP.pdf",
               "description": "Meme Mania is a timed meme-making contest about engineering and campus life: exam stress, coding bugs, placement season and hostel life. Participants make original memes in short sprints, and the best ones are screened for the audience.\n\nIt rewards relatable humour, original wit and clean design. Memes must be original and free of vulgarity, politics, religion or personal attacks.",
@@ -3079,13 +3114,15 @@
                 "Copied memes from the internet are disqualified."
               ],
               "totalPrize": "₹7,000",
-              "duration": "3 Hours (Day Shift)"
+              "duration": "3 Hours",
+              "time": "2:00 PM – 5:00 PM",
+              "venue": "ML Lab"
             },
             {
               "id": 37,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Sink or Swim",
-              "date": "",
+              "date": "Day 2 (30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Sink_Or_Swim.webp",
               "ruleBook": "/EVENT_SOP/CSE/Sink_or_Swim_SOP.pdf",
               "description": "Sink or Swim is a 100% non-technical survival, bluff, and strategy game show—requiring zero coding, zero buzzers, and zero water mess. Teams of 3 start with 1,000 Life Points on a live leaderboard and battle across three rapid rounds to stay afloat (SWIM) or get eliminated (SINK).\n\nFrom wagering points on deceptive real-vs-fake visuals to pitching hilarious disaster survival plans with live plot twists and bidding Life Points in a Sinking Ship Escape Auction, it tests quick wit, teamwork, and strategy.",
@@ -3136,12 +3173,14 @@
                 }
               ],
               "totalPrize": "₹7,000",
-              "duration": "3 Hours (Day Shift)",
+              "duration": "3 Hours",
               "requirements": [
                 "Open to all branches and years — 100% non-technical, zero coding required.",
                 "No buzzers or water props; conducted indoors with printed cards, projector, and live leaderboard.",
                 "Mobile phones/internet are not allowed during active quiz and escape puzzle rounds."
-              ]
+              ],
+              "time": "9:30 AM – 12:30 PM",
+              "venue": "CSE Seminar Hall"
             },
             {
               "id": 38,
@@ -3202,13 +3241,16 @@
                 "Mobile phones only: no tablets, emulators, triggers or controllers.",
                 "Hacks, VPNs or glitches lead to disqualification. Scoring follows the official BGIS points table."
               ],
-              "totalPrize": "₹12,000+"
+              "totalPrize": "₹12,000+",
+              "time": "D1: 2:00 PM – 5:00 PM | D2: 9:30 AM – 12:30 PM",
+              "duration": "3 Hours / Session",
+              "venue": "Cloud Lab"
             },
             {
               "id": 39,
               "dept": "CSE/IT/AI&ML/AI&DS",
               "name": "Reels Challenge",
-              "date": "Day 1 (29 Jan: 10–11 AM Kickoff) & Day 2 (30 Jan: 9:30 AM–12:30 PM Evaluation)",
+              "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Reel_Rush.webp",
               "ruleBook": "/EVENT_SOP/CSE/Reels_Challenge_SOP.pdf",
               "description": "The Reels Challenge asks teams of creators to capture the energy of STEPCONE 2027 in a 30 to 60 second vertical reel, shot live on campus during the fest and edited on the spot.\n\nTeams film hackathons, competitions, talks, exhibitions and candid moments, then edit with transitions, colour grading and music. The best reels are screened in the auditorium and judged on storytelling, camera work, editing and originality.",
@@ -3258,7 +3300,9 @@
                 "Use royalty-free or properly credited music."
               ],
               "totalPrize": "₹7,000",
-              "duration": "Day 1 Morning (1 Hr Start + Campus Shoot) & Day 2 Forenoon (3 Hrs Evaluation)"
+              "duration": "1 Hr Start + 3 Hrs Eval",
+              "time": "D1: 10:00 AM – 11:00 AM (Start) | D2: 9:30 AM – 12:30 PM (Eval)",
+              "venue": "D1: Coding Lab | D2: CA Lab"
             }
           ]
         }
