@@ -58,10 +58,15 @@ const RequireAdmin = ({ children }) => {
   return isAdmin() ? children : <Navigate to="/admin" replace state={{ from: loc.pathname + loc.search }} />;
 };
 
-// Public page visibility gate controlled from Admin Panel -> Settings -> Website Pages (never blocks admin/spocs/treasurer).
+// Public page visibility gate controlled from Admin Panel -> Settings -> Pages & Contact (never blocks admin/spocs/treasurer).
+// Hidden pages are removed from Navbar/Footer links; direct visits redirect smoothly to the first visible page instead of an error screen.
 const PageGate = ({ pageKey, children }) => {
   useContentVersion();
-  return isPageHidden(pageKey) ? <InvalidPage /> : children;
+  if (!isPageHidden(pageKey)) return children;
+  if (pageKey !== 'home' && !isPageHidden('home')) return <Navigate to="/" replace />;
+  if (pageKey !== 'events' && !isPageHidden('events')) return <Navigate to="/events" replace />;
+  if (pageKey !== 'about' && !isPageHidden('about')) return <Navigate to={PATHS.about} replace />;
+  return <InvalidPage />;
 };
 
 

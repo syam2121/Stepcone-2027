@@ -5,7 +5,7 @@ import { PATHS, BASE, IS_LITE_PATH } from '../utils/paths.js';
 import FooterAsk from './FooterAsk.jsx';
 import { helpDeskContacts, telHref } from '../utils/helpDesk.js';
 import { getSocialLinks, getNavxLink } from '../utils/socialLinks.js';
-import { useContentVersion } from '../utils/contentOverride.js';
+import { useContentVersion, isPageHidden } from '../utils/contentOverride.js';
 import aboutTeam from '../../public/Assets/aboutTeam.json';
 
 const DETAILS_PATH = PATHS.about;
@@ -29,6 +29,17 @@ const Footer = ({ visits }) => {
   const socialItems = SOCIAL_ICONS.map((s) => ({ ...s, href: socialMap[s.key] })).filter((s) => s.href);
   const navx = getNavxLink();
   const hasNavxTeam = Array.isArray(aboutTeam?.navxTeam) && aboutTeam.navxTeam.length > 0;
+  const exploreLinks = [
+    !isPageHidden('events') && { to: '/events', label: 'Events' },
+    !isPageHidden('events') && { to: '/events?view=all', label: 'All events' },
+    !isPageHidden('team') && { to: '/aboutTeam', label: 'Event crew' },
+    !isPageHidden('eventMonitors') && { to: '/event-monitors', label: 'Event monitors' },
+    !isPageHidden('bulkReg') && { to: '/bulk-registration', label: 'Bulk registration' },
+    !isPageHidden('about') && { to: DETAILS_PATH, label: 'Detailed info' },
+  ].filter(Boolean);
+  const showPrivacy = !isPageHidden('privacy');
+  const showTerms = !isPageHidden('terms');
+  const showTeam = !isPageHidden('team');
   return (
   <footer className="sf">
     <div className="sf-inner">
@@ -52,17 +63,16 @@ const Footer = ({ visits }) => {
         )}
       </div>
 
-      <nav className="sf-col" aria-label="Explore">
-        <h2>Explore</h2>
-        <ul>
-          <li><Link to="/events">Events</Link></li>
-          <li><Link to="/events?view=all">All events</Link></li>
-          <li><Link to="/aboutTeam">Event crew</Link></li>
-          <li><Link to="/event-monitors">Event monitors</Link></li>
-          <li><Link to="/bulk-registration">Bulk registration</Link></li>
-          <li><Link to={DETAILS_PATH}>Detailed info</Link></li>
-        </ul>
-      </nav>
+      {exploreLinks.length > 0 && (
+        <nav className="sf-col" aria-label="Explore">
+          <h2>Explore</h2>
+          <ul>
+            {exploreLinks.map((l) => (
+              <li key={l.to}><Link to={l.to}>{l.label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       <div className="sf-col">
         <h2>Contact</h2>
@@ -87,7 +97,7 @@ const Footer = ({ visits }) => {
             <Ico className="sf-ico--pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Ico>
             Get directions
           </a>
-          {navx.enabled && (navx.url || hasNavxTeam) && (
+          {navx.enabled && (navx.url || (hasNavxTeam && showTeam)) && (
             navx.url ? (
               <a className="sf-map sf-navx" href={navx.url} target="_blank" rel="noopener noreferrer" aria-label={`${navx.label} (opens in new tab)`}>
                 <Ico className="sf-ico--navx"><circle cx="12" cy="12" r="9.5" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></Ico>
@@ -120,20 +130,24 @@ const Footer = ({ visits }) => {
     <div className="sf-bar">
       <div className="sf-bar-inner">
         <p className="sf-copy">© 2027 STEPCONE, GMRIT</p>
-        <nav className="sf-legal" aria-label="Legal">
-          <Link to="/privacypolicy">Privacy policy</Link>
-          <Link to="/termsconditions">Terms and conditions</Link>
-        </nav>
+        {(showPrivacy || showTerms) && (
+          <nav className="sf-legal" aria-label="Legal">
+            {showPrivacy && <Link to="/privacypolicy">Privacy policy</Link>}
+            {showTerms && <Link to="/termsconditions">Terms and conditions</Link>}
+          </nav>
+        )}
         <p className="sf-lite">
           {IS_LITE_PATH
             ? <a href={BASE}>Switch to full version</a>
             : <a href={`${BASE}lite/`}>Lite version (faster on slow phones)</a>}
         </p>
-        <p className="sf-devs">
-          <Link to="/aboutTeam#tech-crew" aria-label="Made by Team Phoenix — View Tech Crew">
-            Made by <strong>Team Phoenix</strong>
-          </Link>
-        </p>
+        {showTeam && (
+          <p className="sf-devs">
+            <Link to="/aboutTeam#tech-crew" aria-label="Made by Team Phoenix — View Tech Crew">
+              Made by <strong>Team Phoenix</strong>
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   </footer>

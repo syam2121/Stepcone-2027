@@ -997,7 +997,7 @@ const AdminSettings = ({ focusEvent = '', initialTab = '' }) => {
             </div>
           </div>
           <p className="cd-sub" style={{ margin: '0 0 10px' }}>
-            Click any page to hide or show it on the live website. Hidden pages display a normal &quot;Page not found&quot; screen. (<code>/admin</code>, <code>/spocs</code>, and <code>/treasurer</code> stay accessible so you are never locked out.)
+            Click any page to hide or show it on the live website. Hidden pages completely disappear from the <strong>Navbar</strong>, mobile menu, and <strong>Footer</strong> — and direct URL visits redirect smoothly to the home page (no error screen). (<code>/admin</code>, <code>/spocs</code>, and <code>/treasurer</code> stay accessible so you are never locked out.)
           </p>
           <div className="cd-cov-grid" style={{ marginBottom: 0 }}>
             {PAGE_VISIBILITY_FIELDS.map(([key, label, path]) => {

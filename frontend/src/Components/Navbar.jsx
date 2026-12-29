@@ -6,6 +6,7 @@ import "./Navbar.css";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 import { mayBeSignedIn, clearSignedInNote } from "../utils/session.js";
 import { PATHS, BASE } from '../utils/paths.js';
+import { isPageHidden, useContentVersion } from "../utils/contentOverride.js";
 
 const ABOUT = PATHS.about;
 const GENERAL = PATHS.general;
@@ -19,6 +20,7 @@ const Arrow = () => (
 // Top navigation: the logo on the left, a white pill of links in the middle, the sign-in or profile button on the right.
 // On phones the links fold into a menu.
 const Navbar = () => {
+  useContentVersion();
   const [checkLoggedIn, setCheckLoggedIn] = useState("0");
   const [currentStudData, setCurrentStudData] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -60,16 +62,17 @@ const Navbar = () => {
     && currentStudData.user.affiliated === "0" && currentStudData.user.accomodation === "0";
 
   const links = [
-    { to: "/", label: "Home", match: (p) => p === "/" },
-    { to: ABOUT, label: "About", match: (p) => p === ABOUT },
-    { to: "/events", label: "Events", match: (p) => p.startsWith("/events") },
-    { to: "/aboutTeam", label: "Event Crew", match: (p) => p === "/aboutTeam" },
-    { to: "/event-monitors", label: "Event Monitors", match: (p) => p === "/event-monitors" },
-    showGeneral && { to: GENERAL, label: "General Reg.", match: (p) => p === GENERAL },
+    !isPageHidden("home") && { to: "/", label: "Home", match: (p) => p === "/" },
+    !isPageHidden("about") && { to: ABOUT, label: "About", match: (p) => p === ABOUT },
+    !isPageHidden("events") && { to: "/events", label: "Events", match: (p) => p.startsWith("/events") },
+    !isPageHidden("team") && { to: "/aboutTeam", label: "Event Crew", match: (p) => p === "/aboutTeam" },
+    !isPageHidden("eventMonitors") && { to: "/event-monitors", label: "Event Monitors", match: (p) => p === "/event-monitors" },
+    showGeneral && !isPageHidden("generalReg") && { to: GENERAL, label: "General Reg.", match: (p) => p === GENERAL },
   ].filter(Boolean);
-  const account = checkLoggedIn === "1"
-    ? { to: PROFILE, label: "Profile", active: location.pathname === PROFILE }
-    : { to: LOGIN, label: "Sign in", active: location.pathname === LOGIN };
+  const rawAccount = checkLoggedIn === "1"
+    ? { to: PROFILE, label: "Profile", active: location.pathname === PROFILE, hidden: isPageHidden("profile") }
+    : { to: LOGIN, label: "Sign in", active: location.pathname === LOGIN, hidden: isPageHidden("login") };
+  const account = rawAccount.hidden ? null : rawAccount;
 
   return (
     <>
@@ -80,41 +83,49 @@ const Navbar = () => {
             <img src={StepconeLogoImg} alt="" />
           </Link>
 
-          <nav className="nb-pill" aria-label="Main">
-            {links.map((l) => {
-              const active = l.match(location.pathname);
-              return (
-                <Link key={l.label} to={l.to} className={`nb-link${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>{l.label}</Link>
-              );
-            })}
-          </nav>
+          {links.length > 0 && (
+            <nav className="nb-pill" aria-label="Main">
+              {links.map((l) => {
+                const active = l.match(location.pathname);
+                return (
+                  <Link key={l.label} to={l.to} className={`nb-link${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>{l.label}</Link>
+                );
+              })}
+            </nav>
+          )}
 
           <div className="nb-right">
             <ThemeSwitch className="nb-ts" />
-            <Link to={account.to} className={`nb-account${account.active ? " is-active" : ""}`}>
-              {account.label}<span className="nb-account-ico"><Arrow /></span>
-            </Link>
+            {account && (
+              <Link to={account.to} className={`nb-account${account.active ? " is-active" : ""}`}>
+                {account.label}<span className="nb-account-ico"><Arrow /></span>
+              </Link>
+            )}
           </div>
 
-          <button
-            type="button"
-            className="nb-toggle"
-            aria-label="Toggle navigation menu"
-            aria-expanded={isMenuOpen}
-            aria-controls="primary-navigation"
-            onClick={() => setIsMenuOpen((o) => !o)}
-          >
-            <i /><i /><i />
-          </button>
+          {(links.length > 0 || account) && (
+            <button
+              type="button"
+              className="nb-toggle"
+              aria-label="Toggle navigation menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="primary-navigation"
+              onClick={() => setIsMenuOpen((o) => !o)}
+            >
+              <i /><i /><i />
+            </button>
+          )}
         </div>
 
-        <nav id="primary-navigation" className="nb-sheet" aria-label="Menu">
-          {links.map((l) => {
-            const active = l.match(location.pathname);
-            return <Link key={l.label} to={l.to} className={`nb-sheet-link${active ? " is-active" : ""}`}>{l.label}</Link>;
-          })}
-          <Link to={account.to} className="nb-sheet-cta">{account.label}</Link>
-        </nav>
+        {(links.length > 0 || account) && (
+          <nav id="primary-navigation" className="nb-sheet" aria-label="Menu">
+            {links.map((l) => {
+              const active = l.match(location.pathname);
+              return <Link key={l.label} to={l.to} className={`nb-sheet-link${active ? " is-active" : ""}`}>{l.label}</Link>;
+            })}
+            {account && <Link to={account.to} className="nb-sheet-cta">{account.label}</Link>}
+          </nav>
+        )}
       </header>
       <Outlet />
     </>
