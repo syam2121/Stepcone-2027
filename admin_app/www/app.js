@@ -273,9 +273,24 @@
     switchBox.replaceChildren(siteCard, treas, full);
   }
 
+  function normBranch(raw) {
+    var s = String(raw == null ? '' : raw).trim().toUpperCase();
+    if (!s || s === '-' || s === 'NULL' || s === 'N/A') return '—';
+    var c = s.replace(/[^A-Z]/g, '');
+    if (c.indexOf('AIML') !== -1 || c.indexOf('MACHINELEARNING') !== -1) return 'AI&ML';
+    if (c.indexOf('AIDS') !== -1 || c.indexOf('DATASCIENCE') !== -1) return 'AI&DS';
+    if (c === 'IT' || c.indexOf('INFORMATIONTECH') !== -1) return 'IT';
+    if (c.indexOf('CSE') !== -1 || c.indexOf('COMPUTER') !== -1) return 'CSE';
+    if (c.indexOf('ECE') !== -1 || c.indexOf('ELECTRONICS') !== -1) return 'ECE';
+    if (c.indexOf('EEE') !== -1 || c.indexOf('ELECTRICAL') !== -1) return 'EEE';
+    if (c.indexOf('MECH') !== -1) return 'MECH';
+    if (c.indexOf('CIVIL') !== -1 || c === 'CE') return 'CIVIL';
+    return s;
+  }
+
   var DEPT_GATE_LIST = [
     { key: 'CENTRAL', label: 'Central Events' },
-    { key: 'CSE_ALLIED', label: 'CSE & Allied (CSE / IT / AIML / AIDS)' },
+    { key: 'CSE_ALLIED', label: 'CSE & Allied (CSE / IT / AI&ML / AI&DS)' },
     { key: 'CIVIL', label: 'CIVIL' },
     { key: 'MECH', label: 'MECH' },
     { key: 'ECE', label: 'ECE' },
@@ -633,7 +648,7 @@
         { label: 'Name', get: function (r) { return show(r.name); } },
         { label: 'Student Email', get: function (r) { return show(r.email); } },
         { label: 'Mobile', get: function (r) { return show(r.mobile); } },
-        { label: 'Department', get: function (r) { return show(r.Branch); } },
+        { label: 'Department', get: function (r) { return normBranch(r.Branch); } },
         { label: 'Gender', get: function (r) { return show(r.Gender); } },
         { label: 'Amount', get: function (r) { return show(r.amount); } },
         { label: 'Payment Status', get: function (r) { return show(r.TransStatus); } }

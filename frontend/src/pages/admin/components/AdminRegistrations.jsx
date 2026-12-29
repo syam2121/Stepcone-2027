@@ -759,7 +759,7 @@ export default function AdminRegistrations({ preset }) {
         r.name,
         r.email,
         r.mobile,
-        r.Branch || r.branch || '-',
+        normalizeBranch(r.Branch || r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.Branch || r.branch),
         r.Term || r.term || '-',
         /^FREEWS-/i.test(String(r.TransId || '')) ? 'External - Free Promotion' : String(r.Affiliated) === '1' ? 'Internal' : 'External',
         r.Teamname || '-',
@@ -777,8 +777,8 @@ export default function AdminRegistrations({ preset }) {
         : ['#', 'Name', 'JNTU No', 'Email', 'Mobile', 'Branch', 'Year', 'Gender', 'Status', 'Trans ID', 'Event regs', 'Events'];
       const out = filtered.map((r, i) => (
         isExt
-          ? [i + 1, r.username, r.email, r.mobile, r.clg_name || '-', r.branch || '-', r.term || '-', r.stepcone_id || '-', r.paid_amount ?? 0, r.TransStatus || '-', r.TransId || '-', Number(r.event_count || 0), r.event_names || '-']
-          : [i + 1, r.username, r.jntu || r.jntuno || '-', r.email, r.mobile, r.branch || '-', r.term || '-', r.gender || '-', r.TransStatus || '-', r.TransId || '-', Number(r.event_count || 0), r.event_names || '-']
+          ? [i + 1, r.username, r.email, r.mobile, r.clg_name || '-', normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch), r.term || '-', r.stepcone_id || '-', r.paid_amount ?? 0, r.TransStatus || '-', r.TransId || '-', Number(r.event_count || 0), r.event_names || '-']
+          : [i + 1, r.username, r.jntu || r.jntuno || '-', r.email, r.mobile, normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch), r.term || '-', r.gender || '-', r.TransStatus || '-', r.TransId || '-', Number(r.event_count || 0), r.event_names || '-']
       ));
       return { cols, out };
     }
@@ -788,7 +788,7 @@ export default function AdminRegistrations({ preset }) {
         i + 1,
         r.username || '-',
         r.jntuno || '-',
-        r.branch || '-',
+        normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch),
         r.term || '-',
         r.section || '-',
         r.gender || '-',
@@ -890,7 +890,7 @@ export default function AdminRegistrations({ preset }) {
         r.name,
         r.email,
         r.mobile,
-        r.Branch || r.branch || '-',
+        normalizeBranch(r.Branch || r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.Branch || r.branch),
         r.Term || r.term || '-',
         /^FREEWS-/i.test(String(r.TransId || '')) ? 'External - Free Promotion' : String(r.Affiliated) === '1' ? 'Internal' : 'External',
         r.Teamname || '-',
@@ -1368,7 +1368,7 @@ export default function AdminRegistrations({ preset }) {
                       <td className="cd-wrap">
                         {g.members.map((m) => (
                           <div key={m.id} style={{ fontSize: '.8rem', marginBottom: 2 }}>
-                            <strong>{m.name}</strong> ({m.Branch || m.branch || '-'})
+                            <strong>{m.name}</strong> ({normalizeBranch(m.Branch || m.branch) === 'UNKNOWN' ? '-' : normalizeBranch(m.Branch || m.branch)})
                             {' · '}{renderPhone(m.mobile)}
                             {m.email ? <span style={{ color: 'var(--ap-text-2)' }}> · {m.email}</span> : null}
                           </div>
@@ -1453,7 +1453,7 @@ export default function AdminRegistrations({ preset }) {
                         </td>
                         <td style={{ whiteSpace: 'nowrap' }}>{renderPhone(r.mobile)}</td>
                         <td className="cd-wrap">{r.Eventname}</td>
-                        <td>{r.Branch || r.branch || '-'} / {r.Term || r.term || '-'}</td>
+                        <td>{normalizeBranch(r.Branch || r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.Branch || r.branch)} / {r.Term || r.term || '-'}</td>
                         <td>
                           <span className={`cd-badge ${String(r.Affiliated) === '1' ? 'cd-badge--ok' : 'cd-badge--pending'}`}>
                             {String(r.Affiliated) === '1' ? 'Internal' : /^FREEWS-/i.test(String(r.TransId || '')) ? 'External · Free promo' : 'External'}
@@ -1562,7 +1562,7 @@ export default function AdminRegistrations({ preset }) {
                             </>
                           )}
                         </td>
-                        <td>{r.branch || '-'} / {r.term || '-'}</td>
+                        <td>{normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch)} / {r.term || '-'}</td>
                         <td>
                           <span className={`cd-badge ${r.TransStatus === 'success' || r.TransStatus === '1' ? 'cd-badge--ok' : 'cd-badge--pending'}`}>
                             {r.TransStatus === '1' ? 'Paid' : (r.TransStatus || 'unpaid')}
@@ -1749,7 +1749,7 @@ export default function AdminRegistrations({ preset }) {
                           <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.email || '—'}</div>
                         </td>
                         <td>{r.jntuno || '-'}</td>
-                        <td>{r.branch || '-'} / {r.term || '-'}</td>
+                        <td>{normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch)} / {r.term || '-'}</td>
                         <td>{r.section || '-'}</td>
                         <td>{r.gender || '-'}</td>
                         <td style={{ whiteSpace: 'nowrap' }}>{renderPhone(r.mobile)}</td>

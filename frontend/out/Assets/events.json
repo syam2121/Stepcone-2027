@@ -1771,11 +1771,11 @@
             {
               "id": 30,
               "dept": "CSE/IT/AI&ML/AI&DS",
-              "name": "Prompt Pilot – AI Prompt Engineering Arena",
+              "name": "Prompt Pilot – Multimodal AI Prompt Challenge",
               "date": "",
               "poster": "/Assets/events_info/POSTERS/CSE/Prompt_Pilot.webp",
               "ruleBook": "/EVENT_SOP/CSE/Prompt_Pilot_SOP.pdf",
-              "description": "Prompt Pilot is a 3-round AI prompt engineering arena built around Think • Prompt • Solve—open to all branches with no coding required. Teams of 2 steer free AI tools (Google Gemini / ChatGPT) through Reverse Prompting, a 5-Lock Prompt Constraint Sprint, and a Live One-Prompt Build & Pitch.\n\nFrom recreating mystery visuals and catching AI hallucinations to cracking a Gemini Gem secret word and generating a live campus mini-tool purely through prompts, teams are judged on prompt precision, speed, creativity, and live demo impact.",
+              "description": "Prompt Pilot is a 3-round multimodal AI prompt engineering challenge built around Think • Prompt • Solve—open to all branches with no coding required. Teams of 2 compete across Reverse Image Prompting, a 3-File AI Password Crack Challenge, and an AI Video Generation Finale.\n\nParticipants recreate projected target images using text-only prompts, crack 3 sequential clue-locked files using any AI assistant, and transform a surprise written story description into a short AI-generated video.",
               "facultyCoordinators": [
                 {
                   "name": "Ms. K. Santhoshi",
@@ -1816,22 +1816,22 @@
               "secondPrize": "₹4,000",
               "rounds": [
                 {
-                  "name": "Round 1: Reverse Prompt (\"Clone the Output\")",
-                  "details": "35 mins — Recreate 3 projected target outputs (an AI image, a structured table/itinerary, and a constrained poem/ad) using one single prompt each."
+                  "name": "Round 1: Reverse Image Prompting",
+                  "details": "40 mins — Recreate 2 projected target images as closely as possible using text-only AI prompts (no photo/image upload allowed)."
                 },
                 {
-                  "name": "Round 2: Prompt Constraint Sprint (\"Unlock the 5 Locks\")",
-                  "details": "45 mins — Solve 5 rapid AI challenges: Word-Lock, AI Detective (5 hallucinations), Format-Lock, Persona Pitch, and a Gemini Gem Secret Word extraction."
+                  "name": "Round 2: 3-File Password Crack Challenge",
+                  "details": "50 mins — Use any AI tool to analyze clues, unlock 3 sequential password-protected files (PDFs/ZIPs), and submit the final verification code."
                 },
                 {
-                  "name": "Round 3: Live One-Prompt Build & Pitch",
-                  "details": "45 mins build + 30 mins demo — Top 10–15 teams use prompt-only AI tools (Gemini Canvas / ChatGPT) to build a working mini-tool for a surprise campus/5D problem and give a 2-minute live demo."
+                  "name": "Round 3: AI Video Generation Finale",
+                  "details": "50 mins build + 20 mins screening — Top 8–10 finalists turn a surprise written description into a 10–25 second AI video and screen it live before the jury."
                 }
               ],
               "requirements": [
                 "Open to all branches and years — no prior coding experience required.",
-                "Only free web interfaces of Google Gemini / ChatGPT and Google Forms are permitted.",
-                "Round 3 prototypes must be generated purely through prompting (no manual code editing or pre-built templates)."
+                "Any free web-based AI tools may be used; image-upload/photo-capture cheating in Round 1 and brute-force crackers in Round 2 are strictly prohibited.",
+                "Prompt history screenshots must be submitted in Round 1 for fair-play verification."
               ],
               "totalPrize": "₹10,000",
               "duration": "3 Hours (Day Shift)"

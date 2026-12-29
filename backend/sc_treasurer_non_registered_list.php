@@ -80,8 +80,24 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             ";
         }
 
-        if ($branch && $branch !== '' && $branch !== 'All') {
-            $query .= " AND TRIM(branch) = :branch";
+        if ($branch && $branch !== '' && $branch !== 'All' && strtoupper($branch) !== 'ALL') {
+            $bCompact = preg_replace('/[^A-Z]/', '', strtoupper(trim((string) $branch)));
+            $bExpr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', ''), '(', ''), ')', '')";
+            if (strpos($bCompact, 'AIML') !== false) {
+                $query .= " AND ($bExpr LIKE '%AIML%' OR $bExpr LIKE '%MACHINELEARNING%')";
+            } elseif (strpos($bCompact, 'AIDS') !== false) {
+                $query .= " AND ($bExpr LIKE '%AIDS%' OR $bExpr LIKE '%DATASCIENCE%')";
+            } elseif ($bCompact === 'IT') {
+                $query .= " AND ($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%')";
+            } elseif (strpos($bCompact, 'CSE') !== false) {
+                $query .= " AND (($bExpr LIKE '%CSE%' OR $bExpr LIKE '%COMPUTER%') AND $bExpr NOT LIKE '%AIML%' AND $bExpr NOT LIKE '%AIDS%')";
+            } elseif (strpos($bCompact, 'MECH') !== false) {
+                $query .= " AND $bExpr LIKE '%MECH%'";
+            } elseif (strpos($bCompact, 'CIVIL') !== false || $bCompact === 'CE') {
+                $query .= " AND ($bExpr LIKE '%CIVIL%' OR $bExpr = 'CE')";
+            } else {
+                $query .= " AND UPPER(TRIM(branch)) = UPPER(:branch)";
+            }
         }
         
         if ($term && $term !== '' && $term !== 'All') {
@@ -97,8 +113,19 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         } else {
              $params = [':event' => $eventName];
         }
-        if ($branch && $branch !== '' && $branch !== 'All') {
-            $params[':branch'] = $branch;
+        if ($branch && $branch !== '' && $branch !== 'All' && strtoupper($branch) !== 'ALL') {
+            $bCompact2 = preg_replace('/[^A-Z]/', '', strtoupper(trim((string) $branch)));
+            if (
+                strpos($bCompact2, 'AIML') === false &&
+                strpos($bCompact2, 'AIDS') === false &&
+                $bCompact2 !== 'IT' &&
+                strpos($bCompact2, 'CSE') === false &&
+                strpos($bCompact2, 'MECH') === false &&
+                strpos($bCompact2, 'CIVIL') === false &&
+                $bCompact2 !== 'CE'
+            ) {
+                $params[':branch'] = $branch;
+            }
         }
         if ($term && $term !== '' && $term !== 'All') {
             $params[':term'] = $term; // Ensure frontend sends matching value likely "1", "2" etc.
@@ -106,6 +133,20 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         
         $stmt->execute($params);
         $list = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($list as &$lr) {
+            $bs = strtoupper(trim((string) ($lr['branch'] ?? '')));
+            $bc = (string) preg_replace('/[^A-Z]/', '', $bs);
+            if ($bc === '') continue;
+            if (str_contains($bc, 'AIML') || str_contains($bc, 'MACHINELEARNING')) $lr['branch'] = 'AI&ML';
+            elseif (str_contains($bc, 'AIDS') || str_contains($bc, 'DATASCIENCE')) $lr['branch'] = 'AI&DS';
+            elseif ($bc === 'IT' || str_contains($bc, 'INFORMATIONTECH')) $lr['branch'] = 'IT';
+            elseif (str_contains($bc, 'CSE') || str_contains($bc, 'COMPUTER')) $lr['branch'] = 'CSE';
+            elseif (str_contains($bc, 'ECE') || str_contains($bc, 'ELECTRONICS')) $lr['branch'] = 'ECE';
+            elseif (str_contains($bc, 'EEE') || str_contains($bc, 'ELECTRICAL')) $lr['branch'] = 'EEE';
+            elseif (str_contains($bc, 'MECH')) $lr['branch'] = 'MECH';
+            elseif (str_contains($bc, 'CIVIL') || $bc === 'CE') $lr['branch'] = 'CIVIL';
+        }
+        unset($lr);
 
         echo json_encode(["status" => "success", "data" => $list]);
 

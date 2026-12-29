@@ -479,7 +479,7 @@ export default function AdminCertificates() {
         r.mobile || '-',
         r.Eventname,
         r.Teamname || r.teamId || '-',
-        r.Branch || '-',
+        normalizeBranch(r.Branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.Branch),
         r.College || '-',
         Number(r.attended || 0) === 1 ? 'Yes' : 'No',
         r.cert_status || 'not_issued',
@@ -501,7 +501,7 @@ export default function AdminCertificates() {
         r.award_label || 'PARTICIPATION',
         r.name,
         r.Eventname,
-        r.Branch || '-',
+        normalizeBranch(r.Branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.Branch),
         Number(r.attended || 0) === 1 ? 'Yes' : 'No',
         r.cert_status || 'not_issued',
       ]),
@@ -719,7 +719,7 @@ export default function AdminCertificates() {
                           <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.Teamname || `Team ${r.teamId || '—'}`}</div>
                         </td>
                         <td>
-                          <div>{r.Branch || '—'}</div>
+                          <div>{normalizeBranch(r.Branch) === 'UNKNOWN' ? '—' : normalizeBranch(r.Branch)}</div>
                           <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.College || '—'}</div>
                         </td>
                         <td>

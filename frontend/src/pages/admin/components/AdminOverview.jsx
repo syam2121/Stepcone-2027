@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
-import { loadEventsCatalog } from './eventsCatalog';
+import { loadEventsCatalog, normalizeBranch } from './eventsCatalog';
 import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
@@ -148,9 +148,23 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   );
   const hasOvFilters = Boolean(search.trim() || ovDept !== 'ALL' || ovCat !== 'ALL' || ovEvent !== 'ALL' || ovActivity !== 'ALL');
 
+  const normalizedDepartments = useMemo(() => {
+    const map = new Map();
+    (deptSummary.departments || []).forEach((d) => {
+      const br = normalizeBranch(d.branch);
+      const cur = map.get(br) || { branch: br, participants: 0, teams: 0, internal: 0, external: 0 };
+      cur.participants += Number(d.participants || 0);
+      cur.teams += Number(d.teams || 0);
+      cur.internal += Number(d.internal || 0);
+      cur.external += Number(d.external || 0);
+      map.set(br, cur);
+    });
+    return Array.from(map.values()).sort((a, b) => b.participants - a.participants || a.branch.localeCompare(b.branch));
+  }, [deptSummary]);
+
   const maxDeptCount = useMemo(
-    () => Math.max(1, ...deptSummary.departments.map((d) => Number(d.participants || 0))),
-    [deptSummary]
+    () => Math.max(1, ...normalizedDepartments.map((d) => Number(d.participants || 0))),
+    [normalizedDepartments]
   );
 
   const exportOverviewExcel = () => {
@@ -236,7 +250,7 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
       {/* Breakdown Tabs */}
       <div className="cd-tabs" role="tablist">
         <button type="button" className={`cd-tab ${tab === 'departments' ? 'is-active' : ''}`} onClick={() => setTab('departments')}>
-          Department Wise ({deptSummary.departments.length})
+          Department Wise ({normalizedDepartments.length})
         </button>
         <button type="button" className={`cd-tab ${tab === 'events' ? 'is-active' : ''}`} onClick={() => setTab('events')}>
           Event Wise ({mergedEvents.length})
@@ -251,10 +265,10 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
           <div className="cd-card">
             <h2>Participation by Branch</h2>
             <div className="ap-bars">
-              {deptSummary.departments.length === 0 ? (
+              {normalizedDepartments.length === 0 ? (
                 <p className="cd-sub">No paid event registrations recorded yet.</p>
               ) : (
-                deptSummary.departments.map((d) => {
+                normalizedDepartments.map((d) => {
                   const pct = Math.round((Number(d.participants || 0) / maxDeptCount) * 100);
                   return (
                     <div key={d.branch} className="ap-bar-row">
@@ -287,10 +301,10 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {deptSummary.departments.length === 0 ? (
+                  {normalizedDepartments.length === 0 ? (
                     <tr><td colSpan={6} className="cd-empty">No paid department registrations yet.</td></tr>
                   ) : (
-                    deptSummary.departments.map((d) => (
+                    normalizedDepartments.map((d) => (
                       <tr key={d.branch}>
                         <td><strong>{d.branch}</strong></td>
                         <td>{d.participants}</td>

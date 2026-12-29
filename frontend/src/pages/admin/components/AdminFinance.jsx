@@ -681,7 +681,7 @@ export default function AdminFinance({ onEditEvent }) {
           name: r.name || '-',
           email: r.email || '-',
           mobile: r.mobile || '-',
-          branch: String(r.Branch || '-').trim().toUpperCase() || '-',
+          branch: normalizeBranch(r.Branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.Branch),
           term: r.Term || '-',
           gender: r.Gender || '-',
           type: String(r.Affiliated ?? '1') === '1' ? 'Internal (GMRIT)' : 'External',
@@ -728,7 +728,7 @@ export default function AdminFinance({ onEditEvent }) {
             subtitle: `${notReg.length} GMRIT students without any paid event registration`,
             columns: ['#', 'Name', 'JNTU No', 'Branch', 'Year', 'Section', 'Mobile', 'Email', 'Gender'],
             rows: notReg.map((r, i) => [
-              i + 1, r.username || '-', r.jntuno || '-', r.branch || '-', r.term || '-', r.section || '-', r.mobile || '-', r.email || '-', r.gender || '-',
+              i + 1, r.username || '-', r.jntuno || '-', normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch), r.term || '-', r.section || '-', r.mobile || '-', r.email || '-', r.gender || '-',
             ]),
           },
         ],
@@ -786,7 +786,7 @@ export default function AdminFinance({ onEditEvent }) {
         subtitle: `${filteredExtRows.length} rows | Paid Revenue in View: ₹${filteredExtTotalAmt.toLocaleString()}`,
         columns: ['#', 'Name', 'Email', 'Mobile', 'College', 'Branch', 'Year', 'Gender', 'Package', 'Stepcone ID', 'Amount (₹)', 'Status', 'Txn ID', 'Events'],
         rows: filteredExtRows.map((r, i) => [
-          i + 1, r.username || '-', r.email || '-', r.mobile || '-', r.college || '-', r.branch || '-',
+          i + 1, r.username || '-', r.email || '-', r.mobile || '-', r.college || '-', normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch),
           r.term || '-', r.gender || '-', r.package_label, r.stepcone_id || '-', r.is_paid ? r.paid_amount : 0,
           r.is_paid ? 'Paid' : (r.TransStatus || 'unpaid'), r.TransId || '-', r.event_names || '-',
         ]),
@@ -816,7 +816,7 @@ export default function AdminFinance({ onEditEvent }) {
         title: `STEPCONE 2027 - Non-Registered GMRIT Students (${nonRegEvent})`,
         subtitle: `${filteredNonReg.length} students`,
         columns: ['#', 'Name', 'JNTU No', 'Branch', 'Year', 'Section', 'Mobile', 'Email', 'Gender'],
-        rows: filteredNonReg.map((r, i) => [i + 1, r.username, r.jntuno || '-', r.branch, r.term, r.section || '-', r.mobile, r.email, r.gender || '-']),
+        rows: filteredNonReg.map((r, i) => [i + 1, r.username, r.jntuno || '-', normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch), r.term, r.section || '-', r.mobile, r.email, r.gender || '-']),
         sheetName: 'NonRegistered',
         filename: `Stepcone_NonReg_${nonRegEvent}.xlsx`,
       });
@@ -863,7 +863,7 @@ export default function AdminFinance({ onEditEvent }) {
         subtitle: `${filteredNonReg.length} students matching filters`,
         metaLines: [`Branch: ${nonRegBranch} | Year: ${nonRegTerm}`],
         columns: ['#', 'Name', 'JNTU No', 'Branch', 'Year', 'Mobile', 'Email'],
-        rows: filteredNonReg.slice(0, 600).map((r, i) => [i + 1, r.username, r.jntuno || '-', r.branch, r.term, r.mobile, r.email]),
+        rows: filteredNonReg.slice(0, 600).map((r, i) => [i + 1, r.username, r.jntuno || '-', normalizeBranch(r.branch) === 'UNKNOWN' ? '-' : normalizeBranch(r.branch), r.term, r.mobile, r.email]),
         onBusy: setBusyPdf,
       });
     }
@@ -1356,7 +1356,7 @@ export default function AdminFinance({ onEditEvent }) {
                         <td className="cd-wrap">
                           <div>{r.college || '—'}</div>
                           <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
-                            {[r.branch, r.term ? `Yr ${r.term}` : '', r.gender].filter(Boolean).join(' · ') || '—'}
+                            {[normalizeBranch(r.branch) === 'UNKNOWN' ? '' : normalizeBranch(r.branch), r.term ? `Yr ${r.term}` : '', r.gender].filter(Boolean).join(' · ') || '—'}
                           </div>
                         </td>
                         <td style={{ whiteSpace: 'nowrap' }}>
@@ -1741,7 +1741,7 @@ export default function AdminFinance({ onEditEvent }) {
                             <div style={{ fontSize: '.74rem', color: 'var(--ap-text-2)' }}>{s.email}</div>
                           </td>
                           <td>{s.jntuno || '-'}</td>
-                          <td>{s.branch} / {s.term}</td>
+                          <td>{normalizeBranch(s.branch) === 'UNKNOWN' ? '-' : normalizeBranch(s.branch)} / {s.term}</td>
                           <td style={{ whiteSpace: 'nowrap' }}>{s.mobile ? <a className="ap-phone-link" href={`tel:${String(s.mobile).replace(/\s+/g, '')}`}>{s.mobile}</a> : '—'}</td>
                         </tr>
                       ))

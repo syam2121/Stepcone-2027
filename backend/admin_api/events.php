@@ -104,26 +104,66 @@ function ev_clean_students($students): array
     return $out;
 }
 
+/** Normalizes branch spelling variants while keeping AI&ML and AI&DS strictly separate. */
+function ev_norm_branch(?string $raw): string
+{
+    $s = strtoupper(trim((string) $raw));
+    if ($s === '' || $s === '-' || $s === 'NULL' || $s === 'N/A') return 'UNKNOWN';
+    $compact = (string) preg_replace('/[^A-Z]/', '', $s);
+    if ($compact === '') return 'UNKNOWN';
+    if (str_contains($compact, 'AIML') || str_contains($compact, 'MACHINELEARNING')) return 'AI&ML';
+    if (str_contains($compact, 'AIDS') || str_contains($compact, 'DATASCIENCE')) return 'AI&DS';
+    if ($compact === 'IT' || str_contains($compact, 'INFORMATIONTECH')) return 'IT';
+    if (str_contains($compact, 'CSE') || str_contains($compact, 'COMPUTER')) return 'CSE';
+    if (str_contains($compact, 'ECE') || str_contains($compact, 'ELECTRONICS')) return 'ECE';
+    if (str_contains($compact, 'EEE') || str_contains($compact, 'ELECTRICAL')) return 'EEE';
+    if (str_contains($compact, 'MECH')) return 'MECH';
+    if (str_contains($compact, 'CIVIL') || $compact === 'CE') return 'CIVIL';
+    return $s;
+}
+
 function ev_branch_filter(string $branch, array &$conds, array &$params): void
 {
     $branch = trim($branch);
     if ($branch === '' || strtoupper($branch) === 'ALL') return;
-    $aliases = ['AI&ML' => 'AIML', 'AI&DS' => 'AIDS', 'MECHANICAL' => 'MECH'];
     $tokens = preg_split('/[\s\/,|]+/', strtoupper($branch)) ?: [];
-    $codes = [];
+    $normed = [];
     foreach ($tokens as $tok) {
-        $tok = trim($aliases[$tok] ?? $tok);
-        if ($tok !== '') $codes[] = $tok;
+        $nb = ev_norm_branch($tok);
+        if ($nb !== 'UNKNOWN') $normed[] = $nb;
     }
-    $codes = array_values(array_unique($codes));
-    if (!$codes) return;
-    $phs = [];
-    foreach ($codes as $i => $c) {
-        $key = ':br' . $i;
-        $phs[] = $key;
-        $params[$key] = $c;
+    $normed = array_values(array_unique($normed));
+    if (!$normed) return;
+    $expr = "UPPER(TRIM(CASE WHEN e.`Affiliated` = '0' "
+        . "THEN COALESCE(NULLIF(TRIM(n.`branch`), ''), NULLIF(TRIM(g.`branch`), ''), '') "
+        . "ELSE COALESCE(NULLIF(TRIM(g.`branch`), ''), NULLIF(TRIM(n.`branch`), ''), '') END))";
+    $compactExpr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE($expr, '&', ''), '-', ''), ' ', ''), '(', ''), ')', '')";
+    $orParts = [];
+    $idx = 0;
+    foreach ($normed as $nb) {
+        if ($nb === 'AI&ML') {
+            $orParts[] = "($compactExpr LIKE '%AIML%' OR $compactExpr LIKE '%MACHINELEARNING%')";
+        } elseif ($nb === 'AI&DS') {
+            $orParts[] = "($compactExpr LIKE '%AIDS%' OR $compactExpr LIKE '%DATASCIENCE%')";
+        } elseif ($nb === 'IT') {
+            $orParts[] = "($compactExpr = 'IT' OR $compactExpr LIKE '%INFORMATIONTECH%')";
+        } elseif ($nb === 'CSE') {
+            $orParts[] = "(($compactExpr LIKE '%CSE%' OR $compactExpr LIKE '%COMPUTER%') AND $compactExpr NOT LIKE '%AIML%' AND $compactExpr NOT LIKE '%AIDS%' AND $compactExpr NOT LIKE '%MACHINELEARNING%' AND $compactExpr NOT LIKE '%DATASCIENCE%')";
+        } elseif ($nb === 'ECE') {
+            $orParts[] = "($compactExpr LIKE '%ECE%' OR $compactExpr LIKE '%ELECTRONICS%')";
+        } elseif ($nb === 'EEE') {
+            $orParts[] = "($compactExpr LIKE '%EEE%' OR $compactExpr LIKE '%ELECTRICAL%')";
+        } elseif ($nb === 'MECH') {
+            $orParts[] = "$compactExpr LIKE '%MECH%'";
+        } elseif ($nb === 'CIVIL') {
+            $orParts[] = "($compactExpr LIKE '%CIVIL%' OR $compactExpr = 'CE')";
+        } else {
+            $key = ':br' . $idx++;
+            $orParts[] = "$expr = $key";
+            $params[$key] = $nb;
+        }
     }
-    $conds[] = "UPPER(TRIM(COALESCE(g.`branch`, n.`branch`, ''))) IN (" . implode(',', $phs) . ")";
+    if ($orParts) $conds[] = '(' . implode(' OR ', $orParts) . ')';
 }
 
 function ev_load_events_json(): array
@@ -190,34 +230,67 @@ function handle_events_actions(string $action, string $method, PDO $pdo): bool
             $st->execute($params);
             out(['ok' => true, 'rows' => $st->fetchAll(), 'total' => $total, 'teams' => $teams, 'page' => $page, 'limit' => $limit]);
 
-        // ---- department-wise summary (by student branch & event) ----------
+        // ---- department-wise summary (by normalized student branch & event) ----------
         case 'department_summary':
             ev_require_events($pdo);
             [, $join] = ev_user_join($pdo);
             if ($join === '') {
                 out(['ok' => true, 'departments' => [], 'by_event' => []]);
             }
-            $depts = $pdo->query(
-                "SELECT UPPER(TRIM(COALESCE(g.`branch`, n.`branch`, 'UNKNOWN'))) AS branch,
-                        COUNT(*) AS participants,
-                        COUNT(DISTINCT NULLIF(e.`teamId`, '')) AS teams,
-                        SUM(e.`Affiliated` = '1') AS internal,
-                        SUM(e.`Affiliated` = '0') AS external
-                 FROM `events` e$join
-                 WHERE e.`TransStatus` = 'success'
-                 GROUP BY branch
-                 ORDER BY participants DESC"
-            )->fetchAll();
-            $byEvent = $pdo->query(
-                "SELECT UPPER(TRIM(COALESCE(g.`branch`, n.`branch`, 'UNKNOWN'))) AS branch,
+            $rawRows = $pdo->query(
+                "SELECT CASE WHEN e.`Affiliated` = '0'
+                            THEN COALESCE(NULLIF(TRIM(n.`branch`), ''), NULLIF(TRIM(g.`branch`), ''), 'UNKNOWN')
+                            ELSE COALESCE(NULLIF(TRIM(g.`branch`), ''), NULLIF(TRIM(n.`branch`), ''), 'UNKNOWN')
+                        END AS raw_branch,
                         e.`Eventname` AS event,
-                        COUNT(*) AS participants,
-                        COUNT(DISTINCT NULLIF(e.`teamId`, '')) AS teams
+                        e.`teamId` AS team_id,
+                        e.`Affiliated` AS affiliated
                  FROM `events` e$join
-                 WHERE e.`TransStatus` = 'success'
-                 GROUP BY branch, e.`Eventname`
-                 ORDER BY branch ASC, participants DESC"
+                 WHERE e.`TransStatus` = 'success'"
             )->fetchAll();
+            $deptMap = [];
+            $evMap = [];
+            foreach ($rawRows as $rr) {
+                $br = ev_norm_branch((string) ($rr['raw_branch'] ?? ''));
+                $evName = (string) ($rr['event'] ?? '');
+                $tid = trim((string) ($rr['team_id'] ?? ''));
+                $isInt = ((string) ($rr['affiliated'] ?? '1') === '1');
+                if (!isset($deptMap[$br])) {
+                    $deptMap[$br] = ['branch' => $br, 'participants' => 0, 'teams' => [], 'internal' => 0, 'external' => 0];
+                }
+                $deptMap[$br]['participants']++;
+                if ($tid !== '') $deptMap[$br]['teams'][$tid] = true;
+                if ($isInt) $deptMap[$br]['internal']++;
+                else $deptMap[$br]['external']++;
+
+                $evKey = $br . '|' . $evName;
+                if (!isset($evMap[$evKey])) {
+                    $evMap[$evKey] = ['branch' => $br, 'event' => $evName, 'participants' => 0, 'teams' => []];
+                }
+                $evMap[$evKey]['participants']++;
+                if ($tid !== '') $evMap[$evKey]['teams'][$tid] = true;
+            }
+            $depts = [];
+            foreach ($deptMap as $d) {
+                $depts[] = [
+                    'branch' => $d['branch'],
+                    'participants' => $d['participants'],
+                    'teams' => count($d['teams']),
+                    'internal' => $d['internal'],
+                    'external' => $d['external'],
+                ];
+            }
+            usort($depts, fn($a, $b) => $b['participants'] <=> $a['participants'] ?: strcmp($a['branch'], $b['branch']));
+            $byEvent = [];
+            foreach ($evMap as $e) {
+                $byEvent[] = [
+                    'branch' => $e['branch'],
+                    'event' => $e['event'],
+                    'participants' => $e['participants'],
+                    'teams' => count($e['teams']),
+                ];
+            }
+            usort($byEvent, fn($a, $b) => strcmp($a['branch'], $b['branch']) ?: ($b['participants'] <=> $a['participants']));
             out(['ok' => true, 'departments' => $depts, 'by_event' => $byEvent]);
 
         // ---- central-wise summary (central events + general registration packages) ----

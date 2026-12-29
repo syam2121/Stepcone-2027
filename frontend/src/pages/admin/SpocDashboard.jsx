@@ -465,7 +465,7 @@ const SpocDashboard = () => {
         const cols = ['S.No', 'Event', 'Team ID', 'Team', 'Name', 'Email', 'Mobile', 'College / Branch', 'Attendance'];
         const data = filteredRows.map((r, i) => [
             i + 1, r.Eventname, r.teamId, r.Teamname, r.name, r.email, r.mobile || '—',
-            `${r.College || 'GMRIT'} / ${r.Branch || '—'}`,
+            `${r.College || 'GMRIT'} / ${normalizeBranch(r.Branch) === 'UNKNOWN' ? '—' : normalizeBranch(r.Branch)}`,
             Number(r.attended) === 1 ? 'Present ✓' : '________',
         ]);
         exportPrintablePdf({
@@ -990,7 +990,7 @@ const SpocDashboard = () => {
                                                     <td className="cd-wrap">
                                                         {t.members.map((m, mi) => (
                                                             <div key={m.id ?? `${m.email}-${mi}`} style={{ fontSize: '.8rem', marginBottom: 2 }}>
-                                                                <strong>{m.name}</strong>{m.Branch ? ` (${m.Branch})` : ''}
+                                                                <strong>{m.name}</strong>{m.Branch ? ` (${normalizeBranch(m.Branch)})` : ''}
                                                                 {' · '}
                                                                 {m.mobile
                                                                     ? <a href={`tel:${String(m.mobile).replace(/\s+/g, '')}`} style={{ whiteSpace: 'nowrap' }}>{m.mobile}</a>
@@ -1051,7 +1051,7 @@ const SpocDashboard = () => {
                                                         {r.mobile ? <a href={`tel:${String(r.mobile).replace(/\s+/g, '')}`}>{r.mobile}</a> : '—'}
                                                     </td>
                                                     <td>{r.College || (String(r.Affiliated) === '0' ? 'External' : 'GMRIT')}</td>
-                                                    <td>{r.Branch || '—'} / {r.Term || '—'}</td>
+                                                    <td>{normalizeBranch(r.Branch) === 'UNKNOWN' ? '—' : normalizeBranch(r.Branch)} / {r.Term || '—'}</td>
                                                     <td className="cd-row-actions">
                                                         {isOther ? (
                                                             <span className="cd-badge" style={{ fontSize: '.72rem' }}>Host Dept Check-In</span>

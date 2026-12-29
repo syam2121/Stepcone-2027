@@ -52,7 +52,32 @@ try {
         $stmt = $db_conn->prepare($query);
         $stmt->execute([':event' => $eventName]);
     }
-    echo json_encode(["status" => "success", "data" => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+    $rawStats = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $normBranch = static function (?string $raw): string {
+        $s = strtoupper(trim((string) $raw));
+        if ($s === '' || $s === '-' || $s === 'NULL' || $s === 'N/A') return 'UNKNOWN';
+        $c = (string) preg_replace('/[^A-Z]/', '', $s);
+        if (str_contains($c, 'AIML') || str_contains($c, 'MACHINELEARNING')) return 'AI&ML';
+        if (str_contains($c, 'AIDS') || str_contains($c, 'DATASCIENCE')) return 'AI&DS';
+        if ($c === 'IT' || str_contains($c, 'INFORMATIONTECH')) return 'IT';
+        if (str_contains($c, 'CSE') || str_contains($c, 'COMPUTER')) return 'CSE';
+        if (str_contains($c, 'ECE') || str_contains($c, 'ELECTRONICS')) return 'ECE';
+        if (str_contains($c, 'EEE') || str_contains($c, 'ELECTRICAL')) return 'EEE';
+        if (str_contains($c, 'MECH')) return 'MECH';
+        if (str_contains($c, 'CIVIL') || $c === 'CE') return 'CIVIL';
+        return $s;
+    };
+    $merged = [];
+    foreach ($rawStats as $rs) {
+        $nb = $normBranch((string) ($rs['branch'] ?? ''));
+        $tr = trim((string) ($rs['term'] ?? ''));
+        $k = $nb . '|' . $tr;
+        if (!isset($merged[$k])) $merged[$k] = ['branch' => $nb, 'term' => $tr, 'count' => 0];
+        $merged[$k]['count'] += (int) ($rs['count'] ?? 0);
+    }
+    $out = array_values($merged);
+    usort($out, fn($a, $b) => strcmp($a['branch'], $b['branch']) ?: strcmp($a['term'], $b['term']));
+    echo json_encode(["status" => "success", "data" => $out]);
 } catch (Throwable $e) {
     error_log('sc_treasurer_non_registered_stats: ' . $e->getMessage());
     echo json_encode(["status" => "error", "message" => "Could not load non-registered stats."]);
