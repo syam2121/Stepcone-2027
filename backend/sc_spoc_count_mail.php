@@ -87,6 +87,20 @@ if (!empty($in['single_events']) && is_array($in['single_events'])) {
         if ($se !== '') $singleEvents[] = $se;
     }
 }
+$groupMode = !empty($in['group_mode']);
+$groupEmails = [];
+if (!empty($in['group_emails']) && is_array($in['group_emails'])) {
+    $gSeen = [];
+    foreach ($in['group_emails'] as $ge) {
+        $gEm = is_array($ge) ? trim((string) ($ge['email'] ?? '')) : trim((string) $ge);
+        $gNm = is_array($ge) ? trim((string) ($ge['name'] ?? '')) : '';
+        if ($gEm === '' || !filter_var($gEm, FILTER_VALIDATE_EMAIL)) continue;
+        $gk = strtolower($gEm);
+        if (isset($gSeen[$gk])) continue;
+        $gSeen[$gk] = true;
+        $groupEmails[] = ['email' => $gEm, 'name' => $gNm];
+    }
+}
 $normTarget = $isSpocMode
     ? sc_coord_norm_dept((string) SC_COORD_MAIL_DEPT)
     : (($targetDept === '' || strtoupper($targetDept) === 'ALL') ? 'ALL' : sc_coord_norm_dept($targetDept));
@@ -806,6 +820,89 @@ try {
         exit();
     }
 
+    // True Group Mail mode: send ONE shared email with all recipients of the same event/dept together in To:
+    if (count($groupEmails) > 0) {
+        $dKey = $isSpocMode ? $normTarget : sc_coord_norm_dept($singleDept !== '' ? $singleDept : $normTarget);
+        $validGroup = [];
+        $derivedEvents = [];
+        $derivedEvSeen = [];
+        foreach ($groupEmails as $ge) {
+            $gk = strtolower($ge['email']);
+            if ($isSpocMode) {
+                if (!isset($coordBuckets[$gk])) continue;
+                $ge['name'] = $coordBuckets[$gk]['name'];
+                foreach ($coordBuckets[$gk]['events'] as $evn) {
+                    $evk = strtolower(preg_replace('/\s+/', ' ', $evn));
+                    if (!isset($derivedEvSeen[$evk])) {
+                        $derivedEvSeen[$evk] = true;
+                        $derivedEvents[] = $evn;
+                    }
+                }
+            }
+            $validGroup[] = $ge;
+        }
+        if (!$validGroup) {
+            http_response_code($isSpocMode ? 403 : 400);
+            echo json_encode(["status" => "error", "message" => "No authorized valid recipients in group mail list."]);
+            exit();
+        }
+        $useEvents = $isSpocMode ? $derivedEvents : $singleEvents;
+        if (count($useEvents) > 0) {
+            $evTitle = count($useEvents) === 1 ? $useEvents[0] : (count($useEvents) . ' Assigned Events');
+            $rep = $buildReport($dKey, $useEvents, "Event Coordinator Summary — {$evTitle}");
+        } else {
+            $rep = $buildReport($dKey);
+        }
+        if ($rep['event_count'] === 0) {
+            echo json_encode(["status" => "error", "message" => "No events found for {$dKey}."]);
+            exit();
+        }
+        $subject = "STEPCONE 2027 — {$rep['label']} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
+        if ($eventFilter !== '') {
+            $subject = "STEPCONE 2027 — {$eventFilter} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
+        }
+        sc_load_phpmailer();
+        try {
+            $m = new \PHPMailer\PHPMailer\PHPMailer(true);
+            $m->isSMTP();
+            $m->SMTPAuth = true;
+            $m->SMTPSecure = 'tls';
+            $m->Port = 587;
+            $m->CharSet = 'UTF-8';
+            sc_smtp($m);
+            foreach ($validGroup as $ge) {
+                $m->addAddress($ge['email'], $ge['name'] !== '' ? $ge['name'] : 'Coordinator');
+            }
+            $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
+            $m->isHTML(true);
+            $m->Subject = $subject;
+            $m->Body = $rep['html'];
+            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            foreach ($rep['attachments'] as $att) {
+                $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
+            }
+            try {
+                $m->send();
+            } catch (Throwable $e1) {
+                if (sc_smtp_backup($m)) $m->send();
+                else throw $e1;
+            }
+            $cnt = count($validGroup);
+            $auditTag = $isSpocMode ? "SPOC_COORD_GROUP_MAIL by={$spocUser}" : 'SPOC_GROUP_MAIL';
+            sc_pw_audit("{$auditTag} count={$cnt} dept={$dKey} date={$reportDate} attach={$attachMode}" . (count($useEvents) === 1 ? " event={$useEvents[0]}" : ''));
+            echo json_encode([
+                "status" => "success",
+                "group_mail" => true,
+                "sent" => $cnt,
+                "emails" => array_column($validGroup, 'email'),
+            ]);
+        } catch (Throwable $e) {
+            sc_pw_audit(($isSpocMode ? "SPOC_COORD_GROUP_MAIL_FAIL by={$spocUser}" : 'SPOC_GROUP_MAIL_FAIL') . " dept={$dKey}");
+            echo json_encode(["status" => "error", "message" => $e->getMessage()]);
+        }
+        exit();
+    }
+
     if ($singleEmail !== '') {
         if (!filter_var($singleEmail, FILTER_VALIDATE_EMAIL)) {
             echo json_encode(["status" => "error", "message" => "Invalid recipient email."]);
@@ -888,9 +985,21 @@ try {
     $failed = 0;
     $errors = [];
 
+    // Group coordinators by identical (dept + event list) so every event team gets ONE shared email in To:
+    $coordGroups = [];
     foreach ($coordBuckets as $cb) {
-        $evTitle = count($cb['events']) === 1 ? $cb['events'][0] : (count($cb['events']) . ' Assigned Events');
-        $rep = $buildReport($cb['dept'], $cb['events'], "Event Coordinator Summary — {$evTitle}");
+        $evSorted = $cb['events'];
+        sort($evSorted);
+        $gKey = $cb['dept'] . '||' . implode('|', $evSorted);
+        if (!isset($coordGroups[$gKey])) {
+            $coordGroups[$gKey] = ['dept' => $cb['dept'], 'events' => $cb['events'], 'recipients' => []];
+        }
+        $coordGroups[$gKey]['recipients'][] = ['email' => $cb['email'], 'name' => $cb['name']];
+    }
+
+    foreach ($coordGroups as $cg) {
+        $evTitle = count($cg['events']) === 1 ? $cg['events'][0] : (count($cg['events']) . ' Assigned Events');
+        $rep = $buildReport($cg['dept'], $cg['events'], "Event Coordinator Summary — {$evTitle}");
         if ($rep['event_count'] === 0) continue;
         $subject = "STEPCONE 2027 — {$rep['label']} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
         try {
@@ -901,7 +1010,9 @@ try {
             $m->Port = 587;
             $m->CharSet = 'UTF-8';
             sc_smtp($m);
-            $m->addAddress($cb['email'], $cb['name']);
+            foreach ($cg['recipients'] as $rec) {
+                $m->addAddress($rec['email'], $rec['name']);
+            }
             $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
             $m->isHTML(true);
             $m->Subject = $subject;
@@ -916,10 +1027,10 @@ try {
                 if (sc_smtp_backup($m)) $m->send();
                 else throw $e1;
             }
-            $sent++;
+            $sent += count($cg['recipients']);
         } catch (Throwable $e) {
-            $failed++;
-            $errors[] = $cb['email'] . ': ' . $e->getMessage();
+            $failed += count($cg['recipients']);
+            $errors[] = "{$evTitle}: " . $e->getMessage();
         }
     }
 
@@ -930,35 +1041,35 @@ try {
         if ($eventFilter !== '') {
             $subject = "STEPCONE 2027 — {$eventFilter} Count ({$niceDate}: +" . ($hasTimeCol ? $rep['today_participants'] : '0') . " | Total: {$rep['participants']} pax)";
         }
-        foreach ($recs as $r) {
-            try {
-                $m = new \PHPMailer\PHPMailer\PHPMailer(true);
-                $m->isSMTP();
-                $m->SMTPAuth = true;
-                $m->SMTPSecure = 'tls';
-                $m->Port = 587;
-                $m->CharSet = 'UTF-8';
-                sc_smtp($m);
+        try {
+            $m = new \PHPMailer\PHPMailer\PHPMailer(true);
+            $m->isSMTP();
+            $m->SMTPAuth = true;
+            $m->SMTPSecure = 'tls';
+            $m->Port = 587;
+            $m->CharSet = 'UTF-8';
+            sc_smtp($m);
+            foreach ($recs as $r) {
                 $m->addAddress($r['email'], $r['name']);
-                $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
-                $m->isHTML(true);
-                $m->Subject = $subject;
-                $m->Body = $rep['html'];
-                $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
-                foreach ($rep['attachments'] as $att) {
-                    $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
-                }
-                try {
-                    $m->send();
-                } catch (Throwable $e1) {
-                    if (sc_smtp_backup($m)) $m->send();
-                    else throw $e1;
-                }
-                $sent++;
-            } catch (Throwable $e) {
-                $failed++;
-                $errors[] = $r['email'] . ': ' . $e->getMessage();
             }
+            $m->addReplyTo('stepcone@gmritdu.edu.in', 'STEPCONE 2027');
+            $m->isHTML(true);
+            $m->Subject = $subject;
+            $m->Body = $rep['html'];
+            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            foreach ($rep['attachments'] as $att) {
+                $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
+            }
+            try {
+                $m->send();
+            } catch (Throwable $e1) {
+                if (sc_smtp_backup($m)) $m->send();
+                else throw $e1;
+            }
+            $sent += count($recs);
+        } catch (Throwable $e) {
+            $failed += count($recs);
+            $errors[] = "{$dKey}: " . $e->getMessage();
         }
     }
 

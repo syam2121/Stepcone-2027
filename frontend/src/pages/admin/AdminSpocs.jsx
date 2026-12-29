@@ -48,6 +48,7 @@ const AdminSpocs = () => {
     const [mailEvent, setMailEvent] = useState('');
     const [mailDate, setMailDate] = useState(() => new Date().toISOString().slice(0, 10));
     const [mailAttach, setMailAttach] = useState('dept'); // dept | event | both | none
+    const [mailGroupMode, setMailGroupMode] = useState(true); // send ONE shared email per event/dept in To:
     const [mailBusy, setMailBusy] = useState(false);
     const [mailPreview, setMailPreview] = useState(null);
     const [mailSelected, setMailSelected] = useState({}); // email -> bool
@@ -311,12 +312,12 @@ const AdminSpocs = () => {
                 return;
             }
             setMailPreview(pRes.data);
-            const queue = [];
+            const rawList = [];
             (pRes.data.departments || []).forEach((d) => {
                 if ((d.events || 0) === 0) return;
                 (d.recipients || []).forEach((r) => {
                     if (onlySelected && !mailSelected[String(r.email).toLowerCase()]) return;
-                    queue.push({
+                    rawList.push({
                         dept: d.dept,
                         label: d.label,
                         name: r.name,
@@ -326,7 +327,7 @@ const AdminSpocs = () => {
                     });
                 });
             });
-            if (!queue.length) {
+            if (!rawList.length) {
                 notify(
                     isCoord
                         ? 'No coordinators with resolved emails found. Add coordinator emails in Settings & Events or use Custom / Additional Emails.'
@@ -337,11 +338,40 @@ const AdminSpocs = () => {
                 return;
             }
 
+            // Group recipients of the same event/dept into ONE shared email (To: contains everyone)
+            const queue = [];
+            if (mailGroupMode) {
+                const buckets = new Map();
+                rawList.forEach((item) => {
+                    const evKey = item.events?.length ? [...item.events].sort().join('|') : '';
+                    const key = `${item.dept}||${evKey}`;
+                    if (!buckets.has(key)) buckets.set(key, { dept: item.dept, label: item.label, events: item.events || [], recipients: [] });
+                    buckets.get(key).recipients.push({ email: item.email, name: item.name });
+                });
+                buckets.forEach((b) => {
+                    const scopeName = b.events.length === 1 ? b.events[0] : (b.events.length > 1 ? `${b.events.length} Events` : (b.label || b.dept));
+                    queue.push({
+                        isGroup: true,
+                        display: `${scopeName} (${b.recipients.length} recipients)`,
+                        dept: b.dept,
+                        events: b.events,
+                        recipients: b.recipients,
+                    });
+                });
+            } else {
+                rawList.forEach((item) => {
+                    queue.push({
+                        isGroup: false,
+                        display: `${item.name} (${item.email})`,
+                        ...item,
+                    });
+                });
+            }
+
             const startedAt = Date.now();
             let sent = 0;
             let failed = 0;
             const errors = [];
-            // Initial estimate: ~2.8s per SMTP message with attachments
             setMailProgress({
                 active: true,
                 total: queue.length,
@@ -349,7 +379,7 @@ const AdminSpocs = () => {
                 sent: 0,
                 failed: 0,
                 pct: 0,
-                current: `${queue[0].name} (${queue[0].email})`,
+                current: queue[0].display,
                 elapsedSec: 0,
                 etaSec: queue.length * 2.8,
                 cancelled: false,
@@ -360,34 +390,49 @@ const AdminSpocs = () => {
                 if (mailCancelRef.current) {
                     const elapsedSec = (Date.now() - startedAt) / 1000;
                     setMailProgress((prev) => ({ ...prev, active: false, cancelled: true, elapsedSec, etaSec: 0, current: 'Cancelled by admin' }));
-                    notify(`Stopped sending: ${sent} sent, ${failed} failed before cancel.`, 'error');
+                    notify(`Stopped sending: ${sent} recipient(s) sent, ${failed} failed before cancel.`, 'error');
                     setMailBusy(false);
                     return;
                 }
                 const item = queue[i];
-                setMailProgress((prev) => ({ ...prev, current: `${item.name} (${item.email})` }));
+                setMailProgress((prev) => ({ ...prev, current: item.display }));
                 try {
-                    const r = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
-                        dept: mailDept,
-                        recipient_group: activeGroup,
-                        custom_emails: mailCustomEmails,
-                        custom_note: mailNote,
-                        event_name: mailEvent,
-                        report_date: mailDate,
-                        attach_mode: mailAttach,
-                        single_email: item.email,
-                        single_name: item.name,
-                        single_dept: item.dept,
-                        ...(item.events?.length ? { single_events: item.events } : {}),
-                    });
-                    if (r.data?.status === 'success') sent += 1;
+                    const payload = item.isGroup
+                        ? {
+                            dept: mailDept,
+                            recipient_group: activeGroup,
+                            custom_emails: mailCustomEmails,
+                            custom_note: mailNote,
+                            event_name: mailEvent,
+                            report_date: mailDate,
+                            attach_mode: mailAttach,
+                            group_mode: true,
+                            group_emails: item.recipients,
+                            single_dept: item.dept,
+                            ...(item.events?.length ? { single_events: item.events } : {}),
+                        }
+                        : {
+                            dept: mailDept,
+                            recipient_group: activeGroup,
+                            custom_emails: mailCustomEmails,
+                            custom_note: mailNote,
+                            event_name: mailEvent,
+                            report_date: mailDate,
+                            attach_mode: mailAttach,
+                            single_email: item.email,
+                            single_name: item.name,
+                            single_dept: item.dept,
+                            ...(item.events?.length ? { single_events: item.events } : {}),
+                        };
+                    const r = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, payload);
+                    if (r.data?.status === 'success') sent += Number(r.data?.sent || (item.isGroup ? item.recipients.length : 1));
                     else {
-                        failed += 1;
-                        errors.push(`${item.email}: ${r.data?.message || 'Failed'}`);
+                        failed += item.isGroup ? item.recipients.length : 1;
+                        errors.push(`${item.display}: ${r.data?.message || 'Failed'}`);
                     }
                 } catch {
-                    failed += 1;
-                    errors.push(`${item.email}: Request failed`);
+                    failed += item.isGroup ? item.recipients.length : 1;
+                    errors.push(`${item.display}: Request failed`);
                 }
                 const done = i + 1;
                 const elapsedSec = (Date.now() - startedAt) / 1000;
@@ -401,7 +446,7 @@ const AdminSpocs = () => {
                     sent,
                     failed,
                     pct,
-                    current: done < queue.length ? `${queue[done].name} (${queue[done].email})` : 'Completed!',
+                    current: done < queue.length ? queue[done].display : 'Completed!',
                     elapsedSec,
                     etaSec,
                     cancelled: false,
@@ -409,7 +454,7 @@ const AdminSpocs = () => {
                 });
             }
 
-            notify(`Finished sending SPOC count mail: ${sent} sent${failed > 0 ? `, ${failed} failed` : ''}.`, sent > 0 ? 'ok' : 'error');
+            notify(`Finished sending count mail: ${queue.length} ${mailGroupMode ? 'group email(s)' : 'email(s)'} (${sent} recipients)${failed > 0 ? `, ${failed} failed` : ''}.`, sent > 0 ? 'ok' : 'error');
         } catch {
             notify('Could not send count emails.', 'error');
         } finally {
@@ -555,6 +600,15 @@ const AdminSpocs = () => {
                                 value={mailNote}
                                 onChange={(e) => setMailNote(e.target.value)}
                             />
+                        </label>
+                        <label className="cd-check" htmlFor="spoc-mail-group-mode" style={{ gridColumn: '1 / -1', margin: '4px 0 0' }}>
+                            <input
+                                id="spoc-mail-group-mode"
+                                type="checkbox"
+                                checked={mailGroupMode}
+                                onChange={(e) => setMailGroupMode(e.target.checked)}
+                            />
+                            <span><strong>Send as Group Mail</strong> (puts all recipients of the same event / department together in <code>To:</code> — single thread &amp; much faster)</span>
                         </label>
                     </div>
                     <div className="cd-actions" style={{ marginTop: 12, flexWrap: 'wrap' }}>

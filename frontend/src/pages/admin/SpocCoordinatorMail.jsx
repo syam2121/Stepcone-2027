@@ -21,11 +21,12 @@ const GROUP_LABELS = {
 // SPOC dashboard tab: send live event-wise registration counts + CSV participant sheets
 // strictly to coordinators of their assigned events within this SPOC's department.
 export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = [], initialEvent = '' }) {
-    const [group, setGroup] = useState('coordinators_student');
+    const [group, setGroup] = useState('coordinators_all');
     const [eventFilter, setEventFilter] = useState(initialEvent || '');
     const [reportDate, setReportDate] = useState(() => new Date().toISOString().slice(0, 10));
     const [attachMode, setAttachMode] = useState('event'); // event | dept | both | none
     const [note, setNote] = useState('');
+    const [sendAsGroup, setSendAsGroup] = useState(true);
     const [busy, setBusy] = useState(false);
     const [preview, setPreview] = useState(null);
     const [selected, setSelected] = useState({});
@@ -106,12 +107,12 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 return;
             }
             setPreview(pRes.data);
-            const queue = [];
+            const rawList = [];
             (pRes.data.departments || []).forEach((d) => {
                 if ((d.events || 0) === 0) return;
                 (d.recipients || []).forEach((r) => {
                     if (onlySelected && !selected[String(r.email).toLowerCase()]) return;
-                    queue.push({
+                    rawList.push({
                         name: r.name,
                         email: r.email,
                         role: r.role || '',
@@ -120,10 +121,38 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 });
             });
 
-            if (!queue.length) {
+            if (!rawList.length) {
                 notify('No matching event coordinators with valid emails found.', 'error');
                 setBusy(false);
                 return;
+            }
+
+            // Group coordinators of the same event set into ONE shared To: email thread
+            const queue = [];
+            if (sendAsGroup) {
+                const buckets = new Map();
+                rawList.forEach((item) => {
+                    const key = [...item.events].sort().join('|') || '__all__';
+                    if (!buckets.has(key)) buckets.set(key, { events: item.events, recipients: [] });
+                    buckets.get(key).recipients.push({ email: item.email, name: item.name });
+                });
+                buckets.forEach((b) => {
+                    const evLabel = b.events.length === 1 ? b.events[0] : (b.events.length > 1 ? `${b.events.length} Events` : scopeTitle);
+                    queue.push({
+                        isGroup: true,
+                        label: `${evLabel} (${b.recipients.length} recipients)`,
+                        events: b.events,
+                        recipients: b.recipients,
+                    });
+                });
+            } else {
+                rawList.forEach((item) => {
+                    queue.push({
+                        isGroup: false,
+                        label: `${item.name} (${item.email})`,
+                        ...item,
+                    });
+                });
             }
 
             const startedAt = Date.now();
@@ -137,7 +166,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 sent: 0,
                 failed: 0,
                 pct: 0,
-                current: `${queue[0].name} (${queue[0].email})`,
+                current: queue[0].label,
                 elapsedSec: 0,
                 etaSec: queue.length * 2.8,
                 cancelled: false,
@@ -148,16 +177,25 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 if (cancelRef.current) {
                     const elapsedSec = (Date.now() - startedAt) / 1000;
                     setProgress((prev) => ({ ...prev, active: false, cancelled: true, elapsedSec, etaSec: 0, current: 'Stopped by SPOC' }));
-                    notify(`Stopped sending: ${sent} sent, ${failed} failed before cancel.`, 'error');
+                    notify(`Stopped sending: ${sent} recipient(s) sent, ${failed} failed before cancel.`, 'error');
                     setBusy(false);
                     return;
                 }
                 const item = queue[i];
-                setProgress((prev) => ({ ...prev, current: `${item.name} (${item.email})` }));
+                setProgress((prev) => ({ ...prev, current: item.label }));
                 try {
-                    const r = await axios.post(
-                        API,
-                        {
+                    const payload = item.isGroup
+                        ? {
+                            recipient_group: group,
+                            event_name: eventFilter,
+                            report_date: reportDate,
+                            attach_mode: attachMode,
+                            custom_note: note,
+                            group_mode: true,
+                            group_emails: item.recipients,
+                            ...(item.events?.length ? { single_events: item.events } : {}),
+                        }
+                        : {
                             recipient_group: group,
                             event_name: eventFilter,
                             report_date: reportDate,
@@ -165,17 +203,16 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                             custom_note: note,
                             single_email: item.email,
                             single_name: item.name,
-                        },
-                        { headers: authHeaders }
-                    );
-                    if (r.data?.status === 'success') sent += 1;
+                        };
+                    const r = await axios.post(API, payload, { headers: authHeaders });
+                    if (r.data?.status === 'success') sent += Number(r.data?.sent || (item.isGroup ? item.recipients.length : 1));
                     else {
-                        failed += 1;
-                        errors.push(`${item.email}: ${r.data?.message || 'Failed'}`);
+                        failed += item.isGroup ? item.recipients.length : 1;
+                        errors.push(`${item.label}: ${r.data?.message || 'Failed'}`);
                     }
                 } catch (err) {
-                    failed += 1;
-                    errors.push(`${item.email}: ${err?.response?.data?.message || 'Request failed'}`);
+                    failed += item.isGroup ? item.recipients.length : 1;
+                    errors.push(`${item.label}: ${err?.response?.data?.message || 'Request failed'}`);
                 }
                 const done = i + 1;
                 const elapsedSec = (Date.now() - startedAt) / 1000;
@@ -189,7 +226,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                     sent,
                     failed,
                     pct,
-                    current: done < queue.length ? `${queue[done].name} (${queue[done].email})` : 'Completed!',
+                    current: done < queue.length ? queue[done].label : 'Completed!',
                     elapsedSec,
                     etaSec,
                     cancelled: false,
@@ -198,7 +235,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
             }
 
             notify(
-                `Finished sending coordinator mail: ${sent} sent${failed > 0 ? `, ${failed} failed` : ''}.`,
+                `Finished sending coordinator mail: ${queue.length} ${sendAsGroup ? 'group email(s)' : 'email(s)'} (${sent} recipients)${failed > 0 ? `, ${failed} failed` : ''}.`,
                 sent > 0 ? 'ok' : 'error'
             );
         } catch (err) {
@@ -306,6 +343,16 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                         <option value="both">All (Summary + Combined + Per-Event)</option>
                         <option value="none">No Attachments (Count Table Only)</option>
                     </select>
+                </label>
+
+                <label className="cd-check" htmlFor="spoc-cm-group-mode" style={{ gridColumn: '1 / -1', margin: '4px 0 0' }}>
+                    <input
+                        id="spoc-cm-group-mode"
+                        type="checkbox"
+                        checked={sendAsGroup}
+                        onChange={(e) => setSendAsGroup(e.target.checked)}
+                    />
+                    <span><strong>Send as Group Mail</strong> (puts all coordinators of the same event together in <code>To:</code> — single thread &amp; much faster)</span>
                 </label>
 
                 <label htmlFor="spoc-cm-note" style={{ gridColumn: '1 / -1' }}>
