@@ -45,16 +45,21 @@ if ($method === "POST") {
         $params = [];
         if ($branch !== '' && strtoupper($branch) !== 'ALL') {
             $compact = preg_replace('/[^A-Z]/', '', strtoupper($branch));
-            if (strpos($compact, 'AIML') !== false) {
-                $conds[] = "REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', '') LIKE '%AIML%'";
+            $bExpr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', '')";
+            if (strpos($compact, 'AIML') !== false || strpos($compact, 'MACHINELEARNING') !== false) {
+                $conds[] = "($bExpr LIKE '%AIML%' OR $bExpr LIKE '%MACHINELEARNING%')";
+            } elseif (strpos($compact, 'BSCDS') !== false || $compact === 'BSDS' || $compact === 'DATASCIENCE' || (strpos($compact, 'BSC') !== false && strpos($compact, 'DATA') !== false)) {
+                $conds[] = "($bExpr LIKE '%BSCDS%' OR $bExpr = 'BSDS' OR $bExpr = 'DATASCIENCE' OR ($bExpr LIKE '%BSC%' AND $bExpr LIKE '%DATA%'))";
             } elseif (strpos($compact, 'AIDS') !== false) {
-                $conds[] = "REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', '') LIKE '%AIDS%'";
-            } elseif ($compact === 'IT') {
-                $conds[] = "UPPER(TRIM(branch)) = 'IT'";
+                $conds[] = "($bExpr LIKE '%AIDS%' AND $bExpr NOT LIKE '%BSC%')";
+            } elseif ($compact === 'IT' || strpos($compact, 'CYBER') !== false || strpos($compact, 'INFORMATIONTECH') !== false) {
+                $conds[] = "($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%' OR $bExpr LIKE '%CYBER%')";
+            } elseif (strpos($compact, 'CSE') !== false || strpos($compact, 'COMPUTER') !== false) {
+                $conds[] = "(($bExpr LIKE '%CSE%' OR $bExpr LIKE '%COMPUTER%') AND $bExpr NOT LIKE '%AIML%' AND $bExpr NOT LIKE '%AIDS%')";
             } elseif (strpos($compact, 'MECH') !== false) {
-                $conds[] = "UPPER(TRIM(branch)) LIKE '%MECH%'";
+                $conds[] = "$bExpr LIKE '%MECH%'";
             } elseif (strpos($compact, 'CIVIL') !== false || $compact === 'CE') {
-                $conds[] = "(UPPER(TRIM(branch)) LIKE '%CIVIL%' OR UPPER(TRIM(branch)) = 'CE')";
+                $conds[] = "($bExpr LIKE '%CIVIL%' OR $bExpr = 'CE')";
             } else {
                 $conds[] = "UPPER(TRIM(branch)) = UPPER(:branch)";
                 $params[':branch'] = $branch;

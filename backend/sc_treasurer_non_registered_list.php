@@ -82,13 +82,15 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
 
         if ($branch && $branch !== '' && $branch !== 'All' && strtoupper($branch) !== 'ALL') {
             $bCompact = preg_replace('/[^A-Z]/', '', strtoupper(trim((string) $branch)));
-            $bExpr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', ''), '(', ''), ')', '')";
+            $bExpr = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(TRIM(branch)), '&', ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', '')";
             if (strpos($bCompact, 'AIML') !== false) {
                 $query .= " AND ($bExpr LIKE '%AIML%' OR $bExpr LIKE '%MACHINELEARNING%')";
+            } elseif (strpos($bCompact, 'BSCDS') !== false || $bCompact === 'BSDS' || $bCompact === 'DATASCIENCE' || (strpos($bCompact, 'BSC') !== false && strpos($bCompact, 'DATA') !== false)) {
+                $query .= " AND ($bExpr LIKE '%BSCDS%' OR $bExpr = 'BSDS' OR $bExpr = 'DATASCIENCE' OR ($bExpr LIKE '%BSC%' AND $bExpr LIKE '%DATA%'))";
             } elseif (strpos($bCompact, 'AIDS') !== false) {
-                $query .= " AND ($bExpr LIKE '%AIDS%' OR $bExpr LIKE '%DATASCIENCE%')";
-            } elseif ($bCompact === 'IT') {
-                $query .= " AND ($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%')";
+                $query .= " AND ($bExpr LIKE '%AIDS%' AND $bExpr NOT LIKE '%BSC%')";
+            } elseif ($bCompact === 'IT' || strpos($bCompact, 'CYBER') !== false || strpos($bCompact, 'INFORMATIONTECH') !== false) {
+                $query .= " AND ($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%' OR $bExpr LIKE '%CYBER%')";
             } elseif (strpos($bCompact, 'CSE') !== false) {
                 $query .= " AND (($bExpr LIKE '%CSE%' OR $bExpr LIKE '%COMPUTER%') AND $bExpr NOT LIKE '%AIML%' AND $bExpr NOT LIKE '%AIDS%')";
             } elseif (strpos($bCompact, 'MECH') !== false) {
@@ -117,8 +119,12 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             $bCompact2 = preg_replace('/[^A-Z]/', '', strtoupper(trim((string) $branch)));
             if (
                 strpos($bCompact2, 'AIML') === false &&
+                strpos($bCompact2, 'BSCDS') === false &&
+                $bCompact2 !== 'BSDS' &&
+                $bCompact2 !== 'DATASCIENCE' &&
                 strpos($bCompact2, 'AIDS') === false &&
                 $bCompact2 !== 'IT' &&
+                strpos($bCompact2, 'CYBER') === false &&
                 strpos($bCompact2, 'CSE') === false &&
                 strpos($bCompact2, 'MECH') === false &&
                 strpos($bCompact2, 'CIVIL') === false &&
@@ -138,8 +144,9 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             $bc = (string) preg_replace('/[^A-Z]/', '', $bs);
             if ($bc === '') continue;
             if (str_contains($bc, 'AIML') || str_contains($bc, 'MACHINELEARNING')) $lr['branch'] = 'AI&ML';
-            elseif (str_contains($bc, 'AIDS') || str_contains($bc, 'DATASCIENCE')) $lr['branch'] = 'AI&DS';
-            elseif ($bc === 'IT' || str_contains($bc, 'INFORMATIONTECH')) $lr['branch'] = 'IT';
+            elseif (str_contains($bc, 'BSCDS') || $bc === 'BSDS' || $bc === 'DATASCIENCE' || (str_contains($bc, 'BSC') && str_contains($bc, 'DATA'))) $lr['branch'] = 'B.Sc DS';
+            elseif (str_contains($bc, 'AIDS')) $lr['branch'] = 'AI&DS';
+            elseif ($bc === 'IT' || str_contains($bc, 'INFORMATIONTECH') || str_contains($bc, 'CYBER')) $lr['branch'] = 'IT';
             elseif (str_contains($bc, 'CSE') || str_contains($bc, 'COMPUTER')) $lr['branch'] = 'CSE';
             elseif (str_contains($bc, 'ECE') || str_contains($bc, 'ELECTRONICS')) $lr['branch'] = 'ECE';
             elseif (str_contains($bc, 'EEE') || str_contains($bc, 'ELECTRICAL')) $lr['branch'] = 'EEE';

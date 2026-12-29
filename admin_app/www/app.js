@@ -278,8 +278,9 @@
     if (!s || s === '-' || s === 'NULL' || s === 'N/A') return '—';
     var c = s.replace(/[^A-Z]/g, '');
     if (c.indexOf('AIML') !== -1 || c.indexOf('MACHINELEARNING') !== -1) return 'AI&ML';
-    if (c.indexOf('AIDS') !== -1 || c.indexOf('DATASCIENCE') !== -1) return 'AI&DS';
-    if (c === 'IT' || c.indexOf('INFORMATIONTECH') !== -1) return 'IT';
+    if (c.indexOf('BSCDS') !== -1 || c === 'BSDS' || c === 'DATASCIENCE' || (c.indexOf('BSC') !== -1 && c.indexOf('DATA') !== -1)) return 'B.Sc DS';
+    if (c.indexOf('AIDS') !== -1) return 'AI&DS';
+    if (c === 'IT' || c.indexOf('INFORMATIONTECH') !== -1 || c.indexOf('CYBER') !== -1) return 'IT';
     if (c.indexOf('CSE') !== -1 || c.indexOf('COMPUTER') !== -1) return 'CSE';
     if (c.indexOf('ECE') !== -1 || c.indexOf('ELECTRONICS') !== -1) return 'ECE';
     if (c.indexOf('EEE') !== -1 || c.indexOf('ELECTRICAL') !== -1) return 'EEE';

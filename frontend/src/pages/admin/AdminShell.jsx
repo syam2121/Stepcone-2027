@@ -22,9 +22,11 @@ export const ADMIN_SECTIONS = [
     ],
   },
   {
-    group: 'Event & Content Control',
+    group: 'Website & Content',
     items: [
-      { id: 'settings', label: 'Events, Fees & Gates', route: `${ADMIN_BASE_PATH}?tab=settings` },
+      { id: 'settings', label: 'Events Catalogue', route: `${ADMIN_BASE_PATH}?tab=settings&sub=events`, sub: 'events' },
+      { id: 'marquee', label: 'Home Marquee & Logos', route: `${ADMIN_BASE_PATH}?tab=settings&sub=marquee`, navTarget: 'settings', sub: 'marquee' },
+      { id: 'gates', label: 'Gates, Fees & Pages', route: `${ADMIN_BASE_PATH}?tab=settings&sub=gates`, navTarget: 'settings', sub: 'gates' },
       { id: 'people', label: 'Monitors, Team & Crew', route: `${ADMIN_BASE_PATH}?tab=people` },
     ],
   },
@@ -104,7 +106,7 @@ export default function AdminShell({
   const handleNav = (item) => {
     setMobileOpen(false);
     if (onSelectSection) {
-      onSelectSection(item.id);
+      onSelectSection(item.navTarget || item.id, item.sub || '');
       return;
     }
     navigate(item.route);
@@ -301,6 +303,8 @@ function NavIcon({ id }) {
     certificates: <><circle cx="12" cy="9" r="5" /><path d="M9 13.5L8 21l4-2 4 2-1-7.5" /></>,
     finance: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" /><path d="M7 15h3" /></>,
     settings: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
+    marquee: <><path d="M3 10l12-4v12L3 14v-4z" /><path d="M15 8h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4" /><path d="M6 14.5l1.5 5" /></>,
+    gates: <><rect x="3" y="11" width="18" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
     people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><circle cx="17.5" cy="9" r="2.5" /><path d="M16 14.2a5 5 0 0 1 5.5 4.8" /></>,
     spocs: <><path d="M12 3l8 4v5c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V7z" /><path d="M9 12l2 2 4-4" /></>,
     referrals: <><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="6" r="2.6" /><circle cx="18" cy="18" r="2.6" /><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6" /></>,

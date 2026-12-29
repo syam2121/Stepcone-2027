@@ -8,6 +8,8 @@ import { refreshContentOverrides } from '../../utils/contentOverride.js';
 import { PASS_DEFAULTS } from '../../utils/passPrices.js';
 import { DEFAULT_STUDENT_BODIES, logoUrl } from '../../utils/studentBodies.js';
 import { DEFAULT_SOCIAL_LINKS, SOCIAL_FIELDS, DEFAULT_NAVX_LINK } from '../../utils/socialLinks.js';
+import { DEFAULT_ANNOUNCEMENTS, safeAnnouncementUrl } from '../../utils/announcements.js';
+import AnnouncementBar from '../../Components/AnnouncementBar.jsx';
 
 // Any picture the browser can open -> WebP (max 512 px on the longest side, transparency kept).
 const toWebp = (file) => new Promise((resolve, reject) => {
@@ -50,8 +52,18 @@ const DEFAULT_CFG = {
   passPrices: { ...PASS_DEFAULTS },
   socialLinks: { ...DEFAULT_SOCIAL_LINKS },
   navxLink: { ...DEFAULT_NAVX_LINK },
+  announcements: { ...DEFAULT_ANNOUNCEMENTS },
   hiddenPages: {},
 };
+
+const SETTINGS_TABS = [
+  ['events', 'Events Catalogue'],
+  ['gates', 'Gates & Pricing'],
+  ['marquee', 'Home Marquee & Logos'],
+  ['pages', 'Pages & Contact'],
+  ['theme', 'Theme & Palette'],
+  ['all', 'Show All'],
+];
 
 const PAGE_VISIBILITY_FIELDS = [
   ['home', 'Home Page', '/'],
@@ -159,8 +171,18 @@ const buildEventDraft = (catIndex, deptIndex, evIndex, category, dept, ev, waUrl
   externalJudges: normalizePeople(ev.externalJudges, false),
 });
 
-const AdminSettings = ({ focusEvent = '' }) => {
+const AdminSettings = ({ focusEvent = '', initialTab = '' }) => {
   const autoOpenedRef = useRef('');
+  const [settingsTab, setSettingsTab] = useState(() => {
+    if (focusEvent) return 'events';
+    if (SETTINGS_TABS.some(([k]) => k === initialTab)) return initialTab;
+    return 'events';
+  });
+  useEffect(() => {
+    if (focusEvent) setSettingsTab('events');
+    else if (SETTINGS_TABS.some(([k]) => k === initialTab)) setSettingsTab(initialTab);
+  }, [focusEvent, initialTab]);
+  const showTab = (id) => settingsTab === 'all' || settingsTab === id;
   const [cfg, setCfg] = useState(DEFAULT_CFG);
   const [cfgRev, setCfgRev] = useState('none');
   const [eventsData, setEventsData] = useState(null);
@@ -214,6 +236,15 @@ const AdminSettings = ({ focusEvent = '' }) => {
           navxLink: cfgRes.data.data.navxLink && typeof cfgRes.data.data.navxLink === 'object'
             ? { ...DEFAULT_NAVX_LINK, ...cfgRes.data.data.navxLink }
             : { ...DEFAULT_NAVX_LINK },
+          announcements: cfgRes.data.data.announcements && typeof cfgRes.data.data.announcements === 'object'
+            ? {
+              ...DEFAULT_ANNOUNCEMENTS,
+              ...cfgRes.data.data.announcements,
+              items: Array.isArray(cfgRes.data.data.announcements.items)
+                ? cfgRes.data.data.announcements.items
+                : DEFAULT_ANNOUNCEMENTS.items,
+            }
+            : { ...DEFAULT_ANNOUNCEMENTS },
           theme: { ...DEFAULT_CFG.theme, ...(cfgRes.data.data.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(cfgRes.data.data.passPrices || {}) },
           registrations: {
@@ -234,6 +265,15 @@ const AdminSettings = ({ focusEvent = '' }) => {
           navxLink: bundled.navxLink && typeof bundled.navxLink === 'object'
             ? { ...DEFAULT_NAVX_LINK, ...bundled.navxLink }
             : { ...DEFAULT_NAVX_LINK },
+          announcements: bundled.announcements && typeof bundled.announcements === 'object'
+            ? {
+              ...DEFAULT_ANNOUNCEMENTS,
+              ...bundled.announcements,
+              items: Array.isArray(bundled.announcements.items)
+                ? bundled.announcements.items
+                : DEFAULT_ANNOUNCEMENTS.items,
+            }
+            : { ...DEFAULT_ANNOUNCEMENTS },
           theme: { ...DEFAULT_CFG.theme, ...(bundled.theme || {}) },
           passPrices: { ...DEFAULT_CFG.passPrices, ...(bundled.passPrices || {}) },
           registrations: {
@@ -303,9 +343,34 @@ const AdminSettings = ({ focusEvent = '' }) => {
       label: String(cfg.navxLink?.label || DEFAULT_NAVX_LINK.label).trim().slice(0, 40) || DEFAULT_NAVX_LINK.label,
       url: navxRawUrl,
     };
+    const rawAnn = cfg.announcements && typeof cfg.announcements === 'object' ? cfg.announcements : DEFAULT_ANNOUNCEMENTS;
+    const annItems = (Array.isArray(rawAnn.items) ? rawAnn.items : [])
+      .map((it) => ({
+        badge: String(it?.badge || '').trim().slice(0, 16),
+        text: String(it?.text || '').trim().slice(0, 260),
+        url: String(it?.url || '').trim(),
+        active: it?.active !== false,
+      }))
+      .filter((it) => it.text || it.badge || it.url);
+    const badAnnText = annItems.find((it) => !it.text);
+    if (badAnnText) {
+      notify('Announcement Marquee: every row needs announcement text (or remove the blank row).', 'error');
+      return;
+    }
+    const badAnnUrl = annItems.find((it) => it.url && !safeAnnouncementUrl(it.url));
+    if (badAnnUrl) {
+      notify(`Announcement Marquee: link for "${badAnnUrl.text.slice(0, 32)}…" must start with / or https:// (or leave empty).`, 'error');
+      return;
+    }
+    const announcements = {
+      enabled: rawAnn.enabled !== false,
+      style: rawAnn.style === 'perspective' ? 'perspective' : 'ticker',
+      speed: Math.min(80, Math.max(10, Math.round(Number(rawAnn.speed) || 32))),
+      items: annItems.slice(0, 20),
+    };
     setSavingCfg(true);
     try {
-      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies, socialLinks, navxLink }, rev: cfgRev });
+      const r = await axios.post(`${ADMIN_API}?action=content_save`, { name: 'siteConfig', data: { ...cfg, helpDesk: desk, studentBodies: bodies, socialLinks, navxLink, announcements }, rev: cfgRev });
       if (r.data?.ok) {
         setCfgRev(r.data.rev);
         refreshContentOverrides(true);
@@ -835,25 +900,49 @@ const AdminSettings = ({ focusEvent = '' }) => {
     <div>
       <div className="ap-page-head">
         <div>
-          <h1>Site Settings, Registration Gates &amp; Events</h1>
+          <h1>Site Settings, Marquee, Gates &amp; Events</h1>
           <p className="ap-page-sub">
-            Central control for theme palette, registration gates (General / Central / Department / Event), event details, posters, coordinators, WhatsApp links, and SOPs.
+            Organized controls for the events catalogue, registration gates, home page announcement marquee, student bodies, page visibility, footer contacts, and theme palette.
           </p>
         </div>
       </div>
 
-      {/* Registration Gates + Central Palette */}
+      <div className="cd-actions" role="tablist" aria-label="Settings sections" style={{ marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+        {SETTINGS_TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={settingsTab === id}
+            className={`cd-btn ${settingsTab === id ? '' : 'cd-btn--ghost'}`}
+            style={{ padding: '7px 14px', fontSize: '.84rem' }}
+            onClick={() => setSettingsTab(id)}
+          >
+            {id === 'events' ? `${label} (${flatEvents.length})` : label}
+          </button>
+        ))}
+      </div>
+
+      {/* Site Configuration Card (Gates, Pricing, Marquee, Logos, Pages, Contact, Palette) */}
+      {(showTab('gates') || showTab('marquee') || showTab('pages') || showTab('theme')) && (
       <section className="cd-card">
         <div className="cd-head">
           <div>
-            <h2>Registration Gates &amp; Central Palette</h2>
-            <p className="cd-sub" style={{ marginBottom: 0 }}>Saved live into <code>siteConfig.json</code> override and enforced by both the website and PHP payment gateways.</p>
+            <h2>
+              {settingsTab === 'gates' && 'Registration Gates & Pass Pricing'}
+              {settingsTab === 'marquee' && 'Home Page Announcement Marquee & Logos'}
+              {settingsTab === 'pages' && 'Website Page Visibility & Footer Contacts'}
+              {settingsTab === 'theme' && 'Central Theme & Colour Palette'}
+              {settingsTab === 'all' && 'Site Configuration, Marquee, Gates & Palette'}
+            </h2>
+            <p className="cd-sub" style={{ marginBottom: 0 }}>Saved live into <code>siteConfig.json</code> override and applied across the website and PHP payment gateways.</p>
           </div>
           <button type="button" className="cd-btn" onClick={saveSiteConfig} disabled={savingCfg}>
             {savingCfg ? 'Saving…' : 'Save Site Configuration'}
           </button>
         </div>
 
+        {showTab('gates') && (
         <div className="cd-sublist-box">
           <strong>General Pass Prices (₹)</strong>
           <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Used by the General Registration page, the payment gateway, admin tools, stats and emails. Students who already paid keep the package they bought; change a price, then press Save Site Configuration.</p>
@@ -868,7 +957,10 @@ const AdminSettings = ({ focusEvent = '' }) => {
             ))}
           </div>
         </div>
+        )}
 
+        {showTab('pages') && (
+        <>
         <div className="cd-sublist-box">
           <strong>Footer Help Desk Numbers</strong>
           <p className="cd-sub" style={{ margin: '4px 0 10px' }}>Shown in the Contact column of the footer on every page, and in the FAQ answer &quot;How can I raise a query?&quot;. Phone numbers become tap-to-call links. Edit, then press Save Site Configuration.</p>
@@ -1007,6 +1099,168 @@ const AdminSettings = ({ focusEvent = '' }) => {
             </label>
           </div>
         </div>
+        </>
+        )}
+
+        {showTab('marquee') && (
+        <>
+        <div className="cd-sublist-box">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+            <strong>Home Page Scrolling Announcement Bar / Marquee</strong>
+            <label className="cd-check" htmlFor="ann-enabled" style={{ margin: 0 }}>
+              <input
+                id="ann-enabled"
+                type="checkbox"
+                checked={cfg.announcements?.enabled !== false}
+                onChange={(e) => setCfg({
+                  ...cfg,
+                  announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), enabled: e.target.checked },
+                })}
+              />
+              Show bar on Home Page
+            </label>
+          </div>
+          <p className="cd-sub" style={{ margin: '0 0 12px' }}>
+            Appears right below the Home hero banner. Add clickable links (internal like <code>/events?view=all</code> or external <code>https://…</code>), pick Classic Ticker or 3D Perspective Marquee, adjust scroll speed, then press <strong>Save Site Configuration</strong>.
+          </p>
+
+          <div className="cd-grid" style={{ gap: 12, marginBottom: 12 }}>
+            <label htmlFor="ann-style" style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+              Display Style
+              <select
+                id="ann-style"
+                value={cfg.announcements?.style === 'perspective' ? 'perspective' : 'ticker'}
+                onChange={(e) => setCfg({
+                  ...cfg,
+                  announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), style: e.target.value },
+                })}
+              >
+                <option value="ticker">Classic Ticker Bar (black strip + red NEW badge)</option>
+                <option value="perspective">3D Perspective Marquee (angled animated ribbon)</option>
+              </select>
+            </label>
+            <label htmlFor="ann-speed" style={{ display: 'grid', gap: 4, fontSize: '.85rem', fontWeight: 600 }}>
+              Scroll Loop Duration: {Number(cfg.announcements?.speed) || 32}s ({(Number(cfg.announcements?.speed) || 32) <= 20 ? 'Fast' : (Number(cfg.announcements?.speed) || 32) >= 50 ? 'Slow' : 'Balanced'})
+              <input
+                id="ann-speed"
+                type="range"
+                min={10}
+                max={80}
+                step={2}
+                value={Number(cfg.announcements?.speed) || 32}
+                onChange={(e) => setCfg({
+                  ...cfg,
+                  announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), speed: Number(e.target.value) },
+                })}
+              />
+            </label>
+          </div>
+
+          <div style={{ marginBottom: 14, borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ap-line)' }}>
+            <div style={{ fontSize: '.72rem', fontWeight: 700, padding: '4px 10px', background: 'var(--ap-surface-2, rgba(148,163,184,.12))', color: 'var(--ap-text-2)' }}>
+              LIVE PREVIEW (hover to pause)
+            </div>
+            <AnnouncementBar
+              configOverride={{
+                enabled: true,
+                style: cfg.announcements?.style === 'perspective' ? 'perspective' : 'ticker',
+                speed: Number(cfg.announcements?.speed) || 32,
+                items: (cfg.announcements?.items || []).filter((it) => it?.text),
+              }}
+            />
+          </div>
+
+          {(cfg.announcements?.items || []).map((it, i) => (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '88px minmax(180px,2fr) minmax(150px,1.2fr) auto', gap: 8, alignItems: 'end', marginBottom: 10 }}>
+              <label htmlFor={`ann-badge-${i}`} style={{ display: 'grid', gap: 4, fontSize: '.82rem', fontWeight: 600 }}>
+                Badge
+                <input
+                  id={`ann-badge-${i}`}
+                  maxLength={16}
+                  value={it.badge || ''}
+                  placeholder="NEW"
+                  onChange={(e) => {
+                    const next = [...(cfg.announcements?.items || [])];
+                    next[i] = { ...next[i], badge: e.target.value };
+                    setCfg({ ...cfg, announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), items: next } });
+                  }}
+                />
+              </label>
+              <label htmlFor={`ann-text-${i}`} style={{ display: 'grid', gap: 4, fontSize: '.82rem', fontWeight: 600 }}>
+                Announcement Text
+                <input
+                  id={`ann-text-${i}`}
+                  maxLength={260}
+                  value={it.text || ''}
+                  placeholder="Registration deadline extended to…"
+                  onChange={(e) => {
+                    const next = [...(cfg.announcements?.items || [])];
+                    next[i] = { ...next[i], text: e.target.value };
+                    setCfg({ ...cfg, announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), items: next } });
+                  }}
+                />
+              </label>
+              <label htmlFor={`ann-url-${i}`} style={{ display: 'grid', gap: 4, fontSize: '.82rem', fontWeight: 600 }}>
+                Link URL (optional)
+                <input
+                  id={`ann-url-${i}`}
+                  maxLength={400}
+                  value={it.url || ''}
+                  placeholder="/events?view=all or https://…"
+                  onChange={(e) => {
+                    const next = [...(cfg.announcements?.items || [])];
+                    next[i] = { ...next[i], url: e.target.value };
+                    setCfg({ ...cfg, announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), items: next } });
+                  }}
+                />
+              </label>
+              <div className="cd-actions" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                <label className="cd-check" style={{ margin: 0, fontSize: '.78rem' }} title="Active">
+                  <input
+                    type="checkbox"
+                    checked={it.active !== false}
+                    onChange={(e) => {
+                      const next = [...(cfg.announcements?.items || [])];
+                      next[i] = { ...next[i], active: e.target.checked };
+                      setCfg({ ...cfg, announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), items: next } });
+                    }}
+                  />
+                  On
+                </label>
+                <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '6px 9px' }} disabled={i === 0} aria-label="Move up"
+                  onClick={() => {
+                    const next = [...(cfg.announcements?.items || [])];
+                    [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                    setCfg({ ...cfg, announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), items: next } });
+                  }}>↑</button>
+                <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 9px' }} aria-label="Remove announcement"
+                  onClick={() => {
+                    const next = (cfg.announcements?.items || []).filter((_, j) => j !== i);
+                    setCfg({ ...cfg, announcements: { ...DEFAULT_ANNOUNCEMENTS, ...(cfg.announcements || {}), items: next } });
+                  }}>Remove</button>
+              </div>
+            </div>
+          ))}
+          {(cfg.announcements?.items || []).length === 0 && (
+            <p className="cd-sub">No announcements yet — the bar will stay hidden on the home page.</p>
+          )}
+          <button
+            type="button"
+            className="cd-btn cd-btn--ghost"
+            style={{ marginTop: 4 }}
+            disabled={(cfg.announcements?.items || []).length >= 20}
+            onClick={() => setCfg({
+              ...cfg,
+              announcements: {
+                ...DEFAULT_ANNOUNCEMENTS,
+                ...(cfg.announcements || {}),
+                items: [...(cfg.announcements?.items || []), { badge: 'NEW', text: '', url: '', active: true }],
+              },
+            })}
+          >
+            + Add Announcement
+          </button>
+        </div>
 
         <div className="cd-sublist-box">
           <strong>Home Page: Student Bodies Logos</strong>
@@ -1040,7 +1294,10 @@ const AdminSettings = ({ focusEvent = '' }) => {
           <button type="button" className="cd-btn cd-btn--ghost" style={{ marginTop: 4 }}
             onClick={() => setCfg({ ...cfg, studentBodies: [...(cfg.studentBodies || []), { name: '', logo: '', link: '' }] })}>+ Add logo</button>
         </div>
+        </>
+        )}
 
+        {showTab('gates') && (
         <div className="cd-sublist-box">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
             <strong>Category &amp; Department Registration Switches</strong>
@@ -1082,7 +1339,9 @@ const AdminSettings = ({ focusEvent = '' }) => {
             })}
           </div>
         </div>
+        )}
 
+        {showTab('theme') && (
         <div className="cd-sublist-box">
           <strong style={{ display: 'block', marginBottom: 8 }}>Central Colour Palette (Applied Across Central &amp; Department Pages)</strong>
           <div className="cd-grid">
@@ -1106,9 +1365,12 @@ const AdminSettings = ({ focusEvent = '' }) => {
             ))}
           </div>
         </div>
+        )}
       </section>
+      )}
 
       {/* Event-wise Registration, Poster Colors, WhatsApp Links, SOPs & Full Details */}
+      {showTab('events') && (
       <section className="cd-card">
         <div className="cd-head">
           <div>
@@ -1282,6 +1544,7 @@ const AdminSettings = ({ focusEvent = '' }) => {
           </table>
         </div>
       </section>
+      )}
 
       {editDraft && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true" aria-labelledby="ev-edit-title"

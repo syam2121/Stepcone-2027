@@ -6,6 +6,7 @@ import FooterAsk from './FooterAsk.jsx';
 import { helpDeskContacts, telHref } from '../utils/helpDesk.js';
 import { getSocialLinks, getNavxLink } from '../utils/socialLinks.js';
 import { useContentVersion } from '../utils/contentOverride.js';
+import aboutTeam from '../../public/Assets/aboutTeam.json';
 
 const DETAILS_PATH = PATHS.about;
 const MAP_URL = 'https://www.google.co.in/maps/place/GMR+Institute+of+Technology/@18.4621944,83.6675039,14.77z/data=!4m6!3m5!1s0x3a3c772724754cc9:0xcf876cd74c2b6b01!8m2!3d18.4664551!4d83.6607752!16s%2Fm%2F02qh6jk';
@@ -27,6 +28,7 @@ const Footer = ({ visits }) => {
   const socialMap = getSocialLinks();
   const socialItems = SOCIAL_ICONS.map((s) => ({ ...s, href: socialMap[s.key] })).filter((s) => s.href);
   const navx = getNavxLink();
+  const hasNavxTeam = Array.isArray(aboutTeam?.navxTeam) && aboutTeam.navxTeam.length > 0;
   return (
   <footer className="sf">
     <div className="sf-inner">
@@ -85,7 +87,7 @@ const Footer = ({ visits }) => {
             <Ico className="sf-ico--pin"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></Ico>
             Get directions
           </a>
-          {navx.enabled && (
+          {navx.enabled && (navx.url || hasNavxTeam) && (
             navx.url ? (
               <a className="sf-map sf-navx" href={navx.url} target="_blank" rel="noopener noreferrer" aria-label={`${navx.label} (opens in new tab)`}>
                 <Ico className="sf-ico--navx"><circle cx="12" cy="12" r="9.5" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></Ico>

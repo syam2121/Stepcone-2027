@@ -156,6 +156,45 @@ function content_validate(string $name, $data): void
                 fail('"registrationPopup.featuredEvents" must be a list');
             }
         }
+        if (array_key_exists('announcements', $data)) {
+            $ann = $data['announcements'];
+            if (!is_array($ann)) fail('"announcements" must be an object');
+            if (array_key_exists('enabled', $ann) && !is_bool($ann['enabled'])) {
+                fail('announcements.enabled must be true or false');
+            }
+            if (array_key_exists('style', $ann) && !in_array($ann['style'], ['ticker', 'perspective'], true)) {
+                fail('announcements.style must be "ticker" or "perspective"');
+            }
+            if (array_key_exists('speed', $ann)) {
+                $sp = $ann['speed'];
+                if (!is_numeric($sp) || $sp < 10 || $sp > 80) {
+                    fail('announcements.speed must be between 10 and 80 seconds');
+                }
+            }
+            if (array_key_exists('items', $ann)) {
+                if (!is_array($ann['items']) || count($ann['items']) > 20) {
+                    fail('announcements.items must be a list of at most 20 items');
+                }
+                foreach ($ann['items'] as $idx => $it) {
+                    if (!is_array($it)) fail('announcements.items[' . $idx . '] must be an object');
+                    $txt = trim((string) ($it['text'] ?? ''));
+                    if (mb_strlen($txt) > 260) fail('Announcement #' . ($idx + 1) . ' text must be at most 260 characters');
+                    $badge = trim((string) ($it['badge'] ?? ''));
+                    if (mb_strlen($badge) > 16) fail('Announcement #' . ($idx + 1) . ' badge must be at most 16 characters');
+                    if (array_key_exists('active', $it) && !is_bool($it['active'])) {
+                        fail('Announcement #' . ($idx + 1) . ' active flag must be true or false');
+                    }
+                    $u = trim((string) ($it['url'] ?? ''));
+                    if ($u !== '') {
+                        $okRel = str_starts_with($u, '/') && !str_starts_with($u, '//');
+                        $okHttp = (bool) preg_match('#^https?://\S+$#i', $u);
+                        if ((!$okRel && !$okHttp) || strlen($u) > 400) {
+                            fail('Announcement #' . ($idx + 1) . ' link must start with / or https:// (or leave empty)');
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

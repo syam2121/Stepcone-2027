@@ -101,8 +101,9 @@ try {
         $brC = (string) preg_replace('/[^A-Z]/', '', $brRaw);
         $brNorm = $brRaw;
         if (str_contains($brC, 'AIML') || str_contains($brC, 'MACHINELEARNING')) $brNorm = 'AI&ML';
-        elseif (str_contains($brC, 'AIDS') || str_contains($brC, 'DATASCIENCE')) $brNorm = 'AI&DS';
-        elseif ($brC === 'IT' || str_contains($brC, 'INFORMATIONTECH')) $brNorm = 'IT';
+        elseif (str_contains($brC, 'BSCDS') || $brC === 'BSDS' || $brC === 'DATASCIENCE' || (str_contains($brC, 'BSC') && str_contains($brC, 'DATA'))) $brNorm = 'B.Sc DS';
+        elseif (str_contains($brC, 'AIDS')) $brNorm = 'AI&DS';
+        elseif ($brC === 'IT' || str_contains($brC, 'INFORMATIONTECH') || str_contains($brC, 'CYBER')) $brNorm = 'IT';
         elseif (str_contains($brC, 'CSE') || str_contains($brC, 'COMPUTER')) $brNorm = 'CSE';
         elseif (str_contains($brC, 'ECE') || str_contains($brC, 'ELECTRONICS')) $brNorm = 'ECE';
         elseif (str_contains($brC, 'EEE') || str_contains($brC, 'ELECTRICAL')) $brNorm = 'EEE';

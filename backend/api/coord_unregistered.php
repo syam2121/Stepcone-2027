@@ -14,8 +14,9 @@ function sc_unreg_branch(string $b): string
     $c = preg_replace('/[^A-Z]/', '', strtoupper($b));
     if ($c === '') return '';
     if (str_contains($c, 'AIML') || str_contains($c, 'MACHINELEARNING')) return 'AI&ML';
-    if (str_contains($c, 'AIDS') || str_contains($c, 'DATASCIENCE')) return 'AI&DS';
-    if ($c === 'IT' || str_contains($c, 'INFORMATIONTECH')) return 'IT';
+    if (str_contains($c, 'BSCDS') || $c === 'BSDS' || $c === 'DATASCIENCE' || (str_contains($c, 'BSC') && str_contains($c, 'DATA'))) return 'B.Sc DS';
+    if (str_contains($c, 'AIDS')) return 'AI&DS';
+    if ($c === 'IT' || str_contains($c, 'INFORMATIONTECH') || str_contains($c, 'CYBER')) return 'IT';
     if (str_contains($c, 'CSE') || str_contains($c, 'COMPUTER')) return 'CSE';
     if (str_contains($c, 'ECE') || str_contains($c, 'ELECTRONICS')) return 'ECE';
     if (str_contains($c, 'EEE') || str_contains($c, 'ELECTRICAL')) return 'EEE';
@@ -36,7 +37,7 @@ function sc_unreg_year(string $term): string
     return '';
 }
 $deptBranches = [
-    'CSE/IT/AI&ML/AI&DS' => ['CSE', 'IT', 'AI&ML', 'AI&DS'],
+    'CSE/IT/AI&ML/AI&DS' => ['CSE', 'IT', 'AI&ML', 'AI&DS', 'B.Sc DS'],
     'MECH' => ['MECH'], 'CIVIL' => ['CIVIL'], 'ECE' => ['ECE'], 'EEE' => ['EEE'],
 ][$dept] ?? [];
 

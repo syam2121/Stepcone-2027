@@ -58,12 +58,13 @@ export default function StepconeAdmin({ initialSection }) {
     setSection(resolveInitialSection(initialSection, location.search));
   }, [initialSection, location.search]);
 
-  const selectSection = (next) => {
+  const selectSection = (next, sub = '') => {
     if (!VALID_SECTIONS.has(next)) return;
     setSection(next);
     if (next !== 'registrations') setRegPreset(null);
 
     if (next === 'overview') navigate(ADMIN_BASE_PATH, { replace: true });
+    else if (next === 'settings' && sub) navigate(`${ADMIN_BASE_PATH}?tab=settings&sub=${encodeURIComponent(sub)}`, { replace: true });
     else navigate(`${ADMIN_BASE_PATH}?tab=${next}`, { replace: true });
   };
 
@@ -81,12 +82,17 @@ export default function StepconeAdmin({ initialSection }) {
   };
 
   const focusEvent = new URLSearchParams(location.search).get('event') || '';
+  const subSection = new URLSearchParams(location.search).get('sub') || '';
 
   const [title, subtitle] = SECTION_META[section] || SECTION_META.overview;
 
+  const navHighlight = section === 'settings' && (subSection === 'marquee' || subSection === 'gates')
+    ? subSection
+    : section;
+
   return (
     <AdminShell
-      activeSection={section}
+      activeSection={navHighlight}
       onSelectSection={selectSection}
       title={title}
       subtitle={subtitle}
@@ -102,7 +108,7 @@ export default function StepconeAdmin({ initialSection }) {
         {section === 'finance' && <AdminFinance onEditEvent={openEventEditor} />}
         {section === 'registrations' && <AdminRegistrations preset={regPreset} />}
         {section === 'certificates' && <AdminCertificates />}
-        {section === 'settings' && <AdminSettings focusEvent={focusEvent} />}
+        {section === 'settings' && <AdminSettings focusEvent={focusEvent} initialTab={subSection} />}
         {section === 'people' && <AdminPeople />}
         {section === 'spocs' && <AdminSpocs />}
         {section === 'referrals' && <AdminReferrals />}

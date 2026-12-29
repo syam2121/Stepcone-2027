@@ -112,8 +112,9 @@ function ev_norm_branch(?string $raw): string
     $compact = (string) preg_replace('/[^A-Z]/', '', $s);
     if ($compact === '') return 'UNKNOWN';
     if (str_contains($compact, 'AIML') || str_contains($compact, 'MACHINELEARNING')) return 'AI&ML';
-    if (str_contains($compact, 'AIDS') || str_contains($compact, 'DATASCIENCE')) return 'AI&DS';
-    if ($compact === 'IT' || str_contains($compact, 'INFORMATIONTECH')) return 'IT';
+    if (str_contains($compact, 'BSCDS') || $compact === 'BSDS' || $compact === 'DATASCIENCE' || (str_contains($compact, 'BSC') && str_contains($compact, 'DATA'))) return 'B.Sc DS';
+    if (str_contains($compact, 'AIDS')) return 'AI&DS';
+    if ($compact === 'IT' || str_contains($compact, 'INFORMATIONTECH') || str_contains($compact, 'CYBER')) return 'IT';
     if (str_contains($compact, 'CSE') || str_contains($compact, 'COMPUTER')) return 'CSE';
     if (str_contains($compact, 'ECE') || str_contains($compact, 'ELECTRONICS')) return 'ECE';
     if (str_contains($compact, 'EEE') || str_contains($compact, 'ELECTRICAL')) return 'EEE';
@@ -143,10 +144,12 @@ function ev_branch_filter(string $branch, array &$conds, array &$params): void
     foreach ($normed as $nb) {
         if ($nb === 'AI&ML') {
             $orParts[] = "($compactExpr LIKE '%AIML%' OR $compactExpr LIKE '%MACHINELEARNING%')";
+        } elseif ($nb === 'B.Sc DS') {
+            $orParts[] = "($compactExpr LIKE '%BSCDS%' OR $compactExpr = 'BSDS' OR $compactExpr = 'DATASCIENCE' OR ($compactExpr LIKE '%BSC%' AND $compactExpr LIKE '%DATA%'))";
         } elseif ($nb === 'AI&DS') {
-            $orParts[] = "($compactExpr LIKE '%AIDS%' OR $compactExpr LIKE '%DATASCIENCE%')";
+            $orParts[] = "($compactExpr LIKE '%AIDS%' AND $compactExpr NOT LIKE '%BSC%')";
         } elseif ($nb === 'IT') {
-            $orParts[] = "($compactExpr = 'IT' OR $compactExpr LIKE '%INFORMATIONTECH%')";
+            $orParts[] = "($compactExpr = 'IT' OR $compactExpr LIKE '%INFORMATIONTECH%' OR $compactExpr LIKE '%CYBER%')";
         } elseif ($nb === 'CSE') {
             $orParts[] = "(($compactExpr LIKE '%CSE%' OR $compactExpr LIKE '%COMPUTER%') AND $compactExpr NOT LIKE '%AIML%' AND $compactExpr NOT LIKE '%AIDS%' AND $compactExpr NOT LIKE '%MACHINELEARNING%' AND $compactExpr NOT LIKE '%DATASCIENCE%')";
         } elseif ($nb === 'ECE') {
