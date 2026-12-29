@@ -350,6 +350,21 @@ try {
             }
         }
 
+        // Also merge ALL extra coordinators from backend-only coordinator_mailing_extra.json (full PDF lists —
+        // keeps public website event cards clean with 2 POCs while emailing EVERY coordinator of each event!)
+        $extraFile = __DIR__ . '/admin_api/state/coordinator_mailing_extra.json';
+        $extraByEvent = [];
+        if (is_file($extraFile)) {
+            $rawExtra = json_decode((string) @file_get_contents($extraFile), true);
+            if (is_array($rawExtra)) {
+                foreach ($rawExtra as $evTitle => $entries) {
+                    if (!is_array($entries)) continue;
+                    $ek = strtolower(preg_replace('/\s+/', ' ', trim((string) $evTitle)));
+                    $extraByEvent[$ek] = $entries;
+                }
+            }
+        }
+
         $wantFac = ($recipientGroup === 'coordinators_all' || $recipientGroup === 'coordinators_faculty');
         $wantStu = ($recipientGroup === 'coordinators_all' || $recipientGroup === 'coordinators_student');
         $skippedSeen = [];
@@ -360,9 +375,28 @@ try {
             $evName = $ec['name'];
             $evKey = strtolower(preg_replace('/\s+/', ' ', $evName));
 
+            $facList = $ec['faculty'];
+            $stuList = $ec['student'];
+            if (!empty($extraByEvent[$evKey])) {
+                foreach ($extraByEvent[$evKey] as $ex) {
+                    if (!is_array($ex)) continue;
+                    $exEntry = [
+                        'name' => (string) ($ex['name'] ?? ''),
+                        'email' => (string) ($ex['email'] ?? ''),
+                        'phone' => (string) ($ex['phone'] ?? ''),
+                        'details' => (string) ($ex['phone'] ?? ''),
+                    ];
+                    if (stripos((string) ($ex['role'] ?? ''), 'faculty') !== false) {
+                        $facList[] = $exEntry;
+                    } else {
+                        $stuList[] = $exEntry;
+                    }
+                }
+            }
+
             $groups = [];
-            if ($wantFac) $groups[] = ['role' => 'Faculty Coordinator', 'list' => $ec['faculty']];
-            if ($wantStu) $groups[] = ['role' => 'Student Coordinator', 'list' => $ec['student']];
+            if ($wantFac) $groups[] = ['role' => 'Faculty Coordinator', 'list' => $facList];
+            if ($wantStu) $groups[] = ['role' => 'Student Coordinator', 'list' => $stuList];
 
             foreach ($groups as $grp) {
                 foreach ($grp['list'] as $person) {
@@ -376,15 +410,20 @@ try {
                     $source = 'events.json';
                     if ($em === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
                         if ($ph !== '' && isset($phoneToEmail[$ph])) {
-                            $em = $phoneToEmail[$ph];
-                            $source = 'mobile lookup';
-                        } else {
+                            $cand = $phoneToEmail[$ph];
+                            if ($grp['role'] !== 'Faculty Coordinator' || !preg_match('/^\d{2}(34|gr)/i', $cand)) {
+                                $em = $cand;
+                                $source = 'mobile lookup';
+                            }
+                        }
+                        if ($em === '') {
                             $nk = sc_norm_person_name($pName);
                             if ($nk !== '' && isset($nameToEmail[$nk])) {
-                                $em = $nameToEmail[$nk];
-                                $source = 'team directory';
-                            } else {
-                                $em = '';
+                                $cand = $nameToEmail[$nk];
+                                if ($grp['role'] !== 'Faculty Coordinator' || !preg_match('/^\d{2}(34|gr)/i', $cand)) {
+                                    $em = $cand;
+                                    $source = 'team directory';
+                                }
                             }
                         }
                     }
