@@ -3189,7 +3189,7 @@
               "date": "Day 1 & 2 (29 & 30 Jan 2027)",
               "poster": "/Assets/events_info/POSTERS/CSE/Esports_Arena.webp",
               "ruleBook": "/EVENT_SOP/CSE/Esports_Arena_SOP.pdf",
-              "description": "Esports Arena is a competitive mobile squad tournament featuring both BGMI and Free Fire. Choose your game (BGMI or Free Fire) while registering and compete in custom tournament rooms for placement and elimination points.\n\nIt rewards teamwork, communication, strategy and composure under pressure.",
+              "description": "ESPORTS ARENA is a premier collegiate competitive gaming tournament celebrating tactical synergy, spatial awareness, lightning-fast reflexes, and collaborative communication through mobile Battle Royale gameplay (BGMI and Free Fire). Choose your game (BGMI or Free Fire) while registering and compete across diverse terrains (Erangel and Miramar) in custom tournament lobbies for placement and elimination points.\n\nThe objective is to foster esports sportsmanship, strategic leadership, tactical communication, and high-pressure composure among engineering gamers.",
               "facultyCoordinators": [
                 {
                   "name": "Mr. S. Chanti",
@@ -3224,27 +3224,45 @@
               "secondPrize": "₹3,000",
               "rounds": [
                 {
-                  "name": "Phase 1: Check-in and verification",
-                  "details": "Squad check-in, in-game ID verification, device checks and ping test; room details are shared."
+                  "name": "Pre-Match Check-In & Lobby Verification",
+                  "details": "Squad check-in, in-game UID verification, device inspection, network ping testing, and distribution of custom room credentials."
                 },
                 {
-                  "name": "Phase 2: Qualifiers",
-                  "details": "Qualifier lobbies on Erangel; the top squads go through."
+                  "name": "Round 1: Qualifiers — 3 Matches per Squad",
+                  "details": "All registered squads (e.g., 40 squads split evenly into BGMI and Free Fire qualifier lobbies) play 3 matches each. Top 15 squads overall by cumulative 3-match placement and elimination points advance to Semi-Finals."
                 },
                 {
-                  "name": "Phase 3: Semi-final and grand final",
-                  "details": "Semi-final on Miramar and the grand final on Erangel for the top 16 squads."
+                  "name": "Round 2: Semi-Finals — Top 15 Squads",
+                  "details": "The Top 15 qualified squads compete head-to-head in the Semi-Final custom lobby using the official competitive placement and elimination points matrix. Top 5 squads qualify for Grand Finals."
+                },
+                {
+                  "name": "Round 3: Grand Finals — Top 5 Squads",
+                  "details": "The Top 5 qualifying squads battle in the Grand Finals to decide the Winner (1st Place) and Runner-Up (2nd Place) based on consolidated placement rank and elimination points."
                 }
               ],
               "requirements": [
-                "Squads of exactly 4 players (one substitute may be registered in advance).",
-                "Mobile phones only: no tablets, emulators, triggers or controllers.",
-                "Hacks, VPNs or glitches lead to disqualification. Scoring follows the official BGIS points table."
+                "Eligibility: Open to all registered students possessing a valid STEPCONE 2027 fest ID.",
+                "Squad Composition: Squads of up to 4 registered players (1 substitute may be registered in advance).",
+                "Device Policy: Handheld mobile smartphones only. Tablets, iPads, emulators, triggers, and third-party controllers are strictly prohibited.",
+                "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, or glitches result in immediate team disqualification.",
+                "Point System: Official BGIS competitive point matrix (WWCD: 10 pts, 2nd: 6 pts, 3rd: 5 pts, etc. + 1 pt per kill)."
               ],
-              "totalPrize": "₹12,000+",
+              "totalPrize": "₹12,000",
               "time": "D1: 2:00 PM – 5:00 PM | D2: 9:30 AM – 12:30 PM",
               "duration": "3 Hours / Session",
-              "venue": "Cloud Lab"
+              "venue": "Cloud Lab",
+              "eventGuidelines": [
+                "Eligibility: Open to all registered students possessing a valid STEPCONE 2027 fest ID.",
+                "Squad Composition: Squads of up to 4 registered players (1 substitute may be registered in advance).",
+                "Device Policy: Handheld mobile smartphones only. Tablets, iPads, emulators, triggers, and third-party controllers are strictly prohibited.",
+                "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, or glitches result in immediate team disqualification.",
+                "Point System: Official BGIS competitive point matrix (WWCD: 10 pts, 2nd: 6 pts, 3rd: 5 pts, etc. + 1 pt per kill)."
+              ],
+              "judgingCriteria": [
+                "Total Tournament Points (70%): Cumulative points achieved across all matches according to the official esports matrix.",
+                "Elimination Frags (20%): Total confirmed combat eliminations demonstrating aggressive tactical competence.",
+                "Fair Play & Rule Compliance (10%): Zero disciplinary infractions and adherence to all tournament regulations."
+              ]
             },
             {
               "id": 39,
