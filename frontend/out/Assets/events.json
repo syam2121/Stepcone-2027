@@ -3225,7 +3225,7 @@
               "rounds": [
                 {
                   "name": "Pre-Match Check-In & Lobby Verification",
-                  "details": "Squad check-in, in-game UID verification, device inspection, network ping testing, and distribution of custom room credentials."
+                  "details": "Mandatory physical attendance check at Cloud Lab, valid College ID & STEPCONE 2027 ID verification, in-game UID verification, device inspection, network ping testing, and distribution of custom room credentials."
                 },
                 {
                   "name": "Round 1: Qualifiers — 3 Matches per Squad",
@@ -3241,10 +3241,11 @@
                 }
               ],
               "requirements": [
-                "Eligibility: Open to all registered students possessing a valid STEPCONE 2027 fest ID.",
-                "Squad Composition: Squads of up to 4 registered players (1 substitute may be registered in advance).",
+                "Eligibility (Any College — In-Person Only): Open to students from any college possessing a valid College ID card and a valid STEPCONE 2027 fest ID. Non-college / outside participants are not allowed.",
+                "Mandatory Venue Presence: All matches are strictly offline / on-campus. Every registered player must physically appear at the venue (Cloud Lab) and play live. Online/remote participation is strictly prohibited.",
+                "Squad Composition (No Substitutes): Squads of up to 4 registered college students only. No substitutes are allowed under any circumstances.",
                 "Device Policy: Handheld mobile smartphones only. Tablets, iPads, emulators, triggers, and third-party controllers are strictly prohibited.",
-                "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, or glitches result in immediate team disqualification.",
+                "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, account sharing, or glitches result in immediate team disqualification.",
                 "Point System: Official BGIS competitive point matrix (WWCD: 10 pts, 2nd: 6 pts, 3rd: 5 pts, etc. + 1 pt per kill)."
               ],
               "totalPrize": "₹12,000",
@@ -3252,17 +3253,19 @@
               "duration": "3 Hours / Session",
               "venue": "Cloud Lab",
               "eventGuidelines": [
-                "Eligibility: Open to all registered students possessing a valid STEPCONE 2027 fest ID.",
-                "Squad Composition: Squads of up to 4 registered players (1 substitute may be registered in advance).",
+                "Eligibility (Any College — In-Person Only): Open to students from any college possessing a valid College ID card and a valid STEPCONE 2027 fest ID. Non-college / outside participants are not allowed.",
+                "Mandatory Venue Presence: All matches are strictly offline / on-campus. Every registered player must physically appear at the venue (Cloud Lab) and play live. Online/remote participation is strictly prohibited.",
+                "Squad Composition (No Substitutes): Squads of up to 4 registered college students only. No substitutes are allowed under any circumstances.",
                 "Device Policy: Handheld mobile smartphones only. Tablets, iPads, emulators, triggers, and third-party controllers are strictly prohibited.",
-                "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, or glitches result in immediate team disqualification.",
+                "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, account sharing, or glitches result in immediate team disqualification.",
                 "Point System: Official BGIS competitive point matrix (WWCD: 10 pts, 2nd: 6 pts, 3rd: 5 pts, etc. + 1 pt per kill)."
               ],
               "judgingCriteria": [
                 "Total Tournament Points (70%): Cumulative points achieved across all matches according to the official esports matrix.",
                 "Elimination Frags (20%): Total confirmed combat eliminations demonstrating aggressive tactical competence.",
-                "Fair Play & Rule Compliance (10%): Zero disciplinary infractions and adherence to all tournament regulations."
-              ]
+                "Fair Play & Rule Compliance (10%): Zero disciplinary infractions, on-time venue attendance, and adherence to all tournament regulations."
+              ],
+              "note": "College students only (valid College ID required). All players must appear physically at the venue (Cloud Lab) to play — no online/remote participation and NO substitutes allowed."
             },
             {
               "id": 39,
