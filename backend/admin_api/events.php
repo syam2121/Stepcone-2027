@@ -114,7 +114,8 @@ function ev_norm_branch(?string $raw): string
     if (str_contains($compact, 'AIML') || str_contains($compact, 'MACHINELEARNING')) return 'AI&ML';
     if (str_contains($compact, 'BSCDS') || $compact === 'BSDS' || $compact === 'DATASCIENCE' || (str_contains($compact, 'BSC') && str_contains($compact, 'DATA'))) return 'B.Sc DS';
     if (str_contains($compact, 'AIDS')) return 'AI&DS';
-    if ($compact === 'IT' || str_contains($compact, 'INFORMATIONTECH') || str_contains($compact, 'CYBER')) return 'IT';
+    if (str_contains($compact, 'CYBER')) return 'CYBER';
+    if ($compact === 'IT' || str_contains($compact, 'INFORMATIONTECH')) return 'IT';
     if (str_contains($compact, 'CSE') || str_contains($compact, 'COMPUTER')) return 'CSE';
     if (str_contains($compact, 'ECE') || str_contains($compact, 'ELECTRONICS')) return 'ECE';
     if (str_contains($compact, 'EEE') || str_contains($compact, 'ELECTRICAL')) return 'EEE';
@@ -148,8 +149,12 @@ function ev_branch_filter(string $branch, array &$conds, array &$params): void
             $orParts[] = "($compactExpr LIKE '%BSCDS%' OR $compactExpr = 'BSDS' OR $compactExpr = 'DATASCIENCE' OR ($compactExpr LIKE '%BSC%' AND $compactExpr LIKE '%DATA%'))";
         } elseif ($nb === 'AI&DS') {
             $orParts[] = "($compactExpr LIKE '%AIDS%' AND $compactExpr NOT LIKE '%BSC%')";
-        } elseif ($nb === 'IT') {
+        } elseif ($nb === 'IT & CYBER') {
             $orParts[] = "($compactExpr = 'IT' OR $compactExpr LIKE '%INFORMATIONTECH%' OR $compactExpr LIKE '%CYBER%')";
+        } elseif ($nb === 'CYBER') {
+            $orParts[] = "$compactExpr LIKE '%CYBER%'";
+        } elseif ($nb === 'IT') {
+            $orParts[] = "(($compactExpr = 'IT' OR $compactExpr LIKE '%INFORMATIONTECH%') AND $compactExpr NOT LIKE '%CYBER%')";
         } elseif ($nb === 'CSE') {
             $orParts[] = "(($compactExpr LIKE '%CSE%' OR $compactExpr LIKE '%COMPUTER%') AND $compactExpr NOT LIKE '%AIML%' AND $compactExpr NOT LIKE '%AIDS%' AND $compactExpr NOT LIKE '%MACHINELEARNING%' AND $compactExpr NOT LIKE '%DATASCIENCE%')";
         } elseif ($nb === 'ECE') {

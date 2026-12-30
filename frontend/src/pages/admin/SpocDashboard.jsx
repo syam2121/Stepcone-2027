@@ -4,7 +4,7 @@ import axios from 'axios';
 import { notify } from '../../utils/notify.js';
 import { BASE } from '../../utils/paths.js';
 import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf, exportZipOfExcelFiles, resolveRuleBookUrl } from '../../utils/exportTools.js';
-import { normalizeBranch } from './components/eventsCatalog.js';
+import { normalizeBranch, matchesBranchFilter } from './components/eventsCatalog.js';
 import './Spoc.css';
 import './AdminTheme.css';
 import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
@@ -245,7 +245,7 @@ const SpocDashboard = () => {
     const branchesAvailable = useMemo(() => {
         const s = new Set();
         if (session?.dept === 'CSE/IT/AI&ML/AI&DS') {
-            ['CSE', 'IT', 'AI&ML', 'AI&DS'].forEach((b) => s.add(b));
+            ['CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'B.Sc DS'].forEach((b) => s.add(b));
         }
         [...(rows || []), ...crossDeptRows].forEach((r) => {
             const nb = normalizeBranch(r.Branch);
@@ -269,7 +269,7 @@ const SpocDashboard = () => {
                 eventFilter !== 'ALL_INCL_OTHER' &&
                 r.Eventname !== eventFilter
             ) return false;
-            if (branchFilter !== 'ALL' && normalizeBranch(r.Branch) !== branchFilter) return false;
+            if (!matchesBranchFilter(r.Branch, branchFilter)) return false;
             if (termFilter !== 'ALL' && String(r.Term || '').trim() !== termFilter) return false;
             if (genderFilter !== 'ALL') {
                 const g = String(r.Gender || '').trim().toUpperCase();

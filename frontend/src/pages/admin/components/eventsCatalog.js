@@ -1,11 +1,12 @@
 import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 
-export const BRANCH_OPTIONS = ['ALL', 'CSE', 'IT', 'AI&ML', 'AI&DS', 'B.Sc DS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+export const BRANCH_OPTIONS = ['ALL', 'CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'B.Sc DS', 'ECE', 'EEE', 'MECH', 'CIVIL'];
 
 /**
- * Normalizes branch variants while keeping AI&ML, AI&DS, and B.Sc DS strictly separate:
- * - IT + CYBER -> 'IT'
+ * Normalizes branch spelling variants while keeping every real branch visible & separate:
+ * - CYBER stays 'CYBER' (NEVER renamed to 'IT'; use 'IT & CYBER' filter/group to view them together!)
+ * - IT / Information Tech -> 'IT'
  * - DATA SCIENCE / B.SC. DS -> 'B.Sc DS'
  * - AIML / AI&ML / CSE(AI&ML) -> 'AI&ML'
  * - AIDS / AI&DS / CSE(AI&DS) -> 'AI&DS'
@@ -17,13 +18,22 @@ export function normalizeBranch(raw) {
   if (compact.includes('AIML') || compact.includes('MACHINELEARNING')) return 'AI&ML';
   if (compact.includes('BSCDS') || compact === 'BSDS' || compact === 'DATASCIENCE' || (compact.includes('BSC') && compact.includes('DATA'))) return 'B.Sc DS';
   if (compact.includes('AIDS')) return 'AI&DS';
-  if (compact === 'IT' || compact.includes('INFORMATIONTECH') || compact.includes('CYBER')) return 'IT';
+  if (compact.includes('CYBER')) return 'CYBER';
+  if (compact === 'IT' || compact.includes('INFORMATIONTECH')) return 'IT';
   if (compact.includes('CSE') || compact.includes('COMPUTER')) return 'CSE';
   if (compact.includes('ECE') || compact.includes('ELECTRONICS')) return 'ECE';
   if (compact.includes('EEE') || compact.includes('ELECTRICAL')) return 'EEE';
   if (compact.includes('MECH')) return 'MECH';
   if (compact.includes('CIVIL') || compact === 'CE') return 'CIVIL';
   return s;
+}
+
+/** Checks whether a student's raw branch matches a filter value (supports combined 'IT & CYBER'). */
+export function matchesBranchFilter(raw, filter) {
+  if (!filter || filter === 'ALL') return true;
+  const nb = normalizeBranch(raw);
+  if (filter === 'IT & CYBER') return nb === 'IT' || nb === 'CYBER';
+  return nb === filter;
 }
 
 export async function loadEventsCatalog() {

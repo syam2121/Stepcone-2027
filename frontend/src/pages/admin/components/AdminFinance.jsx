@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
-import { loadEventsCatalog, normalizeBranch } from './eventsCatalog';
+import { loadEventsCatalog, normalizeBranch, matchesBranchFilter } from './eventsCatalog';
 import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
@@ -625,7 +625,7 @@ export default function AdminFinance({ onEditEvent }) {
   const filteredNonReg = useMemo(() => {
     const q = nonRegSearch.trim().toLowerCase();
     return nonRegList.filter((r) => {
-      if (nonRegBranch !== 'ALL' && normalizeBranch(r.branch) !== nonRegBranch) return false;
+      if (!matchesBranchFilter(r.branch, nonRegBranch)) return false;
       if (nonRegTerm !== 'ALL' && String(r.term || '') !== nonRegTerm) return false;
       if (nonRegGender !== 'ALL') {
         const g = String(r.gender || '').trim().toUpperCase();
@@ -651,7 +651,7 @@ export default function AdminFinance({ onEditEvent }) {
     return extRows.filter((r) => {
       if (extTierFilter === 'paid' && !r.is_paid) return false;
       if (['pass', 'stay', 'bulk_pass', 'bulk_stay', 'unpaid'].includes(extTierFilter) && r.package_type !== extTierFilter) return false;
-      if (extBranchFilter !== 'ALL' && normalizeBranch(r.branch) !== extBranchFilter) return false;
+      if (!matchesBranchFilter(r.branch, extBranchFilter)) return false;
       if (!q) return true;
       return `${r.username} ${r.email} ${r.mobile} ${r.college} ${r.branch} ${r.stepcone_id} ${r.TransId} ${r.package_label} ${r.event_names}`.toLowerCase().includes(q);
     });

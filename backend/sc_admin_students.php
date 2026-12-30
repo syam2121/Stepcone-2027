@@ -52,8 +52,12 @@ if ($method === "POST") {
                 $conds[] = "($bExpr LIKE '%BSCDS%' OR $bExpr = 'BSDS' OR $bExpr = 'DATASCIENCE' OR ($bExpr LIKE '%BSC%' AND $bExpr LIKE '%DATA%'))";
             } elseif (strpos($compact, 'AIDS') !== false) {
                 $conds[] = "($bExpr LIKE '%AIDS%' AND $bExpr NOT LIKE '%BSC%')";
-            } elseif ($compact === 'IT' || strpos($compact, 'CYBER') !== false || strpos($compact, 'INFORMATIONTECH') !== false) {
+            } elseif (strpos($compact, 'CYBER') !== false && strpos($compact, 'IT') !== false) {
                 $conds[] = "($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%' OR $bExpr LIKE '%CYBER%')";
+            } elseif (strpos($compact, 'CYBER') !== false) {
+                $conds[] = "$bExpr LIKE '%CYBER%'";
+            } elseif ($compact === 'IT' || strpos($compact, 'INFORMATIONTECH') !== false) {
+                $conds[] = "(($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%') AND $bExpr NOT LIKE '%CYBER%')";
             } elseif (strpos($compact, 'CSE') !== false || strpos($compact, 'COMPUTER') !== false) {
                 $conds[] = "(($bExpr LIKE '%CSE%' OR $bExpr LIKE '%COMPUTER%') AND $bExpr NOT LIKE '%AIML%' AND $bExpr NOT LIKE '%AIDS%')";
             } elseif (strpos($compact, 'MECH') !== false) {

@@ -89,8 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 $query .= " AND ($bExpr LIKE '%BSCDS%' OR $bExpr = 'BSDS' OR $bExpr = 'DATASCIENCE' OR ($bExpr LIKE '%BSC%' AND $bExpr LIKE '%DATA%'))";
             } elseif (strpos($bCompact, 'AIDS') !== false) {
                 $query .= " AND ($bExpr LIKE '%AIDS%' AND $bExpr NOT LIKE '%BSC%')";
-            } elseif ($bCompact === 'IT' || strpos($bCompact, 'CYBER') !== false || strpos($bCompact, 'INFORMATIONTECH') !== false) {
+            } elseif (strpos($bCompact, 'CYBER') !== false && strpos($bCompact, 'IT') !== false) {
                 $query .= " AND ($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%' OR $bExpr LIKE '%CYBER%')";
+            } elseif (strpos($bCompact, 'CYBER') !== false) {
+                $query .= " AND $bExpr LIKE '%CYBER%'";
+            } elseif ($bCompact === 'IT' || strpos($bCompact, 'INFORMATIONTECH') !== false) {
+                $query .= " AND (($bExpr = 'IT' OR $bExpr LIKE '%INFORMATIONTECH%') AND $bExpr NOT LIKE '%CYBER%')";
             } elseif (strpos($bCompact, 'CSE') !== false) {
                 $query .= " AND (($bExpr LIKE '%CSE%' OR $bExpr LIKE '%COMPUTER%') AND $bExpr NOT LIKE '%AIML%' AND $bExpr NOT LIKE '%AIDS%')";
             } elseif (strpos($bCompact, 'MECH') !== false) {
@@ -146,7 +150,8 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             if (str_contains($bc, 'AIML') || str_contains($bc, 'MACHINELEARNING')) $lr['branch'] = 'AI&ML';
             elseif (str_contains($bc, 'BSCDS') || $bc === 'BSDS' || $bc === 'DATASCIENCE' || (str_contains($bc, 'BSC') && str_contains($bc, 'DATA'))) $lr['branch'] = 'B.Sc DS';
             elseif (str_contains($bc, 'AIDS')) $lr['branch'] = 'AI&DS';
-            elseif ($bc === 'IT' || str_contains($bc, 'INFORMATIONTECH') || str_contains($bc, 'CYBER')) $lr['branch'] = 'IT';
+            elseif (str_contains($bc, 'CYBER')) $lr['branch'] = 'CYBER';
+            elseif ($bc === 'IT' || str_contains($bc, 'INFORMATIONTECH')) $lr['branch'] = 'IT';
             elseif (str_contains($bc, 'CSE') || str_contains($bc, 'COMPUTER')) $lr['branch'] = 'CSE';
             elseif (str_contains($bc, 'ECE') || str_contains($bc, 'ELECTRONICS')) $lr['branch'] = 'ECE';
             elseif (str_contains($bc, 'EEE') || str_contains($bc, 'ELECTRICAL')) $lr['branch'] = 'EEE';
