@@ -147,6 +147,7 @@ const EventDetails = () => {
   const fromCategory = stateCat || liveMatch?.category;
   const fromDepartment = stateDept || liveMatch?.dept;
   const [loggedIn, setLoggedIn] = useState(false);
+  const [userAff, setUserAff] = useState(''); // '0' = external, '1' = GMRIT internal
   const [posterOpen, setPosterOpen] = useState(false);
 
   useEffect(() => {
@@ -172,10 +173,17 @@ const EventDetails = () => {
   useEffect(() => {
     if (!mayBeSignedIn()) return; // never signed in on this browser: no need to ask the server
     setLoggedIn(true);
-    axios.get(`${BASE}stepcone_backend/isloggedin.php`)
+    axios.get(`${BASE}stepcone_backend/userdata.php`)
       .then((res) => {
-        if (res.data && res.data.isLoggedIn === '1') setLoggedIn(true);
-        else if (res.data && res.data.isLoggedIn === '0') { setLoggedIn(false); clearSignedInNote(); }
+        if (res.data?.session?.myemail) {
+          setLoggedIn(true);
+          const aff = String(res.data?.user?.affiliated ?? res.data?.session?.aff ?? '');
+          if (aff === '0' || aff === '1') setUserAff(aff);
+        } else {
+          setLoggedIn(false);
+          setUserAff('');
+          clearSignedInNote();
+        }
       })
       .catch(() => { /* stay on the local value */ });
   }, []);
@@ -189,12 +197,15 @@ const EventDetails = () => {
     if (!event) return null;
     const fee = String(event.registrationFee ?? '').trim();
     const slotInfo = getEventSlotInfo(event, fromCategory);
+    const isWorkshop = String(fromCategory || '').toLowerCase() === 'workshops';
+    // Even when slot limits are completed, external students (and signed-out external visitors) can still register for workshops.
+    const externalWorkshopBypass = isWorkshop && slotInfo.full && !slotInfo.closed && userAff !== '1';
     const closed = slotInfo.closed;
-    const blocked = closed || slotInfo.full;
-    const feeText = (closed || slotInfo.full)
+    const blocked = closed || (slotInfo.full && !externalWorkshopBypass);
+    const feeText = blocked
       ? 'Registrations closed'
       : fee ? (/person|participant|member|head|candidate/i.test(String(event.feeUnit || '')) ? `₹${fee} per person` : `${event.feeUnit ? `${event.feeUnit} ` : ''}₹${fee}`) : 'To be announced';
-    const recommendations = (slotInfo.full || closed)
+    const recommendations = blocked
       ? getRecommendedDeptEvents(eventsData, event, 4)
       : [];
     const ts = Number(event.teamSize);
@@ -231,7 +242,7 @@ const EventDetails = () => {
       .map(([k, v]) => ({ title: humanize(k), items: asList(v) }));
 
     return {
-      fee, closed, blocked, slotInfo, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
+      fee, closed, blocked, slotInfo, externalWorkshopBypass, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
       highlights: asList(event.highlights),
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
@@ -240,7 +251,7 @@ const EventDetails = () => {
       students: (event.studentCoordinators || []).filter((p) => p && p.name),
       judges: (event.externalJudges || []).filter((p) => p && p.name),
     };
-  }, [event, fromCategory, contentVer]);
+  }, [event, fromCategory, contentVer, userAff]);
 
   if (!event || !view) {
     return (
@@ -368,9 +379,12 @@ const EventDetails = () => {
                 </a>
               )}
             </div>
+            {view.externalWorkshopBypass && (
+              <p className="ed-note"><Icon d={I.info} size={16} /> Workshop seats are full for GMRIT students, but <strong>external college students can still register</strong>.</p>
+            )}
             {view.registrationNote && <p className="ed-note"><Icon d={I.info} size={16} /> {view.registrationNote}</p>}
 
-            {(view.slotInfo.full || view.closed) && view.recommendations.length > 0 && (
+            {view.blocked && view.recommendations.length > 0 && (
               <Section
                 title={`Recommended open events in ${event.dept || 'this department'}`}
                 id="ed-recommend"

@@ -41,6 +41,7 @@ const EventRegisterForm = () => {
     const [esportsGame, setEsportsGame] = useState('');
     const [leadEmail, setLeadEmail] = useState('');
     const [leadLocked, setLeadLocked] = useState(false);
+    const [userAff, setUserAff] = useState(''); // '0' = external, '1' = GMRIT internal
     const [size, setSize] = useState(max);
     const [members, setMembers] = useState(Array(Math.max(0, max - 1)).fill(''));
     const [leadPhone, setLeadPhone] = useState('');
@@ -63,6 +64,8 @@ const EventRegisterForm = () => {
             .then((res) => {
                 const mail = res.data?.session?.myemail;
                 if (!cancelled && mail) { setLeadEmail(mail); setLeadLocked(true); }
+                const aff = String(res.data?.user?.affiliated ?? res.data?.session?.aff ?? '');
+                if (!cancelled && (aff === '0' || aff === '1')) setUserAff(aff);
                 const mob = cleanPhone(res.data?.user?.mobile || res.data?.session?.mobile);
                 if (!cancelled && phoneOk(mob)) setLeadPhone((p) => p || mob);
             })
@@ -85,7 +88,9 @@ const EventRegisterForm = () => {
     }
 
     const slotInfo = getEventSlotInfo(event, category);
-    if (slotInfo.closed || slotInfo.full) {
+    const isWorkshop = String(category || '').toLowerCase() === 'workshops';
+    const externalWorkshopOpen = isWorkshop && slotInfo.full && !slotInfo.closed && userAff !== '1';
+    if (slotInfo.closed || (slotInfo.full && !externalWorkshopOpen)) {
         const recs = getRecommendedDeptEvents(eventsData, event, 4);
         return (
             <>
@@ -254,6 +259,11 @@ const EventRegisterForm = () => {
                                 ? <>Use friends&apos; <strong>GMRIT JNTU mails</strong> (<code>@gmrit.edu.in</code> / <code>@gmritdu.edu.in</code>) or STEPCONE emails so it shows in their profile too.</>
                                 : <>Use your registered STEPCONE / GMRIT JNTU email (external students need the General Pass: ₹{passPrices().passOnly}, or ₹{passPrices().withStay} with stay).</>}
                         </p>
+                        {externalWorkshopOpen && (
+                            <p className="rf-tip" style={{ marginTop: 6, color: '#047857', fontWeight: 600 }}>
+                                Workshop seats are full for GMRIT students — external college registrations remain open.
+                            </p>
+                        )}
                     </header>
 
                     {isEsports && (

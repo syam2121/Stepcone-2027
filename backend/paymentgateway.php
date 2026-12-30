@@ -103,7 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['formdata'])) {
     if ($targetCap <= 0) {
         $targetCap = (int) ($event['internalTeamsTarget'] ?? 0) + (int) ($event['externalTeamsTarget'] ?? 0);
     }
-    if ($targetCap > 0) {
+    $isWorkshopEv = strtolower(trim((string) ($event['_category'] ?? ''))) === 'workshops';
+    $leadIsExternal = false;
+    if ($isWorkshopEv) {
+        $extCheck = sc_row('SELECT email FROM non_gmrit WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) LIMIT 1', [$teamLeadEmail]);
+        $intCheck = sc_row('SELECT email FROM gmrit WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) LIMIT 1', [$teamLeadEmail]);
+        $leadIsExternal = ($extCheck !== null && $intCheck === null);
+    }
+    if ($targetCap > 0 && !($isWorkshopEv && $leadIsExternal)) {
         $cntRow = sc_row(
             "SELECT COUNT(DISTINCT CASE WHEN teamId IS NOT NULL AND TRIM(teamId) != '' AND TRIM(teamId) != '0' THEN TRIM(teamId) ELSE CONCAT('row-', id) END) AS teams
              FROM events WHERE TRIM(Eventname) = ? AND LOWER(TRIM(COALESCE(TransStatus, ''))) = 'success'",

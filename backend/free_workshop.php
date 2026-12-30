@@ -93,7 +93,7 @@ if ($method === 'GET') {
                 'date' => (string) ($ev['date'] ?? ''),
                 'venue' => (string) ($ev['venue'] ?? ''),
                 'open' => sc_is_registration_open($ev),
-                'full' => $cap > 0 && $filled >= $cap,
+                'full' => false, // Externals may register for workshops even when slot limits are completed
                 'registered' => fw_already($email, $name),
             ];
         }
@@ -123,8 +123,8 @@ try {
     // checked again under the lock, so a double click cannot claim two workshops or overfill one
     if ($c = fw_claimed($email)) fw_fail('You have already used your free workshop for "' . $c['Eventname'] . '".');
     if (fw_already($email, $eventName)) fw_fail('You are already registered for "' . $eventName . '". Please choose a different workshop.');
-    [$filled, $cap] = fw_slots($event);
-    if ($cap > 0 && $filled >= $cap) fw_fail("All seats for \"$eventName\" are filled. Please choose another workshop.");
+    // External General Pass holders may still claim a workshop even if slot limits are reached
+    // (only manually closed workshops / stealth gates block claiming).
 
     $row = sc_row('SELECT MAX(CAST(teamId AS UNSIGNED)) AS maxTeamId FROM events');
     $teamId = ($row && $row['maxTeamId']) ? ((int) $row['maxTeamId'] + 1) : 1729;
