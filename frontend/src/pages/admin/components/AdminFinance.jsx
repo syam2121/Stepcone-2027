@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportMultiSheetExcel, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
-import { loadEventsCatalog, normalizeBranch, matchesBranchFilter } from './eventsCatalog';
+import { loadEventsCatalog, normalizeBranch, matchesBranchFilter, groupBranchForStats } from './eventsCatalog';
 import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
@@ -599,7 +599,7 @@ export default function AdminFinance({ onEditEvent }) {
   const nonRegBranches = useMemo(() => {
     const map = new Map();
     nonRegStats.forEach((s) => {
-      const b = normalizeBranch(s.branch);
+      const b = groupBranchForStats(s.branch);
       const key = b === 'UNKNOWN' ? 'OTHER' : b;
       map.set(key, (map.get(key) || 0) + Number(s.count || 0));
     });

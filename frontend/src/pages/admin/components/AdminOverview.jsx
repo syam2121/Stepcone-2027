@@ -3,7 +3,7 @@ import axios from 'axios';
 import { BASE } from '../../../utils/paths';
 import { exportExcelSheet, exportPrintablePdf } from '../../../utils/exportTools';
 import { notify } from '../../../utils/notify';
-import { loadEventsCatalog, normalizeBranch } from './eventsCatalog';
+import { loadEventsCatalog, normalizeBranch, groupBranchForStats } from './eventsCatalog';
 import { bulkTiers, passPrices } from '../../../utils/passPrices.js';
 import useLiveRefresh from '../../../utils/useLiveRefresh.js';
 
@@ -151,7 +151,7 @@ export default function AdminOverview({ onInspectRegistrations, onEditEvent }) {
   const normalizedDepartments = useMemo(() => {
     const map = new Map();
     (deptSummary.departments || []).forEach((d) => {
-      const br = normalizeBranch(d.branch);
+      const br = groupBranchForStats(d.branch);
       const cur = map.get(br) || { branch: br, participants: 0, teams: 0, internal: 0, external: 0 };
       cur.participants += Number(d.participants || 0);
       cur.teams += Number(d.teams || 0);

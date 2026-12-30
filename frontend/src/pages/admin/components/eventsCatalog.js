@@ -36,6 +36,12 @@ export function matchesBranchFilter(raw, filter) {
   return nb === filter;
 }
 
+/** Combined display label for aggregate count tables (keeps individual student rows as 'IT' or 'CYBER'). */
+export function groupBranchForStats(raw) {
+  const nb = normalizeBranch(raw);
+  return (nb === 'IT' || nb === 'CYBER') ? 'IT & CYBER' : nb;
+}
+
 export async function loadEventsCatalog() {
   let doc = null;
   try {
