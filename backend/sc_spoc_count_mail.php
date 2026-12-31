@@ -635,8 +635,11 @@ try {
     $niceDate = date('d M Y', strtotime($reportDate));
     $hasTimeCol = ($timeCol !== '');
 
-    // Helper: build HTML + CSV attachments for a department ('ALL' combined) or an explicit event list (coordinator mode)
-    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '') use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode, $customNote, $isSpocMode, $spocSubDept, $normTarget): array {
+    // Helper: build clean, mobile-first, theme-neutral HTML + plain-text + CSV attachments
+    // SPOC Portal link is included ONLY when sending to SPOCs (never to event coordinators, convenors, or custom recipients).
+    $isSpocAudience = !$isSpocMode && !$isCoordGroup && in_array($recipientGroup, ['portal', 'faculty', 'student', 'all'], true);
+    $buildReport = function (string $dKey, array $onlyEvents = [], string $customHeading = '', ?bool $includeSpocLink = null) use ($eventsByDept, $eventMetaByKey, $counts, $rowsByEvent, $reportDate, $niceDate, $hasTimeCol, $attachMode, $customNote, $isSpocMode, $spocSubDept, $normTarget, $isSpocAudience): array {
+        $showSpocPortal = ($includeSpocLink !== null) ? $includeSpocLink : ($isSpocAudience && count($onlyEvents) === 0);
         if (count($onlyEvents) > 0) {
             $evs = [];
             $seenEv = [];
@@ -661,6 +664,7 @@ try {
         }
         $totTeams = 0; $totTodayTeams = 0; $totPax = 0; $totTodayPax = 0; $totInt = 0; $totExt = 0;
         $rowsHtml = '';
+        $plainLines = [];
         $summaryCsvRows = [];
         $deptPartRows = [];
         $eventAttachments = [];
@@ -686,20 +690,26 @@ try {
             $totInt += $int;
             $totExt += $ext;
 
-            $todayCell = $hasTimeCol ? "{$todayTeams} / {$todayPax}" : '—';
-            $bg = ($idx % 2 === 0) ? '#f8fafc' : '#ffffff';
-            $targetTxt = $ev['target'] > 0 ? "{$teams} / {$ev['target']}" : (string) $teams;
+            $targetTxt = $ev['target'] > 0 ? "{$teams}/{$ev['target']}" : (string) $teams;
             $evEsc = htmlspecialchars($ev['name'], ENT_QUOTES, 'UTF-8');
             $catEsc = htmlspecialchars($ev['category'], ENT_QUOTES, 'UTF-8');
+            $subMeta = $catEsc;
+            if ($hasTimeCol && ($todayTeams > 0 || $todayPax > 0)) {
+                $subMeta .= " &middot; Today: +{$todayTeams}T / {$todayPax}P";
+            }
 
-            $rowsHtml .= "<tr style='background:{$bg}'>"
-                . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'>{$idx}</td>"
-                . "<td style='padding:8px 10px;border:1px solid #e2e8f0'><strong>{$evEsc}</strong><div style='font-size:11px;color:#64748b'>{$catEsc}</div></td>"
-                . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center;color:" . ($todayPax > 0 ? '#15803d;font-weight:bold' : '#64748b') . "'>{$todayCell}</td>"
-                . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'><strong>{$targetTxt}</strong></td>"
-                . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'>{$pax}</td>"
-                . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'>{$int} / {$ext}</td>"
+            $rowsHtml .= "<tr>"
+                . "<td style='padding:9px 8px 9px 0;border-bottom:1px solid #cbd5e1;border-bottom-color:rgba(148,163,184,0.35);vertical-align:top'>"
+                . "<div style='font-weight:600;line-height:1.35'>{$idx}. {$evEsc}</div>"
+                . "<div style='font-size:11px;color:#64748b;margin-top:2px'>{$subMeta}</div>"
+                . "</td>"
+                . "<td style='padding:9px 6px;border-bottom:1px solid #cbd5e1;border-bottom-color:rgba(148,163,184,0.35);text-align:right;white-space:nowrap;vertical-align:top;font-weight:600'>{$targetTxt}</td>"
+                . "<td style='padding:9px 6px;border-bottom:1px solid #cbd5e1;border-bottom-color:rgba(148,163,184,0.35);text-align:right;white-space:nowrap;vertical-align:top'>{$pax}</td>"
+                . "<td style='padding:9px 0 9px 6px;border-bottom:1px solid #cbd5e1;border-bottom-color:rgba(148,163,184,0.35);text-align:right;white-space:nowrap;vertical-align:top'>{$int}/{$ext}</td>"
                 . "</tr>";
+
+            $todayPlain = ($hasTimeCol && ($todayTeams > 0 || $todayPax > 0)) ? " | Today: +{$todayTeams}T/{$todayPax}P" : "";
+            $plainLines[] = "{$idx}. {$ev['name']} ({$ev['category']}) — Teams: {$targetTxt} | Pax: {$pax} | Int/Ext: {$int}/{$ext}{$todayPlain}";
 
             $summaryCsvRows[] = [$idx, $ev['name'], $ev['category'], $ev['fee'], $hasTimeCol ? $todayTeams : 'N/A', $hasTimeCol ? $todayPax : 'N/A', $teams, $ev['target'] ?: '-', $pax, $int, $ext];
 
@@ -733,14 +743,14 @@ try {
             }
         }
 
-        $totTodayCell = $hasTimeCol ? "{$totTodayTeams} / {$totTodayPax}" : '—';
-        $rowsHtml .= "<tr style='background:#0f172a;color:#ffffff;font-weight:bold'>"
-            . "<td colspan='2' style='padding:9px 10px;border:1px solid #0f172a'>Total (" . count($evs) . " events)</td>"
-            . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totTodayCell}</td>"
-            . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totTeams}</td>"
-            . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totPax}</td>"
-            . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totInt} / {$totExt}</td>"
-            . "</tr>";
+        if (count($evs) > 1) {
+            $rowsHtml .= "<tr>"
+                . "<td style='padding:10px 8px 10px 0;border-top:2px solid #94a3b8;font-weight:700'>Total (" . count($evs) . " events)</td>"
+                . "<td style='padding:10px 6px;border-top:2px solid #94a3b8;text-align:right;white-space:nowrap;font-weight:700'>{$totTeams}</td>"
+                . "<td style='padding:10px 6px;border-top:2px solid #94a3b8;text-align:right;white-space:nowrap;font-weight:700'>{$totPax}</td>"
+                . "<td style='padding:10px 0 10px 6px;border-top:2px solid #94a3b8;text-align:right;white-space:nowrap;font-weight:700'>{$totInt}/{$totExt}</td>"
+                . "</tr>";
+        }
 
         $attachments = [];
         $deptSlug = sc_safe_filename($dKey === 'ALL' ? 'All_Departments' : ($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE_Allied' : $dKey));
@@ -768,47 +778,77 @@ try {
             : ($dKey === 'ALL'
                 ? 'All Departments (Combined Event Summary)'
                 : ($dKey === 'CSE/IT/AI&ML/AI&DS' ? 'CSE & Allied (CSE / IT / AI&ML / AI&DS — Combined Events)' : $dKey));
+        $labelEsc = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
         $nowStr = date('d M Y, h:i A');
         $portalUrl = 'https://gmrit.edu.in/stepcone/spocs';
+
         $attachListHtml = '';
+        $attachPlain = '';
         if (count($attachments) > 0) {
-            $names = array_map(fn($a) => '<li>' . htmlspecialchars($a['name'], ENT_QUOTES, 'UTF-8') . '</li>', $attachments);
-            $attachListHtml = "<div style='margin:14px 0;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px'>"
-                . "<strong>Attached Excel-ready CSV sheets (" . count($attachments) . "):</strong>"
+            $names = array_map(fn($a) => '<li style="margin:2px 0">' . htmlspecialchars($a['name'], ENT_QUOTES, 'UTF-8') . '</li>', $attachments);
+            $attachListHtml = "<div style='margin:16px 0 0;font-size:13px'>"
+                . "<strong>Attached CSV sheets (" . count($attachments) . "):</strong>"
                 . "<ul style='margin:6px 0 0;padding-left:18px'>" . implode('', $names) . "</ul></div>";
+            $attachPlain = "\nAttached CSV sheets (" . count($attachments) . "):\n- " . implode("\n- ", array_column($attachments, 'name')) . "\n";
         }
-        $todayKpi = $hasTimeCol ? "{$totTodayTeams} teams / {$totTodayPax} pax" : "N/A";
+
         $noteSender = $isSpocMode
             ? ('Note from ' . htmlspecialchars($spocSubDept !== '' ? "{$spocSubDept} SPOC" : "{$normTarget} SPOC", ENT_QUOTES, 'UTF-8') . ':')
             : 'Note from STEPCONE Team:';
         $noteHtml = $customNote !== ''
-            ? "<div style='margin:0 0 14px;padding:10px 14px;background:#fefce8;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:6px;font-size:13px;color:#78350f'><strong>{$noteSender}</strong> " . nl2br(htmlspecialchars($customNote, ENT_QUOTES, 'UTF-8')) . "</div>"
+            ? "<div style='margin:14px 0;padding:8px 12px;border-left:3px solid #2563eb;font-size:13px;line-height:1.5'><strong>{$noteSender}</strong><br>" . nl2br(htmlspecialchars($customNote, ENT_QUOTES, 'UTF-8')) . "</div>"
             : '';
-        $html = "<div style='font-family:Segoe UI,Arial,sans-serif;max-width:740px;margin:0 auto;color:#0f172a'>"
-            . "<div style='background:#0b1220;color:#ffffff;padding:18px 22px;border-radius:10px 10px 0 0'>"
-            . "<h2 style='margin:0;font-size:18px'>STEPCONE 2027 — Daily &amp; Total Registration Counts</h2>"
-            . "<p style='margin:4px 0 0;font-size:13px;color:#cbd5e1'>{$label} &bull; Report Date: {$niceDate} &bull; Sent {$nowStr} IST</p>"
+
+        $todayRowHtml = $hasTimeCol
+            ? "<tr><td style='padding:3px 12px 3px 0;color:#64748b;white-space:nowrap'>Today ({$niceDate})</td><td style='padding:3px 0;font-weight:600'>{$totTodayTeams} teams ({$totTodayPax} participants)</td></tr>"
+            : '';
+
+        $spocFooterHtml = $showSpocPortal
+            ? "<p style='margin:16px 0 0;font-size:13px;line-height:1.5'>You can view live lists and unregistered GMRIT students anytime in the <a href='{$portalUrl}' style='color:#2563eb;text-decoration:underline;font-weight:600'>SPOC Portal</a>.</p>"
+            : '';
+        $spocFooterPlain = $showSpocPortal ? "\nLive lists & unregistered students: {$portalUrl}\n" : '';
+
+        // Transparent canvas + neutral borders so Gmail & Outlook (Mobile/Desktop, Light & Dark themes) render natively without broken colors or horizontal overflow.
+        $html = "<div style='font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;max-width:620px;margin:0;padding:4px 2px;font-size:14px;line-height:1.5'>"
+            . "<div style='padding-bottom:10px;border-bottom:2px solid #2563eb'>"
+            . "<div style='font-size:17px;font-weight:700;line-height:1.3'>STEPCONE 2027 &mdash; Registration Count Summary</div>"
+            . "<div style='font-size:13px;color:#64748b;margin-top:3px'>{$labelEsc}</div>"
+            . "<div style='font-size:12px;color:#64748b;margin-top:2px'>Report Date: {$niceDate} &middot; Updated {$nowStr} IST</div>"
             . "</div>"
-            . "<div style='border:1px solid #e2e8f0;border-top:0;padding:18px 22px;border-radius:0 0 10px 10px;background:#ffffff'>"
             . $noteHtml
-            . "<table style='width:100%;border-collapse:separate;border-spacing:8px 0;margin:0 -8px 14px'><tr>"
-            . "<td style='background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#166534;font-weight:700'>TODAY ({$niceDate})</div><div style='font-size:17px;font-weight:800;color:#14532d'>{$todayKpi}</div></td>"
-            . "<td style='background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#1e40af;font-weight:700'>TOTAL TILL NOW</div><div style='font-size:17px;font-weight:800;color:#1e3a8a'>{$totTeams} teams / {$totPax} pax</div></td>"
-            . "<td style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#475569;font-weight:700'>INTERNAL / EXTERNAL</div><div style='font-size:17px;font-weight:800;color:#0f172a'>{$totInt} / {$totExt}</div></td>"
-            . "</tr></table>"
+            . "<table role='presentation' style='width:100%;border-collapse:collapse;margin:14px 0 16px;font-size:13px'>"
+            . "<tr><td style='padding:3px 12px 3px 0;color:#64748b;white-space:nowrap'>Total Registrations</td><td style='padding:3px 0;font-weight:700'>{$totTeams} teams ({$totPax} participants)</td></tr>"
+            . "<tr><td style='padding:3px 12px 3px 0;color:#64748b;white-space:nowrap'>Internal / External</td><td style='padding:3px 0;font-weight:600'>{$totInt} Internal &middot; {$totExt} External</td></tr>"
+            . $todayRowHtml
+            . "</table>"
             . "<table style='width:100%;border-collapse:collapse;font-size:13px'>"
-            . "<thead><tr style='background:#f1f5f9'>"
-            . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>#</th>"
-            . "<th style='padding:8px 10px;border:1px solid #e2e8f0;text-align:left'>Event</th>"
-            . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Today (T/P)</th>"
-            . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Total Teams</th>"
-            . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Total Pax</th>"
-            . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Int / Ext</th>"
+            . "<thead><tr>"
+            . "<th style='padding:7px 8px 7px 0;border-bottom:2px solid #94a3b8;text-align:left;font-size:12px;color:#64748b;font-weight:700'>Event</th>"
+            . "<th style='padding:7px 6px;border-bottom:2px solid #94a3b8;text-align:right;font-size:12px;color:#64748b;font-weight:700;white-space:nowrap'>Teams</th>"
+            . "<th style='padding:7px 6px;border-bottom:2px solid #94a3b8;text-align:right;font-size:12px;color:#64748b;font-weight:700;white-space:nowrap'>Pax</th>"
+            . "<th style='padding:7px 0 7px 6px;border-bottom:2px solid #94a3b8;text-align:right;font-size:12px;color:#64748b;font-weight:700;white-space:nowrap'>Int/Ext</th>"
             . "</tr></thead><tbody>{$rowsHtml}</tbody></table>"
             . $attachListHtml
-            . "<p style='margin:14px 0 0;font-size:13px'>View live lists &amp; unregistered GMRIT students anytime in the <a href='{$portalUrl}' style='color:#2563eb;font-weight:600'>SPOC Portal</a>.</p>"
-            . "<p style='margin:8px 0 0;font-size:12px;color:#64748b'>For queries, contact <a href='mailto:stepcone@gmritdu.edu.in'>stepcone@gmritdu.edu.in</a>.</p>"
-            . "</div></div>";
+            . $spocFooterHtml
+            . "<div style='margin-top:18px;padding-top:12px;border-top:1px solid #cbd5e1;border-top-color:rgba(148,163,184,0.35);font-size:12px;color:#64748b;line-height:1.5'>"
+            . "Regards,<br><strong>STEPCONE 2027 Organizing Team</strong><br>"
+            . "GMR Institute of Technology (GMRITDU) &middot; <a href='mailto:stepcone@gmritdu.edu.in' style='color:#2563eb;text-decoration:none'>stepcone@gmritdu.edu.in</a>"
+            . "</div>"
+            . "</div>";
+
+        $plainText = "STEPCONE 2027 — Registration Count Summary\n"
+            . "{$label}\n"
+            . "Report Date: {$niceDate} | Updated: {$nowStr} IST\n"
+            . ($customNote !== '' ? "\n{$noteSender}\n{$customNote}\n" : '')
+            . "\nSummary:\n"
+            . "- Total Registrations: {$totTeams} teams ({$totPax} participants)\n"
+            . "- Internal / External: {$totInt} Internal, {$totExt} External\n"
+            . ($hasTimeCol ? "- Today ({$niceDate}): {$totTodayTeams} teams ({$totTodayPax} participants)\n" : '')
+            . "\nEvent Breakdown:\n"
+            . implode("\n", $plainLines) . "\n"
+            . $attachPlain
+            . $spocFooterPlain
+            . "\nRegards,\nSTEPCONE 2027 Organizing Team\nGMR Institute of Technology (GMRITDU) | stepcone@gmritdu.edu.in\n";
 
         return [
             'dept' => $dKey,
@@ -821,6 +861,7 @@ try {
             'attachments' => $attachments,
             'attachment_names' => array_column($attachments, 'name'),
             'html' => $html,
+            'text' => $plainText,
         ];
     };
 
@@ -938,7 +979,7 @@ try {
             $m->isHTML(true);
             $m->Subject = $subject;
             $m->Body = $rep['html'];
-            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            $m->AltBody = $rep['text'];
             foreach ($rep['attachments'] as $att) {
                 $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
             }
@@ -1009,7 +1050,7 @@ try {
             $m->isHTML(true);
             $m->Subject = $subject;
             $m->Body = $rep['html'];
-            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            $m->AltBody = $rep['text'];
             foreach ($rep['attachments'] as $att) {
                 $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
             }
@@ -1078,7 +1119,7 @@ try {
             $m->isHTML(true);
             $m->Subject = $subject;
             $m->Body = $rep['html'];
-            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            $m->AltBody = $rep['text'];
             foreach ($rep['attachments'] as $att) {
                 $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
             }
@@ -1117,7 +1158,7 @@ try {
             $m->isHTML(true);
             $m->Subject = $subject;
             $m->Body = $rep['html'];
-            $m->AltBody = strip_tags(str_replace(['</tr>', '</p>', '</h2>', '</li>'], "\n", $rep['html']));
+            $m->AltBody = $rep['text'];
             foreach ($rep['attachments'] as $att) {
                 $m->addStringAttachment($att['content'], $att['name'], 'base64', 'text/csv; charset=UTF-8');
             }
