@@ -16,7 +16,7 @@ const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
 const API = `${BASE}stepcone_backend`;
 
-const DEPT_CHOICES = ['CSE/IT/AI&ML/AI&DS', 'CIVIL', 'MECH', 'ECE', 'EEE'];
+const DEPT_CHOICES = ['CSE/IT/AI&ML/AI&DS', 'CENTRAL', 'CIVIL', 'MECH', 'ECE', 'EEE'];
 const CSE_ALLIED_ROLES = ['CSE', 'IT', 'AI&ML', 'AI&DS'];
 
 const readSession = () => {
@@ -246,6 +246,8 @@ const SpocDashboard = () => {
         const s = new Set();
         if (session?.dept === 'CSE/IT/AI&ML/AI&DS') {
             ['CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'B.Sc DS'].forEach((b) => s.add(b));
+        } else if (session?.dept === 'CENTRAL') {
+            ['CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'B.Sc DS', 'CIVIL', 'MECH', 'ECE', 'EEE'].forEach((b) => s.add(b));
         }
         [...(rows || []), ...crossDeptRows].forEach((r) => {
             const nb = normalizeBranch(r.Branch);
@@ -321,8 +323,9 @@ const SpocDashboard = () => {
     }, [rows]);
 
     const isCseAllied = session?.dept === 'CSE/IT/AI&ML/AI&DS';
+    const isCentral = session?.dept === 'CENTRAL';
     const scopeTitle = session?.dept
-        ? (session.sub_dept ? `${session.dept} (${session.sub_dept})` : `${session.dept} Department`)
+        ? (isCentral ? 'CENTRAL Events' : (session.sub_dept ? `${session.dept} (${session.sub_dept})` : `${session.dept} Department`))
         : (session?.event || 'SPOC Dashboard');
 
     // Exports
@@ -671,7 +674,7 @@ const SpocDashboard = () => {
                         <div className="cd-topbar-title">SPOC Portal · {scopeTitle}</div>
                         <div className="cd-topbar-sub">
                             Signed in as {session.name} ({session.username})
-                            {isCseAllied ? ' · Shared access to all CSE Allied events' : ''}
+                            {isCseAllied ? ' · Shared access to all CSE Allied events' : isCentral ? ' · Central Events SPOC (all branches)' : ''}
                         </div>
                     </div>
                 </div>
@@ -697,6 +700,11 @@ const SpocDashboard = () => {
                     {isCseAllied && (
                         <span className="cd-badge cd-badge--ok">
                             4 CSE Allied SPOCs · Shared Department Pool
+                        </span>
+                    )}
+                    {isCentral && (
+                        <span className="cd-badge cd-badge--ok">
+                            Central Events SPOC · All 5 Central Events
                         </span>
                     )}
                 </div>
@@ -1096,6 +1104,7 @@ const SpocDashboard = () => {
                     <SpocCoordinatorMail
                         token={session.token}
                         scopeTitle={scopeTitle}
+                        dept={session.dept || ''}
                         deptEvents={deptEvents}
                         initialEvent={coordMailEvent}
                     />

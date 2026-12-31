@@ -45,6 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $in = json_decode(file_get_contents('php://input'), true) ?: [];
 $targetDept = $isSpocMode ? (string) SC_COORD_MAIL_DEPT : trim((string) ($in['dept'] ?? 'ALL'));
+$branchFilterRaw = trim((string) ($in['branch_filter'] ?? 'ALL'));
+$branchFilter = ($branchFilterRaw === '' || strtoupper($branchFilterRaw) === 'ALL') ? 'ALL' : strtoupper($branchFilterRaw);
+if ($branchFilter === 'AIML') $branchFilter = 'AI&ML';
+if ($branchFilter === 'AIDS') $branchFilter = 'AI&DS';
+if ($branchFilter === 'IT&CYBER' || $branchFilter === 'IT + CYBER' || $branchFilter === 'IT / CYBER') $branchFilter = 'IT & CYBER';
 $eventFilter = trim((string) ($in['event_name'] ?? ''));
 if ($isSpocMode && $eventFilter !== '') {
     $efKey = strtolower(preg_replace('/\s+/', ' ', $eventFilter));
@@ -166,6 +171,53 @@ function sc_norm_person_name(string $s): string
     return $s;
 }
 
+/** Resolves a coordinator's branch (CSE, IT, CYBER, AI&ML, AI&DS, CIVIL, MECH, ECE, EEE, BSH) from explicit tag, JNTU roll email, details, or dept. */
+function sc_coord_resolve_branch(string $explicit, string $details, string $email, string $deptKey): string
+{
+    $normTag = static function (string $raw): string {
+        $u = strtoupper(trim($raw));
+        if ($u === '') return '';
+        $c = preg_replace('/[^A-Z]/', '', $u);
+        if (str_contains($c, 'AIML') || str_contains($c, 'MACHINELEARNING') || $c === 'ML') return 'AI&ML';
+        if (str_contains($c, 'BSCDS') || $c === 'BSDS' || (str_contains($c, 'BSC') && str_contains($c, 'DATA'))) return 'B.Sc DS';
+        if (str_contains($c, 'AIDS') || str_contains($c, 'DATASCIENCE')) return 'AI&DS';
+        if (str_contains($c, 'CYBER')) return 'CYBER';
+        if ($c === 'IT' || preg_match('/\bIT\b/', $u) || str_contains($c, 'INFORMATIONTECH')) return 'IT';
+        if (str_contains($c, 'CSE') && !str_contains($c, 'AIML') && !str_contains($c, 'AIDS') && !str_contains($c, 'IT')) return 'CSE';
+        if (str_contains($c, 'CIVIL') || preg_match('/\bCE\b/', $u)) return 'CIVIL';
+        if (str_contains($c, 'MECH') || preg_match('/\bME\b/', $u)) return 'MECH';
+        if (str_contains($c, 'ECE') || str_contains($c, 'ELECTRONICS')) return 'ECE';
+        if (str_contains($c, 'EEE') || str_contains($c, 'ELECTRICAL')) return 'EEE';
+        if (str_contains($c, 'BSH')) return 'BSH';
+        return '';
+    };
+    $b = $normTag($explicit);
+    if ($b !== '') return $b;
+    // Student JNTU roll number embedded in email (e.g. 24341a0502@gmrit.edu.in)
+    if (preg_match('/^\d{2}34[15]a([0-9a-z]{2})[0-9a-z]{2}@/i', trim($email), $m)) {
+        $map = [
+            '01' => 'CIVIL', '02' => 'EEE', '03' => 'MECH', '04' => 'ECE',
+            '05' => 'CSE', '12' => 'IT', '42' => 'AI&ML', '45' => 'AI&DS', '46' => 'CYBER',
+        ];
+        $code = strtoupper($m[1]);
+        if (isset($map[$code])) return $map[$code];
+    }
+    $b = $normTag($details);
+    if ($b !== '') return $b;
+    if (in_array($deptKey, ['CIVIL', 'MECH', 'ECE', 'EEE'], true)) return $deptKey;
+    return '';
+}
+
+function sc_coord_branch_matches(string $branch, string $filter): bool
+{
+    if ($filter === '' || $filter === 'ALL') return true;
+    $b = strtoupper(trim($branch));
+    $f = strtoupper(trim($filter));
+    if ($f === 'IT & CYBER') return ($b === 'IT' || $b === 'CYBER');
+    if ($f === 'B.SC DS' || $f === 'BSC DS') return ($b === 'B.SC DS' || $b === 'BSC DS');
+    return $b === $f;
+}
+
 try {
     $db = sc_pdo();
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -283,7 +335,7 @@ try {
     $coordBuckets = []; // emailLower => ['name','email','role','dept','events'=>[],'eventKeys'=>[]]
 
     $addRecipient = function (string $deptRaw, string $name, string $emailRaw, string $roleLabel, string $subDept = '') use (
-        $normTarget, &$recipientsByDept, &$seenByDept, &$missingEmail
+        $normTarget, $branchFilter, &$recipientsByDept, &$seenByDept, &$missingEmail
     ): void {
         $dKey = sc_coord_norm_dept($deptRaw);
         if ($dKey === '') return;
@@ -291,6 +343,10 @@ try {
         $em = trim($emailRaw);
         if ($em === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
             $missingEmail++;
+            return;
+        }
+        $recBranch = sc_coord_resolve_branch($subDept !== '' ? $subDept : $deptRaw, '', $em, $dKey);
+        if ($branchFilter !== 'ALL' && !sc_coord_branch_matches($recBranch, $branchFilter)) {
             return;
         }
         $emKey = strtolower($em);
@@ -301,6 +357,7 @@ try {
             'email' => $em,
             'role' => $roleLabel,
             'sub_dept' => $subDept,
+            'branch' => $recBranch,
         ];
     };
 
@@ -398,7 +455,8 @@ try {
                         'name' => (string) ($ex['name'] ?? ''),
                         'email' => (string) ($ex['email'] ?? ''),
                         'phone' => (string) ($ex['phone'] ?? ''),
-                        'details' => (string) ($ex['phone'] ?? ''),
+                        'branch' => (string) ($ex['branch'] ?? ''),
+                        'details' => trim((string) ($ex['branch'] ?? '') . ' ' . (string) ($ex['phone'] ?? '')),
                     ];
                     if (stripos((string) ($ex['role'] ?? ''), 'faculty') !== false) {
                         $facList[] = $exEntry;
@@ -442,6 +500,11 @@ try {
                         }
                     }
 
+                    $pBranch = sc_coord_resolve_branch((string) ($person['branch'] ?? ''), $details, $em, $dKey);
+                    if ($branchFilter !== 'ALL' && !sc_coord_branch_matches($pBranch, $branchFilter)) {
+                        continue;
+                    }
+
                     if ($em === '') {
                         $missingEmail++;
                         $skKey = strtolower($pName) . '|' . strtolower($evName);
@@ -452,6 +515,7 @@ try {
                                 'role' => $grp['role'],
                                 'event' => $evName,
                                 'dept' => $dKey,
+                                'branch' => $pBranch,
                                 'phone' => $ph,
                             ];
                         }
@@ -465,10 +529,13 @@ try {
                             'email' => $em,
                             'role' => $grp['role'],
                             'dept' => $dKey,
+                            'branch' => $pBranch,
                             'source' => $source,
                             'events' => [],
                             'eventKeys' => [],
                         ];
+                    } elseif ($coordBuckets[$emKey]['branch'] === '' && $pBranch !== '') {
+                        $coordBuckets[$emKey]['branch'] = $pBranch;
                     }
                     if (!isset($coordBuckets[$emKey]['eventKeys'][$evKey])) {
                         $coordBuckets[$emKey]['eventKeys'][$evKey] = true;
@@ -785,6 +852,7 @@ try {
                     'email' => $cb['email'],
                     'role' => $cb['role'],
                     'sub_dept' => $cb['dept'],
+                    'branch' => $cb['branch'] ?? '',
                     'source' => $cb['source'],
                     'events' => $cb['events'],
                 ]],

@@ -97,7 +97,7 @@ try {
     // who registered (paid) for events hosted by OTHER departments (e.g. Central, CIVIL, MECH, ECE, EEE).
     // Returned separately as `cross_dept_rows` so department event counts & attendance stay strictly scoped.
     $deptBranches = [
-        'CSE/IT/AI&ML/AI&DS' => ['CSE', 'IT', 'AI&ML', 'AI&DS', 'B.Sc DS'],
+        'CSE/IT/AI&ML/AI&DS' => ['CSE', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'B.Sc DS'],
         'MECH' => ['MECH'],
         'CIVIL' => ['CIVIL'],
         'ECE' => ['ECE'],
@@ -110,7 +110,8 @@ try {
         if (str_contains($c, 'AIML') || str_contains($c, 'MACHINELEARNING')) return 'AI&ML';
         if (str_contains($c, 'BSCDS') || $c === 'BSDS' || $c === 'DATASCIENCE' || (str_contains($c, 'BSC') && str_contains($c, 'DATA'))) return 'B.Sc DS';
         if (str_contains($c, 'AIDS')) return 'AI&DS';
-        if ($c === 'IT' || str_contains($c, 'INFORMATIONTECH') || str_contains($c, 'CYBER')) return 'IT';
+        if (str_contains($c, 'CYBER')) return 'CYBER';
+        if ($c === 'IT' || str_contains($c, 'INFORMATIONTECH')) return 'IT';
         if (str_contains($c, 'CSE') || str_contains($c, 'COMPUTER')) return 'CSE';
         if (str_contains($c, 'ECE') || str_contains($c, 'ELECTRONICS')) return 'ECE';
         if (str_contains($c, 'EEE') || str_contains($c, 'ELECTRICAL')) return 'EEE';

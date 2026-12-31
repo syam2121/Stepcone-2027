@@ -13,6 +13,7 @@ const API = `${BASE}stepcone_backend/sc_coordinators.php`;
 const DEPTS = ['CIVIL', 'MECH', 'ECE', 'EEE', 'CSE/IT/AI&ML/AI&DS', 'CENTRAL'];
 const CSE_SLOTS = ['CSE', 'IT', 'AI&ML', 'AI&DS'];
 const COVERAGE_SLOTS = [
+    { key: 'CENTRAL', dept: 'CENTRAL', sub_dept: '', label: 'CENTRAL Events SPOC' },
     { key: 'CIVIL', dept: 'CIVIL', sub_dept: '', label: 'CIVIL SPOC' },
     { key: 'MECH', dept: 'MECH', sub_dept: '', label: 'MECH SPOC' },
     { key: 'ECE', dept: 'ECE', sub_dept: '', label: 'ECE SPOC' },
@@ -22,6 +23,7 @@ const COVERAGE_SLOTS = [
     { key: 'CSE-AIML', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'AI&ML', label: 'CSE Allied · AI&ML' },
     { key: 'CSE-AIDS', dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'AI&DS', label: 'CSE Allied · AI&DS' },
 ];
+const COORD_BRANCHES = ['CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'CIVIL', 'MECH', 'ECE', 'EEE', 'BSH'];
 const EMPTY = { id: 0, dept: 'CSE/IT/AI&ML/AI&DS', sub_dept: 'CSE', username: '', name: '', email: '', mobile: '', password: '' };
 
 const genPass = () => Array.from(
@@ -42,6 +44,7 @@ const AdminSpocs = () => {
 
     // Dept count email sender
     const [mailDept, setMailDept] = useState('ALL');
+    const [mailBranch, setMailBranch] = useState('ALL');
     const [mailGroup, setMailGroup] = useState('all'); // all | faculty | student | portal | coordinators_all | coordinators_faculty | coordinators_student | convenors | official | custom
     const [mailCustomEmails, setMailCustomEmails] = useState('');
     const [mailNote, setMailNote] = useState('');
@@ -237,6 +240,7 @@ const AdminSpocs = () => {
         try {
             const res = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
+                branch_filter: mailBranch,
                 recipient_group: mailGroup,
                 custom_emails: mailCustomEmails,
                 custom_note: mailNote,
@@ -298,6 +302,7 @@ const AdminSpocs = () => {
         try {
             const pRes = await axios.post(`${BASE}stepcone_backend/sc_spoc_count_mail.php`, {
                 dept: mailDept,
+                branch_filter: mailBranch,
                 recipient_group: activeGroup,
                 custom_emails: mailCustomEmails,
                 custom_note: mailNote,
@@ -400,6 +405,7 @@ const AdminSpocs = () => {
                     const payload = item.isGroup
                         ? {
                             dept: mailDept,
+                            branch_filter: mailBranch,
                             recipient_group: activeGroup,
                             custom_emails: mailCustomEmails,
                             custom_note: mailNote,
@@ -413,6 +419,7 @@ const AdminSpocs = () => {
                         }
                         : {
                             dept: mailDept,
+                            branch_filter: mailBranch,
                             recipient_group: activeGroup,
                             custom_emails: mailCustomEmails,
                             custom_note: mailNote,
@@ -479,7 +486,7 @@ const AdminSpocs = () => {
                 <div>
                     <h1>Department SPOCs Directory</h1>
                     <p className="ap-page-sub">
-                        One portal at <code>{APP_BASE}spocs</code>. Each SPOC manages all events of their department;
+                        One portal at <code>{APP_BASE}spocs</code>. Each SPOC manages all events of their department (including <strong>CENTRAL Events SPOC</strong> for all 5 Central events);
                         <strong> CSE Allied</strong> has 4 SPOCs (<code>CSE</code>, <code>IT</code>, <code>AI&amp;ML</code>, <code>AI&amp;DS</code>) managing all 13 allied events.
                     </p>
                 </div>
@@ -534,7 +541,7 @@ const AdminSpocs = () => {
                             </select>
                         </label>
                         <label htmlFor="spoc-mail-dept">
-                            Target Branch / Department
+                            Event Host Department
                             <select
                                 id="spoc-mail-dept"
                                 value={mailDept}
@@ -543,6 +550,19 @@ const AdminSpocs = () => {
                                 <option value="ALL">All Departments (Send Each Their Own)</option>
                                 {DEPTS.map((d) => (
                                     <option key={d} value={d}>{d === 'CSE/IT/AI&ML/AI&DS' ? 'CSE/IT/AI&ML/AI&DS (Combined Allied Events)' : d}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label htmlFor="spoc-mail-branch">
+                            Coordinator / SPOC Branch
+                            <select
+                                id="spoc-mail-branch"
+                                value={mailBranch}
+                                onChange={(e) => { setMailBranch(e.target.value); setMailPreview(null); }}
+                            >
+                                <option value="ALL">All Branches</option>
+                                {COORD_BRANCHES.map((b) => (
+                                    <option key={b} value={b}>{b}</option>
                                 ))}
                             </select>
                         </label>
@@ -747,7 +767,7 @@ const AdminSpocs = () => {
                                                     <td>{mailPreview.has_timestamp_col ? `${d.today_teams} / ${d.today_participants}` : '—'}</td>
                                                     <td><strong>{d.teams} / {d.participants}</strong></td>
                                                     <td>{(d.attachment_names || []).length} CSV</td>
-                                                    <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.role ? ` (${r.role}${r.source ? ` · ${r.source}` : ''})` : ''} <${r.email}>`).join(', ')}</td>
+                                                    <td className="cd-wrap">{d.recipients.map((r) => `${r.name}${r.branch ? ` [${r.branch}]` : ''}${r.role ? ` (${r.role}${r.source ? ` · ${r.source}` : ''})` : ''} <${r.email}>`).join(', ')}</td>
                                                 </tr>
                                             );
                                         });

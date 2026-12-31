@@ -18,11 +18,15 @@ const GROUP_LABELS = {
     coordinators_all: 'All Event Coordinators (Faculty + Student)',
 };
 
+const ALL_COORD_BRANCHES = ['CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS', 'CIVIL', 'MECH', 'ECE', 'EEE', 'BSH'];
+const SOAC_COORD_BRANCHES = ['CSE', 'IT & CYBER', 'IT', 'CYBER', 'AI&ML', 'AI&DS'];
+
 // SPOC dashboard tab: send live event-wise registration counts + CSV participant sheets
 // strictly to coordinators of their assigned events within this SPOC's department.
-export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = [], initialEvent = '' }) {
+export default function SpocCoordinatorMail({ token, scopeTitle, dept = '', deptEvents = [], initialEvent = '' }) {
     const [group, setGroup] = useState('coordinators_all');
     const [eventFilter, setEventFilter] = useState(initialEvent || '');
+    const [branchFilter, setBranchFilter] = useState('ALL');
     const [reportDate, setReportDate] = useState(() => new Date().toISOString().slice(0, 10));
     const [attachMode, setAttachMode] = useState('event'); // event | dept | both | none
     const [note, setNote] = useState('');
@@ -43,6 +47,10 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
     }
 
     const authHeaders = useMemo(() => ({ 'X-Coord-Token': token }), [token]);
+    const branchOptions = useMemo(
+        () => (dept === 'CSE/IT/AI&ML/AI&DS' ? SOAC_COORD_BRANCHES : ALL_COORD_BRANCHES),
+        [dept]
+    );
 
     const previewRecipients = async () => {
         setBusy(true);
@@ -52,6 +60,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 {
                     recipient_group: group,
                     event_name: eventFilter,
+                    branch_filter: branchFilter,
                     report_date: reportDate,
                     attach_mode: attachMode,
                     custom_note: note,
@@ -94,6 +103,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 {
                     recipient_group: group,
                     event_name: eventFilter,
+                    branch_filter: branchFilter,
                     report_date: reportDate,
                     attach_mode: attachMode,
                     custom_note: note,
@@ -188,6 +198,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                         ? {
                             recipient_group: group,
                             event_name: eventFilter,
+                            branch_filter: branchFilter,
                             report_date: reportDate,
                             attach_mode: attachMode,
                             custom_note: note,
@@ -198,6 +209,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                         : {
                             recipient_group: group,
                             event_name: eventFilter,
+                            branch_filter: branchFilter,
                             report_date: reportDate,
                             attach_mode: attachMode,
                             custom_note: note,
@@ -257,6 +269,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                     emailKey: String(r.email).toLowerCase(),
                     name: r.name,
                     role: r.role || '',
+                    branch: r.branch || '',
                     source: r.source || '',
                     events: evList,
                     todayTeams: d.today_teams ?? 0,
@@ -267,7 +280,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                 };
                 if (!needle) flat.push(row);
                 else {
-                    const hay = `${row.name} ${row.email} ${row.role} ${row.events.join(' ')}`.toLowerCase();
+                    const hay = `${row.name} ${row.email} ${row.role} ${row.branch} ${row.events.join(' ')}`.toLowerCase();
                     if (hay.includes(needle)) flat.push(row);
                 }
             });
@@ -317,6 +330,20 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                         <option value="">All Department Events ({deptEvents.length})</option>
                         {deptEvents.map((ev) => (
                             <option key={ev.name} value={ev.name}>{ev.name}</option>
+                        ))}
+                    </select>
+                </label>
+
+                <label htmlFor="spoc-cm-branch">
+                    Coordinator Branch
+                    <select
+                        id="spoc-cm-branch"
+                        value={branchFilter}
+                        onChange={(e) => { setBranchFilter(e.target.value); setPreview(null); }}
+                    >
+                        <option value="ALL">All Branches</option>
+                        {branchOptions.map((b) => (
+                            <option key={b} value={b}>{b}</option>
                         ))}
                     </select>
                 </label>
@@ -526,7 +553,7 @@ export default function SpocCoordinatorMail({ token, scopeTitle, deptEvents = []
                                             />
                                         </td>
                                         <td className="cd-wrap">
-                                            <strong>{r.name}</strong>
+                                            <strong>{r.name}</strong>{r.branch ? <> <span className="cd-badge" style={{ fontSize: '.7rem', padding: '1px 6px' }}>{r.branch}</span></> : null}
                                             <div style={{ fontSize: '.76rem', color: 'var(--ap-text-2)' }}>{r.email}</div>
                                             <div style={{ fontSize: '.72rem', color: 'var(--ap-text-2)' }}>
                                                 {r.role}{r.source ? ` · via ${r.source}` : ''}
