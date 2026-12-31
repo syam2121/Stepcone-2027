@@ -10,6 +10,7 @@ import ComingSoon from '/Assets/Coming-soon.webp';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, ''); // "/stepcone"
 const IMAGE_FILE = /\.(png|jpe?g|webp|gif|avif|svg)$/i;
+const POSTER_VER = '20261231';
 
 export const fallbackPoster = ComingSoon;
 
@@ -18,7 +19,8 @@ function toUrl(path) {
   try { p = decodeURI(path); } catch { /* keep as written */ }
   if (!p.startsWith('/')) p = `/Assets/events_info/POSTERS/${p}`; // a bare file name lives in the POSTERS folder
   if (p.startsWith(`${BASE}/`)) p = p.slice(BASE.length);       // already includes the site prefix
-  return BASE + encodeURI(p);
+  const encoded = BASE + encodeURI(p);
+  return encoded.includes('?') ? encoded : `${encoded}?v=${POSTER_VER}`;
 }
 
 /** URL of an event's poster picture. */

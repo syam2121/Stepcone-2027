@@ -3220,8 +3220,8 @@
               "registrationFee": 800,
               "teamSize": 4,
               "minTeamSize": 1,
-              "firstPrize": "₹4,000",
-              "secondPrize": "₹3,000",
+              "firstPrize": "",
+              "secondPrize": "",
               "rounds": [
                 {
                   "name": "Pre-Match Check-In & Lobby Verification",
@@ -3248,7 +3248,7 @@
                 "Network & Fair Play: Matches hosted on high-speed, low-latency institutional Wi-Fi. Third-party hack engines, VPNs, account sharing, or glitches result in immediate team disqualification.",
                 "Point System: Official BGIS competitive point matrix (WWCD: 10 pts, 2nd: 6 pts, 3rd: 5 pts, etc. + 1 pt per kill)."
               ],
-              "totalPrize": "₹12,000",
+              "totalPrize": "₹20,000",
               "time": "D1: 2:00 PM – 5:00 PM | D2: 9:30 AM – 12:30 PM",
               "duration": "3 Hours / Session",
               "venue": "Cloud Lab",
