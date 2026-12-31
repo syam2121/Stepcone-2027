@@ -8,6 +8,12 @@ export const DEFAULT_ANNOUNCEMENTS = {
   speed: 32,       // seconds per full loop (10..80)
   items: [
     {
+      badge: 'AWARD',
+      text: 'Paper Presentation 1st Prize: 45g Silver Medal — PADMASHRI Dr. N. Prabhakar Memorial Award (Open to Internal & External Students)! Register Now',
+      url: '/event-details?event=Technical%20Paper%20Presentation',
+      active: true,
+    },
+    {
       badge: 'NEW',
       text: 'STEPCONE 2027 — Registrations are now open! Register early for Technical, Signature & Workshop events.',
       url: '/events?view=all',

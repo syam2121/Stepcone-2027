@@ -338,7 +338,7 @@
               "registrationFee": "200",
               "teamSize": 2,
               "minTeamSize": 1,
-              "firstPrize": "₹10,000",
+              "firstPrize": "45g Silver Medal (PADMASHRI Dr. N. Prabhakar Memorial Award)",
               "secondPrize": "₹5,000",
               "rounds": [
                 {
@@ -362,7 +362,14 @@
               "feeUnit": "Per person",
               "time": "9:30 AM – 1:00 PM (Forenoon)",
               "duration": "Forenoon",
-              "venue": "ML Lab"
+              "venue": "ML Lab",
+              "specialAward": {
+                "title": "PADMASHRI, Dr. N. Prabhakar Memorial Award",
+                "subtitle": "Best Student Paper Presentation — STEPCONE 2027",
+                "prize": "Silver Medal · Weight: 45 Grams (1st Prize)",
+                "badge": "45g Silver Medal · 1st Prize",
+                "note": "Open to both Internal (GMRIT) and External college students across all engineering disciplines."
+              }
             },
             {
               "id": 44,

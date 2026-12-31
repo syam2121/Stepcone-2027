@@ -26,7 +26,7 @@ const HANDLED = new Set(['id', 'name', 'dept', 'image', 'ruleBook', 'description
   'evaluationAndResult', 'planOfAction', 'guidelines', 'eventGuidelines', 'requirements', 'judgingCriteria', 'highlights',
   'registration', 'registrationNote', 'registrationOpen', 'registrationClosed', 'whatsappLink', 'posterColor', 'prizes', 'poster',
   'feeUnit', 'totalPrize', 'thirdPrize', 'minTeamSize', 'overnight', 'time', 'duration', 'venue', 'note', 'notes',
-  'eventType', '_category', '_dept']);
+  'eventType', '_category', '_dept', 'specialAward']);
 // Guidelines, judging criteria and notes are in each event's rule book (SOP), so the page does not repeat them.
 
 const humanize = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -78,6 +78,7 @@ const I = {
   check: <path d="m5 12 5 5L20 7" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></>,
   pin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+  medal: <><circle cx="12" cy="15" r="6" /><path d="M8.5 9.5 6 3h12l-2.5 6.5" /><path d="m12 12.5.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z" /></>,
 };
 
 const Section = ({ title, children, id }) => (
@@ -241,8 +242,19 @@ const EventDetails = () => {
       .filter(([k, v]) => !HANDLED.has(k) && asList(v).length > 0)
       .map(([k, v]) => ({ title: humanize(k), items: asList(v) }));
 
+    const specialAward = (event.specialAward && typeof event.specialAward === 'object')
+      ? event.specialAward
+      : (/paper\s*presentation/i.test(String(event.name || ''))
+        ? {
+            title: 'PADMASHRI, Dr. N. Prabhakar Memorial Award',
+            subtitle: 'Best Student Paper Presentation — STEPCONE 2027',
+            prize: 'Silver Medal · Weight: 45 Grams (1st Prize)',
+            note: 'Open to both Internal (GMRIT) and External college students across all engineering disciplines.',
+          }
+        : null);
+
     return {
-      fee, closed, blocked, slotInfo, externalWorkshopBypass, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra,
+      fee, closed, blocked, slotInfo, externalWorkshopBypass, recommendations, feeText, teamText, prizeText, prizeKnown, timeText, venueText, rounds, plan, rewards, extra, specialAward,
       highlights: asList(event.highlights),
       registrationNote: asList(event.registration)[0] || '',
       schedule: asList(event.schedule)[0] || '',
@@ -329,6 +341,29 @@ const EventDetails = () => {
               {event.overnight && <span className="ed-tag">Overnight</span>}
             </div>
             <h1 className="ed-title">{event.name.trim()}</h1>
+
+            {view.specialAward && (
+              <div className="ed-award-banner" role="region" aria-label="Special Memorial Award">
+                <div className="ed-award-icon" aria-hidden="true">
+                  <Icon d={I.medal} size={28} />
+                </div>
+                <div className="ed-award-body">
+                  <div className="ed-award-eyebrow">1st Prize · Special Memorial Award</div>
+                  <div className="ed-award-title">{view.specialAward.title}</div>
+                  {view.specialAward.subtitle && (
+                    <div className="ed-award-sub">{view.specialAward.subtitle}</div>
+                  )}
+                  <div className="ed-award-meta">
+                    {view.specialAward.prize && (
+                      <span className="ed-award-weight">{view.specialAward.prize}</span>
+                    )}
+                    {view.specialAward.note && (
+                      <span className="ed-award-note">{view.specialAward.note}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             <dl className="ed-facts">
               <div className={`ed-fact ${view.blocked ? 'is-closed' : ''}`}>

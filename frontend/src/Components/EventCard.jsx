@@ -34,6 +34,8 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
   const statusTag = (slotInfo.full || slotInfo.closed)
     ? { label: 'Closed', tone: 'closed' }
     : null;
+  const awardBadge = event?.specialAward?.badge
+    || (/paper\s*presentation/i.test(String(event?.name || '')) ? '45g Silver Medal · 1st Prize' : '');
 
   return (
     <div className="event-card-parent">
@@ -54,6 +56,15 @@ const EventCard = ({ event, category = 'central', activeDepartment = null }) => 
               src={posterFor(event)}
               alt={event.name}
             />
+            {awardBadge && (
+              <span className="ec-award-pill" title="PADMASHRI Dr. N. Prabhakar Memorial Award — 45 Grams Silver Medal">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="14" r="6" />
+                  <path d="M8.5 8.5 6 3h12l-2.5 5.5" />
+                </svg>
+                {awardBadge}
+              </span>
+            )}
             {statusTag && (
               <span className={`ec-status ec-status--${statusTag.tone}`}>{statusTag.label}</span>
             )}
