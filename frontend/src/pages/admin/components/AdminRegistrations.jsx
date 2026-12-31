@@ -1008,7 +1008,8 @@ export default function AdminRegistrations({ preset }) {
             onClick={() => setSpotModal({
               eventName: (dataset === 'event' && selectedEvent) ? selectedEvent : (catalog.flatEvents[0]?.name || ''),
               teamName: '',
-              members: [{ email: '', mobile: '', name: '' }],
+              gameCategory: '',
+              members: [{ email: '', mobile: '', name: '', branch: '', term: '', gender: '', affiliated: '', college: '', jntu: '' }],
               amount: '',
               transStatus: 'success',
               attended: false,
@@ -1853,40 +1854,89 @@ export default function AdminRegistrations({ preset }) {
                   <option value="pending">Pending</option>
                 </select>
               </label>
+              {/esports/i.test(spotModal.eventName || '') && (
+                <label className="ap-modal-full">
+                  Esports Game Category *
+                  <select required value={spotModal.gameCategory || ''} onChange={(e) => setSpotModal({ ...spotModal, gameCategory: e.target.value })}>
+                    <option value="">-- Choose BGMI or Free Fire --</option>
+                    <option value="BGMI">BGMI</option>
+                    <option value="Free Fire">Free Fire</option>
+                  </select>
+                </label>
+              )}
               <div className="ap-modal-full">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <strong style={{ fontSize: '.86rem' }}>Team Members ({spotModal.members.length}/6)</strong>
                   {spotModal.members.length < 6 && (
                     <button type="button" className="cd-btn cd-btn--ghost" style={{ padding: '4px 10px', fontSize: '.78rem' }}
-                      onClick={() => setSpotModal({ ...spotModal, members: [...spotModal.members, { email: '', mobile: '', name: '' }] })}>
+                      onClick={() => setSpotModal({
+                        ...spotModal,
+                        members: [...spotModal.members, { email: '', mobile: '', name: '', branch: '', term: '', gender: '', affiliated: '', college: '', jntu: '' }],
+                      })}>
                       + Add Member
                     </button>
                   )}
                 </div>
-                <div className="ap-repeat-list">
-                  {spotModal.members.map((m, idx) => (
-                    <div key={idx} className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr) auto' }}>
-                      <input type="email" required placeholder="Student Email *" value={m.email}
-                        onChange={(e) => setSpotModal({
-                          ...spotModal,
-                          members: spotModal.members.map((x, i) => (i === idx ? { ...x, email: e.target.value } : x)),
-                        })} />
-                      <input placeholder="Mobile (10 digits)" value={m.mobile}
-                        onChange={(e) => setSpotModal({
-                          ...spotModal,
-                          members: spotModal.members.map((x, i) => (i === idx ? { ...x, mobile: e.target.value } : x)),
-                        })} />
-                      <input placeholder="Name (optional)" value={m.name}
-                        onChange={(e) => setSpotModal({
-                          ...spotModal,
-                          members: spotModal.members.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)),
-                        })} />
-                      {spotModal.members.length > 1 && (
-                        <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
-                          onClick={() => setSpotModal({ ...spotModal, members: spotModal.members.filter((_, i) => i !== idx) })}>✕</button>
-                      )}
-                    </div>
-                  ))}
+                <p style={{ margin: '0 0 8px', fontSize: '.76rem', color: 'var(--ap-text-2)' }}>
+                  Branch, Year, Gender &amp; College/JNTU are auto-filled for existing accounts and saved automatically for walk-ins.
+                </p>
+                <div className="ap-repeat-list" style={{ gap: 10 }}>
+                  {spotModal.members.map((m, idx) => {
+                    const updateMem = (patch) => setSpotModal({
+                      ...spotModal,
+                      members: spotModal.members.map((x, i) => (i === idx ? { ...x, ...patch } : x)),
+                    });
+                    const isExt = m.affiliated === '0' || (m.affiliated === '' && m.email && !/@gmrit(du)?\.edu\.in$/i.test(m.email.trim()));
+                    return (
+                      <div key={idx} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--ap-line)', background: 'var(--ap-panel-2, rgba(255,255,255,0.02))', display: 'grid', gap: 8 }}>
+                        <div className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,.9fr) minmax(0,.95fr) minmax(0,.85fr) auto' }}>
+                          <input type="email" required placeholder="Student Email *" value={m.email}
+                            onChange={(e) => updateMem({ email: e.target.value })} />
+                          <input placeholder="Mobile (10 digits)" value={m.mobile}
+                            onChange={(e) => updateMem({ mobile: e.target.value })} />
+                          <input placeholder="Full Name" value={m.name}
+                            onChange={(e) => updateMem({ name: e.target.value })} />
+                          <select value={m.affiliated || ''} onChange={(e) => updateMem({ affiliated: e.target.value })} aria-label="Affiliation">
+                            <option value="">Type (Auto)</option>
+                            <option value="1">Internal (GMRIT)</option>
+                            <option value="0">External College</option>
+                          </select>
+                          {spotModal.members.length > 1 && (
+                            <button type="button" className="cd-btn cd-btn--danger" style={{ padding: '6px 10px' }}
+                              onClick={() => setSpotModal({ ...spotModal, members: spotModal.members.filter((_, i) => i !== idx) })}>✕</button>
+                          )}
+                        </div>
+                        <div className="ap-repeat-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1.25fr)' }}>
+                          <select value={m.branch || ''} onChange={(e) => updateMem({ branch: e.target.value })} aria-label="Branch">
+                            <option value="">Branch (Auto)</option>
+                            {BRANCH_OPTIONS.filter((b) => b !== 'ALL' && b !== 'IT & CYBER').map((b) => (
+                              <option key={b} value={b}>{b}</option>
+                            ))}
+                            <option value="OTHER">Other</option>
+                          </select>
+                          <select value={m.term || ''} onChange={(e) => updateMem({ term: e.target.value })} aria-label="Year">
+                            <option value="">Year (Auto)</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                          </select>
+                          <select value={m.gender || ''} onChange={(e) => updateMem({ gender: e.target.value })} aria-label="Gender">
+                            <option value="">Gender (Auto)</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                          </select>
+                          {isExt ? (
+                            <input placeholder="College Name (External)" value={m.college || ''}
+                              onChange={(e) => updateMem({ college: e.target.value })} />
+                          ) : (
+                            <input placeholder="JNTU Roll No (GMRIT)" value={m.jntu || ''}
+                              onChange={(e) => updateMem({ jntu: e.target.value.toUpperCase() })} />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
               <div className="ap-modal-full cd-actions" style={{ gap: 16 }}>

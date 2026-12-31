@@ -45,6 +45,7 @@ function sc_ops_send_with_fallback($mail): bool
 if ($action === 'manual_register') {
     $eventName = trim((string) ($in['eventName'] ?? ''));
     $teamName = trim((string) ($in['teamName'] ?? ''));
+    $gameCategory = trim((string) ($in['gameCategory'] ?? ($in['category'] ?? '')));
     $membersIn = is_array($in['members'] ?? null) ? $in['members'] : [];
     $amount = trim((string) ($in['amount'] ?? '0'));
     $transStatus = strtolower(trim((string) ($in['transStatus'] ?? 'success'))) === 'pending' ? 'pending' : 'success';
@@ -52,8 +53,8 @@ if ($action === 'manual_register') {
     $sendMail = !empty($in['sendMail']) && $transStatus === 'success';
     $allowMissing = !empty($in['allowMissing']);
 
-    if ($eventName === '' || $teamName === '' || !$membersIn) {
-        Response::error('Event name, team name, and at least one member are required.');
+    if ($eventName === '' || !$membersIn) {
+        Response::error('Event name and at least one member are required.');
     }
 
     // Load live event definition to confirm fee if amount is blank
@@ -74,6 +75,17 @@ if ($action === 'manual_register') {
     }
     $amountStr = number_format((float) $amount, 2, '.', '');
 
+    // Detect optional columns on gmrit, non_gmrit, events once
+    $gCols = [];
+    $nCols = [];
+    $eCols = [];
+    try { $gCols = array_column($db->query('SHOW COLUMNS FROM `gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); } catch (Throwable $ce) {}
+    try { $nCols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); } catch (Throwable $ce) {}
+    try { $eCols = array_column($db->query('SHOW COLUMNS FROM `events`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); } catch (Throwable $ce) {}
+    $gJntuCol = in_array('jntuno', $gCols, true) ? 'jntuno' : (in_array('jntu', $gCols, true) ? 'jntu' : '');
+    $nClgCol = in_array('clg_name', $nCols, true) ? 'clg_name' : (in_array('college', $nCols, true) ? 'college' : 'clg_name');
+    $hasEvCategory = in_array('category', $eCols, true);
+
     $resolved = [];
     $seenEmails = [];
     foreach ($membersIn as $idx => $m) {
@@ -82,6 +94,12 @@ if ($action === 'manual_register') {
         if (strlen($mobile) === 12 && strpos($mobile, '91') === 0) $mobile = substr($mobile, 2);
         if (strlen($mobile) === 11 && $mobile[0] === '0') $mobile = substr($mobile, 1);
         $typedName = trim((string) ($m['name'] ?? ''));
+        $typedBranch = trim((string) ($m['branch'] ?? ''));
+        $typedTerm = trim((string) ($m['term'] ?? ''));
+        $typedGender = trim((string) ($m['gender'] ?? ''));
+        $typedCollege = trim((string) ($m['college'] ?? ($m['clg_name'] ?? '')));
+        $typedJntu = strtoupper(trim((string) ($m['jntu'] ?? '')));
+        $typedAff = trim((string) ($m['affiliated'] ?? ''));
 
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             Response::error('Invalid email address on member #' . ($idx + 1) . '.');
@@ -91,24 +109,79 @@ if ($action === 'manual_register') {
         }
         $seenEmails[$email] = true;
 
-        $stG = $db->prepare('SELECT username, email, mobile, affiliated FROM `gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+        $stG = $db->prepare('SELECT id, username, email, mobile, branch, term, gender, affiliated FROM `gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
         $stG->execute([$email]);
         $acct = $stG->fetch(PDO::FETCH_ASSOC);
+        $acctTable = $acct ? 'gmrit' : '';
         if (!$acct) {
-            $stN = $db->prepare('SELECT username, email, mobile, affiliated FROM `non_gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1');
+            $stN = $db->prepare("SELECT id, username, email, mobile, branch, term, gender, `$nClgCol` AS clg_name, affiliated FROM `non_gmrit` WHERE LOWER(TRIM(email)) = ? LIMIT 1");
             $stN->execute([$email]);
             $acct = $stN->fetch(PDO::FETCH_ASSOC);
+            if ($acct) $acctTable = 'non_gmrit';
         }
 
-        if (!$acct) {
-            if (!$allowMissing) {
-                Response::error("Account $email does not exist in STEPCONE. Create student account first or tick 'Allow Unregistered Member'.");
+        if ($acct) {
+            // Backfill missing/updated profile fields on existing student account when provided in Spot modal
+            $updSets = [];
+            $updVals = [];
+            if ($mobile !== '' && trim((string) ($acct['mobile'] ?? '')) === '') { $updSets[] = 'mobile = ?'; $updVals[] = $mobile; }
+            if ($typedBranch !== '' && (trim((string) ($acct['branch'] ?? '')) === '' || $typedBranch !== trim((string) ($acct['branch'] ?? '')))) { $updSets[] = 'branch = ?'; $updVals[] = $typedBranch; }
+            if ($typedTerm !== '' && (trim((string) ($acct['term'] ?? '')) === '' || $typedTerm !== trim((string) ($acct['term'] ?? '')))) { $updSets[] = 'term = ?'; $updVals[] = $typedTerm; }
+            if ($typedGender !== '' && trim((string) ($acct['gender'] ?? '')) === '') { $updSets[] = 'gender = ?'; $updVals[] = $typedGender; }
+            if ($acctTable === 'non_gmrit' && $typedCollege !== '' && trim((string) ($acct['clg_name'] ?? '')) === '') {
+                $updSets[] = "`$nClgCol` = ?"; $updVals[] = $typedCollege;
             }
+            if ($acctTable === 'gmrit' && $typedJntu !== '' && $gJntuCol !== '') {
+                $updSets[] = "`$gJntuCol` = COALESCE(NULLIF(TRIM(`$gJntuCol`), ''), ?)"; $updVals[] = $typedJntu;
+            }
+            if ($updSets) {
+                try {
+                    $updVals[] = (int) $acct['id'];
+                    $db->prepare("UPDATE `$acctTable` SET " . implode(', ', $updSets) . ' WHERE id = ? LIMIT 1')->execute($updVals);
+                } catch (Throwable $ue) { /* non-fatal profile sync */ }
+            }
+        } else {
+            if (!$allowMissing) {
+                Response::error("Account $email does not exist in STEPCONE. Create student account first or tick 'Allow Walk-in / Unregistered Emails'.");
+            }
+            $isInternal = ($typedAff === '1')
+                ? true
+                : (($typedAff === '0') ? false : (str_ends_with($email, '@gmrit.edu.in') || str_ends_with($email, '@gmritdu.edu.in')));
+            $affVal = $isInternal ? '1' : '0';
+            $walkName = $typedName ?: ucwords(str_replace(['.', '_'], ' ', explode('@', $email)[0]));
+            $walkBranch = $typedBranch !== '' ? $typedBranch : '';
+            $walkTerm = $typedTerm !== '' ? $typedTerm : '';
+            $walkGender = $typedGender !== '' ? $typedGender : '';
+
+            // Auto-create walk-in student profile in gmrit / non_gmrit so Branch, Year, College, Gender show in all dashboards!
+            try {
+                $randHash = password_hash(bin2hex(random_bytes(8)), PASSWORD_BCRYPT);
+                if ($isInternal) {
+                    $jntuVal = $typedJntu !== '' ? $typedJntu : strtoupper(explode('@', $email)[0]);
+                    if ($gJntuCol !== '') {
+                        $db->prepare("INSERT INTO `gmrit` (username, `$gJntuCol`, email, mobile, term, branch, gender, pass, affiliated)
+                                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, '1')")
+                            ->execute([$walkName, $jntuVal, $email, $mobile, $walkTerm, $walkBranch, $walkGender, $randHash]);
+                    } else {
+                        $db->prepare("INSERT INTO `gmrit` (username, email, mobile, term, branch, gender, pass, affiliated)
+                                      VALUES (?, ?, ?, ?, ?, ?, ?, '1')")
+                            ->execute([$walkName, $email, $mobile, $walkTerm, $walkBranch, $walkGender, $randHash]);
+                    }
+                } else {
+                    $stepconeId = 'SC27E' . random_int(10000, 99999);
+                    $db->prepare("INSERT INTO `non_gmrit` (username, `$nClgCol`, email, mobile, term, branch, gender, pass, affiliated, accomodation, paid_amount, stepcone_id, TransStatus, TransId)
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, '0', '0', '0', ?, '', '')")
+                        ->execute([$walkName, $typedCollege ?: 'External College', $email, $mobile, $walkTerm, $walkBranch, $walkGender, $randHash, $stepconeId]);
+                }
+            } catch (Throwable $ce) {
+                error_log('[spot walk-in profile create] ' . $ce->getMessage());
+            }
+
             $acct = [
-                'username' => $typedName ?: explode('@', $email)[0],
+                'username' => $walkName,
                 'email' => $email,
                 'mobile' => $mobile,
-                'affiliated' => (str_ends_with($email, '@gmrit.edu.in') || str_ends_with($email, '@gmritdu.edu.in')) ? '1' : '0',
+                'affiliated' => $affVal,
             ];
         }
 
@@ -120,6 +193,10 @@ if ($action === 'manual_register') {
         ];
     }
 
+    if ($teamName === '') {
+        $teamName = count($resolved) === 1 ? ($resolved[0]['name'] ?: 'Individual') : ($resolved[0]['name'] . ' Team');
+    }
+
     $teamSize = count($resolved);
     $txnid = 'ADMIN_SPOT_' . strtoupper(bin2hex(random_bytes(5)));
     $insertedRows = [];
@@ -129,25 +206,27 @@ if ($action === 'manual_register') {
         $row = $db->query('SELECT MAX(CAST(teamId AS UNSIGNED)) AS maxTeamId FROM `events`')->fetch(PDO::FETCH_ASSOC);
         $nextTeamId = ($row && $row['maxTeamId']) ? ((int) $row['maxTeamId'] + 1) : 1729;
 
-        $ins = $db->prepare("INSERT INTO `events`
-            (Affiliated, Eventname, Teamname, Teamsize, email, name, mobile, teamId, amount, TransStatus, TransId, attended, attended_at, attended_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " . ($attended ? 'NOW()' : 'NULL') . ", " . ($attended ? "'admin'" : 'NULL') . ")");
+        if ($hasEvCategory && $gameCategory !== '') {
+            $ins = $db->prepare("INSERT INTO `events`
+                (Affiliated, Eventname, category, Teamname, Teamsize, email, name, mobile, teamId, amount, TransStatus, TransId, attended, attended_at, attended_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " . ($attended ? 'NOW()' : 'NULL') . ", " . ($attended ? "'admin'" : 'NULL') . ")");
+        } else {
+            $ins = $db->prepare("INSERT INTO `events`
+                (Affiliated, Eventname, Teamname, Teamsize, email, name, mobile, teamId, amount, TransStatus, TransId, attended, attended_at, attended_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, " . ($attended ? 'NOW()' : 'NULL') . ", " . ($attended ? "'admin'" : 'NULL') . ")");
+        }
 
         foreach ($resolved as $mem) {
-            $ins->execute([
-                $mem['affiliated'],
-                $eventName,
-                $teamName,
-                (string) $teamSize,
-                $mem['email'],
-                $mem['name'],
-                $mem['mobile'],
-                (string) $nextTeamId,
-                $amountStr,
-                $transStatus,
-                $txnid,
-                $attended,
-            ]);
+            $params = ($hasEvCategory && $gameCategory !== '')
+                ? [
+                    $mem['affiliated'], $eventName, $gameCategory, $teamName, (string) $teamSize,
+                    $mem['email'], $mem['name'], $mem['mobile'], (string) $nextTeamId, $amountStr, $transStatus, $txnid, $attended,
+                ]
+                : [
+                    $mem['affiliated'], $eventName, $teamName, (string) $teamSize,
+                    $mem['email'], $mem['name'], $mem['mobile'], (string) $nextTeamId, $amountStr, $transStatus, $txnid, $attended,
+                ];
+            $ins->execute($params);
             $insertedRows[] = [
                 'id' => (int) $db->lastInsertId(),
                 'teamId' => (string) $nextTeamId,
