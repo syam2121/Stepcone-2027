@@ -516,7 +516,7 @@ const AdminSpocs = () => {
                 <section className="cd-card" aria-label="Send department count email to SPOCs and event coordinators">
                     <h2>Send Live Count Email to SPOCs &amp; Event Coordinators</h2>
                     <p className="cd-sub" style={{ marginTop: 0 }}>
-                        Emails the latest paid event-wise counts (teams, participants, Int/Ext, present) to active SPOCs or event coordinators.
+                        Emails the latest paid event-wise counts (teams, participants, Internal/External) to active SPOCs or event coordinators.
                         Selecting <strong>CSE/IT/AI&amp;ML/AI&amp;DS</strong> sends the <strong>combined allied events</strong> table to all 4 allied SPOCs.
                         Using <strong>Send to Coordinators</strong> sends each coordinator <strong>only their assigned event(s)</strong> (emails are auto-resolved from <em>Settings &amp; Events</em>, student mobile lookup in DB, and <em>About Team</em>).
                     </p>

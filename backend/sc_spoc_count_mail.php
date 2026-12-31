@@ -307,7 +307,7 @@ try {
             $counts[$k] = [
                 'teams' => [], 'today_teams' => [],
                 'participants' => 0, 'today_participants' => 0,
-                'internal' => 0, 'external' => 0, 'present' => 0,
+                'internal' => 0, 'external' => 0,
             ];
         }
         $tid = trim((string) ($r['teamId'] ?? ''));
@@ -316,7 +316,6 @@ try {
         $counts[$k]['participants']++;
         if ((string) ($r['Affiliated'] ?? '1') === '1') $counts[$k]['internal']++;
         else $counts[$k]['external']++;
-        if ((int) ($r['attended'] ?? 0) === 1) $counts[$k]['present']++;
 
         $ts = trim((string) ($r['live_ts'] ?? ''));
         $isToday = ($ts !== '' && substr($ts, 0, 10) === $reportDate);
@@ -660,26 +659,25 @@ try {
         } else {
             $evs = $eventsByDept[$dKey] ?? [];
         }
-        $totTeams = 0; $totTodayTeams = 0; $totPax = 0; $totTodayPax = 0; $totInt = 0; $totExt = 0; $totPres = 0;
+        $totTeams = 0; $totTodayTeams = 0; $totPax = 0; $totTodayPax = 0; $totInt = 0; $totExt = 0;
         $rowsHtml = '';
         $summaryCsvRows = [];
         $deptPartRows = [];
         $eventAttachments = [];
         $idx = 0;
 
-        $partHeaders = ['#', 'Event', 'Category/Game', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College', 'Branch', 'Year', 'Type', 'Amount (INR)', 'Attendance', 'Registered At'];
+        $partHeaders = ['#', 'Event', 'Category/Game', 'Team ID', 'Team Name', 'Participant Name', 'Email', 'Mobile', 'College', 'Branch', 'Year', 'Type', 'Amount (INR)', 'Registered At'];
 
         foreach ($evs as $ev) {
             $idx++;
             $k = strtolower(preg_replace('/\s+/', ' ', $ev['name']));
-            $c = $counts[$k] ?? ['teams' => [], 'today_teams' => [], 'participants' => 0, 'today_participants' => 0, 'internal' => 0, 'external' => 0, 'present' => 0];
+            $c = $counts[$k] ?? ['teams' => [], 'today_teams' => [], 'participants' => 0, 'today_participants' => 0, 'internal' => 0, 'external' => 0];
             $teams = count($c['teams']);
             $todayTeams = count($c['today_teams']);
             $pax = $c['participants'];
             $todayPax = $c['today_participants'];
             $int = $c['internal'];
             $ext = $c['external'];
-            $pres = $c['present'];
 
             $totTeams += $teams;
             $totTodayTeams += $todayTeams;
@@ -687,7 +685,6 @@ try {
             $totTodayPax += $todayPax;
             $totInt += $int;
             $totExt += $ext;
-            $totPres += $pres;
 
             $todayCell = $hasTimeCol ? "{$todayTeams} / {$todayPax}" : '—';
             $bg = ($idx % 2 === 0) ? '#f8fafc' : '#ffffff';
@@ -702,10 +699,9 @@ try {
                 . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'><strong>{$targetTxt}</strong></td>"
                 . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'>{$pax}</td>"
                 . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'>{$int} / {$ext}</td>"
-                . "<td style='padding:8px 8px;border:1px solid #e2e8f0;text-align:center'>{$pres}</td>"
                 . "</tr>";
 
-            $summaryCsvRows[] = [$idx, $ev['name'], $ev['category'], $ev['fee'], $hasTimeCol ? $todayTeams : 'N/A', $hasTimeCol ? $todayPax : 'N/A', $teams, $ev['target'] ?: '-', $pax, $int, $ext, $pres];
+            $summaryCsvRows[] = [$idx, $ev['name'], $ev['category'], $ev['fee'], $hasTimeCol ? $todayTeams : 'N/A', $hasTimeCol ? $todayPax : 'N/A', $teams, $ev['target'] ?: '-', $pax, $int, $ext];
 
             $evRows = $rowsByEvent[$k] ?? [];
             $evCsvRows = [];
@@ -724,7 +720,6 @@ try {
                     (string) ($rr['term'] ?? ''),
                     ((string) ($rr['Affiliated'] ?? '1') === '1') ? 'Internal (GMRIT)' : 'External',
                     (string) ($rr['amount'] ?? '0'),
-                    ((int) ($rr['attended'] ?? 0) === 1) ? 'Present' : 'Absent',
                     (string) ($rr['live_ts'] ?? ''),
                 ];
                 $evCsvRows[] = $rowArr;
@@ -745,7 +740,6 @@ try {
             . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totTeams}</td>"
             . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totPax}</td>"
             . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totInt} / {$totExt}</td>"
-            . "<td style='padding:9px 8px;border:1px solid #0f172a;text-align:center'>{$totPres}</td>"
             . "</tr>";
 
         $attachments = [];
@@ -754,7 +748,7 @@ try {
             $attachments[] = [
                 'name' => "STEPCONE2027_{$deptSlug}_Summary_{$reportDate}.csv",
                 'content' => sc_build_csv(
-                    ['#', 'Event', 'Category', 'Fee (INR)', "Today Teams ({$reportDate})", "Today Pax ({$reportDate})", 'Total Teams', 'Target Teams', 'Total Pax', 'Internal', 'External', 'Present'],
+                    ['#', 'Event', 'Category', 'Fee (INR)', "Today Teams ({$reportDate})", "Today Pax ({$reportDate})", 'Total Teams', 'Target Teams', 'Total Pax', 'Internal', 'External'],
                     $summaryCsvRows
                 ),
             ];
@@ -800,7 +794,7 @@ try {
             . "<table style='width:100%;border-collapse:separate;border-spacing:8px 0;margin:0 -8px 14px'><tr>"
             . "<td style='background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#166534;font-weight:700'>TODAY ({$niceDate})</div><div style='font-size:17px;font-weight:800;color:#14532d'>{$todayKpi}</div></td>"
             . "<td style='background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#1e40af;font-weight:700'>TOTAL TILL NOW</div><div style='font-size:17px;font-weight:800;color:#1e3a8a'>{$totTeams} teams / {$totPax} pax</div></td>"
-            . "<td style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#475569;font-weight:700'>INT / EXT &bull; PRESENT</div><div style='font-size:17px;font-weight:800;color:#0f172a'>{$totInt} / {$totExt} &bull; {$totPres}</div></td>"
+            . "<td style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;width:33%'><div style='font-size:11px;color:#475569;font-weight:700'>INTERNAL / EXTERNAL</div><div style='font-size:17px;font-weight:800;color:#0f172a'>{$totInt} / {$totExt}</div></td>"
             . "</tr></table>"
             . "<table style='width:100%;border-collapse:collapse;font-size:13px'>"
             . "<thead><tr style='background:#f1f5f9'>"
@@ -810,7 +804,6 @@ try {
             . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Total Teams</th>"
             . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Total Pax</th>"
             . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Int / Ext</th>"
-            . "<th style='padding:8px 8px;border:1px solid #e2e8f0'>Present</th>"
             . "</tr></thead><tbody>{$rowsHtml}</tbody></table>"
             . $attachListHtml
             . "<p style='margin:14px 0 0;font-size:13px'>View live lists &amp; unregistered GMRIT students anytime in the <a href='{$portalUrl}' style='color:#2563eb;font-weight:600'>SPOC Portal</a>.</p>"
