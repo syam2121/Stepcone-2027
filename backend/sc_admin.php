@@ -44,9 +44,22 @@ if ($method === "POST") {
     $event = $userdata->event;
 
 
+    function sc_admin_extra_cols($db_conn)
+    {
+        $gCols = [];
+        $nCols = [];
+        try { $gCols = array_column($db_conn->query('SHOW COLUMNS FROM `gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); } catch (Throwable $e) {}
+        try { $nCols = array_column($db_conn->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); } catch (Throwable $e) {}
+        $gJntuCol = in_array('jntuno', $gCols, true) ? 'jntuno' : (in_array('jntu', $gCols, true) ? 'jntu' : '');
+        $nClgCol = in_array('clg_name', $nCols, true) ? 'clg_name' : (in_array('college', $nCols, true) ? 'college' : '');
+        return [$gJntuCol, $nClgCol];
+    }
+
     function checkallevents($db_conn, $table)
     {
-        // $stmt = $db_conn->prepare("SELECT * FROM $table where TransStatus = 'success' ");
+        [$gJntuCol, $nClgCol] = sc_admin_extra_cols($db_conn);
+        $jntuExpr = $gJntuCol !== '' ? "NULLIF(TRIM(g.`$gJntuCol`), '')" : "''";
+        $clgExpr = $nClgCol !== '' ? "NULLIF(TRIM(n.`$nClgCol`), '')" : "''";
         $query = "
             SELECT e.*,
                    CASE WHEN e.Affiliated = '0'
@@ -64,7 +77,9 @@ if ($method === "POST") {
                    CASE WHEN e.Affiliated = '0'
                         THEN COALESCE(NULLIF(TRIM(n.term), ''), NULLIF(TRIM(g.term), ''))
                         ELSE COALESCE(NULLIF(TRIM(g.term), ''), NULLIF(TRIM(n.term), ''))
-                   END AS Term
+                   END AS Term,
+                   COALESCE($jntuExpr, '') AS Jntu,
+                   COALESCE($clgExpr, '') AS College
             FROM $table e
             LEFT JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
             LEFT JOIN non_gmrit n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))
@@ -78,7 +93,9 @@ if ($method === "POST") {
     // Function to check the event in the database
     function checkevent($db_conn, $table, $event)
     {
-        // $query = "SELECT * FROM $table WHERE Eventname = :event and TransStatus = 'success' "; // Use parameterized query
+        [$gJntuCol, $nClgCol] = sc_admin_extra_cols($db_conn);
+        $jntuExpr = $gJntuCol !== '' ? "NULLIF(TRIM(g.`$gJntuCol`), '')" : "''";
+        $clgExpr = $nClgCol !== '' ? "NULLIF(TRIM(n.`$nClgCol`), '')" : "''";
         $query = "
             SELECT e.*,
                    CASE WHEN e.Affiliated = '0'
@@ -96,7 +113,9 @@ if ($method === "POST") {
                    CASE WHEN e.Affiliated = '0'
                         THEN COALESCE(NULLIF(TRIM(n.term), ''), NULLIF(TRIM(g.term), ''))
                         ELSE COALESCE(NULLIF(TRIM(g.term), ''), NULLIF(TRIM(n.term), ''))
-                   END AS Term
+                   END AS Term,
+                   COALESCE($jntuExpr, '') AS Jntu,
+                   COALESCE($clgExpr, '') AS College
             FROM $table e
             LEFT JOIN gmrit g ON LOWER(TRIM(e.email)) = LOWER(TRIM(g.email))
             LEFT JOIN non_gmrit n ON LOWER(TRIM(e.email)) = LOWER(TRIM(n.email))

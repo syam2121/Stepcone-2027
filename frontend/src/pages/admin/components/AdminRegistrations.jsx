@@ -1479,16 +1479,31 @@ export default function AdminRegistrations({ preset }) {
                         </td>
                         <td className="ap-sticky-actions">
                           <div className="cd-row-actions cd-row-actions--nowrap">
-                            <button type="button" onClick={() => setEditRegModal({
-                              id: r.id,
-                              name: r.name || '',
-                              email: r.email || '',
-                              mobile: r.mobile || '',
-                              Teamname: r.Teamname || '',
-                              Eventname: r.Eventname || '',
-                              amount: String(r.amount ?? 0),
-                              TransStatus: r.TransStatus || 'success',
-                            })}>Edit</button>
+                            <button type="button" onClick={() => {
+                              const normB = normalizeBranch(r.Branch || r.branch);
+                              const cleanTerm = String(r.Term || r.term || '').replace(/[^0-9]/g, '');
+                              setEditRegModal({
+                                id: r.id,
+                                name: r.name || '',
+                                email: r.email || '',
+                                mobile: r.mobile || '',
+                                Affiliated: String(r.Affiliated ?? '') === '0' ? '0' : '1',
+                                branch: normB === 'UNKNOWN' ? '' : normB,
+                                term: ['1', '2', '3', '4'].includes(cleanTerm) ? cleanTerm : '',
+                                gender: r.Gender || r.gender || '',
+                                jntu: r.Jntu || r.jntuno || r.jntu || '',
+                                college: r.College || r.clg_name || '',
+                                Teamname: r.Teamname || '',
+                                teamId: r.teamId || '',
+                                Teamsize: String(r.Teamsize ?? ''),
+                                Eventname: r.Eventname || '',
+                                category: r.category || '',
+                                amount: String(r.amount ?? 0),
+                                TransStatus: r.TransStatus || 'success',
+                                TransId: r.TransId || '',
+                                attended: Number(r.attended || 0) ? '1' : '0',
+                              });
+                            }}>Edit</button>
                             <button type="button" onClick={() => openBill(`${r.Eventname || 'Event'} — Receipt`, {
                               receiptNo: r.TransId || `REG-${r.id}`,
                               category: 'Event Registration',
@@ -1956,16 +1971,65 @@ export default function AdminRegistrations({ preset }) {
       {/* Edit Event Registration Modal */}
       {editRegModal && (
         <div className="sc-modal-bg" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !opBusy) setEditRegModal(null); }}>
-          <form className="sc-modal" onSubmit={submitEditReg}>
+          <form className="sc-modal sc-modal--wide" onSubmit={submitEditReg}>
             <div className="ap-modal-head">
               <h2>Edit Registration #{editRegModal.id}</h2>
               <button type="button" className="cd-btn cd-btn--ghost" onClick={() => setEditRegModal(null)} disabled={opBusy}>Close ✕</button>
             </div>
             <div className="ap-modal-grid">
-              <label>Name <input required value={editRegModal.name} onChange={(e) => setEditRegModal({ ...editRegModal, name: e.target.value })} /></label>
-              <label>Email <input type="email" required value={editRegModal.email} onChange={(e) => setEditRegModal({ ...editRegModal, email: e.target.value })} /></label>
+              <label>Name * <input required value={editRegModal.name} onChange={(e) => setEditRegModal({ ...editRegModal, name: e.target.value })} /></label>
+              <label>Email * <input type="email" required value={editRegModal.email} onChange={(e) => setEditRegModal({ ...editRegModal, email: e.target.value })} /></label>
               <label>Mobile <input value={editRegModal.mobile} onChange={(e) => setEditRegModal({ ...editRegModal, mobile: e.target.value })} /></label>
-              <label>Team Name <input value={editRegModal.Teamname} onChange={(e) => setEditRegModal({ ...editRegModal, Teamname: e.target.value })} /></label>
+              <label>
+                Affiliation
+                <select value={editRegModal.Affiliated ?? '1'} onChange={(e) => setEditRegModal({ ...editRegModal, Affiliated: e.target.value })}>
+                  <option value="1">Internal (GMRIT)</option>
+                  <option value="0">External College</option>
+                </select>
+              </label>
+              <label>
+                Branch
+                <select value={editRegModal.branch || ''} onChange={(e) => setEditRegModal({ ...editRegModal, branch: e.target.value })}>
+                  <option value="">-- Leave Unchanged / Auto --</option>
+                  {editRegModal.branch && !BRANCH_OPTIONS.includes(editRegModal.branch) && editRegModal.branch !== 'OTHER' && (
+                    <option value={editRegModal.branch}>{editRegModal.branch}</option>
+                  )}
+                  {BRANCH_OPTIONS.filter((b) => b !== 'ALL' && b !== 'IT & CYBER').map((b) => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                  <option value="OTHER">Other</option>
+                </select>
+              </label>
+              <label>
+                Year
+                <select value={editRegModal.term || ''} onChange={(e) => setEditRegModal({ ...editRegModal, term: e.target.value })}>
+                  <option value="">-- Leave Unchanged / Auto --</option>
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </label>
+              <label>
+                Gender
+                <select value={editRegModal.gender || ''} onChange={(e) => setEditRegModal({ ...editRegModal, gender: e.target.value })}>
+                  <option value="">-- Leave Unchanged / Auto --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </label>
+              {editRegModal.Affiliated === '0' ? (
+                <label>
+                  College Name (External)
+                  <input placeholder="e.g. JNTU Vizianagaram" value={editRegModal.college || ''} onChange={(e) => setEditRegModal({ ...editRegModal, college: e.target.value })} />
+                </label>
+              ) : (
+                <label>
+                  JNTU Roll No (GMRIT)
+                  <input placeholder="e.g. 24341A0501" value={editRegModal.jntu || ''} onChange={(e) => setEditRegModal({ ...editRegModal, jntu: e.target.value.toUpperCase() })} />
+                </label>
+              )}
+
               <label className="ap-modal-full">
                 Event
                 <select value={editRegModal.Eventname} onChange={(e) => setEditRegModal({ ...editRegModal, Eventname: e.target.value })}>
@@ -1975,13 +2039,34 @@ export default function AdminRegistrations({ preset }) {
                   {catalog.flatEvents.map((ev) => <option key={ev.name} value={ev.name}>{ev.name}</option>)}
                 </select>
               </label>
-              <label>Amount (₹) <input type="number" min={0} value={editRegModal.amount} onChange={(e) => setEditRegModal({ ...editRegModal, amount: e.target.value })} /></label>
+              {(/esports/i.test(editRegModal.Eventname || '') || Boolean(editRegModal.category)) && (
+                <label className="ap-modal-full">
+                  Esports Game Category
+                  <select value={editRegModal.category || ''} onChange={(e) => setEditRegModal({ ...editRegModal, category: e.target.value })}>
+                    <option value="">-- None --</option>
+                    <option value="BGMI">BGMI</option>
+                    <option value="Free Fire">Free Fire</option>
+                  </select>
+                </label>
+              )}
+              <label>Team Name <input value={editRegModal.Teamname} onChange={(e) => setEditRegModal({ ...editRegModal, Teamname: e.target.value })} /></label>
+              <label>Team ID <input value={editRegModal.teamId || ''} onChange={(e) => setEditRegModal({ ...editRegModal, teamId: e.target.value })} /></label>
+              <label>Team Size <input type="number" min={1} max={20} value={editRegModal.Teamsize || ''} onChange={(e) => setEditRegModal({ ...editRegModal, Teamsize: e.target.value })} /></label>
+              <label>Amount (₹) <input type="number" step="any" min={0} value={editRegModal.amount} onChange={(e) => setEditRegModal({ ...editRegModal, amount: e.target.value })} /></label>
               <label>
                 Transaction Status
                 <select value={editRegModal.TransStatus} onChange={(e) => setEditRegModal({ ...editRegModal, TransStatus: e.target.value })}>
                   <option value="success">success</option>
                   <option value="pending">pending</option>
                   <option value="failed">failed</option>
+                </select>
+              </label>
+              <label>Transaction ID <input value={editRegModal.TransId || ''} onChange={(e) => setEditRegModal({ ...editRegModal, TransId: e.target.value })} /></label>
+              <label className="ap-modal-full">
+                Attendance
+                <select value={editRegModal.attended ?? '0'} onChange={(e) => setEditRegModal({ ...editRegModal, attended: e.target.value })}>
+                  <option value="0">Not Attended</option>
+                  <option value="1">Present ✓</option>
                 </select>
               </label>
             </div>

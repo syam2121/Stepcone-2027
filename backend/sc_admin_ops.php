@@ -277,20 +277,47 @@ if ($action === 'update_registration') {
     $email = strtolower(trim((string) ($in['email'] ?? '')));
     $mobile = trim((string) ($in['mobile'] ?? ''));
     $teamName = trim((string) ($in['Teamname'] ?? ''));
+    $teamId = trim((string) ($in['teamId'] ?? ''));
+    $teamSize = trim((string) ($in['Teamsize'] ?? ''));
     $eventName = trim((string) ($in['Eventname'] ?? ''));
     $amount = trim((string) ($in['amount'] ?? ''));
     $transStatus = strtolower(trim((string) ($in['TransStatus'] ?? 'success')));
+    $transId = trim((string) ($in['TransId'] ?? ''));
+    $affiliated = trim((string) ($in['Affiliated'] ?? ''));
+    $gameCategory = trim((string) ($in['category'] ?? ''));
+    $attendedIn = $in['attended'] ?? null;
+
+    // Optional student profile fields (synced to gmrit / non_gmrit when provided)
+    $branch = trim((string) ($in['branch'] ?? ($in['Branch'] ?? '')));
+    $term = trim((string) ($in['term'] ?? ($in['Term'] ?? '')));
+    $gender = trim((string) ($in['gender'] ?? ($in['Gender'] ?? '')));
+    $jntu = strtoupper(trim((string) ($in['jntu'] ?? ($in['Jntu'] ?? ''))));
+    $college = trim((string) ($in['college'] ?? ($in['College'] ?? '')));
+
     if (!in_array($transStatus, ['success', 'pending', 'failed'], true)) {
         Response::error('Invalid transaction status.');
     }
     if ($name === '' || $email === '' || $eventName === '') {
         Response::error('Name, email, and event name are required.');
     }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        Response::error('Please enter a valid email address.');
+    }
 
-    $st = $db->prepare("UPDATE `events`
-        SET name = :n, email = :em, mobile = :mob, Teamname = :tn, Eventname = :ev, amount = :amt, TransStatus = :ts
-        WHERE id = :id LIMIT 1");
-    $st->execute([
+    $eCols = [];
+    try { $eCols = array_column($db->query('SHOW COLUMNS FROM `events`')->fetchAll(PDO::FETCH_ASSOC), 'Field'); } catch (Throwable $ce) {}
+    $hasEvCategory = in_array('category', $eCols, true);
+
+    $setParts = [
+        'name = :n',
+        'email = :em',
+        'mobile = :mob',
+        'Teamname = :tn',
+        'Eventname = :ev',
+        'amount = :amt',
+        'TransStatus = :ts',
+    ];
+    $params = [
         ':n' => $name,
         ':em' => $email,
         ':mob' => $mobile,
@@ -299,7 +326,109 @@ if ($action === 'update_registration') {
         ':amt' => $amount,
         ':ts' => $transStatus,
         ':id' => $id,
-    ]);
+    ];
+    if ($affiliated === '0' || $affiliated === '1') {
+        $setParts[] = 'Affiliated = :aff';
+        $params[':aff'] = $affiliated;
+    }
+    if (array_key_exists('teamId', $in) && $teamId !== '') {
+        $setParts[] = 'teamId = :tid';
+        $params[':tid'] = $teamId;
+    }
+    if (array_key_exists('Teamsize', $in) && $teamSize !== '') {
+        $setParts[] = 'Teamsize = :tsz';
+        $params[':tsz'] = $teamSize;
+    }
+    if (array_key_exists('TransId', $in) && $transId !== '') {
+        $setParts[] = 'TransId = :txid';
+        $params[':txid'] = $transId;
+    }
+    if ($hasEvCategory && array_key_exists('category', $in)) {
+        $setParts[] = 'category = :cat';
+        $params[':cat'] = $gameCategory;
+    }
+    if ($attendedIn !== null && $attendedIn !== '') {
+        $attVal = ((string) $attendedIn === '1' || $attendedIn === true || $attendedIn === 1) ? 1 : 0;
+        $setParts[] = 'attended = :att';
+        $params[':att'] = $attVal;
+        if ($attVal === 1) {
+            $setParts[] = "attended_at = COALESCE(attended_at, NOW())";
+            $setParts[] = "attended_by = COALESCE(NULLIF(attended_by, ''), 'admin')";
+        } else {
+            $setParts[] = 'attended_at = NULL';
+            $setParts[] = 'attended_by = NULL';
+        }
+    }
+
+    $st = $db->prepare('UPDATE `events` SET ' . implode(', ', $setParts) . ' WHERE id = :id LIMIT 1');
+    $st->execute($params);
+
+    // Sync Branch, Year, Gender, JNTU / College to student profile (gmrit / non_gmrit) when provided
+    $hasProfileEdits = ($branch !== '' || $term !== '' || $gender !== '' || $jntu !== '' || $college !== '');
+    if ($hasProfileEdits) {
+        try {
+            $gCols = array_column($db->query('SHOW COLUMNS FROM `gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+            $nCols = array_column($db->query('SHOW COLUMNS FROM `non_gmrit`')->fetchAll(PDO::FETCH_ASSOC), 'Field');
+            $gJntuCol = in_array('jntuno', $gCols, true) ? 'jntuno' : (in_array('jntu', $gCols, true) ? 'jntu' : '');
+            $nClgCol = in_array('clg_name', $nCols, true) ? 'clg_name' : (in_array('college', $nCols, true) ? 'college' : 'clg_name');
+
+            $isInternal = ($affiliated === '1')
+                ? true
+                : (($affiliated === '0') ? false : (str_ends_with($email, '@gmrit.edu.in') || str_ends_with($email, '@gmritdu.edu.in')));
+
+            $searchOrder = $isInternal ? ['gmrit', 'non_gmrit'] : ['non_gmrit', 'gmrit'];
+            $acct = null;
+            $acctTable = '';
+            foreach ($searchOrder as $tbl) {
+                $q = $db->prepare("SELECT id, username, mobile FROM `$tbl` WHERE LOWER(TRIM(email)) = ? LIMIT 1");
+                $q->execute([$email]);
+                $found = $q->fetch(PDO::FETCH_ASSOC);
+                if ($found) {
+                    $acct = $found;
+                    $acctTable = $tbl;
+                    break;
+                }
+            }
+
+            if ($acct && $acctTable !== '') {
+                $uSets = [];
+                $uVals = [];
+                if ($branch !== '') { $uSets[] = 'branch = ?'; $uVals[] = $branch; }
+                if ($term !== '') { $uSets[] = 'term = ?'; $uVals[] = $term; }
+                if ($gender !== '') { $uSets[] = 'gender = ?'; $uVals[] = $gender; }
+                if ($acctTable === 'gmrit' && $jntu !== '' && $gJntuCol !== '') { $uSets[] = "`$gJntuCol` = ?"; $uVals[] = $jntu; }
+                if ($acctTable === 'non_gmrit' && $college !== '') { $uSets[] = "`$nClgCol` = ?"; $uVals[] = $college; }
+                if ($name !== '' && trim((string) ($acct['username'] ?? '')) === '') { $uSets[] = 'username = ?'; $uVals[] = $name; }
+                if ($mobile !== '' && trim((string) ($acct['mobile'] ?? '')) === '') { $uSets[] = 'mobile = ?'; $uVals[] = $mobile; }
+                if ($uSets) {
+                    $uVals[] = (int) $acct['id'];
+                    $db->prepare("UPDATE `$acctTable` SET " . implode(', ', $uSets) . ' WHERE id = ? LIMIT 1')->execute($uVals);
+                }
+            } else {
+                $randHash = password_hash(bin2hex(random_bytes(8)), PASSWORD_BCRYPT);
+                if ($isInternal) {
+                    $jntuVal = $jntu !== '' ? $jntu : strtoupper(explode('@', $email)[0]);
+                    if ($gJntuCol !== '') {
+                        $db->prepare("INSERT INTO `gmrit` (username, `$gJntuCol`, email, mobile, term, branch, gender, pass, affiliated)
+                                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, '1')")
+                            ->execute([$name, $jntuVal, $email, $mobile, $term, $branch, $gender, $randHash]);
+                    } else {
+                        $db->prepare("INSERT INTO `gmrit` (username, email, mobile, term, branch, gender, pass, affiliated)
+                                      VALUES (?, ?, ?, ?, ?, ?, ?, '1')")
+                            ->execute([$name, $email, $mobile, $term, $branch, $gender, $randHash]);
+                    }
+                } else {
+                    $stepconeId = 'SC27E' . random_int(10000, 99999);
+                    $db->prepare("INSERT INTO `non_gmrit` (username, `$nClgCol`, email, mobile, term, branch, gender, pass, affiliated, accomodation, paid_amount, stepcone_id, TransStatus, TransId)
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, '0', '0', '0', ?, '', '')")
+                        ->execute([$name, $college ?: 'External College', $email, $mobile, $term, $branch, $gender, $randHash, $stepconeId]);
+                }
+            }
+        } catch (Throwable $pe) {
+            error_log('[update_registration profile sync] ' . $pe->getMessage());
+        }
+    }
+
     sc_pw_audit("ADMIN_UPDATE_REG id=$id event=$eventName status=$transStatus");
     Response::success('Registration record updated.', ['id' => $id]);
 }

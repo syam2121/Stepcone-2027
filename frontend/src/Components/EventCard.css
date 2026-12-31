@@ -218,7 +218,7 @@
     justify-content: center;
   }
 }
-.ec-award-pill {
+html .event-card .ec-award-pill {
   position: absolute;
   left: 10px;
   bottom: 10px;
@@ -226,17 +226,22 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ffffff 0%, #dbe2ea 48%, #f8fafc 100%);
-  color: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #f8fafc 0%, #dbe3ec 52%, #edf2f7 100%) !important;
+  color: #09131d !important;
+  border: 1px solid rgba(15, 23, 42, 0.28) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  line-height: 1.1;
+  line-height: 1.15;
   pointer-events: none;
+}
+html .event-card .ec-award-pill svg,
+html .event-card .ec-award-pill svg * {
+  color: #09131d !important;
+  stroke: #09131d !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
