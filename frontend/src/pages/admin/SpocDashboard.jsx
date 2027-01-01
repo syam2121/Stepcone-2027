@@ -11,6 +11,7 @@ import ThemeSwitch from '../../Components/ThemeSwitch.jsx';
 import useLiveRefresh from '../../utils/useLiveRefresh.js';
 import SpocUnregistered from './SpocUnregistered.jsx';
 import SpocCoordinatorMail from './SpocCoordinatorMail.jsx';
+import SpocCseSections from './SpocCseSections.jsx';
 
 const KEY = 'sc-spoc';
 const LEGACY_KEY = 'sc-coord';
@@ -324,6 +325,8 @@ const SpocDashboard = () => {
 
     const isCseAllied = session?.dept === 'CSE/IT/AI&ML/AI&DS';
     const isCentral = session?.dept === 'CENTRAL';
+    const isCseSpoc = String(session?.sub_dept || '').trim().toUpperCase() === 'CSE'
+        || (!session?.sub_dept && isCseAllied && /^spoc_cse\b/i.test(String(session?.username || '')));
     const scopeTitle = session?.dept
         ? (isCentral ? 'CENTRAL Events' : (session.sub_dept ? `${session.dept} (${session.sub_dept})` : `${session.dept} Department`))
         : (session?.event || 'SPOC Dashboard');
@@ -761,6 +764,11 @@ const SpocDashboard = () => {
                     <button type="button" className={`cd-tab ${tab === 'unregistered' ? 'is-active' : ''}`} onClick={() => setTab('unregistered')}>
                         Not Registered Students
                     </button>
+                    {isCseSpoc && (
+                        <button type="button" className={`cd-tab ${tab === 'cse_sections' ? 'is-active' : ''}`} onClick={() => setTab('cse_sections')}>
+                            CSE Section Analytics
+                        </button>
+                    )}
                     <button type="button" className={`cd-tab ${tab === 'coordmail' ? 'is-active' : ''}`} onClick={() => setTab('coordmail')}>
                         Send to Coordinators
                     </button>
@@ -1096,6 +1104,13 @@ const SpocDashboard = () => {
                         scopeTitle={scopeTitle}
                         subDept={session.sub_dept || ''}
                         onViewRegistered={() => setTab('registrations')}
+                        onPdfBusy={setPdfBusy}
+                    />
+                )}
+
+                {isCseSpoc && tab === 'cse_sections' && (
+                    <SpocCseSections
+                        token={session.token}
                         onPdfBusy={setPdfBusy}
                     />
                 )}
